@@ -260,7 +260,7 @@
      header -- the line, the list, the pieces -- takes the full width
      under the logo. (The content column dissolves into the entry's grid
      to allow that.) A list of roles keeps its line under the middle of
-     the logo, and is indented just enough to clear its stops. */
+     the logo, and its text lines up with the header's beside the logo. */
   @container page (max-width: 500px) {
     .entry > div,
     .entry-role { display: contents; }
@@ -279,15 +279,13 @@
       display: block;
       padding-left: 0;
     }
-    .entry .entry-roles { padding-left: calc(var(--entry-logo) / 2 + var(--entry-stop) / 2 + var(--space-3)); }
+    .entry .entry-roles { padding-left: calc(var(--entry-logo) + var(--entry-gap)); }
     .entry-roles > li { display: block; }
     .entry-roles .entry-when { white-space: normal; }
     .entry-client small {
       display: block;
       padding-left: 0;
     }
-    .entry-stop { left: calc(-1 * var(--space-3) - var(--entry-stop)); }
-    .entry-roles > li:not(:last-child)::after { left: calc(-1 * var(--space-3) - var(--entry-stop) / 2 - var(--timeline-width) / 2); }
     /* Here the header is taller than the logo, so the line's first
        stretch is in two parts: down the logo's own cell from under the
        logo, then on from the top of the list to the first stop. */
