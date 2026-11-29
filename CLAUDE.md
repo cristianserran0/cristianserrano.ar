@@ -96,6 +96,12 @@ session is told to use.
 - **The guide is reactive.** It never greets, suggests or pops up on its
   own. New guide features go behind an explicit action.
 - Case study page design is his to iterate; do not redesign it unasked.
+- **Review against UX laws.** When reviewing his design work, check it
+  against Fitts's, Hick's, Jakob's, Proximity, Von Restorff, Miller's,
+  Doherty Threshold, Tesler's, Postel's, Goal-Gradient, Peak-End and
+  Serial Position. Flag only clear breaks, name the law, and give the
+  measurement (target size in px, number of choices, response time).
+  Not a checklist to recite, and not a verdict on feel.
 
 ### Reporting back
 
