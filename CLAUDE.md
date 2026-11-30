@@ -7,18 +7,22 @@ from a long local session; where something was not verified it says so.
 
 Cristian Serrano's portfolio (he is a product designer; the audience is
 hiring managers). The site itself is a portfolio piece: its design system,
-its code and its AI guide are part of what is being shown.
+its code and its AI agent are part of what is being shown.
 
 - **Astro**, static output (`dist/`). No framework components, no client
   framework: plain `.astro` pages and small vanilla scripts in `public/js/`.
 - **Cloudflare Worker** (`wrangler.jsonc`, `worker/index.js`) serves the
   static files. Only `POST /api/ask` runs code.
-- **The Guide**: an assistant panel on every page (`public/js/assistant.js`,
-  `guide-ai.js`, `styles/components/assistant.css`). Scripted answers work
-  offline; typed questions go to `/api/ask`, which calls Workers AI (free
+- **The Agent** (called the Guide until 2026-11-30; file names and
+  identifiers still say `guide`): an assistant panel on every page
+  (`public/js/assistant.js`, `guide-ai.js`,
+  `styles/components/assistant.css`). Every question, typed or picked from
+  the empty panel's cards, goes to `/api/ask`, which calls Workers AI (free
   plan, rate-limited, never billed). The Worker knows what the visitor is
   reading from `dist/guide/pages.json`, built by `scripts/guide-index.mjs`
-  after each build. `public/llms.txt` is the guide's knowledge about Cristian.
+  after each build. `public/llms.txt` is the agent's knowledge about
+  Cristian. The answers written in `assistant.js` are only the fallback
+  when the AI cannot answer. There are no tours.
 - Zero paid services. Keep it that way.
 
 ### Map
@@ -93,8 +97,8 @@ session is told to use.
   speak about him and get labels through `aboutCristian()` in `pieces.ts`,
   which swaps a leading "I " for "Cristian ", so keep a label's first
   person to its first word.
-- **The guide is reactive.** It never greets, suggests or pops up on its
-  own. New guide features go behind an explicit action.
+- **The agent is reactive.** It never greets, suggests or pops up on its
+  own. New agent features go behind an explicit action.
 - Case study page design is his to iterate; do not redesign it unasked.
 - **Review against UX laws.** When reviewing his design work, check it
   against Fitts's, Hick's, Jakob's, Proximity, Von Restorff, Miller's,
@@ -262,46 +266,17 @@ Known issues:
 
 ## 6. Open items
 
-Unfinished:
-
-- **Responsive type scale.** Lead 18→16 and a smaller page title on
-  phones were discussed; nothing built.
-- **Dark mode logo tiles.** White tiles are the brightest thing in their
-  column and the shadow does not show. He said it works "but is not
-  ideal". Two fixes were named (dim the tiles, or a faint light outline).
-- **CV, Education section** still has the old look (no tiles), unlike
-  Experience above it.
-- **Home "Details"**: a toggle per position showing the CV's bullets above
-  the case study cards. Parked by him. It needs the jobs moved into one
-  shared record first (today they are written in `cv.astro`).
-- **PDFs.** The site offers a 2024 CV PDF (`public/etc/`). He wants two
-  downloads, a long one-page version and a print version; he exports them
-  from Figma.
-- **His Figma CV** has a copy with the logo column and three A4 print
-  frames, but Globant there is still in the old layout and says
-  "Globant + Disney, FOX Play". Ask him for the file link.
+Open work is tracked in Linear, team **Website** (issues `WEB-n`), not
+here. Before starting something, look for its issue; when something is
+left unfinished, file or update one (check for an existing issue first).
 
 Deliberately left out:
 
-- No "Next piece" anywhere (removed from pages and from the guide).
+- No "Next piece" anywhere, and no tours in the agent.
 - No "All work" links; no full timeline line through every employer.
 - No lazy-loading of logos.
 - Unused files kept on purpose: `src/assets/logos/fox.jpg`,
   `workshop-1b.jpg`; the 66px type size.
-
-His to decide or write:
-
-- **Small labels** style: the one entry left in the Experiments menu
-  (bold capitals 13px, medium 13px, or regular 14px). He dislikes
-  all-caps bold labels.
-- **Content**: the JustRelate CV entry and the career summary differ
-  between his Figma CV and the site; the this-site case study text (the
-  gallery idea framed as explored and fell short); About page intro; a
-  cover image for the JustRelate case study; "Summary coming soon"
-  placeholders. Drafts in `positions.ts` (`line`, `what`) are marked as
-  drafts for him to rewrite.
-- **The simulator** side project has no year and no screenshot.
-- When to merge `alpha` onward.
 
 ## 7. From the previous session's notes
 

@@ -1,13 +1,16 @@
-/* The guide (assistant panel) -- PROTOTYPE, scripted, no AI behind it yet.
+/* The agent (assistant panel).
 
    It stays silent until the visitor opens it: nothing is said, stored or
    advanced while the panel is closed.
 
-   It knows which room the visitor is in (the #guide-data JSON block, written
-   by Layout.astro from src/data/pieces.ts), offers short tours through the
-   pieces, and answers a few topics from a keyword table. The conversation
-   follows the visitor from page to page for the session (sessionStorage);
-   "Keep it" also keeps it for next time (localStorage).
+   Every question, typed or picked from the blank state, goes to the AI
+   (worker/index.js, through guide-ai.js). The answers written here are
+   only what it falls back on when the AI cannot be reached or the day's
+   free allowance is used up. It knows which room the visitor is in (the
+   #guide-data JSON block, written by Layout.astro from src/data/pieces.ts).
+   The conversation follows the visitor from page to page for the session
+   (sessionStorage); "Keep this chat" also keeps it for next time
+   (localStorage).
 
    All text is inserted with textContent, never as HTML, so nothing typed
    into the box can inject markup. */
@@ -115,73 +118,75 @@
   var room = data.room, pieces = data.pieces;
   var here = location.pathname.replace(/\/?$/, '/');
 
-  // ---- tours: short, goal-driven walks through the pieces ----
   function byCategory(re) { return pieces.filter(function (p) { return re.test(p.category); }); }
-  var TOURS = {
-    'The 2-minute tour': { intro: pieces.length + ' pieces. Half a minute on each first screen is enough; scroll down wherever you want the full story.', stops: pieces },
-    'Design systems':    { intro: 'Two design systems, built from the ground up for very different companies.', stops: byCategory(/design system/i) },
-    'Leadership':        { intro: 'Where Cristian led teams and set up how design works.', stops: byCategory(/leadership|operations/i) },
-  };
-  var TOUR_NAMES = Object.keys(TOURS);
+  // "A, B and C"
+  function listed(words) { return words.length > 1 ? words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1] : words.join(''); }
+  function client(p) { return p.client.replace(/^Globant \+ /, ''); }
+  function names(list) { return listed(list.map(function (p) { return p.title; })); }
+  function pieceLinks(list) { return list.map(function (p) { return [p.title, p.href]; }); }
 
-  // ---- scripted knowledge, in priority order ----
+  // ---- the questions offered before the first one is asked ----
+  // On a case study, two about that piece; anywhere else, three about
+  // Cristian. Each is asked as written, like anything typed.
+  var Q_SPECIAL = 'What’s special about this one?';
+  var Q_ROLE = 'What was his role?';
+  var Q_NOW = 'What is Cristian doing now?';
+  var Q_SYSTEMS = 'Where has he built design systems?';
+  var Q_LED = 'Where has he led teams?';
+  var STARTERS = [Q_NOW, Q_SYSTEMS, Q_LED];
+  // (this site has a design system too, but it is no client's)
+  var systems = byCategory(/design system/i).filter(function (p) { return p.slug !== 'this-site'; });
+  var led = byCategory(/leadership|operations/i);
+
+  // ---- offline answers, in priority order ----
+  // Only used when the AI cannot answer (see offline()): full sentences,
+  // from the same facts the pages state.
+  var NOW = { read: '/work/justrelate-head-of-design/',
+    text: ['Cristian has been Head of Design at JustRelate, in Munich, since December 2024. He defined the platform vision around JustRelate Home and conceptualised JR Coworker, the AI layer that calls each product’s skills to turn intent into execution.'],
+    links: [['See the piece', '/work/justrelate-head-of-design/']] };
   var ANSWERS = [
-    { match: /\b(site|built|build|token|tokens|css|styleguide|code|stack|guide|assistant)\b/i, read: '/styleguide/',
-      text: ['This site runs on one token source: colour, type, space and effects live in one place, and every style reads from it. A build check fails on any value set anywhere else.',
-             'The pages only say what things are; the styles decide how they look. I’m a scripted prototype for now; a free AI model comes next.'],
-      links: [['Open the styleguide', '/styleguide/']] },
-    { match: /\b(justrelate|coworker|head of design|current|now)\b/i, read: '/work/justrelate-head-of-design/',
-      text: ['Cristian is Head of Design at JustRelate in Munich since December 2024. He defined the platform vision around JustRelate Home and conceptualised JR Coworker, the AI layer that calls each product’s skills to turn intent into execution.'],
-      links: [['See the piece', '/work/justrelate-head-of-design/']] },
+    { match: /\b(site|token|tokens|css|styleguide|code|stack|guide|agent|assistant)\b/i, read: '/work/this-site/',
+      text: ['Cristian designed this site as a small product. Colour, type, space and effects live in one token source that every style reads from, and a build check fails on any value set anywhere else.',
+             'The pages only say what things are; the styles decide how they look. The agent you are talking to answers from the site’s own text, on a free AI model.'],
+      links: [['Read the case study', '/work/this-site/']] },
+    { match: /\b(justrelate|coworker|head of design|current|currently|now)\b/i, read: NOW.read, text: NOW.text, links: NOW.links },
     { match: /\b(work|project|projects|case|portfolio|design system|design systems|kaia|openbank|google)\b/i, read: '/',
-      text: ['There are four featured pieces: JustRelate Home, Kaia Health’s Kinetic Design System, Small Business Advisors for Google, and the Openbank Design System.'],
+      text: ['Cristian’s featured work is ' + listed(pieces.map(function (p) { return p.title + ' (' + client(p) + ')'; })) + '. Each one has its own case study.'],
       links: [['See the work', '/']] },
     { match: /\b(contact|email|mail|hire|linkedin|reach|talk)\b/i, read: '/contact/',
-      text: ['The quickest way is LinkedIn; email works too.'],
+      text: ['The quickest way to reach Cristian is LinkedIn; email works too. Both are on the contact page.'],
       links: [['How to get in touch', '/contact/']] },
     { match: /\b(cv|resume|career|experience|years|skills|background|who|what does|about)\b/i, read: '/cv/',
       text: ['Cristian is a product designer with 17+ years of experience, focused on product design, design systems and design leadership, with a strong background in visual and UI design. Before JustRelate he led the Kinetic Design System at Kaia Health and worked with Google, Disney and Openbank through Globant.'],
       links: [['Read the CV', '/cv/']] },
   ];
-  var FALLBACK = 'I’m a scripted prototype, so I only know a few topics: Cristian’s pieces, his CV, how to contact him, and how this site is built. Or take a tour:';
+  var FALLBACK = 'Without the AI I only know a few things: Cristian’s work, his CV, how to contact him, and how this site is built. These I can answer:';
 
-  // ---- what to offer in each room ----
-  var Q_SPECIAL = 'What’s special about this one?';
-  var Q_ROLE = 'What was his role?';
-  function roomSuggestions() {
-    if (room.kind === 'piece') {
-      return [Q_SPECIAL, Q_ROLE];
-    }
-    return TOUR_NAMES;
-  }
-  // The blank state's words, for the room the visitor is in.
   // The blank state: a greeting by the visitor's own clock, and this
-  // room's options as cards (q is what gets asked, so the scripted answers
-  // match). Descriptions come from the pieces, never typed twice.
+  // room's questions as cards (q is what gets asked). Descriptions come
+  // from the pieces, never typed twice.
   function blankState() {
     var h = new Date().getHours();
     var hello = h >= 5 && h < 12 ? 'Good morning!' : h >= 12 && h < 18 ? 'Good afternoon!' : 'Good evening!';
-    var clients = function (re) { return byCategory(re).map(function (p) { return p.client.replace(/^Globant \+ /, ''); }).join(' and '); };
     if (room.kind === 'piece') {
-      var opts = [
+      return { title: hello + ' Curious about ' + room.title + '?', options: [
         { q: Q_SPECIAL, title: Q_SPECIAL, text: 'The piece in a few lines', icon: 'sparkle' },
         { q: Q_ROLE, title: Q_ROLE, text: 'Role, time and platforms', icon: 'person' },
-      ];
-      return { title: hello + ' Curious about ' + room.title + '?', options: opts };
+      ] };
     }
     return {
       title: hello + ' What would you like to know?',
       options: [
-        { q: TOUR_NAMES[0], title: TOUR_NAMES[0], text: pieces.length + ' pieces, half a minute each', icon: 'compass' },
-        { q: TOUR_NAMES[1], title: TOUR_NAMES[1], text: clients(/design system/i), icon: 'layers' },
-        { q: TOUR_NAMES[2], title: TOUR_NAMES[2], text: 'Where he led teams and design operations', icon: 'people' },
+        { q: Q_NOW, title: Q_NOW, text: 'His role at JustRelate', icon: 'person' },
+        { q: Q_SYSTEMS, title: Q_SYSTEMS, text: listed(systems.map(client)), icon: 'layers' },
+        { q: Q_LED, title: Q_LED, text: 'Teams and design operations', icon: 'people' },
       ],
     };
   }
   // Icons. The site's set (Solar) is handed over as data in #guide-data
   // (Layout.astro); the guide's own four-point star is drawn here.
   var SET = (data && data.icons) || {};
-  var NAMES = { person: 'about', arrow: 'arrow-right', compass: 'compass', layers: 'layers', people: 'people' };
+  var NAMES = { person: 'about', arrow: 'arrow-right', layers: 'layers', people: 'people' };
   var STAR = 'M8 2.25Q9.5 6.5 13.75 8 9.5 9.5 8 13.75 6.5 9.5 2.25 8 6.5 6.5 8 2.25Z';
   var SVGNS = 'http://www.w3.org/2000/svg';
   // one of the set's icons; `twin` adds its filled drawing, which the styles
@@ -206,53 +211,30 @@
     return svg;
   }
 
+  // What the agent can say without the AI.
   function answer(q) {
     var t = q.trim();
-    if (TOURS[t]) return startTour(t);
     if (room.kind === 'piece') {
-      if (t === Q_SPECIAL) return { text: [room.label], suggestions: [Q_ROLE] };
+      if (t === Q_SPECIAL) return { text: [room.label] };
       if (t === Q_ROLE || /\b(role|team|time|how long|platform)/i.test(t))
-        return { text: ['Role: ' + room.facts.role + '.' + (room.facts.time ? ' Time: ' + room.facts.time + '.' : '') + ' Platforms: ' + room.facts.platforms + '.'] };
+        return { text: ['On ' + room.title + ', Cristian’s role was ' + room.facts.role + '.' + (room.facts.time ? ' Time on it: ' + room.facts.time + '.' : '') + ' It covers ' + room.facts.platforms + '.'] };
     }
+    if (t === Q_NOW) return NOW;
+    if (t === Q_SYSTEMS && systems.length) return { read: '/', text: ['Cristian has built design systems from the ground up at ' + listed(systems.map(client)) + ': ' + names(systems) + '. Each has its own case study.'], links: pieceLinks(systems) };
+    if (t === Q_LED && led.length) return { read: '/', text: ['The case studies where Cristian led teams and set up how design works are ' + names(led) + '.'], links: pieceLinks(led) };
     for (var i = 0; i < ANSWERS.length; i++) if (ANSWERS[i].match.test(t)) {
       var a = ANSWERS[i]; return { read: a.read, text: a.text, links: a.links };
     }
-    return { text: [FALLBACK], suggestions: TOUR_NAMES };
-  }
-
-  function startTour(name) {
-    var tour = TOURS[name];
-    var stops = tour.stops.map(function (p) { return p.href; });
-    store(session, 'guide-tour', JSON.stringify({ name: name, stops: stops }));
-    var first = tour.stops[0];
-    return { text: [tour.intro], links: [['First stop: ' + first.title, first.href]] };
-  }
-
-  // On arrival: if this page is a stop on the tour in progress, say so.
-  function tourStop() {
-    var t; try { t = JSON.parse(read(session, 'guide-tour')); } catch (e) {}
-    if (!t || !TOURS[t.name]) return null;
-    var i = t.stops.indexOf(here);
-    if (i === -1) return null;
-    var p = TOURS[t.name].stops[i];
-    var m = { stop: t.name + ' · stop ' + (i + 1) + ' of ' + t.stops.length, text: [p.label] };
-    var next = TOURS[t.name].stops[i + 1];
-    if (next) m.links = [['Next stop: ' + next.title, next.href]];
-    else {
-      m.text.push('That’s the tour. If this is the kind of work you need, the front desk is one click away.');
-      m.links = [['Contact Cristian', '/contact/'], ['Read the CV', '/cv/']];
-      store(session, 'guide-tour', null);
-    }
-    return m;
+    return { text: [FALLBACK], suggestions: STARTERS };
   }
 
   // ---- transcript ----
   var kept = !!read(local, 'assistant-transcript');
   var transcript = [];
   try { transcript = JSON.parse(read(local, 'assistant-transcript') || read(session, 'guide-log') || '[]'); } catch (e) {}
-  // Only the conversation is stored; room greetings are drawn fresh each
-  // time (older versions stored them -- drop those).
-  transcript = transcript.filter(function (m) { return !m.room; });
+  // Only the conversation is stored. Older versions also stored room
+  // greetings and tour stops -- drop those.
+  transcript = transcript.filter(function (m) { return !m.room && !m.stop; });
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -264,7 +246,6 @@
   function render(m) {
     var li = el('li');
     li.setAttribute('data-from', m.from);
-    if (m.stop) li.appendChild(el('p', 'assistant-stop', m.stop));
     if (m.read) li.appendChild(el('p', 'assistant-step', 'Read ' + m.read + ' for context'));
     if (m.md !== undefined) {
       var body = el('div', 'assistant-md');
@@ -400,14 +381,6 @@
     if (kept) store(local, 'assistant-transcript', json);
   }
 
-  // Tours and this room's own questions are scripted: instant, free and
-  // always right. Anything typed goes to the AI (worker/index.js).
-  function scripted(q) {
-    if (TOURS[q]) return true;
-    if (room.kind !== 'piece') return false;
-    return q === Q_SPECIAL || q === Q_ROLE;
-  }
-
   var turn = null;   // the answer streaming right now: { stop, li, scrolled }
   function ask(q) {
     q = q.trim();
@@ -415,7 +388,7 @@
     var question = say({ from: 'user', text: [q] });
     pin(question);
     input.value = ''; send.disabled = true;
-    if (scripted(q) || !window.GuideAI) {
+    if (!window.GuideAI) {     // the AI's script did not load: answer from what is written here
       setTimeout(function () {
         var a = answer(q); a.rateable = true; say(a);
         requestAnimationFrame(function () { settle(question); });
@@ -524,20 +497,6 @@
   }
   updateEmpty();
 
-  // On entering a room with the guide open: the tour stop, if one is due.
-  // That IS conversation (progress through the tour), so it is stored.
-  function arrive() {
-    var stop = tourStop();
-    var last = transcript[transcript.length - 1];
-    if (stop && (!last || last.stop !== stop.stop)) {
-      // A tour stop is pinned to the top like a question, then settled
-      // (one frame after pin() has placed it).
-      var li = say(stop);
-      pin(li);
-      requestAnimationFrame(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { settle(li); }); }); });
-    }
-  }
-
   // Carried across pages for the session: where the conversation was
   // scrolled to, and anything half-typed.
   var VIEW = 'guide-view';
@@ -624,7 +583,6 @@
     store(local, 'assistant', open ? 'open' : null);
     toggles.forEach(function (t) { t.setAttribute('aria-expanded', String(open)); });
     if (open) {
-      arrive();
       updateJumpSoon();
       // On touch screens focusing the box would pop up the keyboard
       // and shove everything again; there it waits for a tap.
@@ -672,14 +630,13 @@
 
   // Clear: an empty conversation and the blank state again. Stops an answer
   // in flight first, and resets everything that belongs to the conversation
-  // together (a tour in progress, the saved scroll, the keep-it choice), so
+  // together (the saved scroll, the keep-it choice), so
   // nothing from the old one shows up in the next.
   clearBtn.addEventListener('click', function () {
     if (turn) turn.stop();
     transcript = [];
     Array.prototype.slice.call(log.children).forEach(function (n) { if (n !== spacer) n.remove(); });
     store(session, 'guide-log', null);
-    store(session, 'guide-tour', null);
     store(session, VIEW, null);
     store(local, 'assistant-transcript', null);
     kept = false; renderMenu();
@@ -690,7 +647,6 @@
     if (menu.matches(':popover-open')) menu.hidePopover();
     input.focus({ preventScroll: true });
   });
-  if (isOpen()) arrive();
 
   // The browser restores the window's scroll on reload and Back, but not a
   // panel's. Do it ourselves -- only then; a fresh visit starts at the top.

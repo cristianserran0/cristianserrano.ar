@@ -1,7 +1,7 @@
 /* Button: every action on the site that is not a link.
 
    <button class="button" data-type="outlined"><span>Cancel</span></button>
-   <button class="button" data-type="ghost" data-has-text="false" aria-label="Close guide"><svg …/></button>
+   <button class="button" data-type="ghost" data-has-text="false" aria-label="Close agent"><svg …/></button>
 
    Its properties:
 

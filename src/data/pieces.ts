@@ -9,8 +9,8 @@
    The guide and the search-engine data talk ABOUT Cristian, so they take
    the label through aboutCristian() below: "I built…" -> "Cristian built…".
 
-   Order matters: the guide's tours walk the featured pieces in this
-   order. */
+   Order matters: it is the order the featured pieces are listed in,
+   on Home and when the agent names them. */
 import type { ImageMetadata } from 'astro';
 import kaiaCover from '../assets/work/work3-cover.png';
 import googleCover from '../assets/work/work1-cover.png';
@@ -101,10 +101,10 @@ export const pieces: Piece[] = [
     title: 'This site',
     client: 'cristianserrano.ar',
     years: '2026',
-    label: 'I designed this site as a small product: one token system behind every colour, type and space, and a guide that answers from the site itself on a free AI model.',
+    label: 'I designed this site as a small product: one token system behind every colour, type and space, and an agent that answers from the site itself on a free AI model.',
     cover: thisSiteHero,
     hero: thisSiteHero,
-    alt: 'This site, with the guide open beside a case study',
+    alt: 'This site, with the agent open beside a case study',
     facts: { category: 'Design systems, Front-end, AI', platforms: 'Web', role: 'Design and front-end, with Claude Code as pair', time: '2026' },
     featured: true,
   },

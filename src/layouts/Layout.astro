@@ -49,7 +49,7 @@ const menu = [
 const here = menu.find((item) => item.current) || menu[0];
 
 /* What the guide needs to know about the room the visitor is in, and the
-   featured pieces for its tours. Data, not code: a JSON block the CSP allows. */
+   featured pieces it can name. Data, not code: a JSON block the CSP allows. */
 const room = current
   ? { kind: 'piece', slug: current.slug, title: current.title, client: current.client, years: current.years,
       label: aboutCristian(current.label), facts: current.facts }
@@ -59,7 +59,7 @@ const room = current
   : { kind: 'other' };
 /* The icons the guide's script draws itself (its options, the rating
    thumbs), handed over as data with the rest. */
-const guideIcons = Object.fromEntries(['about', 'arrow-right', 'compass', 'layers', 'people', 'like', 'dislike'].map((n) => [n, icons[n]]));
+const guideIcons = Object.fromEntries(['about', 'arrow-right', 'layers', 'people', 'like', 'dislike'].map((n) => [n, icons[n]]));
 const guide = {
   icons: guideIcons,
   room,
@@ -263,7 +263,7 @@ const jsonLd = {
               <Icon name="dark" data-mode="dark" />
               <Icon name="light" data-mode="light" />
             </button>
-            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-toggle aria-controls="assistant" aria-expanded="false" aria-label="Guide">
+            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-toggle aria-controls="assistant" aria-expanded="false" aria-label="Agent">
               <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 2.25Q9.5 6.5 13.75 8 9.5 9.5 8 13.75 6.5 9.5 2.25 8 6.5 6.5 8 2.25Z"/></svg>
             </button>
           </div>
@@ -351,7 +351,7 @@ const jsonLd = {
 
     <aside class="assistant" id="assistant" aria-label="Assistant">
       <header class="assistant-header">
-        <h2>Guide</h2>
+        <h2>Agent</h2>
         <div class="assistant-actions">
           <button type="button" class="button" data-type="ghost" data-has-text="false" popovertarget="guide-menu" aria-label="More options">
             <Icon name="more" filled />
@@ -363,7 +363,7 @@ const jsonLd = {
             <button type="button" data-guide-keep><span>Keep this chat</span><small>for your next visit</small></button>
             <button type="button" data-assistant-clear disabled><span>Clear chat</span></button>
           </div>
-          <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-close aria-label="Close guide">
+          <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-close aria-label="Close agent">
             <Icon name="close" />
           </button>
         </div>
@@ -408,7 +408,7 @@ const jsonLd = {
               <div><p>Prototype: feedback stays in your browser for now.</p></div>
             </div>
             <div>
-              <button type="button" class="button" data-type="outlined" data-feedback-cancel><span>Cancel</span></button>
+              <button type="button" class="button" data-type="outlined" data-feedback-cancel><span>Skip</span></button>
               <button type="submit" class="button"><span>Send</span></button>
             </div>
           </form>
@@ -419,7 +419,7 @@ const jsonLd = {
     <!-- The handle between the page and the guide: drag (or arrow keys)
          to resize the guide. Wide screens with the guide open only. -->
     <div class="panel-resizer" role="separator" aria-orientation="vertical"
-         aria-label="Resize the guide" aria-controls="assistant" tabindex="0"></div>
+         aria-label="Resize the agent" aria-controls="assistant" tabindex="0"></div>
 
     <!-- Not deferred: it runs here, before the first paint, so the guide is
          complete when the page appears. The marker after it releases the

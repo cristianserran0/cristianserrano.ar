@@ -3,7 +3,7 @@
 
    To run one, add it here and write its styles against the attribute:
 
-     { key: 'shell', label: 'Page without the guide', options: [
+     { key: 'shell', label: 'Page without the agent', options: [
        { value: 'panel', label: 'Always a panel' },     // the first is what the site does now
        { value: 'a', label: 'Edge to edge' },
      ] }

@@ -3,7 +3,7 @@
    bottom below the "shell" breakpoint (tokens/space.css).
 
    In the log, the guide's own messages can carry: a step ("Read … for
-   context"), links, suggestion buttons, and a tour stop ("Stop 2 of 5"). */
+   context"), links and suggestion buttons. */
 
 @layer components {
   .assistant {
@@ -112,14 +112,6 @@
   }
   .assistant-log .assistant-step { margin-block: var(--space-1) var(--space-3); }
   .assistant-step::after { content: " ›"; }
-
-  .assistant-stop {
-    font: var(--type-overline);
-    letter-spacing: var(--type-overline-tracking);
-    text-transform: var(--type-overline-case);
-    color: var(--link);
-    margin-bottom: var(--space-1);
-  }
 
   .assistant-links,
   .assistant-suggestions {
