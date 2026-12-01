@@ -37,6 +37,7 @@
 
   --menu-diamond:       0.625rem; /* 10px: the diamond as a menu item's icon (14px across its points, in a 16px box) */
   --end-mark-size:      var(--menu-diamond); /* the diamond that closes an article: the same mark, the same size */
+  --more-closed-turn:   -90deg;   /* "See more": the chevron points right while closed, down while open */
   --icon-pop:           0.8;      /* a filled icon starts at this size and grows to full as it appears */
   --icon-filled-stroke: 1;
   --icon-stroke-24:     2;        /* a 24-unit icon's stroke: at 16px, 2 units is 1.33px, near the 1.4px of the site's own two drawings */      /* a filled icon's outline: just enough to round its corners */

@@ -2,8 +2,9 @@
 
    <div class="page">
      <header class="site-header">
-       <nav class="site-nav"> mark · links · .menu-trigger · .site-actions </nav>
+       <nav class="site-nav"> mark · links · .site-more · .menu-trigger · .site-actions </nav>
        <div class="page-menu" popover> the drop-down </div>
+       <div class="page-menu more-menu" popover> the pages that did not fit </div>
      </header>
      <div class="page-frame">
        <nav class="side-nav"> <div> mark or Back · the menu </div> </nav>
@@ -24,8 +25,10 @@
    NARROWER -- a laptop, the guide open, a phone: the panels would leave
    wide figures too little room, so the menu moves to a bar along the
    top. On a page of the
-   site the pages stay inline while they fit and become the drop-down on
-   phones; on a case study it is always a drop-down of the page's
+   site the pages stay inline while they fit; the ones that do not fit
+   go behind a "more" button at the end of the row (nav-overflow.js), and
+   on phones the whole menu becomes the drop-down. The controls on the
+   right never collapse; on a case study it is always a drop-down of the page's
    sections, labelled with the section in view.
 
    The mark is the blue diamond on a page of the site, and Back on a case
@@ -115,6 +118,15 @@
     display: flex;
     gap: var(--space-1);
   }
+  /* Nothing in the row shrinks or wraps: a page that does not fit is
+     taken out whole and listed behind the "more" button instead. */
+  .site-links,
+  .site-links > li,
+  .site-more { flex: none; }
+  .site-links .menu-item { white-space: nowrap; }
+  :is(.site-links, .more-menu) li[hidden],
+  .site-more[hidden] { display: none; }
+
   /* The bar is built like every panel's header (the guide's, a dialog's):
      a 32px row of controls with 12px around it, 56px tall. So its first
      and last controls sit 12px from the panel's edges, the Guide button
@@ -162,7 +174,8 @@
   /* the pages: inline while they fit; the drop-down takes over on phones */
   .menu-trigger[data-kind="pages"] { display: none; }
   @container header (max-width: 560px) {
-    .site-links { display: none; }
+    .site-links,
+    .site-more { display: none; }
     .menu-trigger[data-kind="pages"] { display: inline-flex; }
   }
 
@@ -194,6 +207,13 @@
       position-anchor: --menu-trigger;
       top: calc(anchor(bottom) + var(--space-1));
       left: anchor(left);
+    }
+    .site-more { anchor-name: --more-trigger; }
+    /* beside the controls there may be no room to the right of the
+       button: then the menu's right edge goes on the button's */
+    .more-menu {
+      position-anchor: --more-trigger;
+      position-try-fallbacks: flip-inline;
     }
   }
 

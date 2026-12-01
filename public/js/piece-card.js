@@ -24,6 +24,9 @@
     opener = link;
     slot.textContent = '';
     slot.appendChild(cardOf(link).content.cloneNode(true));
+    // the header's copy of the title (shown in the header version of the modal)
+    var title = slot.querySelector('#piece-card-title'), copy = wrap.querySelector('[data-piece-title]');
+    if (title && copy) copy.textContent = title.textContent;
     page.inert = true;
     wrap.hidden = false;
     wrap.scrollTop = 0;

@@ -29,4 +29,9 @@ export const experiments: Experiment[] = [
     { value: '13-medium', label: 'Medium, 13px, no capitals' },
     { value: '14-regular', label: 'Regular, 14px, no capitals' },
   ] },
+  // How a modal is closed: a button beside its main action, or a header with a close button at the top right (components/modal.css, "EXPERIMENT").
+  { key: 'modal', label: 'Closing a modal', options: [
+    { value: 'action', label: 'Button beside the main action' },
+    { value: 'header', label: 'Header with a close button' },
+  ] },
 ];

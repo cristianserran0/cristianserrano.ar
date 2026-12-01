@@ -149,6 +149,66 @@
     margin-block: var(--space-6) 0;
   }
 
+  /* ---- "See more" ----
+
+       <details class="entry-more">
+         <summary> <span>See more</span> <span>See less</span> <svg class="icon">chevron</svg> </summary>
+         <ul> what was done </ul>
+       </details>
+
+     What was done in a position, opened in place (components/EntryMore.astro).
+     The summary is a quiet text control in the link colour: the words say
+     which way it goes and the chevron agrees -- pointing right while
+     closed, down while open. */
+  .entry-more { margin-top: var(--space-2); }
+  .entry-more > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    list-style: none;
+    border-radius: var(--radius-sm);
+    color: var(--link);
+    font: var(--type-meta-small);
+    letter-spacing: var(--type-meta-small-tracking);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+  }
+  .entry-more > summary::-webkit-details-marker { display: none; }
+  @media (hover: hover) {
+    .entry-more > summary:hover { color: var(--link-hover); }
+  }
+  .entry-more > summary:focus-visible {
+    outline: var(--border-accent) solid var(--mark);
+    outline-offset: var(--focus-offset);
+  }
+  .entry-more > summary .icon {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    rotate: var(--more-closed-turn);
+    transition: rotate var(--duration-interaction) var(--ease-standard);
+  }
+  .entry-more[open] > summary .icon { rotate: none; }
+  .entry-more > summary > span:nth-of-type(2),
+  .entry-more[open] > summary > span:nth-of-type(1) { display: none; }
+  .entry-more[open] > summary > span:nth-of-type(2) { display: inline; }
+  /* Opening and closing: the list grows from nothing to its own height
+     and fades in as it does, so what is below is pushed down, not
+     jumped. Where a browser cannot animate to a height it does not know
+     yet, the list just appears, as <details> always has. */
+  .entry-more { interpolate-size: allow-keywords; }
+  .entry-more::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size var(--duration-moderate) var(--ease-enter),
+                opacity var(--duration-moderate) var(--ease-enter),
+                content-visibility var(--duration-moderate) allow-discrete;
+  }
+  .entry-more[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
   /* ---- One employer, several roles ----
 
        <div class="entry-role">  <h3>Employer</h3>  <p class="entry-place">Places</p>

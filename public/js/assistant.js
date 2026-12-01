@@ -141,9 +141,9 @@
   // ---- offline answers, in priority order ----
   // Only used when the AI cannot answer (see offline()): full sentences,
   // from the same facts the pages state.
-  var NOW = { read: '/work/justrelate-head-of-design/',
-    text: ['Cristian has been Head of Design at JustRelate, in Munich, since December 2024. He defined the platform vision around JustRelate Home and conceptualised JR Coworker, the AI layer that calls each product’s skills to turn intent into execution.'],
-    links: [['See the piece', '/work/justrelate-head-of-design/']] };
+  var NOW = { read: '/cv/',
+    text: ['Cristian is looking for his next role. Most recently he was Head of Design at JustRelate, in Munich, from December 2024. He defined the platform vision around JustRelate Home and conceptualised JR Coworker, the AI layer that calls each product’s skills to turn intent into execution.'],
+    links: [['Read the CV', '/cv/']] };
   var ANSWERS = [
     { match: /\b(site|token|tokens|css|styleguide|code|stack|guide|agent|assistant)\b/i, read: '/work/this-site/',
       text: ['Cristian designed this site as a small product. Colour, type, space and effects live in one token source that every style reads from, and a build check fails on any value set anywhere else.',
@@ -177,7 +177,7 @@
     return {
       title: hello + ' What would you like to know?',
       options: [
-        { q: Q_NOW, title: Q_NOW, text: 'His role at JustRelate', icon: 'person' },
+        { q: Q_NOW, title: Q_NOW, text: 'Looking for his next role', icon: 'person' },
         { q: Q_SYSTEMS, title: Q_SYSTEMS, text: listed(systems.map(client)), icon: 'layers' },
         { q: Q_LED, title: Q_LED, text: 'Teams and design operations', icon: 'people' },
       ],
@@ -345,7 +345,8 @@
         opener = from;
         others().forEach(function (n) { n.inert = true; });
         wrap.hidden = false;
-        var first = wrap.querySelector('button, textarea');
+        // the first thing to act on, not the close button in the header
+        var first = wrap.querySelector('.chip, textarea');
         if (first) first.focus();
       },
       close: function () {
@@ -356,7 +357,8 @@
     };
   })(feedback);
 
-  feedback.querySelector('[data-feedback-cancel]').addEventListener('click', function () { modal.close(); });
+  // Skip, and the header's close button (one of the two is shown)
+  feedback.querySelectorAll('[data-feedback-cancel]').forEach(function (b) { b.addEventListener('click', function () { modal.close(); }); });
   feedback.addEventListener('click', function (e) { if (e.target === feedback) modal.close(); });   // backdrop
   feedback.querySelector('form').addEventListener('submit', function (e) {
     e.preventDefault();

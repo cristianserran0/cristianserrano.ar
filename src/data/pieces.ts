@@ -57,7 +57,11 @@ export const pieces: Piece[] = [
     hero: '/work/justrelate-head-of-design/cover.png',
     alt: 'JustRelate Home platform',
     facts: { category: 'B2B, SaaS, Design Operations, Design Leadership, AI', platforms: 'Web', role: 'Head of Design', time: 'Dec 2024 – present' },
-    featured: true,
+    /* Not published: its page (src/pages/work/_justrelate-head-of-design.astro)
+       is kept out of the build until the agreement with JustRelate is
+       signed. To publish: rename the file without the underscore, set
+       this to true, and list the slug under the position again. */
+    featured: false,
   },
   {
     slug: 'kaia-health-kinetic-design-system',

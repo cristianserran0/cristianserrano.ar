@@ -1,17 +1,13 @@
 ---
-/* Home: the experience itself. One entry per employer -- role, employer,
-   a line of context -- with that employer's pieces under it, then the
-   side projects, each a card that opens its summary
-   (styles/components/project-card.css). The detail of each position is on /cv/.
-
-   Positions and their pieces: src/data/positions.ts. The opening
-   sentences are the earlier home page's; the position lines are drafts. */
+/* Home is the CV: the opening, then Experience with each position's case
+   studies under it and what I did there behind "See more", then skills,
+   education, courses and interests. Its text lives in
+   components/CvExperience.astro and components/CvMore.astro, shared with
+   /cv/ (the same content, every position open). Side projects have a
+   page of their own (side-projects.astro). */
 import Layout from '../layouts/Layout.astro';
-import WorkTiles from '../components/WorkTiles.astro';
-import Logo from '../components/Logo.astro';
-import PieceImage from '../components/PieceImage.astro';
-import { href } from '../data/pieces';
-import { positions, sideProjects, piecesOf } from '../data/positions';
+import CvExperience from '../components/CvExperience.astro';
+import CvMore from '../components/CvMore.astro';
 ---
 
 <Layout
@@ -20,67 +16,11 @@ import { positions, sideProjects, piecesOf } from '../data/positions';
 >
   <header class="intro">
     <h1>Hi! I'm Cristian :) </h1>
-    <p>I'm a digital product designer with <span id="experienceYears"></span> of experience who enjoys the challenge of making the complex simple.</p>
-    <p>Currently Head of Design at JustRelate, defining platform vision and building DesignOps from the ground up.</p>
+    <p>With <span id="experienceYears">17+ years</span> of experience as a designer, I enjoy simplifying complex challenges and setting design teams up for success. I focus on product design, design systems, and design leadership, with a strong background in visual and UI design.</p>
+    <p>I've led design implementation across multiple platforms and devices, bridging Design and Engineering while leveraging research and user feedback to drive user-centered and business-empowering solutions.</p>
   </header>
 
-  <section id="experience" class="entries">
-    <h2>Experience</h2>
-    {positions.map((p, i) => (
-      <article class="entry">
-        <span class="entry-logo" aria-hidden="true" data-mark={p.ownMark ? 'own' : undefined}>
-          {p.logo
-            ? <Logo src={p.logo} priority={i === 0 ? 'high' : 'low'} />
-            : p.ownMark ? null : p.employer[0]}
-        </span>
-        <div class="entry-role">
-          <h3>{p.role}</h3>
-          <h4>{p.employer} <small>{p.place}</small></h4>
-          <p class="entry-when">{p.years}</p>
-          {p.line && <p>{p.line}</p>}
-          {p.pieces.length > 0 && <WorkTiles heading="h4" pieces={piecesOf(p.pieces)} eager={i === 0} titleOnly />}
-        </div>
-      </article>
-    ))}
-  </section>
+  <CvExperience toggle pieces />
 
-  <section id="side-projects" class="entries">
-    <h2>Side projects</h2>
-      <div class="project-cards">
-        {sideProjects.map((p) => {
-          const study = p.pieces.length > 0 ? piecesOf(p.pieces)[0] : undefined;
-          const to = study ? href(study) : p.href;
-          return (
-            <article class="project-card">
-              <a href={to}>
-                <span class="entry-logo" aria-hidden="true" data-mark={p.inverseMark ? 'own-inverse' : undefined}>
-                  {p.logo
-                    ? <Logo src={p.logo} />
-                    : p.inverseMark ? null : p.title[0]}
-                </span>
-                <span><h3>{p.title}</h3><span>{p.what}</span></span>
-              </a>
-              <template data-piece-card>
-                {study && <figure><PieceImage src={study.hero} alt="" /></figure>}
-                <hgroup>
-                  <h2 id="piece-card-title">{p.title}</h2>
-                  <p>{p.what}</p>
-                </hgroup>
-                <p>{p.line}</p>
-                {study && (
-                  <dl class="facts">
-                    <div><dt>Platforms</dt><dd>{study.facts.platforms}</dd></div>
-                    <div><dt>Category</dt><dd>{study.facts.category}</dd></div>
-                  </dl>
-                )}
-                <div>
-                  <button type="button" class="button" data-type="outlined" data-piece-close><span>Close</span></button>
-                  <a class="button" href={to}><span>{study ? 'Read the full case study' : 'Open the app'}</span></a>
-                </div>
-              </template>
-            </article>
-          );
-        })}
-      </div>
-  </section>
+  <CvMore />
 </Layout>

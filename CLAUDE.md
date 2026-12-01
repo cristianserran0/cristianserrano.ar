@@ -29,19 +29,20 @@ its code and its AI agent are part of what is being shown.
 
 | Path | What |
 |---|---|
-| `src/pages/` | `index` (Home), `cv`, `about`, `contact`, `work/*` (case studies), `template` (case study template, noindex), `styleguide` (noindex), `404` |
+| `src/pages/` | `index` (Home, which is the CV with "See more"), `about`, `side-projects`, `contact`, `cv` (same content, all open; not in the menu), `work/*` (case studies), `template` (case study template, noindex), `styleguide` (noindex), `404` |
 | `src/data/pieces.ts` | every case study: title, client, label, images, facts. One source for tiles, cards, the guide, structured data |
-| `src/data/positions.ts` | Home's employers and side projects |
+| `src/data/positions.ts` | the side projects (its `positions` list fed the earlier Home and is unused) |
 | `src/data/experiments.ts` | options on trial in the Experiments menu (section 3) |
 | `src/layouts/Layout.astro` | the shell: side menu / top bar, guide panel, modals, scripts |
-| `src/components/` | `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `WorkTiles`, `Icon` |
+| `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `WorkTiles`, `Icon` |
 | `src/styles/` | `index.css` is the one entry; `tokens/`, `base`, `prose`, `layout`, `shell`, `components/*` |
 | `scripts/` | `check-tokens`, `check-contrast`, `snapshot`, `guide-index`, `logo` |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 
-The CV page's text is written in `src/pages/cv.astro` itself, not in data.
-Four draft pages under `src/pages/work/justrelate/` are kept but listed
-nowhere; JustRelate shows one case study for now.
+The CV's text is written in `src/components/CvExperience.astro` and
+`CvMore.astro`, not in data; Home and `/cv/` both read it. JustRelate's
+case study pages are kept under `src/pages/work/_justrelate*` (the
+underscore keeps them out of the build) until WEB-17.
 
 ## 2. How we work
 

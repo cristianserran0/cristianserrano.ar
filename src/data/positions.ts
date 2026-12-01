@@ -37,6 +37,9 @@ export interface Position {
   line: string;
   /* slugs from pieces.ts, in the order they appear under the position */
   pieces: string[];
+  /* Its case studies exist but cannot be shown yet: Home says so in
+     their place. */
+  soon?: boolean;
 }
 
 export const positions: Position[] = [
@@ -47,12 +50,15 @@ export const positions: Position[] = [
     years: '2024 – Present',
     place: 'Munich, Germany / Remote',
     line: 'Defining platform vision and building DesignOps from the ground up, for B2B software used by Marketing, Sales and Service teams.',
-    /* One case study for the whole position, for now. Its four parts
-       (platform vision, JR Coworker, the team and DesignOps, the brand
-       refresh) have draft pages of their own under /work/justrelate/,
-       kept but not listed anywhere; to split it again, list their slugs
-       here (src/data/pieces.ts has them). */
-    pieces: ['justrelate-head-of-design'],
+    /* Nothing is published until the agreement with JustRelate is signed.
+       The case study ('justrelate-head-of-design') and the draft pages of
+       its four parts (platform vision, JR Coworker, the team and
+       DesignOps, the brand refresh) are kept out of the build: their
+       files in src/pages/work/ start with an underscore. To publish,
+       rename them back, list the slugs here and drop `soon`
+       (src/data/pieces.ts has them). */
+    pieces: [],
+    soon: true,
   },
   {
     employer: 'Kaia Health',

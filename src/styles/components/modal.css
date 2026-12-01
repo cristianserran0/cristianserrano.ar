@@ -1,6 +1,15 @@
 /* A modal that belongs to one panel.
 
-   <div class="panel-modal" hidden>  <dialog open> … </dialog>  </div>
+   <div class="panel-modal" hidden>
+     <dialog open>
+       <header class="modal-header">  <h3>Title</h3>  <button class="button" data-type="ghost" …>close</button>  </header>
+       …
+     </dialog>
+   </div>
+
+   The header's close button is on trial (the end of this file); as the
+   site is today it is not shown and a modal closes from a button beside
+   its main action.
 
    The wrapper is the backdrop: the canvas colour (the deepest level) over
    the panel, which it also blurs a little. It fills its panel and nothing
@@ -72,6 +81,11 @@
     box-shadow: var(--shadow-overlay);
   }
 
+  /* until the experiment is decided: no close button in the header, and
+     no header of its own on a piece's card */
+  .modal-header > .button,
+  .piece-card > .modal-header { display: none; }
+
   .panel-modal h3 {
     font: var(--type-chat);
     letter-spacing: var(--type-chat-tracking);
@@ -91,3 +105,27 @@
   /* reasons: chips (chip.css) */
   .feedback-reasons { margin-bottom: var(--space-3); }
 }
+
+/* EXPERIMENT "modal", option "header" (data/experiments.ts). Unlayered, so
+   it wins over every layer. A modal gets the header every panel has: its
+   title at the left and a close button at the top right, the 32px row of
+   controls 12px from the dialog's top and right edges (the dialog's own
+   padding is 16px, so the row is pulled out by 4px). The button beside the
+   main action goes: the main action stands alone. */
+[experiment-modal="header"] .modal-header,
+[experiment-modal="header"] .piece-card > .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--control-sm);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) var(--space-3) 0;
+}
+[experiment-modal="header"] .modal-header > .button { display: inline-flex; }
+[experiment-modal="header"] .modal-header :is(h2, h3) { margin: 0; }
+/* the title is in the header now, so not under the image as well */
+[experiment-modal="header"] .piece-card [data-piece-slot] h2 { display: none; }
+[experiment-modal="header"] .piece-card hgroup p { margin-top: 0; }
+/* Close and Skip beside the main action */
+[experiment-modal="header"] .piece-card [data-piece-slot] [data-piece-close],
+[experiment-modal="header"] .panel-modal form > div:last-child [data-feedback-cancel] { display: none; }

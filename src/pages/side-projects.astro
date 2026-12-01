@@ -1,0 +1,19 @@
+---
+/* The side projects, each a card that opens its summary
+   (components/ProjectCards.astro). */
+import Layout from '../layouts/Layout.astro';
+import ProjectCards from '../components/ProjectCards.astro';
+---
+
+<Layout
+  title="Side projects - Cristian Serrano"
+  description="Side projects by Cristian Serrano."
+>
+  <header>
+    <h1>Side projects</h1>
+  </header>
+
+  <section id="side-projects" class="entries">
+    <ProjectCards />
+  </section>
+</Layout>

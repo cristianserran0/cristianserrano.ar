@@ -30,19 +30,19 @@ const current = piece ? getPiece(piece) : undefined;
 const index = !!current || sections;
 const indexTitle = current ? current.title : title.split(' - ')[0];
 
-/* The pages of the site besides Home. The work has no page of its own:
-   it is the home page. */
+/* The pages of the site besides Home. The work and the CV have no page
+   in the menu: they are the home page. (/cv/ still exists, unlisted.) */
 const nav = [
-  { href: '/cv/',   label: 'CV',   current: pathname.startsWith('/cv') },
   { href: '/about/', label: 'About', current: pathname.startsWith('/about') },
+  { href: '/side-projects/', label: 'Side projects', current: pathname.startsWith('/side-projects') },
   { href: '/contact/', label: 'Contact', current: pathname.startsWith('/contact') },
 ];
 
 /* The menu: the pages of the site, each with its icon (src/data/icons.ts). */
 const menu = [
   { href: '/', label: 'Cristian Serrano', current: pathname === '/', icon: 'home' },
-  { href: '/cv/', label: 'CV', current: pathname.startsWith('/cv'), icon: 'cv' },
   { href: '/about/', label: 'About', current: pathname.startsWith('/about'), icon: 'about' },
+  { href: '/side-projects/', label: 'Side projects', current: pathname.startsWith('/side-projects'), icon: 'compass' },
   { href: '/contact/', label: 'Contact', current: pathname.startsWith('/contact'), icon: 'contact' },
 ];
 /* The page you are on, as a menu item (Home when on none of them, e.g. the styleguide). */
@@ -102,14 +102,13 @@ const jsonLd = {
       '@type': 'Person',
       '@id': PERSON,
       name: 'Cristian Serrano',
-      jobTitle: 'Head of Design',
-      worksFor: { '@type': 'Organization', name: 'JustRelate', url: 'https://www.justrelate.com' },
+      jobTitle: 'Product Designer',
       url: abs('/'),
       sameAs: ['https://www.linkedin.com/in/cristianserrano'],
       address: { '@type': 'PostalAddress', addressLocality: 'Munich', addressCountry: 'DE' },
       knowsLanguage: ['en', 'de', 'es'],
       knowsAbout: ['Product Design', 'Design Systems', 'Design Operations', 'Design Leadership', 'UX Design', 'AI Product Design', 'SaaS'],
-      description: 'Cristian Serrano is a Senior Product Designer and Design Systems specialist with 17+ years of experience, based in Munich, Germany. Currently Head of Design at JustRelate.',
+      description: 'Cristian Serrano is a Senior Product Designer and Design Systems specialist with 17+ years of experience, based in Munich, Germany. Most recently Head of Design at JustRelate.',
     },
     { '@type': 'WebSite', '@id': WEBSITE, url: abs('/'), name: 'Cristian Serrano', inLanguage: 'en', publisher: { '@id': PERSON } },
     {
@@ -206,6 +205,7 @@ const jsonLd = {
     <script defer is:inline src="/js/appearance.js"></script>
     <script defer is:inline src="/js/tooltip.js"></script>
     <script defer is:inline src="/js/side-nav.js"></script>
+    <script defer is:inline src="/js/nav-overflow.js"></script>
     <script defer is:inline src="/js/scrollbar.js"></script>
     <script defer is:inline src="/js/piece-card.js"></script>
     <script defer is:inline src="/js/home-position.js"></script>
@@ -241,6 +241,13 @@ const jsonLd = {
                 </li>
               ))}
             </ul>
+          )}
+          {/* The pages that do not fit in the row, behind one button
+              (nav-overflow.js decides which; hidden until it has). */}
+          {!index && (
+            <button type="button" class="button site-more" data-type="ghost" data-has-text="false" data-tooltip="start" popovertarget="more-menu" aria-label="More pages" hidden>
+              <Icon name="more" filled />
+            </button>
           )}
           <button type="button" class="menu-trigger" popovertarget="page-menu" data-kind={index ? 'index' : 'pages'}>
             {!index && here.href === '/' && <span class="menu-diamond" aria-hidden="true"></span>}
@@ -297,6 +304,19 @@ const jsonLd = {
               </ul>}
         </div>
 
+        {!index && <div class="page-menu more-menu" id="more-menu" popover>
+          <ul class="menu">
+            {menu.map((item) => (
+              <li hidden>
+                <a class="menu-item" href={item.href} aria-current={item.current ? 'page' : undefined}>
+                  {item.href === '/' ? <span class="menu-diamond" aria-hidden="true"></span> : <Icon name={item.icon} twin />}
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>}
+
 </header>
 
       <div class="page-frame">
@@ -345,6 +365,14 @@ const jsonLd = {
          scrolls). Filled from the tile's own template by piece-card.js. -->
     <div class="panel-modal page-modal" data-piece-modal hidden>
       <dialog class="piece-card" open aria-modal="true" aria-labelledby="piece-card-title">
+        <!-- EXPERIMENT "modal": the header version. Its title is copied
+             from the card by piece-card.js; shown only in that version. -->
+        <header class="modal-header">
+          <h2 data-piece-title></h2>
+          <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-piece-close aria-label="Close">
+            <Icon name="close" />
+          </button>
+        </header>
         <div data-piece-slot></div>
       </dialog>
     </div>
@@ -400,7 +428,13 @@ const jsonLd = {
       <div class="panel-modal" data-feedback hidden>
         <dialog open aria-modal="true" aria-labelledby="feedback-title">
           <form>
-            <h3 id="feedback-title" data-feedback-title>What went wrong?</h3>
+            <header class="modal-header">
+              <h3 id="feedback-title" data-feedback-title>What went wrong?</h3>
+              <!-- EXPERIMENT "modal": shown only in the header version, where it stands in for Skip -->
+              <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-feedback-cancel aria-label="Skip">
+                <Icon name="close" />
+              </button>
+            </header>
             <ul class="chips feedback-reasons" data-feedback-reasons aria-label="Reasons"></ul>
             <textarea class="field" rows="3" aria-label="Anything to add? (optional)" placeholder="Anything to add? (optional)"></textarea>
             <div class="message" data-type="information" role="status">

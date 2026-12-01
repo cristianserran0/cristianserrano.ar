@@ -16,6 +16,7 @@
    240px at most, then it wraps. Under the pointer it waits half a second
    (--delay-hint) and fades in; on keyboard focus it shows at once. It is part of its control, so the pointer
    can move onto it without it closing; Escape closes it (tooltip.js).
+   A button whose menu is open shows none.
 
    Limit: it is drawn inside its panel, so a scrolling or clipping
    ancestor cuts it (a popover clips). */
@@ -79,6 +80,17 @@
 
   /* never on a disabled control, and not after Escape (tooltip.js marks the control until it is left) */
   :where(.button[data-has-text="false"], [data-tooltip]):is(:disabled, [data-tooltip-dismissed])::after {
+    visibility: hidden;
+    opacity: 0;
+    transition: none;
+  }
+
+  /* nor while the menu its button opens is showing: the menu sits where
+     the tooltip would, and already says what the button is for. Once the
+     menu closes, a pointer still on the button waits --delay-hint again. */
+  :root:has(.more-menu:popover-open) .site-more::after,
+  :root:has(.experiments:popover-open) [popovertarget="experiments"]::after,
+  :root:has(.guide-menu:popover-open) [popovertarget="guide-menu"]::after {
     visibility: hidden;
     opacity: 0;
     transition: none;
