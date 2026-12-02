@@ -4,7 +4,7 @@
    line down from its logo (styles/components/entry.css). The text is
    written here, once, for every page that shows it.
 
-     <CvExperience />                  /cv/: everything open
+     <CvExperience />                  everything open (the old CV page, now out of the build)
      <CvExperience toggle pieces />    Home: what I did is behind "See more",
                                        and a position's case studies are
                                        listed under it as tiles
@@ -64,7 +64,7 @@ const { toggle = false, pieces = false } = Astro.props;
           <li>Eventually moved to a Lead/DesignOps role, being in charge of tooling and processes, as well as hiring and mentoring new designers.</li>
         </ul>
         </EntryMore>
-        {pieces && <WorkTiles heading="h4" pieces={piecesOf(['kaia-health-kinetic-design-system'])} titleOnly />}
+        {pieces && <WorkTiles heading="h4" pieces={piecesOf(['kaia-health-kinetic-design-system', 'kaia-health-activation'])} titleOnly />}
       </div>
     </article>
 

@@ -141,9 +141,9 @@
   // ---- offline answers, in priority order ----
   // Only used when the AI cannot answer (see offline()): full sentences,
   // from the same facts the pages state.
-  var NOW = { read: '/cv/',
-    text: ['Cristian is looking for his next role. Most recently he was Head of Design at JustRelate, in Munich, from December 2024. He defined the platform vision around JustRelate Home and conceptualised JR Coworker, the AI layer that calls each product’s skills to turn intent into execution.'],
-    links: [['Read the CV', '/cv/']] };
+  var NOW = { read: '/',
+    text: ['Cristian is Head of Design at JustRelate, in Munich, since December 2024, and is looking for his next role. He defined the platform vision around JustRelate Home and conceptualised JR Coworker, the AI layer that calls each product’s skills to turn intent into execution.'],
+    links: [['Read the CV', '/']] };
   var ANSWERS = [
     { match: /\b(site|token|tokens|css|styleguide|code|stack|guide|agent|assistant)\b/i, read: '/work/this-site/',
       text: ['Cristian designed this site as a small product. Colour, type, space and effects live in one token source that every style reads from, and a build check fails on any value set anywhere else.',
@@ -156,9 +156,9 @@
     { match: /\b(contact|email|mail|hire|linkedin|reach|talk)\b/i, read: '/contact/',
       text: ['The quickest way to reach Cristian is LinkedIn; email works too. Both are on the contact page.'],
       links: [['How to get in touch', '/contact/']] },
-    { match: /\b(cv|resume|career|experience|years|skills|background|who|what does|about)\b/i, read: '/cv/',
+    { match: /\b(cv|resume|career|experience|years|skills|background|who|what does|about)\b/i, read: '/',
       text: ['Cristian is a product designer with 17+ years of experience, focused on product design, design systems and design leadership, with a strong background in visual and UI design. Before JustRelate he led the Kinetic Design System at Kaia Health and worked with Google, Disney and Openbank through Globant.'],
-      links: [['Read the CV', '/cv/']] },
+      links: [['Read the CV', '/']] },
   ];
   var FALLBACK = 'Without the AI I only know a few things: Cristian’s work, his CV, how to contact him, and how this site is built. These I can answer:';
 

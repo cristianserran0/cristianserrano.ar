@@ -1,26 +1,36 @@
 ---
 /* DRAFT -- written for Cristian to rewrite in his own voice. Every fact
-   and number here is from the code or measured on the running site;
-   the framing ("How it was built") is his call. */
+   and number here is from the code or measured on the running site.
+   The images are on the "This site visuals" page of his Figma file
+   "Kaia - Case studies": the diagrams drawn there in the site's own
+   colours and type, the rest captured from the site (Before: the live
+   site on 2026-12-02). */
 import Layout from '../../layouts/Layout.astro';
 import PieceFacts from '../../components/PieceFacts.astro';
+import PieceFigure from '../../components/PieceFigure.astro';
+const sImgs = import.meta.glob('/src/assets/work/this-site/*.png', { eager: true });
+const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
 ---
 
 <Layout
   piece="this-site"
   title="This site - Cristian Serrano"
-  description="Case study: cristianserrano.ar designed as a small product -- one token system for colour, type, space and depth, semantic markup, and an agent that answers from the site itself on a free AI model."
+  description="Case study: cristianserrano.ar designed as a small product -- one token system for colour, type, space and depth, an agent that answers from the site itself on a free AI model, and a way of designing with an AI pair."
   readingTime={true}
 >
 
   <section id="summary">
     <article class="overview">
-      <p>My portfolio had grown the way most do: one stylesheet, values typed wherever they were needed, a page per project. I rebuilt it as a small product, the kind of system I'd ask a team to build, and used it to try what I'd want from an AI assistant on a site like this.</p>
+      <p>My portfolio had grown the way most do: one stylesheet, values typed wherever they were needed, a page per project. I rebuilt it as a small product, the kind of system I'd ask a team to build, and used it to work out how I want to design with an AI pair.</p>
       <p>It's also the piece you're looking at: everything below is running on this page.</p>
     </article>
   </section>
 
   <PieceFacts slug="this-site" />
+
+  <PieceFigure src={sImg("before-after.png")} phone={sImg("before-after-phone.png")} wide
+    alt="The home page before, a single column of text under a row of links, and after: a side menu, the CV as the home page, and the agent's panel open beside it."
+    caption="The home page, before and after." />
 
   <hr>
 
@@ -30,6 +40,9 @@ import PieceFacts from '../../components/PieceFacts.astro';
     <article>
       <h3>One source for every value</h3>
       <p>Every colour, text style, space, radius, shadow and duration lives in one folder of tokens. Outside it, styles may only refer to them: a check runs on every build and fails it if a value is typed anywhere else.</p>
+      <PieceFigure src={sImg("token-chain.png")} phone={sImg("token-chain-phone.png")}
+        alt="The brand blue, #1035FD, is the token --accent-600, one step of the blue ramp. The role --mark, the accent as a shape, uses it in light mode and step 500 in dark mode. A link's underline and its focus ring are drawn with --mark."
+        caption="From a value to a link, in named steps." />
     </article>
 
     <article>
@@ -42,8 +55,8 @@ import PieceFacts from '../../components/PieceFacts.astro';
     <h2>Colour</h2>
 
     <article>
-      <h3>Three choices, combined</h3>
-      <p>Appearance is three independent choices: scheme (light, dark or the system's), temperature (warm, neutral or cold greys) and accent (eight hues). Temperature owns the surfaces; the accent owns everything you read and every mark. That makes 48 combinations, none of them written by hand. Try them in the Display menu, top right.</p>
+      <h3>Three choices, one shown</h3>
+      <p>The system has three independent choices: scheme (light or dark), temperature (cold, neutral or warm greys) and accent (eight hues). Temperature owns the surfaces; the accent owns everything you read and every mark. Visitors choose only light or dark: the site is cold and blue. The rest stays in the system, ready, and is checked like everything else.</p>
     </article>
 
     <article>
@@ -53,7 +66,10 @@ import PieceFacts from '../../components/PieceFacts.astro';
 
     <article>
       <h3>Checked by a browser, not by eye</h3>
-      <p>A second check renders every combination in a real browser and measures every text colour against every surface (at least 4.5:1) and every accent mark (at least 3:1): 1,344 pairs on each build.</p>
+      <p>A second check renders every combination in a real browser and measures every text colour against every surface (at least 4.5:1) and every accent mark (at least 3:1): 4,848 pairs across 48 appearances, on every build.</p>
+      <PieceFigure src={sImg("contrast.png")} phone={sImg("contrast-phone.png")}
+        alt="A grid of 48 appearances: light and dark, each with cold, neutral and warm greys, in eight accents. Light and dark in cold blue are outlined as what visitors see. 48 appearances, 188 colour roles in each, 4,848 pairs on every build."
+        caption="Every appearance, checked on every build." />
     </article>
   </section>
 
@@ -64,29 +80,56 @@ import PieceFacts from '../../components/PieceFacts.astro';
     </article>
   </section>
 
-  <section id="gallery">
-    <h2>A gallery, with an agent</h2>
+  <section id="agent">
+    <h2>The agent</h2>
 
     <article>
-      <h3>Three distances</h3>
-      <p>The work is a small gallery. The wall shows every piece with its label; a piece's first screen shows the work, its label and its key facts, and the way to the next one; scrolling down is the full story. All of it reads from one data file, so a label is written once.</p>
-    </article>
-
-    <article>
-      <h3>The agent</h3>
-      <p>The panel beside the page is an agent, not a chatbot. It stays quiet until it's asked. It knows which page and section you're reading: the site builds an index of its own text, and the agent answers only from it.</p>
+      <h3>Quiet until asked</h3>
+      <p>The panel beside the page is an agent, not a chatbot. It stays quiet until it's asked. It knows which page and section you're reading: the site builds an index of its own text with every deploy, and the agent answers only from it.</p>
     </article>
 
     <article>
       <h3>Free, by design</h3>
-      <p>It runs on Cloudflare Workers AI's free plan. I compared four models on the same questions, including attempts to make them go off-topic, and chose the one that stayed accurate and on topic: Llama 3.3 70B. When the day's free allowance runs out, the agent says so and falls back to scripted answers. It never bills.</p>
+      <p>It runs on Cloudflare Workers AI's free plan. I compared four models on the same questions, including attempts to make them go off-topic, and chose the one that stayed accurate and on topic: Llama 3.3 70B. When the day's free allowance runs out, the agent says so and falls back to written answers. It never bills.</p>
+      <PieceFigure src={sImg("agent.png")} phone={sImg("agent-phone.png")} wide
+        alt="You ask from the page and section you're reading. The Worker adds where you are and the site's index, built with every deploy: 11 pages, 49 sections. Llama 3.3 70B on Workers AI's free plan answers from the site's own text. When the day's free allowance is used up, it says so and answers from written answers instead."
+        caption="How a question becomes an answer." />
     </article>
   </section>
 
-  <section id="built">
-    <h2>How it was built</h2>
+  <section id="ai-pair">
+    <h2>Designing with an AI pair</h2>
+
     <article>
-      <p>I directed the design and made the calls; Claude Code was my pair for the code, the checks and the tests. Every claim on this page was measured on the running site.</p>
+      <h3>The handover</h3>
+      <p>I directed the design and made the calls; Claude Code was my pair for the code, the checks and the tests. How I work lives in one file it reads at the start of every session, the brief I'd give a new teammate: push back like a senior, give an opinion first, report measurements and leave the feel to me, and check in a browser before saying something works. Every claim on this page was measured on the running site.</p>
+    </article>
+
+    <article>
+      <h3>Checks</h3>
+      <p>When Claude can't confirm a fact, it doesn't guess or leave a note in the text. It puts a question in the page, right where the fact is, and I answer it there: Yes, No or a comment. A listener hands my answer back to Claude, which acts on it and removes the question. Everything still waiting on me, on any page, is in one Checks menu.</p>
+      <PieceFigure src={sImg("check.png")} phone={sImg("check-phone.png")}
+        alt="A paragraph of a case study, and under it a question in a tinted box: did the developer library and the documentation start at the same time as the foundations? With Yes, No and Comment buttons."
+        caption="A question, where the fact is." />
+      <PieceFigure src={sImg("review-loop.png")} phone={sImg("review-loop-phone.png")} wide
+        alt="Five steps: Claude marks a fact it can't confirm as a check; I answer in the page with Yes, No or a comment; the answer goes into a file; a listener wakes Claude; Claude acts on it and removes the check. The live site shows no checks, and the build lists any still open."
+        caption="From a question to a fix, without leaving the page." />
+    </article>
+
+    <article>
+      <h3>Experiments</h3>
+      <p>When the question is how something feels, a description doesn't settle it; trying it does. The options go into an Experiments menu and switch across the whole site, the first one always being the site as it is. When I pick, the winner becomes the rule and the rest is deleted.</p>
+      <PieceFigure src={sImg("experiments.png")} phone={sImg("experiments-phone.png")}
+        alt="The Experiments menu with two trials: small labels, in bold capitals at 13px, medium at 13px or regular at 14px; and closing a modal, with a button beside the main action or a header with a close button."
+        caption="Two trials, switched across the whole site." />
+    </article>
+
+    <article>
+      <h3>One stage at a time</h3>
+      <p>Nothing goes live in one step. “Ship” moves the work one stage: to a preview, to a second preview, and only then, once I confirm, to the live site. Smaller issues go through Linear: assigned to Claude, they're picked up by a job on my Mac, worked on their own branch and handed back to me for review.</p>
+      <PieceFigure src={sImg("ship.png")} phone={sImg("ship-phone.png")} wide
+        alt="My machine, then alpha, a preview; beta, a second preview; and master, the live site, only once I confirm. Each step is a ship. Below, Linear: an issue assigned to Claude is picked up by a job on my Mac, worked on its own branch with a commit after the checks pass, and handed back to me. It never pushes."
+        caption="Shipping, one stage at a time." />
     </article>
   </section>
 

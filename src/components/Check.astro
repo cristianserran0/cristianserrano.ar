@@ -1,0 +1,36 @@
+---
+/* A fact still to confirm, in a draft. Asked as a yes/no question:
+
+     <Check id="kds-team">Four developers and a senior designer: right?</Check>
+     <Check id="act-years" block>2023–2024: right?</Check>   on its own line
+
+   On the dev server it shows as a marker with Yes / No / Comment
+   (public/js/review.js). An answer is saved to review/answers.jsonl, on
+   this machine only and not committed, through /__review (astro.config.mjs);
+   Claude reads it from there. The same id can appear twice; both show the
+   answer.
+
+   In the built site it renders nothing, and the build lists every check
+   still in a page, so an unanswered one is visible before shipping. */
+interface Props { id: string; block?: boolean; listed?: boolean; }
+/* listed: the copy in the Checks menu (Layout.astro), which takes no anchor */
+const { id, block = false, listed = false } = Astro.props;
+const dev = import.meta.env.DEV;
+if (!dev) console.warn(`[review] open check "${id}" on ${Astro.url.pathname}`);
+const Tag = block ? 'p' : 'span';
+---
+{dev && (
+  <Tag class="review-check" data-check={id} id={listed ? undefined : `check-${id}`}>
+    <span class="review-check-question"><slot /></span>
+    <span class="review-check-actions">
+      <button type="button" class="chip" data-answer="yes" aria-pressed="false">Yes</button>
+      <button type="button" class="chip" data-answer="no" aria-pressed="false">No</button>
+      <button type="button" class="chip" data-answer="comment" aria-pressed="false">Comment</button>
+    </span>
+    <span class="review-check-comment" hidden>
+      <textarea class="field" rows="2" aria-label="Comment"></textarea>
+      <button type="button" class="chip" data-send>Send</button>
+    </span>
+    <span class="review-check-said" hidden></span>
+  </Tag>
+)}

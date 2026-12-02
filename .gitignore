@@ -3,6 +3,8 @@ dist/
 .DS_Store
 .astro/
 .snapshot.json
+# answers to review checks (components/Check.astro), local only
+review/
 
 # wrangler files
 .wrangler

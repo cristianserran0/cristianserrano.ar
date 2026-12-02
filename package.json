@@ -13,7 +13,8 @@
     "check": "npm run check:tokens && npm run check:contrast",
     "logo": "node scripts/logo.mjs",
     "deploy": "wrangler deploy",
-    "dev:worker": "npm run build && wrangler dev --env dev"
+    "dev:worker": "npm run build && wrangler dev --env dev",
+    "review:watch": "node scripts/review-watch.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

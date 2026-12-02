@@ -1,3 +1,7 @@
 # The work has no page of its own any more: it is the home page.
 /work/ / 301
 /work / 301
+# Home is the CV now (Cristian, 2026-12-02); the old address goes there.
+# The page is kept, out of the build, as src/pages/_cv.astro.
+/cv/ / 301
+/cv / 301

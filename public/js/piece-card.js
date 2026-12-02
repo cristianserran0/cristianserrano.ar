@@ -61,4 +61,8 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !wrap.hidden) { e.preventDefault(); close(); }
   });
+  // Leaving for the case study closes the summary, so coming back (the
+  // browser keeps the page as it was) shows the page, not the summary,
+  // with focus on the card that opened it.
+  window.addEventListener('pagehide', close);
 })();

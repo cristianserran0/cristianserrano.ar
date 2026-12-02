@@ -7,6 +7,8 @@ import { piece as getPiece, featured, href, aboutCristian } from '../data/pieces
 import { getImage } from 'astro:assets';
 import ogDefault from '../assets/og/default.png';
 import { experiments } from '../data/experiments';
+import { questions } from '../data/checks';
+import Check from '../components/Check.astro';
 
 interface Props {
   title: string;
@@ -31,7 +33,7 @@ const index = !!current || sections;
 const indexTitle = current ? current.title : title.split(' - ')[0];
 
 /* The pages of the site besides Home. The work and the CV have no page
-   in the menu: they are the home page. (/cv/ still exists, unlisted.) */
+   in the menu: they are the home page. (/cv/ redirects there: public/_redirects.) */
 const nav = [
   { href: '/about/', label: 'About', current: pathname.startsWith('/about') },
   { href: '/side-projects/', label: 'Side projects', current: pathname.startsWith('/side-projects') },
@@ -108,7 +110,7 @@ const jsonLd = {
       address: { '@type': 'PostalAddress', addressLocality: 'Munich', addressCountry: 'DE' },
       knowsLanguage: ['en', 'de', 'es'],
       knowsAbout: ['Product Design', 'Design Systems', 'Design Operations', 'Design Leadership', 'UX Design', 'AI Product Design', 'SaaS'],
-      description: 'Cristian Serrano is a Senior Product Designer and Design Systems specialist with 17+ years of experience, based in Munich, Germany. Most recently Head of Design at JustRelate.',
+      description: 'Cristian Serrano is a Senior Product Designer and Design Systems specialist with 17+ years of experience, based in Munich, Germany. Head of Design at JustRelate, and looking for his next role.',
     },
     { '@type': 'WebSite', '@id': WEBSITE, url: abs('/'), name: 'Cristian Serrano', inLanguage: 'en', publisher: { '@id': PERSON } },
     {
@@ -142,6 +144,20 @@ const jsonLd = {
     }] : []),
   ],
 };
+
+/* The Checks menu (dev server only): every review check on any page,
+   found in the pages' source, plus the questions that belong to no page
+   (src/data/checks.ts). Answered in place, like the checks themselves. */
+const pageSources = import.meta.glob('/src/pages/**/*.astro', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
+  .filter(([file]) => !/\/_/.test(file))
+  .flatMap(([file, src]) => [...src.matchAll(/<Check id="([^"]+)"[^>]*>([\s\S]*?)<\/Check>/g)].map((m) => ({
+    id: m[1],
+    question: m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),
+    path: file.replace('/src/pages', '').replace(/(index)?\.astro$/, '').replace(/\/?$/, '/'),
+  })))
+  .filter((c, i, all) => all.findIndex((x) => x.id === c.id) === i) : [];
+
 ---
 
 <!DOCTYPE html>
@@ -208,7 +224,8 @@ const jsonLd = {
     <script defer is:inline src="/js/nav-overflow.js"></script>
     <script defer is:inline src="/js/scrollbar.js"></script>
     <script defer is:inline src="/js/piece-card.js"></script>
-    <script defer is:inline src="/js/home-position.js"></script>
+    <script defer is:inline src="/js/back-position.js"></script>
+    {import.meta.env.DEV && <script defer is:inline src="/js/review.js"></script>}
   </head>
 
   <body>
@@ -257,6 +274,13 @@ const jsonLd = {
           </button>
 
           <div class="site-actions">
+            {/* Review checks still waiting for an answer (dev server only; components/Check.astro) */}
+            {import.meta.env.DEV && (
+              <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-checks-toggle popovertarget="checks" aria-label="Checks">
+                <Icon name="success" />
+                <span class="checks-count" data-checks-count hidden></span>
+              </button>
+            )}
             {/* Versions on trial (data/experiments.ts). Not on the live site: shown only where <html experiments> is set (appearance-init.js). */}
             {experiments.length
               ? <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-experiments-toggle popovertarget="experiments" aria-label="Experiments">
@@ -275,6 +299,19 @@ const jsonLd = {
             </button>
           </div>
         </nav>
+
+        {import.meta.env.DEV && <div class="checks" id="checks" popover>
+          {questions.length > 0 && <p class="menu-label">Decisions</p>}
+          {questions.map((q) => <Check id={q.id} block listed>{q.question}</Check>)}
+          {pageChecks.length > 0 && <p class="menu-label">On pages</p>}
+          {pageChecks.map((c) => (
+            <div class="checks-item">
+              <Check id={c.id} block listed>{c.question}</Check>
+              <a class="checks-where" href={`${c.path}#check-${c.id}`}>{c.path}</a>
+            </div>
+          ))}
+          {!questions.length && !pageChecks.length && <p class="checks-none">Nothing waiting.</p>}
+        </div>}
 
         {experiments.length > 0 && <div class="experiments" id="experiments" popover>
           {experiments.map((x) => (

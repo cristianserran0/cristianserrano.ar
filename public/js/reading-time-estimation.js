@@ -1,18 +1,14 @@
+/* A case study's reading time, from the words in its content at 150 a
+   minute. Quotes (a recommendation, a testimonial) are left out: they are
+   extra reading, not the story. */
 document.addEventListener("DOMContentLoaded", function () {
-	// Get the article text
-	const articleText = document.getElementById('content').innerText;
+	const content = document.getElementById('content').cloneNode(true);
+	content.querySelectorAll('blockquote').forEach(function (q) { q.remove(); });
 
-	// Split the text into an array of words
-	const wordsArray = articleText.split(' ');
+	const wordCount = content.textContent.split(/\s+/).filter(Boolean).length;
 
-	// Count the number of words in the array
-	const wordCount = wordsArray.length;
-
-	// Calculate the estimated reading time
 	const wordsPerMinute = 150;
 	const readingTime = Math.ceil(wordCount / wordsPerMinute);
 
-	// Add the reading time to the HTML
-	const experienceElement = document.getElementById('reading-time');
-    experienceElement.textContent = readingTime;
+	document.getElementById('reading-time').textContent = readingTime;
 });

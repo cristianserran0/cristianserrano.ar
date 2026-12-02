@@ -1,6 +1,6 @@
 /* The positions on the home page's timeline: plain context for the pieces.
    One entry per EMPLOYER (Globant is one position, with its clients on
-   the pieces), newest first. The detail lives on /cv/.
+   the pieces), newest first. The detail lives in Home's "See more".
 
    `line` is one sentence of context. DRAFTS, adapted from the CV and the
    current home page -- rewrite them in your own words. `role` for Globant
@@ -31,7 +31,7 @@ export interface Position {
   ownMark?: boolean;
   role: string;
   /* Years only: the timeline is context, and a short span always fits
-     beside the role. The months are on /cv/. */
+     beside the role. The months are in Home's experience. */
   years: string;
   place: string;
   line: string;
@@ -67,7 +67,7 @@ export const positions: Position[] = [
     years: '2021 – 2024',
     place: 'Munich, Germany / Remote',
     line: 'Kickstarted Kaia’s Kinetic Design System and led the team that built it, then moved to a Lead/DesignOps role in charge of tooling, processes, hiring and mentoring.',
-    pieces: ['kaia-health-kinetic-design-system'],
+    pieces: ['kaia-health-kinetic-design-system', 'kaia-health-activation'],
   },
   {
     employer: 'Globant',

@@ -13,6 +13,7 @@
    on Home and when the agent names them. */
 import type { ImageMetadata } from 'astro';
 import kaiaCover from '../assets/work/work3-cover.png';
+import kaiaActivationHero from '../assets/work/kaia-health-activation/hero.png';
 import googleCover from '../assets/work/work1-cover.png';
 import openbankCover from '../assets/work/work2-cover.png';
 import kaiaHero from '../assets/work/kaia-health-kinetic-design-system/hero-img.png';
@@ -20,7 +21,7 @@ import googleHero from '../assets/work/google-small-business-advisors/hero.jpg';
 import openbankHero from '../assets/work/openbank-design-system/openbank-cover.png';
 import insurancesHero from '../assets/work/openbank-insurances/hero.png';
 import virtstartHero from '../assets/work/focusfreak-virtstart/hero.png';
-import thisSiteHero from '../assets/work/this-site/hero.png';
+import thisSiteHero from '../assets/work/this-site/hero-2026-12.png';   // hero.png beside it: the previous one, kept for the archive
 
 export interface Piece {
   slug: string;
@@ -68,11 +69,25 @@ export const pieces: Piece[] = [
     title: 'Kinetic Design System',
     client: 'Kaia Health',
     years: '2021 - 2023',
-    label: 'I built a cross-platform design system to support scalable product growth after two rounds of layoffs.',
+    label: 'I built Kaia’s cross-platform design system, and it kept product teams shipping consistently even after two rounds of layoffs.',
     cover: kaiaCover,
     hero: kaiaHero,
     alt: 'Kinetic Design System',
     facts: { category: 'Start-up, Design Systems, Design Operations, Product Design', platforms: 'Web, iOS, Android', role: 'Product Designer, Design System Manager, Design Operations Lead', time: '2 years' },
+    featured: true,
+  },
+  {
+    /* DRAFT (2026-12-02, WEB-20): facts marked [CHECK] on its page. */
+    slug: 'kaia-health-activation',
+    title: 'Onboarding and activation',
+    cardTitle: 'Kaia Health onboarding',
+    client: 'Kaia Health',
+    years: '2024',
+    label: 'I redesigned the journey from sign-up to first session in two markets, after a first attempt had lowered activation.',
+    cover: kaiaActivationHero,
+    hero: kaiaActivationHero,
+    alt: 'Five screens of the Kaia app onboarding: sign-in, an introduction, a question about pain, a summary of the program and basic information.',
+    facts: { category: 'Health tech, Growth, Product Design', platforms: 'iOS, Android, Web', role: 'Product Designer, Growth' },
     featured: true,
   },
   {
@@ -108,7 +123,7 @@ export const pieces: Piece[] = [
     label: 'I designed this site as a small product: one token system behind every colour, type and space, and an agent that answers from the site itself on a free AI model.',
     cover: thisSiteHero,
     hero: thisSiteHero,
-    alt: 'This site, with the agent open beside a case study',
+    alt: 'This site: the home page, with the agent open beside it',
     facts: { category: 'Design systems, Front-end, AI', platforms: 'Web', role: 'Design and front-end, with Claude Code as pair', time: '2026' },
     featured: true,
   },

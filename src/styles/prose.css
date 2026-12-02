@@ -149,6 +149,17 @@
     box-shadow: var(--shadow-md);
   }
 
+  /* A wide figure with a drawing for small screens (PieceFigure.astro)
+     shows that drawing below 1000px; it is laid out for the column, so
+     there the figure stays in the column. */
+  @media (max-width: 1000px) {
+    .prose figure.wide:has(picture) img {
+      width: 100%;
+      max-width: 100%;
+      margin-inline-start: 0;
+    }
+  }
+
   .prose figcaption {
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);

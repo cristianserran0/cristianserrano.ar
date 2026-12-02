@@ -40,7 +40,7 @@ its code and its AI agent are part of what is being shown.
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 
 The CV's text is written in `src/components/CvExperience.astro` and
-`CvMore.astro`, not in data; Home and `/cv/` both read it. JustRelate's
+`CvMore.astro`, not in data; Home reads it, and `/cv/` redirects to Home. JustRelate's
 case study pages are kept under `src/pages/work/_justrelate*` (the
 underscore keeps them out of the build) until WEB-17.
 
@@ -174,7 +174,29 @@ numbers over adjectives.
   content on close, or it fades out empty.
 - **Cards that open** (case tiles, side projects): a plain link that also
   opens a summary dialog (`public/js/piece-card.js`). Without script, or
-  in a new tab, it goes straight to the target.
+  in a new tab, it goes straight to the target. Leaving closes the dialog,
+  so coming back shows the page, not the dialog.
+- **Back from a case study** returns to the page it was opened from, scrolled
+  where you left it, with the same "See more" open (`public/js/back-position.js`).
+  Typed address: Back goes Home.
+- **The Agent button** is always the outermost header button: rightmost in a
+  bar, on top in the column (`layout.css`).
+- **Review checks** (drafts): a fact still to confirm is a
+  `<Check id="…">question?</Check>` (`components/Check.astro`), never a
+  `[CHECK]` note in the text. On the dev server Cristian answers Yes / No /
+  Comment in the page; answers land in `review/answers.jsonl` (git-ignored).
+  `npm run review:watch -- --all` prints them; `npm run review:watch` waits
+  for the next one and exits (run it in the background to react to
+  answers). Act on an answer, then remove that `<Check>` from the page. The
+  built site renders no checks, and the build prints `[review] open check`
+  for each one left.
+- **Checks menu** (dev server only, the button with a count before
+  Experiments): every open check on any page, with a link to it, plus the
+  decisions that belong to no page, in `src/data/checks.ts`. Anything
+  waiting on Cristian goes there as a question rather than at the end of a
+  message. Delete a question once it is answered and acted on. Never ask
+  for shipping or anything outward-facing there: that stays in the
+  conversation.
 - **Experiments menu** (flask button, not on the live site): entries in
   `src/data/experiments.ts`; styles against `[experiment-KEY="VALUE"]`,
   unlayered; token overrides at the end of a token file. First option is
@@ -268,7 +290,12 @@ Known issues:
 ## 6. Open items
 
 Open work is tracked in Linear, team **Website** (issues `WEB-n`), not
-here. Before starting something, look for its issue; when something is
+here. Read and write it through the MCP server `linear` (Cristian's own
+account). A second server, `linear-claude`, is the member "Claude": a job
+on Cristian's Mac (`~/claude-jobs/linear/run.py`, every minute) picks up
+issues assigned to Claude and `@claude` mentions in team Website. Runs it
+starts commit on the issue's own branch and never push. Case study work
+carries the label **Kaia** where it is about Kaia Health. Before starting something, look for its issue; when something is
 left unfinished, file or update one (check for an existing issue first).
 
 Deliberately left out:
@@ -277,7 +304,8 @@ Deliberately left out:
 - No "All work" links; no full timeline line through every employer.
 - No lazy-loading of logos.
 - Unused files kept on purpose: `src/assets/logos/fox.jpg`,
-  `workshop-1b.jpg`; the 66px type size.
+  `workshop-1b.jpg`; the 66px type size; `src/assets/work/this-site/hero.png`
+  (the previous This site hero, kept for the archive).
 
 ## 7. From the previous session's notes
 

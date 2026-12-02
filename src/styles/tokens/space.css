@@ -96,6 +96,8 @@
   --piece-card-max:     35rem;         /* a piece's card: a little narrower than the text column */
   --piece-card-ratio:   16 / 9;        /* its image */
   --display-width:      17.5rem;       /* the Display panel: eight swatches in one row */
+  --checks-width:       28rem;         /* the Checks menu (dev server): a question and its answers per row */
+  --checks-height:      calc(100dvh - 2 * var(--header-height));
   --text-gap:       0.5em;             /* beside inline text; scales with it */
   --paragraph-gap:  1em;               /* between paragraphs; scales with them */
 

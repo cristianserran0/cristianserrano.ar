@@ -1,0 +1,32 @@
+---
+/* A case study figure: one image, its caption, and optionally a version
+   drawn for phones. A diagram shrunk to a phone's width turns its labels
+   into specks, so a figure can carry a second drawing, laid out for a
+   narrow screen, which the browser swaps in on small screens.
+
+     <PieceFigure src={img} phone={imgPhone} alt="…" caption="…" wide />
+
+   `wide` runs it past the text column (prose.css, figure.wide): for
+   horizontal flows and side-by-side comparisons. Compact things read at
+   text size stay in the column. Both drawings are made at twice the size
+   they are shown. */
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props { src: ImageMetadata; phone?: ImageMetadata; alt: string; caption?: string; wide?: boolean; }
+const { src, phone, alt, caption, wide = false } = Astro.props;
+const small = phone ? await getImage({ src: phone, format: 'webp' }) : undefined;
+---
+<figure class:list={[{ wide }]}>
+  {small
+    ? <picture>
+        {/* below these widths the full drawing's smallest labels would
+            render under about 12px: a wide one is shown at the page's
+            width, a column one at the column's. (prose.css keeps a wide
+            figure in the column below the same width.) */}
+        <source media={wide ? '(max-width: 1000px)' : '(max-width: 760px)'} srcset={small.src} width={small.attributes.width} height={small.attributes.height} />
+        <Image src={src} alt={alt} loading="lazy" decoding="async" />
+      </picture>
+    : <Image src={src} alt={alt} loading="lazy" decoding="async" />}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

@@ -1,14 +1,14 @@
 # Cristian Serrano — Digital Product Designer
 
-> Looking for his next role; most recently Head of Design at JustRelate. Senior Product Designer and Design Systems specialist with 17+ years of experience, based in Munich, Germany.
+> Head of Design at JustRelate, and looking for his next role. Senior Product Designer and Design Systems specialist with 17+ years of experience, based in Munich, Germany.
 
 The full text of every page: https://cristianserrano.ar/llms-full.txt
 
-Cristian Serrano is a digital product designer who focuses on making the complex simple. He is looking for his next role. Most recently he was Head of Design at JustRelate (Munich, Germany), where he led product vision, design team unification, and DesignOps from scratch. He also conceptualised JR Coworker — an AI layer tying together the JustRelate Home platform, the Builders, and the full product suite.
+Cristian Serrano is a digital product designer who focuses on making the complex simple. He is Head of Design at JustRelate (Munich, Germany), and looking for his next role. There he has led product vision, design team unification, and DesignOps from scratch. He also conceptualised JR Coworker — an AI layer tying together the JustRelate Home platform, the Builders, and the full product suite.
 
 ## About
 
-- **Now**: looking for his next role
+- **Now**: Head of Design at JustRelate, and looking for his next role
 - **Most recent role**: Head of Design at JustRelate (from December 2024)
 - **Location**: Munich, Germany
 - **Experience**: 17+ years in product design, design systems, and design operations
@@ -20,6 +20,7 @@ Cristian Serrano is a digital product designer who focuses on making the complex
 
 - JustRelate (no case study published yet): Platform vision for JustRelate's unified Marketing, Sales & Service platform, trusted by 4,000+ companies. Led design team unification and built DesignOps from scratch. Conceptualised JR Coworker, the AI layer for the platform. Role: Head of Design (from Dec 2024; his most recent role).
 - [Kinetic Design System — Kaia Health](/work/kaia-health-kinetic-design-system/): Cross-platform design system (Web, iOS, Android) for a digital health startup. Role: Product Designer, Design System Manager, Design Operations Lead (2021–2023).
+- [Onboarding and activation — Kaia Health](/work/kaia-health-activation/): Redesign of the journey from sign-up to first session for the US (employer benefit) and Germany (on prescription), after a first attempt lowered activation; activation then rose clearly (the page's figures are illustrative). Role: Product Designer on the Growth team (2024).
 - [Small Business Advisors — Globant + Google](/work/google-small-business-advisors/): Product design for Google My Business's advisory service connecting small and medium business owners with Google product experts. Role: Product Designer (2020).
 - [Openbank Design System — Globant + Openbank](/work/openbank-design-system/): Led the design and development of Openbank Guidelines, a cross-platform design system for the Santander Group's fully digital bank. Role: Product Designer (2018–2019).
 - [This site](/work/this-site/): cristianserrano.ar designed as a small product — one token system for colour, type, space and depth, enforced by build checks; semantic markup; and an agent that answers from the site's own text on Cloudflare Workers AI's free plan. Role: design and front-end, with Claude Code as pair (2026).
