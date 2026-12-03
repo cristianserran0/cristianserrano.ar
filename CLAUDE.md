@@ -20,9 +20,15 @@ its code and its AI agent are part of what is being shown.
   the empty panel's cards, goes to `/api/ask`, which calls Workers AI (free
   plan, rate-limited, never billed). The Worker knows what the visitor is
   reading from `dist/guide/pages.json`, built by `scripts/guide-index.mjs`
-  after each build. `public/llms.txt` is the agent's knowledge about
-  Cristian. The answers written in `assistant.js` are only the fallback
-  when the AI cannot answer. There are no tours.
+  after each build. `public/llms.txt` is the agent's summary of
+  Cristian, sent with every question, with the whole page the visitor is
+  on. Beyond that the agent has a knowledge base: every section of every
+  page plus `worker/knowledge.txt` (what's true but not on the pages: an
+  at-a-glance for recruiters, how the site is made). The Worker searches
+  it per question (keyword search, `found()` in `worker/index.js`) and
+  adds the best matches. Anything in `knowledge.txt` can reach a visitor,
+  so it holds only what's public. The answers written in `assistant.js`
+  are only the fallback when the AI cannot answer. There are no tours.
 - Zero paid services. Keep it that way.
 
 ### Map
@@ -54,8 +60,9 @@ underscore keeps them out of the build) until WEB-17.
 2. reviewing alpha → alpha to `beta`
 3. reviewing beta → beta to `master` (Cristian says "main"; the branch is `master`)
 
-Never skip a stage. Say which stage you took it to mean. `beta` has not
-moved since 2026-10-17 and is far behind `alpha`.
+Never skip a stage. Say which stage you took it to mean. "Ship to beta"
+from local changes means both steps in order: commit and push to `alpha`,
+then `alpha` to `beta`.
 
 ### What needs Cristian's confirmation
 

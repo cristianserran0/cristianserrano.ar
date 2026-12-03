@@ -17,7 +17,11 @@ import fs from 'fs';
 import path from 'path';
 
 const DIST = 'dist';
-const MAX_SECTION = 3000;   // characters per section the model may get
+// Characters per section, a guard against a runaway page, not a budget:
+// it was 3,000, which cut Home's Experience in the middle of Google and
+// left every earlier role unknown to the agent. (The Worker decides how
+// much of the index goes into a prompt.)
+const MAX_SECTION = 20000;
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', mdash: '—', ndash: '–', hellip: '…', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“' };
 const decode = (s) => s
