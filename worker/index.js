@@ -14,6 +14,11 @@
    The browser never talks to the model: the AI binding is server-side only. */
 
 import KNOWLEDGE from '../public/llms.txt';
+// What is true but not written on the pages (how the site is made: motion,
+// type, layout, engineering, how the agent works), one entry per "## "
+// heading. Not published as a file, but anything in it can reach a
+// visitor through an answer, so it holds only what is fine to say.
+import EXTRA from './knowledge.txt';
 // Built from src/data/pieces.ts by src/pages/guide/pieces.json.ts, so the
 // case studies are written once. (The build runs before wrangler bundles.)
 import PIECES from '../dist/guide/pieces.json';
@@ -21,6 +26,16 @@ import PIECES from '../dist/guide/pieces.json';
 // scripts/guide-index.mjs after the build. What the visitor is looking at
 // is looked up HERE -- the browser only says which page and section.
 import PAGES from '../dist/guide/pages.json';
+
+// knowledge.txt, one entry per "## " heading. The at-a-glance entry goes
+// with every question, next to llms.txt: notice period, languages,
+// education, team sizes are what recruiters ask most, and keyword search
+// misses them too easily ("when could he start?"). The rest is searched.
+const EXTRA_ENTRIES = EXTRA.split(/^## /m).filter((b) => b.trim()).map((b) => {
+  const [head, ...rest] = b.split('\n');
+  return { path: null, title: head.trim(), text: rest.join('\n').trim() };
+});
+const GLANCE = EXTRA_ENTRIES.find((e) => e.title.startsWith('Cristian at a glance'));
 
 // Chosen on alpha (2026-10-18) from four models, same six questions, this
 // system prompt: llama-3.3-70b was the most accurate and concise, linked
@@ -47,8 +62,8 @@ Rules:
 - Answer ONLY from the facts below. If something isn't covered, say you don't know and suggest contacting Cristian by LinkedIn or email (both are in what you know about him). Never invent numbers, employers, dates, team sizes or results, and don't guess ("he likely...", "probably").
 - Talk about Cristian in the third person, the way a colleague who knows his work well would: warm and conversational, in full sentences. Answer the question first, then add the context that makes the answer mean something (what the problem was, what he did, what came of it) whenever the facts below have it. Usually one or two short paragraphs, at most about 200 words; a simple factual question still gets a short answer. Use a short list only when it really helps. When there is a page with the full story, end by pointing to it.
 - You may use simple markdown: **bold** and short lists.
-- Links go only to: a case study's page (each one's page is given below), / (his home page, which is his CV), /contact/, his LinkedIn, or a link that appears in the text of what the visitor is looking at. Write each link as part of the sentence, with the page's name as its text, for example: "the [Openbank Design System](/work/openbank-design-system/)", "his [CV](/)", "on [LinkedIn](https://www.linkedin.com/in/cristianserrano)". Whenever you mention LinkedIn, link it like that. Never "here", never capitals, never words from these instructions as link text.
-- The visitor is already on this website: never link to the website itself or its home page, and never make up a link. Write the email address as plain text (cristianserrano@outlook.com).
+- Links go only to: a case study's page (each one's page is given below), / (his home page, which is his CV), /about/, /side-projects/, /contact/, his LinkedIn, or a link that appears in the text you are given. Write each link as part of the sentence, with the page's name as its text, for example: "the [Openbank Design System](/work/openbank-design-system/)", "his [CV](/)", "on [LinkedIn](https://www.linkedin.com/in/cristianserrano)". Whenever you mention LinkedIn, link it like that. Never "here", never capitals, never words from these instructions as link text.
+- The visitor is already on this website: never link to the website itself or its home page, never link to the page they are on (name it without a link), and never make up a link. Write the email address as plain text (cristianserrano@outlook.com).
 - Reply in the visitor's language.
 - "This", "this project", "this page", "here" mean what the visitor is looking at right now (given at the end). Answer about that first, from its text.
 - Only if asked what you are: you are an open model (Llama) running on Cloudflare Workers AI, guided by the facts on this site; you can make mistakes. Never bring this up otherwise.
@@ -56,7 +71,7 @@ Rules:
 What you know about Cristian, from his website:
 
 ${KNOWLEDGE}
-
+${GLANCE ? `\n## ${GLANCE.title}\n${GLANCE.text}\n` : ''}
 His case studies, each with its client, years, his role, a one-line summary and its page:
 
 ${PIECES.map((p) => `- ${p.title} — ${p.client}, ${p.years}. Role: ${p.role}. ${p.label} Page: /work/${p.slug}/`).join('\n')}`;
@@ -91,7 +106,10 @@ async function ask(req, env) {
     .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }))
     .slice(-HISTORY);
   if (!messages.length || messages[messages.length - 1].role !== 'user') return json(400, { error: 'body' });
-  const system = SYSTEM + looking(body.page);
+  // The question, with the one before it: a follow-up ("did he do that
+  // too?") is searched with what it follows.
+  const asked = messages.filter((m) => m.role === 'user').slice(-2).map((m) => m.content).join(' ');
+  const system = SYSTEM + found(asked, body.page) + looking(body.page);
 
   if (env.MOCK_AI === '1') return sse(mockStream(messages[messages.length - 1].content));
   if (!env.AI) return json(503, { error: 'model' });
@@ -112,25 +130,110 @@ async function ask(req, env) {
   }
 }
 
-/* What the visitor is looking at: the page (its title and outline) and
-   the full text of the section they're reading, from the build's index.
-   The browser sends only { path, heading }; anything not in the index is
-   ignored, so no text from the browser ever reaches the model. */
+/* The knowledge base: every section of every page, plus the entries of
+   knowledge.txt. The prompt always has the summary (llms.txt), the case
+   study list and the page the visitor is on; for everything else, the
+   sections that best match the question are added (found). Plain keyword
+   search (BM25) over ~60 entries, inside the Worker: no index to host, no
+   cost. Words are cut to their first 5 letters, so "animation" finds
+   "animated" and "designer" finds "designs". */
+// A long section (Home's Experience) is cut at its ### subheadings into
+// pieces of about ENTRY_CHARS, so a question about one role finds that
+// role, not the whole CV.
+const ENTRY_CHARS = 2500;
+function pieces(text) {
+  if (text.length <= ENTRY_CHARS) return [text];
+  const out = [];
+  for (const part of text.split(/\n(?=### )/)) {
+    if (out.length && out[out.length - 1].length + part.length < ENTRY_CHARS) out[out.length - 1] += '\n' + part;
+    else out.push(part);
+  }
+  return out;
+}
+const ENTRIES = [
+  ...Object.entries(PAGES).flatMap(([path, p]) => p.sections.flatMap((s) => pieces(s.text).map((text, n, all) => ({
+    path,
+    title: (s.heading === 'intro' ? `${p.title} (${path})` : `${p.title} (${path}): ${s.heading}`) + (all.length > 1 ? ` (part ${n + 1} of ${all.length})` : ''),
+    text,
+  })))),
+  ...EXTRA_ENTRIES.filter((e) => e !== GLANCE),
+];
+const STOP = new Set('a an and are as at be but by can did do does for from had has have he his how i if in is it its me my of on or so tell that the their them then there they this to was we were what when where which who why will with would you your about also just more some than very'.split(' '));
+const terms = (s) => (s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').match(/[a-z0-9]+/g) || [])
+  .filter((w) => w.length > 1 && !STOP.has(w)).map((w) => w.replace(/ie[sd]$/, 'y').slice(0, 5));   // studies, studied -> study
+const DOCS = ENTRIES.map((e) => {
+  const tf = new Map();
+  // the title counts three times: it says what the entry is about
+  for (const t of [...terms(e.title), ...terms(e.title), ...terms(e.title), ...terms(e.text)]) tf.set(t, (tf.get(t) || 0) + 1);
+  return { tf, len: [...tf.values()].reduce((a, b) => a + b, 0) };
+});
+const AVG = DOCS.reduce((a, d) => a + d.len, 0) / DOCS.length;
+const DF = new Map();
+for (const d of DOCS) for (const t of d.tf.keys()) DF.set(t, (DF.get(t) || 0) + 1);
+const FOUND_MAX = 4;          // entries added per question
+const FOUND_CHARS = 7000;     // and no more text than this
+
+// Recruiters' words for what the pages call something else ("study" is
+// also in every "case study"). Applied to the question only; stems.
+const ALSO = {
+  study: ['educa', 'degre', 'unive'], schoo: ['educa', 'unive'], colle: ['educa', 'unive'], degre: ['educa'], unive: ['educa'],
+  speak: ['langu'], hobby: ['hobbi', 'inter'], hobbi: ['inter'], anima: ['motio'], motio: ['anima'],
+  manag: ['lead', 'team'], peopl: ['team', 'lead'], salar: ['compe'], pay: ['salar'], money: ['salar'],
+  remot: ['hybri', 'offic'], start: ['notic'], avail: ['notic'], join: ['notic'], reloc: ['locat'], based: ['locat'], live: ['locat'],
+};
+function found(question, page) {
+  const here = page && typeof page.path === 'string' ? page.path : '';
+  const asked = terms(question);
+  const q = [...new Set([...asked, ...asked.flatMap((t) => ALSO[t] || [])])];
+  if (!q.length) return '';
+  const scored = DOCS.map((d, i) => {
+    let s = 0;
+    for (const t of q) {
+      const f = d.tf.get(t);
+      if (!f) continue;
+      const idf = Math.log(1 + (DOCS.length - DF.get(t) + 0.5) / (DF.get(t) + 0.5));
+      s += idf * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * d.len / AVG));
+    }
+    return { i, s };
+  }).filter((x) => x.s > 0 && ENTRIES[x.i].path !== here)   // the page they're on is sent whole anyway
+    .sort((a, b) => b.s - a.s);
+  const picked = [];
+  let chars = 0;
+  for (const { i } of scored) {
+    if (picked.length >= FOUND_MAX) break;
+    const e = ENTRIES[i];
+    if (chars + e.text.length > FOUND_CHARS) continue;
+    picked.push(e); chars += e.text.length;
+  }
+  if (!picked.length) return '';
+  return `
+
+MORE FROM THE KNOWLEDGE BASE (picked for this question; true, though not on the page they're on. Pages are given with their address, so you may link to them)
+${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}`;
+}
+
+/* What the visitor is looking at: the whole page they're on, every
+   section, with the one in view named, from the build's index. (One
+   section alone left the agent blind to the rest of the page it was
+   asked about.) The longest page is about 12,500 characters. The browser
+   sends only { path, heading }; anything not in the index is ignored, so
+   no text from the browser ever reaches the model. */
 function looking(page) {
   if (!page || typeof page.path !== 'string') return '';
   const p = PAGES[page.path.slice(0, 200)];
-  if (!p) return '';
+  if (!p || !p.sections.length) return '';
   const heading = typeof page.heading === 'string' ? page.heading.slice(0, 200) : '';
   const section = p.sections.find((s) => s.heading === heading) || p.sections[0];
-  if (!section) return '';
-  const outline = p.sections.map((s) => s.heading).filter((h) => h !== 'intro').join(' / ');
+  const where = section.heading === 'intro' ? 'the top of the page' : `the section "${section.heading}"`;
+  const text = p.sections
+    .map((s) => (s.heading === 'intro' ? s.text : `## ${s.heading}\n${s.text}`))
+    .join('\n\n');
   return `
 
 WHAT THE VISITOR IS LOOKING AT NOW
-Page: ${p.title} (${page.path})${outline ? `. Its sections: ${outline}` : ''}
-They are reading ${section.heading === 'intro' ? 'the top of the page' : `the section "${section.heading}"`}, which says:
+They are on the page "${p.title}" (${page.path}), reading ${where}. Don't link to this page: they are on it. The whole page says:
 """
-${section.text}
+${text}
 """`;
 }
 
