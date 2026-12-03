@@ -1,0 +1,502 @@
+---
+import '../styles/index.css';
+import PieceHeader from '../components/PieceHeader.astro';
+import Icon from '../components/Icon.astro';
+import { icons } from '../data/icons';
+import { piece as getPiece, featured, href, aboutCristian } from '../data/pieces';
+import { getImage } from 'astro:assets';
+import ogDefault from '../assets/og/default.png';
+import { experiments } from '../data/experiments';
+import { questions } from '../data/checks';
+import Check from '../components/Check.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  readingTime?: boolean;
+  noindex?: boolean;
+  /* On a case study: its slug in src/data/pieces.ts. The layout then draws
+     the case study's opening (PieceHeader.astro). */
+  piece?: string;
+  /* The menu of a case study -- Back, the page's name, its sections --
+     on a page that is not a piece (the case study template). A piece
+     has it anyway. */
+  sections?: boolean;
+}
+
+const pathname = Astro.url.pathname;
+const { title, description, readingTime = false, noindex = false, piece, sections = false } = Astro.props;
+const current = piece ? getPiece(piece) : undefined;
+/* The menu lists this page's sections (side-nav.js fills it in), under
+   the page's own name: a piece's title, or the page title's first part. */
+const index = !!current || sections;
+const indexTitle = current ? current.title : title.split(' - ')[0];
+
+/* The pages of the site besides Home. The work and the CV have no page
+   in the menu: they are the home page. (/cv/ redirects there: public/_redirects.) */
+const nav = [
+  { href: '/about/', label: 'About', current: pathname.startsWith('/about') },
+  { href: '/side-projects/', label: 'Side projects', current: pathname.startsWith('/side-projects') },
+  { href: '/contact/', label: 'Contact', current: pathname.startsWith('/contact') },
+];
+
+/* The menu: the pages of the site, each with its icon (src/data/icons.ts). */
+const menu = [
+  { href: '/', label: 'Cristian Serrano', current: pathname === '/', icon: 'home' },
+  { href: '/about/', label: 'About', current: pathname.startsWith('/about'), icon: 'about' },
+  { href: '/side-projects/', label: 'Side projects', current: pathname.startsWith('/side-projects'), icon: 'compass' },
+  { href: '/contact/', label: 'Contact', current: pathname.startsWith('/contact'), icon: 'contact' },
+];
+/* The page you are on, as a menu item (Home when on none of them, e.g. the styleguide). */
+const here = menu.find((item) => item.current) || menu[0];
+
+/* What the guide needs to know about the room the visitor is in, and the
+   featured pieces it can name. Data, not code: a JSON block the CSP allows. */
+const room = current
+  ? { kind: 'piece', slug: current.slug, title: current.title, client: current.client, years: current.years,
+      label: aboutCristian(current.label), facts: current.facts }
+  : pathname.startsWith('/cv') ? { kind: 'cv' }
+  : pathname.startsWith('/contact') ? { kind: 'contact' }
+  : pathname === '/' ? { kind: 'home' }
+  : { kind: 'other' };
+/* The icons the guide's script draws itself (its options, the rating
+   thumbs), handed over as data with the rest. */
+const guideIcons = Object.fromEntries(['about', 'arrow-right', 'layers', 'people', 'like', 'dislike'].map((n) => [n, icons[n]]));
+const guide = {
+  icons: guideIcons,
+  room,
+  pieces: featured.map((p) => ({ slug: p.slug, title: p.title, client: p.client, years: p.years, label: aboutCristian(p.label), role: p.facts.role, category: p.facts.category, href: href(p) })),
+};
+
+/* ---- search and sharing ----
+   One address per page, from the site's real address (astro.config.mjs
+   site), never www. -- that redirects, and a canonical that redirects is a
+   conflicting signal. */
+const SITE = Astro.site!;
+const url = new URL(pathname, SITE).href;
+const abs = (path: string) => new URL(path, SITE).href;
+
+// The sharing image: a case study's own cover, cropped to 1200 x 630 at
+// build time; otherwise a real screenshot of the site (assets/og/default).
+const ogSource = current && typeof current.hero !== 'string' ? current.hero : ogDefault;
+const og = await getImage({ src: ogSource, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg', quality: 82 });
+const ogImage = abs(og.src);
+
+/* Structured data: one connected graph, so search engines and AI systems
+   read "a case study by Cristian Serrano, for <client>, <years>" as facts
+   rather than guessing from the text. */
+const PERSON = abs('/#person');
+const WEBSITE = abs('/#website');
+const years = current ? (current.years.match(/\d{4}/g) || []) : [];
+const temporal = current
+  ? (/present/i.test(current.years) ? `${years[0]}/..` : years.length > 1 ? `${years[0]}/${years[years.length - 1]}` : years[0])
+  : undefined;
+const crumbs = [{ name: 'Home', path: '/' }]
+  .concat(pathname !== '/' ? [{
+    name: current ? current.title
+      : (nav.find((n) => n.href === pathname) || { label: title.split(' - ')[0] }).label,
+    path: pathname,
+  }] : []);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': PERSON,
+      name: 'Cristian Serrano',
+      jobTitle: 'Product Designer',
+      url: abs('/'),
+      sameAs: ['https://www.linkedin.com/in/cristianserrano'],
+      address: { '@type': 'PostalAddress', addressLocality: 'Munich', addressCountry: 'DE' },
+      knowsLanguage: ['en', 'de', 'es'],
+      knowsAbout: ['Product Design', 'Design Systems', 'Design Operations', 'Design Leadership', 'UX Design', 'AI Product Design', 'SaaS'],
+      description: 'Cristian Serrano is a Senior Product Designer and Design Systems specialist with 17+ years of experience, based in Munich, Germany. Head of Design at JustRelate, and looking for his next role.',
+    },
+    { '@type': 'WebSite', '@id': WEBSITE, url: abs('/'), name: 'Cristian Serrano', inLanguage: 'en', publisher: { '@id': PERSON } },
+    {
+      '@type': pathname.startsWith('/about') ? 'ProfilePage' : 'WebPage',
+      '@id': url + '#page',
+      url, name: title, description, inLanguage: 'en',
+      isPartOf: { '@id': WEBSITE },
+      primaryImageOfPage: ogImage,
+      breadcrumb: { '@id': url + '#breadcrumb' },
+      ...(pathname.startsWith('/about') ? { mainEntity: { '@id': PERSON } } : {}),
+      ...(current ? { mainEntity: { '@id': url + '#work' } } : {}),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': url + '#breadcrumb',
+      itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
+    },
+    ...(current ? [{
+      '@type': 'CreativeWork',
+      '@id': url + '#work',
+      name: current.title,
+      abstract: aboutCristian(current.label),
+      creator: { '@id': PERSON },
+      about: current.client.split(' + ').map((name) => ({ '@type': 'Organization', name })),
+      ...(temporal ? { temporalCoverage: temporal } : {}),
+      keywords: current.facts.category.replace(/\.$/, ''),
+      description: `${aboutCristian(current.label)} Role: ${current.facts.role}. Platforms: ${current.facts.platforms}.${current.facts.time ? ` Time: ${current.facts.time}.` : ''}`,
+      image: ogImage,
+      url,
+      inLanguage: 'en',
+    }] : []),
+  ],
+};
+
+/* The Checks menu (dev server only): every review check on any page,
+   found in the pages' source, plus the questions that belong to no page
+   (src/data/checks.ts). Answered in place, like the checks themselves. */
+const pageSources = import.meta.glob('/src/pages/**/*.astro', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
+  .filter(([file]) => !/\/_/.test(file))
+  .flatMap(([file, src]) => [...src.matchAll(/<Check id="([^"]+)"[^>]*>([\s\S]*?)<\/Check>/g)].map((m) => ({
+    id: m[1],
+    question: m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),
+    path: file.replace('/src/pages', '').replace(/(index)?\.astro$/, '').replace(/\/?$/, '/'),
+  })))
+  .filter((c, i, all) => all.findIndex((x) => x.id === c.id) === i) : [];
+
+---
+
+<!DOCTYPE html>
+<html lang="en" temperature="cold" accent="blue">
+  <head>
+    <!-- Preconnect hints -->
+    <link rel="preconnect" href="https://www.googletagmanager.com">
+    <link rel="preconnect" href="https://www.google-analytics.com">
+    <link rel="preconnect" href="https://code.etracker.com">
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-02JHYJG539" is:inline></script>
+    <script defer is:inline src="/js/analytics.js"></script>
+    <!-- etracker -->
+    <script id="_etLoader" type="text/javascript" charset="UTF-8" data-block-cookies="true" data-secure-code="L9bc0V" src="https://code.etracker.com/code/e.js" async is:inline></script>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{title}</title>
+    <meta name="description" content={description}>
+    {noindex && <meta name="robots" content="noindex">}
+    <link rel="canonical" href={url}>
+
+    <!-- Open Graph / social sharing -->
+    <meta property="og:type" content={current ? 'article' : 'website'}>
+    <meta property="og:url" content={url}>
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:image" content={ogImage}>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content={current ? current.alt : 'Cristian Serrano, digital product designer'}>
+    <meta property="og:site_name" content="Cristian Serrano">
+    <meta property="og:locale" content="en">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content={title}>
+    <meta name="twitter:description" content={description}>
+    <meta name="twitter:image" content={ogImage}>
+
+    <!-- Structured data -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- Resolve the stored appearance before first paint, so there is no flash.
+         "system" stores nothing and sets no attribute: :root carries
+         color-scheme: light dark, so the OS is followed natively and live. -->
+    <script is:inline src="/js/appearance-init.js"></script>
+
+    <!-- The upright Inter file, asked for at once rather than after the
+         styles are read, so it is usually in place for the first paint
+         (see styles/tokens/type.css). -->
+    <link rel="preload" href="/fonts/inter/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="16x16 32x32">
+    <script type="application/json" id="guide-data" set:html={JSON.stringify(guide)} />
+    <!-- Hold the first paint until the guide is rebuilt (see the end of the
+         page), so a page change never shows it half-built. -->
+    <link rel="expect" href="#guide-ready" blocking="render">
+    <script defer is:inline src="/js/header-behaviour.js"></script>
+    <script defer is:inline src="/js/seniority.js"></script>
+    {readingTime && <script defer is:inline src="/js/reading-time-estimation.js"></script>}
+    <script defer is:inline src="/js/current-year.js"></script>
+    <script defer is:inline src="/js/appearance.js"></script>
+    <script defer is:inline src="/js/tooltip.js"></script>
+    <script defer is:inline src="/js/side-nav.js"></script>
+    <script defer is:inline src="/js/nav-overflow.js"></script>
+    <script defer is:inline src="/js/scrollbar.js"></script>
+    <script defer is:inline src="/js/piece-card.js"></script>
+    <script defer is:inline src="/js/back-position.js"></script>
+    {import.meta.env.DEV && <script defer is:inline src="/js/review.js"></script>}
+  </head>
+
+  <body>
+    <!-- First stop for keyboard and screen-reader users: past the header,
+         straight to the page's content. Hidden until it has focus. -->
+    <a class="skip-link" href="#content">Skip to content</a>
+    <!-- tabindex -1: focusable by script, not in the Tab order; see
+         header-behaviour.js (keyboard scrolling of the panel). -->
+    <div class="page" tabindex="-1">
+
+      <header class="site-header nav-visible">
+        <nav class="site-nav" aria-label="Site">
+          {/* The top bar (when the menu has no space of its own): a mark,
+              then the menu. Home: the pages inline (the first one carries the diamond) where
+              they fit, a drop-down on phones. A case study: Back, and
+              a drop-down of its sections, labelled with the one in view. */}
+          {index
+            ? <a class="button" data-type="ghost" data-has-text="false" data-tooltip="start" href="/" aria-label="Back">
+                <Icon name="arrow-left" />
+              </a>
+            : null}
+          {!index && (
+            <ul class="menu site-links">
+              {menu.map((item) => (
+                <li>
+                  <a class="menu-item" href={item.href} aria-current={item.current ? 'page' : undefined}>
+                    {item.href === '/' ? <span class="menu-diamond" aria-hidden="true"></span> : <Icon name={item.icon} twin />}
+                    <span>{item.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {/* The pages that do not fit in the row, behind one button
+              (nav-overflow.js decides which; hidden until it has). */}
+          {!index && (
+            <button type="button" class="button site-more" data-type="ghost" data-has-text="false" data-tooltip="start" popovertarget="more-menu" aria-label="More pages" hidden>
+              <Icon name="more" filled />
+            </button>
+          )}
+          <button type="button" class="menu-trigger" popovertarget="page-menu" data-kind={index ? 'index' : 'pages'}>
+            {!index && here.href === '/' && <span class="menu-diamond" aria-hidden="true"></span>}
+            {!index && here.href !== '/' && <Icon name={here.icon} filled class="menu-trigger-icon" />}
+            <span data-menu-current>{index ? indexTitle : here.label}</span>
+            <Icon name="chevron-down" />
+          </button>
+
+          <div class="site-actions">
+            {/* Review checks still waiting for an answer (dev server only; components/Check.astro) */}
+            {import.meta.env.DEV && (
+              <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-checks-toggle popovertarget="checks" aria-label="Checks">
+                <Icon name="success" />
+                <span class="checks-count" data-checks-count hidden></span>
+              </button>
+            )}
+            {/* Versions on trial (data/experiments.ts). Not on the live site: shown only where <html experiments> is set (appearance-init.js). */}
+            {experiments.length
+              ? <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-experiments-toggle popovertarget="experiments" aria-label="Experiments">
+                  <Icon name="flask" twin />
+                </button>
+              : <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-experiments-toggle aria-disabled="true" aria-label="No ongoing experiments">
+                  <Icon name="flask" />
+                </button>}
+            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-scheme-cycle aria-label="Mode: system">
+              <Icon name="system" data-mode="system" />
+              <Icon name="dark" data-mode="dark" />
+              <Icon name="light" data-mode="light" />
+            </button>
+            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-toggle aria-controls="assistant" aria-expanded="false" aria-label="Agent">
+              <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 2.25Q9.5 6.5 13.75 8 9.5 9.5 8 13.75 6.5 9.5 2.25 8 6.5 6.5 8 2.25Z"/></svg>
+            </button>
+          </div>
+        </nav>
+
+        {import.meta.env.DEV && <div class="checks" id="checks" popover>
+          {questions.length > 0 && <p class="menu-label">Decisions</p>}
+          {questions.map((q) => <Check id={q.id} block listed>{q.question}</Check>)}
+          {pageChecks.length > 0 && <p class="menu-label">On pages</p>}
+          {pageChecks.map((c) => (
+            <div class="checks-item">
+              <Check id={c.id} block listed>{c.question}</Check>
+              <a class="checks-where" href={`${c.path}#check-${c.id}`}>{c.path}</a>
+            </div>
+          ))}
+          {!questions.length && !pageChecks.length && <p class="checks-none">Nothing waiting.</p>}
+        </div>}
+
+        {experiments.length > 0 && <div class="experiments" id="experiments" popover>
+          {experiments.map((x) => (
+            <>
+              <p class="menu-label">{x.label}</p>
+              <ul class="menu">
+                {x.options.map((o, i) => (
+                  <li><a class="menu-item" href={`?experiment=${x.key}:${o.value}`} data-experiment={x.key} data-value={o.value} data-base={i === 0 ? '' : undefined}><span>{o.label}</span></a></li>
+                ))}
+              </ul>
+            </>
+          ))}
+        </div>}
+
+        <div class="page-menu" id="page-menu" popover>
+          {index
+            ? <ul class="menu" data-page-index></ul>
+            : <ul class="menu">
+                {menu.map((item) => (
+                  <li>
+                    <a class="menu-item" href={item.href} aria-current={item.current ? 'page' : undefined}>
+                      {item.href === '/' ? <span class="menu-diamond" aria-hidden="true"></span> : <Icon name={item.icon} twin />}
+                      <span>{item.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>}
+        </div>
+
+        {!index && <div class="page-menu more-menu" id="more-menu" popover>
+          <ul class="menu">
+            {menu.map((item) => (
+              <li hidden>
+                <a class="menu-item" href={item.href} aria-current={item.current ? 'page' : undefined}>
+                  {item.href === '/' ? <span class="menu-diamond" aria-hidden="true"></span> : <Icon name={item.icon} twin />}
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>}
+
+</header>
+
+      <div class="page-frame">
+        <nav class="side-nav" aria-label={index ? 'On this page' : 'Menu'}>
+          <div>
+            {index ? (
+              <>
+                <a class="button" data-type="ghost" data-has-text="false" data-tooltip="start" href="/" aria-label="Back">
+                  <Icon name="arrow-left" />
+                </a>
+                <ul class="menu" data-page-index></ul>
+              </>
+            ) : (
+              <>
+                <ul class="menu">
+                  {menu.map((item) => (
+                    <li>
+                      <a class="menu-item" href={item.href} aria-current={item.current ? 'page' : undefined}>
+                        {item.href === '/' ? <span class="menu-diamond" aria-hidden="true"></span> : <Icon name={item.icon} twin />}
+                        <span>{item.label}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </nav>
+      <div class="page-body">
+        <main class="prose" id="content" tabindex="-1">
+          {piece && <PieceHeader slug={piece} readingTime={readingTime} />}
+          <slot />
+        </main>
+
+        <footer class="site-footer">
+          <p>Made with <span class="love">♥</span> en La Plata <span class="emoji" role="img" aria-label="argentina">🇦🇷</span> und München <span class="emoji" role="img" aria-label="deutschland">🇩🇪</span>.</p>
+          <p>&copy;<span class="current-year"></span> Cristian Serrano</p>
+        </footer>
+      </div>
+      </div>
+
+    </div>
+
+    <!-- A piece's card: the summary a tile on Home opens. A modal of the
+         page panel, so it is the page's sibling, not inside it (the page
+         scrolls). Filled from the tile's own template by piece-card.js. -->
+    <div class="panel-modal page-modal" data-piece-modal hidden>
+      <dialog class="piece-card" open aria-modal="true" aria-labelledby="piece-card-title">
+        <!-- EXPERIMENT "modal": the header version. Its title is copied
+             from the card by piece-card.js; shown only in that version. -->
+        <header class="modal-header">
+          <h2 data-piece-title></h2>
+          <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-piece-close aria-label="Close">
+            <Icon name="close" />
+          </button>
+        </header>
+        <div data-piece-slot></div>
+      </dialog>
+    </div>
+
+    <aside class="assistant" id="assistant" aria-label="Assistant">
+      <header class="assistant-header">
+        <h2>Agent</h2>
+        <div class="assistant-actions">
+          <button type="button" class="button" data-type="ghost" data-has-text="false" popovertarget="guide-menu" aria-label="More options">
+            <Icon name="more" filled />
+          </button>
+          <!-- More options: keep the chat for the next visit, and Clear
+               chat. A native popover: no script to open, close or
+               dismiss it. -->
+          <div class="guide-menu" id="guide-menu" popover>
+            <button type="button" data-guide-keep><span>Keep this chat</span><small>for your next visit</small></button>
+            <button type="button" data-assistant-clear disabled><span>Clear chat</span></button>
+          </div>
+          <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-close aria-label="Close agent">
+            <Icon name="close" />
+          </button>
+        </div>
+      </header>
+
+      <div class="assistant-thread">
+        <!-- The blank state: until the first question, what the guide can do
+             here, with suggestions that fit the page. Filled by assistant.js. -->
+        <section class="assistant-empty" aria-labelledby="guide-empty-title" hidden>
+          <span class="assistant-mark" aria-hidden="true"></span>
+          <h3 id="guide-empty-title" data-empty-title></h3>
+          <ul class="assistant-options" data-empty-options></ul>
+        </section>
+        <ol class="assistant-log" aria-live="polite"></ol>
+        <button type="button" class="assistant-jump" data-tooltip="top" aria-label="Jump to latest" hidden>
+          <Icon name="arrow-down" />
+        </button>
+      </div>
+
+      <form class="assistant-composer">
+        <textarea rows="2" aria-label="Message" placeholder="Ask about Cristian’s work, CV or this site…"></textarea>
+        <div>
+          <!-- Send; while an answer streams it becomes Stop, in the same place. -->
+          <button type="submit" class="button" data-has-text="false" data-tooltip="end" aria-label="Send" disabled>
+            <Icon name="arrow-up" data-icon="send" />
+            <Icon name="stop" filled data-icon="stop" />
+          </button>
+        </div>
+      </form>
+      <p class="assistant-disclaimer">AI can make mistakes. Check what matters.</p>
+
+      <!-- Feedback on an answer. A modal of THIS panel only: its backdrop
+           covers the guide, never the page. See styles/components/modal.css. -->
+      <div class="panel-modal" data-feedback hidden>
+        <dialog open aria-modal="true" aria-labelledby="feedback-title">
+          <form>
+            <header class="modal-header">
+              <h3 id="feedback-title" data-feedback-title>What went wrong?</h3>
+              <!-- EXPERIMENT "modal": shown only in the header version, where it stands in for Skip -->
+              <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-feedback-cancel aria-label="Skip">
+                <Icon name="close" />
+              </button>
+            </header>
+            <ul class="chips feedback-reasons" data-feedback-reasons aria-label="Reasons"></ul>
+            <textarea class="field" rows="3" aria-label="Anything to add? (optional)" placeholder="Anything to add? (optional)"></textarea>
+            <div class="message" data-type="information" role="status">
+              <Icon name="info" filled />
+              <div><p>Prototype: feedback stays in your browser for now.</p></div>
+            </div>
+            <div>
+              <button type="button" class="button" data-type="outlined" data-feedback-cancel><span>Skip</span></button>
+              <button type="submit" class="button"><span>Send</span></button>
+            </div>
+          </form>
+        </dialog>
+      </div>
+    </aside>
+
+    <!-- The handle between the page and the guide: drag (or arrow keys)
+         to resize the guide. Wide screens with the guide open only. -->
+    <div class="panel-resizer" role="separator" aria-orientation="vertical"
+         aria-label="Resize the agent" aria-controls="assistant" tabindex="0"></div>
+
+    <!-- Not deferred: it runs here, before the first paint, so the guide is
+         complete when the page appears. The marker after it releases the
+         render block set in <head>. -->
+    <script is:inline src="/js/guide-ai.js"></script>
+    <script is:inline src="/js/assistant.js"></script>
+    <span id="guide-ready" hidden></span>
+  </body>
+</html>

@@ -1,0 +1,454 @@
+/* The guide panel (the assistant): header, message log, composer, disclaimer.
+   A floating panel beside the page on wide screens; a sheet rising from the
+   bottom below the "shell" breakpoint (tokens/space.css).
+
+   In the log, the guide's own messages can carry: a step ("Read … for
+   context"), links and suggestion buttons. */
+
+@layer components {
+  .assistant {
+    position: fixed;
+    top: var(--frame-gap);
+    right: var(--frame-gap);
+    bottom: var(--frame-gap);
+    width: var(--assistant-size);
+    z-index: var(--z-assistant);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border-radius: var(--radius-panel);
+    /* no shadow of its own on wide screens: see "one plane" in shell.css */
+    color: var(--text-primary);
+    font: var(--type-chat);
+    letter-spacing: var(--type-chat-tracking);
+    overflow: hidden;
+    overscroll-behavior: contain;   /* header and composer too: never scroll the page */
+    visibility: hidden;
+    transform: translateX(calc(100% + var(--frame-gap)));
+    /* leaving: accelerate away, then hide (so it drops out of the tab order) */
+    transition: transform var(--duration-panel) var(--ease-exit),
+                visibility var(--duration-instant) linear var(--duration-panel);
+  }
+  [assistant="open"] .assistant {
+    visibility: visible;
+    transform: none;
+    transition: transform var(--duration-panel) var(--ease-enter);
+  }
+  [resizing] .assistant { transition: none; }   /* follows the pointer exactly */
+  /* Phones: the same panel, sliding in from the right as on wide screens,
+     but floating over the whole site -- header included -- with the
+     frame gap all round. It lies over the page, so it takes the overlay's
+     shadow. Closed with its own ×. */
+  @media (max-width: 760px) {
+    .assistant {
+      inset: var(--frame-gap);
+      width: auto;
+      box-shadow: var(--shadow-overlay);
+    }
+  }
+
+  /* ---- header ---- */
+  .assistant-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  }
+  .assistant-actions { display: flex; gap: var(--space-1); }
+  .assistant-header h2 {
+    font: var(--type-chat);
+    letter-spacing: var(--type-chat-tracking);
+    font-weight: var(--weight-semibold);
+  }
+
+  /* ---- log ---- */
+  /* The guide scrolls on its own: only the log scrolls, so its scrollbar
+     spans just the log, and the panel (overscroll-behavior: contain, above)
+     never hands a scroll on to the page. */
+  .assistant-log {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* assistant.js places the scroll itself (the scroll model); the
+       browser's own scroll anchoring would move the view when a finished
+       reply replaces the streaming one -- after the visitor took over. */
+    overflow-anchor: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+    list-style-type: none;
+    margin: 0;
+    /* the conversation keeps a reading measure, centred, however wide the panel */
+    padding: var(--chat-padding-block) max(var(--chat-padding-inline), (100% - var(--chat-measure)) / 2);
+    scroll-padding-top: var(--chat-padding-block);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .assistant-log [data-from="user"] {
+    align-self: flex-end;
+    max-width: var(--chat-bubble-max);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--fill-subtle);
+  }
+
+  /* the visitor's own line breaks are kept, as typed */
+  .assistant-log [data-from="user"] p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .assistant-log [data-from="user"] strong { font-weight: var(--weight-semibold); }
+
+  .assistant-log p + p { margin-top: var(--space-2); }
+  .assistant-log p { margin-block: 0; }
+
+  /* "Read /cv/ for context" -- the step the assistant took. A little
+     air around it: it is neither the question above nor the answer
+     below. (Named through the log, to outrank its paragraph reset.) */
+  .assistant-step {
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    color: var(--text-tertiary);
+  }
+  .assistant-log .assistant-step { margin-block: var(--space-1) var(--space-3); }
+  .assistant-step::after { content: " ›"; }
+
+  .assistant-links,
+  .assistant-suggestions {
+    list-style-type: none;
+    margin: var(--space-2) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* Not .buttons: a suggestion is a whole question, and wraps. Same
+     edge and same states as an outlined button. */
+  .assistant-suggestions button {
+    font: var(--type-chat);
+    letter-spacing: var(--type-chat-tracking);
+    color: var(--text-primary);
+    background: none;
+    border: var(--border-hairline) solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: var(--space-1) var(--space-3);
+    cursor: pointer;
+    text-align: left;
+  }
+  @media (hover: hover) {
+    .assistant-suggestions button:hover { background-image: linear-gradient(var(--state-hovered), var(--state-hovered)); }
+  }
+  .assistant-suggestions button:active { background-image: linear-gradient(var(--state-pressed), var(--state-pressed)); }
+
+  /* ---- where you are: above the composer, rewritten per page ---- */
+  /* ---- composer ---- */
+  .assistant-composer {
+    margin-inline: max(var(--space-3), (100% - var(--chat-measure)) / 2);
+    padding: var(--space-3);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-around-3);
+  }
+  .assistant-composer:focus-within { border-color: var(--mark); }
+  .assistant-composer textarea {
+    display: block;
+    width: 100%;
+    resize: none;
+    border: none;
+    outline: none;
+    background: none;
+    color: var(--text-primary);
+    font: var(--type-chat);
+    letter-spacing: var(--type-chat-tracking);
+  }
+  .assistant-composer textarea::placeholder { color: var(--text-tertiary); }
+  /* iOS zooms the whole page into an input whose text is under 16 px; on
+     touch screens the guide's input is 16 px, whatever the guide's style. */
+  @media (pointer: coarse) {
+    .assistant-composer textarea {
+      font: var(--type-meta-small);
+      letter-spacing: var(--type-meta-small-tracking);
+    }
+  }
+  .assistant-composer div { display: flex; justify-content: flex-end; }
+
+  .assistant-disclaimer {
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    color: var(--text-tertiary);
+    text-align: center;
+    margin-block: var(--space-2) var(--space-3);
+  }
+}
+
+/* ---- rating an answer: thumbs up / down, under each answer ---- */
+@layer components {
+  .assistant-rating {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    color: var(--text-tertiary);
+  }
+  /* two xs ghost buttons (button.css), quieter than the answer until pressed */
+  .assistant-rating .button:not([aria-pressed="true"]) { color: var(--text-tertiary); }
+  .assistant-rating span { margin-inline-start: var(--space-1); }
+}
+
+/* ---- AI answers: markdown, thinking dots, the word fade, Send/Stop ---- */
+@layer components {
+  /* Assistant replies have no bubble: long-form text on the panel itself.
+     The visitor's messages are bubbles. The asymmetry is the point. */
+  /* An answer is reading text, so it has the colour a paragraph has on
+     the page (prose.css): secondary, with bold and links in primary.
+     On the message, not on .assistant-md: a scripted answer (the
+     greeting, a reply without the model) is plain paragraphs. */
+  .assistant-log [data-from="assistant"] { color: var(--text-secondary); }
+  .assistant-md p,
+  .assistant-md ul,
+  .assistant-md ol { margin-block: 0; }
+  .assistant-md > * + * { margin-top: var(--space-2); }   /* after the reset above */
+  .assistant-md ul,
+  .assistant-md ol { padding-inline-start: var(--space-6); }
+  .assistant-md ul { list-style-type: disc; }
+  .assistant-md ol { list-style-type: decimal; }
+  .assistant-md li + li { margin-top: var(--space-1); }
+  .assistant-md strong { font-weight: var(--weight-semibold); color: var(--text-primary); }
+  .assistant-md a { color: var(--text-primary); text-decoration-color: var(--mark); }
+  .assistant-md a:hover { color: var(--link); }
+
+  /* a newly revealed word fades in; guide-ai.js keeps the fade's place
+     across re-renders with a negative animation-delay */
+  .assistant-md .word { animation: word-in var(--duration-word) var(--ease-standard) both; }
+  @keyframes word-in { from { opacity: 0; } }
+
+  /* thinking: three dots in the reply slot, the moment you send */
+  .assistant-pending {
+    display: flex;
+    gap: var(--space-1);
+    padding-block: var(--space-2);
+  }
+  .assistant-pending span {
+    width: var(--pending-dot);
+    height: var(--pending-dot);
+    border-radius: var(--radius-full);
+    background: var(--text-tertiary);
+    animation: pending var(--duration-pulse) var(--ease-in-out) infinite;
+  }
+  .assistant-pending span:nth-child(2) { animation-delay: calc(var(--duration-pulse) / 6); }
+  .assistant-pending span:nth-child(3) { animation-delay: calc(var(--duration-pulse) / 3); }
+  @keyframes pending { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+
+  /* Send becomes Stop while an answer streams, in the same place */
+  .assistant-composer [data-icon="stop"] { display: none; }
+  .assistant-composer[data-busy] [data-icon="send"] { display: none; }
+  .assistant-composer[data-busy] [data-icon="stop"] { display: block; }
+
+  /* one timing for every hover in the panel */
+  .assistant button,
+  .assistant a { transition: color var(--duration-interaction) var(--ease-standard),
+                             background-color var(--duration-interaction) var(--ease-standard),
+                             border-color var(--duration-interaction) var(--ease-standard); }
+}
+
+/* ---- the scroll model: the question at the top, the reply growing down ----
+   assistant.js sizes the trailing spacer and places the question; see
+   "the scroll model" there. */
+@layer components {
+  .assistant-thread {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .assistant-spacer { flex: none; }
+
+  /* the blank state: centred in the empty conversation, in its column */
+  .assistant-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--chat-padding-block) max(var(--chat-padding-inline), (100% - var(--chat-measure)) / 2);
+    text-align: center;
+  }
+  .assistant-empty[hidden] { display: none; }
+  /* the mark: a four-point star in an accent gradient, lit from above, casting a short shadow */
+  .assistant-mark {
+    width: var(--guide-mark);
+    height: var(--guide-mark);
+    margin-bottom: var(--space-3);
+    filter: drop-shadow(var(--shadow-mark-contact)) drop-shadow(var(--shadow-mark-cast));
+  }
+  .assistant-mark::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--mark-gradient);
+    mask: var(--guide-mark-shape) center / contain no-repeat;
+  }
+  .assistant-empty h3 {
+    font: var(--type-label);
+    letter-spacing: var(--type-label-tracking);
+    font-weight: var(--weight-semibold);
+    max-width: var(--guide-options);
+    margin: 0 0 var(--space-3);
+    text-wrap: balance;
+  }
+
+  /* options: stacked cards -- icon, title, a line of what it is */
+  .assistant-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: min(100%, var(--guide-options));
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+  }
+  .assistant-options button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-3);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-around-3);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .assistant-options button:hover { background-image: linear-gradient(var(--state-hovered), var(--state-hovered)); }
+  }
+  .assistant-options button:active { background-image: linear-gradient(var(--state-pressed), var(--state-pressed)); }
+  .assistant-options button > span:first-child {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--icon-button);
+    height: var(--icon-button);
+    border-radius: var(--radius-md);
+    background: var(--fill-subtle);
+  }
+  .assistant-options svg { width: var(--icon-size); height: var(--icon-size); }
+  .assistant-options strong {
+    display: block;
+    font: var(--type-chat);
+    letter-spacing: var(--type-chat-tracking);
+    font-weight: var(--weight-medium);
+  }
+  .assistant-options strong + span {
+    display: block;
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    color: var(--text-tertiary);
+  }
+
+  /* Fades over the conversation's edges: the panel's own colour, shown
+     only when there is more to scroll to in that direction (assistant.js
+     sets data-above / data-below). Opacity on a pseudo-element, not a
+     border colour: smoother and cheaper to paint. */
+  .assistant-thread::before,
+  .assistant-thread::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--chat-fade);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--duration-interaction) var(--ease-standard);
+  }
+  .assistant-thread::before,
+  .assistant-thread::after { background: var(--bg-surface); }
+  .assistant-thread::before { top: 0;    -webkit-mask-image: var(--fade-down); mask-image: var(--fade-down); }
+  .assistant-thread::after  { bottom: 0; -webkit-mask-image: var(--fade-up);   mask-image: var(--fade-up); }
+  .assistant-thread[data-above]::before,
+  .assistant-thread[data-below]::after { opacity: 1; }
+  .assistant-log > .assistant-spacer { margin-top: calc(-1 * var(--space-4)); }   /* no extra list gap before it */
+
+  .assistant-jump {
+    position: absolute;
+    z-index: var(--z-lift);   /* above the bottom fade */
+    bottom: var(--space-3);
+    left: 50%;
+    translate: -50% 0;
+    display: inline-grid;
+    place-items: center;
+    width: var(--icon-button);
+    height: var(--icon-button);
+    padding: 0;
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-full);
+    background: var(--bg-overlay);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-raised);
+    cursor: pointer;
+  }
+  .assistant-jump[hidden] { display: none; }
+  .assistant-jump svg { width: var(--icon-size); height: var(--icon-size); }
+  @media (hover: hover) {
+    .assistant-jump:hover { background-image: linear-gradient(var(--state-hovered), var(--state-hovered)); }
+  }
+  .assistant-jump:active { background-image: linear-gradient(var(--state-pressed), var(--state-pressed)); }
+}
+
+/* ---- More options (the ⋯ menu in the guide's header) ---- */
+@layer components {
+  .guide-menu {
+    position: fixed;
+    inset: auto;
+    width: var(--display-width);
+    margin: 0;
+    padding: var(--space-2);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-around-2);
+    background: var(--bg-overlay);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-overlay);
+  }
+  .guide-menu button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    column-gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-2);
+    border: none;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+  }
+  .guide-menu button span {
+    font: var(--type-label-small);
+    letter-spacing: var(--type-label-small-tracking);
+  }
+  .guide-menu button small {
+    grid-column: 1;
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    color: var(--text-tertiary);
+  }
+  /* the chosen one: a check in the accent, on the right */
+  .guide-menu [aria-pressed="true"]::after {
+    content: "✓";
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--mark);
+    font: var(--type-label-small);
+  }
+  @media (hover: hover) {
+    .guide-menu button:hover:not(:disabled) { background: var(--state-hovered-tint); }
+  }
+  .guide-menu button:active:not(:disabled) { background: var(--state-pressed-tint); }
+}

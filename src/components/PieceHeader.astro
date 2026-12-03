@@ -1,0 +1,22 @@
+---
+/* The opening of a case study, as in the template (src/pages/template.astro):
+   the title, the client and years with the reading time under them, then
+   the image, wide. Plain page markup, styled by prose.css like any page's
+   header. The summary is the page's own (.overview); the facts follow it
+   (PieceFacts.astro). Everything here comes from src/data/pieces.ts. */
+import PieceImage from './PieceImage.astro';
+import { piece } from '../data/pieces';
+
+interface Props { slug: string; readingTime?: boolean; }
+const { slug, readingTime = false } = Astro.props;
+const p = piece(slug);
+---
+<header>
+  <hgroup>
+    <h1>{p.title}</h1>
+    <p>{p.client} · {p.years}{readingTime && <><br><small><span id="reading-time"></span> mins. read</small></>}</p>
+  </hgroup>
+  <figure class="wide">
+    <PieceImage src={p.hero} alt="" eager />
+  </figure>
+</header>

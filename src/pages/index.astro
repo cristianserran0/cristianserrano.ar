@@ -1,0 +1,26 @@
+---
+/* Home is the CV: the opening, then Experience with each position's case
+   studies under it and what I did there behind "See more", then skills,
+   education, courses and interests. Its text lives in
+   components/CvExperience.astro and components/CvMore.astro, shared with
+   the old CV page (src/pages/_cv.astro, out of the build; /cv/ redirects here). Side projects have a
+   page of their own (side-projects.astro). */
+import Layout from '../layouts/Layout.astro';
+import CvExperience from '../components/CvExperience.astro';
+import CvMore from '../components/CvMore.astro';
+---
+
+<Layout
+  title="Cristian Serrano - Digital Product Designer"
+  description="Cristian Serrano is a Senior Product Designer and Design Systems specialist with 17+ years of experience, based in Munich. Focused on making the complex simple."
+>
+  <header class="intro">
+    <h1>Hi! I'm Cristian :) </h1>
+    <p>With <span id="experienceYears">17+ years</span> of experience as a designer, I enjoy simplifying complex challenges and setting design teams up for success. I focus on product design, design systems, and design leadership, with a strong background in visual and UI design.</p>
+    <p>I've led design implementation across multiple platforms and devices, bridging Design and Engineering while leveraging research and user feedback to drive user-centered and business-empowering solutions.</p>
+  </header>
+
+  <CvExperience toggle pieces />
+
+  <CvMore />
+</Layout>

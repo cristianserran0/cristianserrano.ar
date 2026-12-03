@@ -1,0 +1,198 @@
+---
+/* DRAFT (2026-12-02), written from Cristian's Kaia files and CV. Facts
+   still to confirm are <Check>s (components/Check.astro). The images are
+   the ones on the "KDS case study: visuals" page of his Figma file
+   "Kaia - Case studies" (WEB-19): the diagrams redrawn there, the rest
+   exported from the Kaia design system files. */
+import Layout from '../../layouts/Layout.astro';
+import PieceFacts from '../../components/PieceFacts.astro';
+import PieceFigure from '../../components/PieceFigure.astro';
+import Check from '../../components/Check.astro';
+const kImgs = import.meta.glob('/src/assets/work/kaia-health-kinetic-design-system/*.png', { eager: true });
+const kImg = (n) => (kImgs[`/src/assets/work/kaia-health-kinetic-design-system/${n}`] as any)?.default;
+---
+
+<Layout
+  piece="kaia-health-kinetic-design-system"
+  title="Kinetic Design System - Cristian Serrano"
+  description="Case study: Kinetic Design System at Kaia Health — how Cristian Serrano built a cross-platform design system that kept product teams shipping consistently even after two rounds of layoffs."
+  readingTime={true}
+>
+
+  <section id="summary">
+    <article class="overview">
+      <p>I joined Kaia Health to help the product team scale without its flows and screens drifting further apart. There was a Figma library, but no developer library, no documentation and nobody looking after it. I started Kaia's Kinetic Design System (KDS) and led it: foundations, semantic tokens shared by design and code, and the components the products needed most.</p>
+      <p>Rather than wait for a finished system and migrate everything at once, we shipped the foundations first and moved the products over as we went, so the system gave value while we were still building it.</p>
+      <p>A year in, we had all the foundations, semantic tokens in design and code, and the <b>20% of components that covered 80% of our needs</b>. Then came two rounds of layoffs, which together took about half the company. With the system in place, our product, engineering and design teams were still able to keep up with the same volume of work.</p>
+    </article>
+  </section>
+
+  <PieceFacts slug="kaia-health-kinetic-design-system" />
+
+  <hr>
+
+  <section id="context">
+    <h2>Context</h2>
+
+    <article>
+      <h3>About Kaia Health</h3>
+      <p>Kaia Health is a digital health start-up based in Munich. Its apps deliver digital therapy for chronic musculoskeletal pain –back, hip and knee pain– and for COPD, in the US through employers and in Germany on prescription.</p>
+    </article>
+
+    <article>
+      <h3>Problem definition</h3>
+      <p>Kaia had grown fast, and it showed. Flows and screens were becoming inconsistent as more teams built on them. When I arrived, the status quo was:</p>
+      <ul>
+        <li>An <b>ad-hoc design library</b> in Figma, with no governance.</li>
+        <li><b>No developer library</b>: iOS, Android and web each built their own version of everything.</li>
+        <li><b>No documentation.</b></li>
+        <li>A <b>fragmented Figma</b>: every designer worked a little differently.</li>
+      </ul>
+    </article>
+
+    <article>
+      <h3>Objective</h3>
+      <p>Drive a design system that designers, developers and product managers would actually use: libraries in Figma and in code, documentation, and someone accountable for design quality. And help shape the culture of a design team that was still growing.</p>
+      <p>Before designing anything, I interviewed key stakeholders and audited Kaia's brand, apps and websites, to know what the system had to solve first.</p>
+    </article>
+  </section>
+
+  <section id="foundations">
+    <h2>Foundations first</h2>
+
+    <article>
+      <h3>A system in motion</h3>
+      <p>We called it the Kinetic Design System: a design system in motion, for a product about movement. It was modular and platform-agnostic from the start: one base, with modules for screen size, platform (iOS, Android, web), theme and typography layered on top.</p>
+    </article>
+
+    <article>
+      <h3>Three layers of tokens</h3>
+      <p>Every value lives in one place and is named for what it is for, not what it looks like. A colour goes from a raw value, to a global token, to a semantic decision, to a component:</p>
+      <PieceFigure src={kImg("token-chain.png")} phone={kImg("token-chain-phone.png")}
+        alt="A colour, #2D66B5, becomes the global token color.blue-50, then the semantic token color.background.interactive-accent, then the component token button.accent.background.color, which colours a button."
+        caption="From a raw colour to a button, in three named steps." />
+      <p>The tokens were a single source of truth, synced from Figma to a GitHub repository and translated from there to iOS, Android and web. The semantic layer ended up with 104 colour tokens, each in a light and a dark theme, 11 spacing steps on a 4px base, 5 corner radii and 21 type styles.</p>
+    </article>
+
+    <article>
+      <h3>Colour, space, shape and type</h3>
+      <p>The colour palette was built around contrast, not just hue: each level has a job –surfaces, lines, accents, text– and a contrast ratio to go with it, so accessibility comes with the token instead of being checked afterwards. Spacing runs on a 4px base, shapes from square to pill, and the type system came with Kaia Grotesk v1. It's a custom version of the typeface we were already using: we made it with its original designer, and I led the changes for our product.</p>
+      <PieceFigure src={kImg("semantic-colours.png")} phone={kImg("semantic-colours-phone.png")}
+        alt="Semantic colours in three groups. Text: primary, secondary and tertiary, from midnight-70 to midnight-50. Background: subtle, strong and yellow-accent. Interactive: strong, accent and destructive."
+        caption="The semantic colours: named for their job." />
+    </article>
+  </section>
+
+  <section id="adoption">
+    <h2>Adoption</h2>
+
+    <article>
+      <h3>Providing value as we build it</h3>
+      <p>The usual plan is to finish the system, then migrate everything. At Kaia that would have meant months of two products drifting apart, and a big-bang migration no team had time for.</p>
+      <p>So we flipped it. We migrated the foundations first –colour and type– which made the current product <b>look close enough</b> to the new one right away. From there, each screen moved to KDS components whenever a team had effort to spare, and the old implementation was deprecated piece by piece.</p>
+      <PieceFigure src={kImg("adoption.png")} phone={kImg("adoption-phone.png")}
+        alt="Two timelines. The current implementation migrates its foundations to KDS early, and from then on looks close enough to the new implementation; components migrate gradually whenever there is effort to spare, until the old implementation is deprecated and KDS stabilizes."
+        caption="Migrating the foundations first closed most of the visual gap before a single component moved." />
+      <PieceFigure src={kImg("before-after.png")} phone={kImg("before-after-phone.png")} wide
+        alt="Three screens of the Kaia app, each before and after the migration: a course card on the home screen, the end of a session and the daily activity, in the new colours and type."
+        caption="The app before and after the colour and type migration." />
+    </article>
+  </section>
+
+  <section id="components">
+    <h2>Components</h2>
+
+    <article>
+      <h3>The first component</h3>
+      <p>Buttons, our first component, took about six months from start to release. Most of that time went into what every component after it would stand on: the token pipeline into code, the libraries on each platform, the workflow and its documentation. Built once, they made the next components a fraction of the work.</p>
+    </article>
+
+    <article>
+      <h3>Workshops</h3>
+      <p>In July 2022 I brought designers and iOS and Android engineers into one room for a day. We left with the buttons implemented, a shared taxonomy of components, a prioritized roadmap and a reviewed workflow. We repeated it in the summer of 2023, over two days, adding accessibility and alignment with the product teams.</p>
+      <p>To prioritize, we placed every component the products needed on two axes: how simple or complex it is, and how often it's used. Simple and frequent went first.</p>
+      <PieceFigure src={kImg("prioritization.png")} phone={kImg("prioritization-phone.png")}
+        alt="A grid with simple to complex across and frequent to rare upwards. Button, loading indicator and bottom bar sit in the simple, frequent corner; switch, toast and segmented control are rare; field and chips are complex. The cards for the new Today tab sit apart."
+        caption="Simple and frequent first: the components that would pay off soonest." />
+    </article>
+
+    <article>
+      <h3>One workflow, with hard cuts</h3>
+      <p>Every component goes through the same four stages: discovery (audit, cases), design (structure, properties, a design and development check-up, sign-off), build (libraries, implementation, review) and release (announce and demo). A hard cut between stages means nothing moves on half-agreed. Each component carries its status, so anyone can see what is ready to use.</p>
+      <PieceFigure src={kImg("workflow.png")} phone={kImg("workflow-phone.png")} wide
+        alt="Four stages with a hard cut between each: Discovery (audit, define cases, design check-up), Design (define structure and properties, design and development check-up, refine and sign-off), Build (libraries, implementation, review) and Release (release, announce, demo)."
+        caption="Four stages, and a hard cut between each." />
+    </article>
+
+    <article>
+      <h3>Buttons</h3>
+      <p>Buttons were our first full component, and set the bar for the rest: 5 types, 7 states, 2 sizes and an inverse version for dark surfaces, 140 variants in all, with optional icons on either side.</p>
+      <PieceFigure src={kImg("buttons.png")} phone={kImg("buttons-phone.png")}
+        alt="The button component: primary, emphasized, destructive, outlined and ghost, each in seven states: enabled, hovered, focused, active, disabled, loading and success."
+        caption="Five types, seven states." />
+      <p>From there, patterns documented how components work together –forms, layouts, error handling, asking for feedback, sign-up and log-in, navigation– so teams solved the same problem the same way.</p>
+    </article>
+  </section>
+
+  <section id="team">
+    <h2>Team</h2>
+
+    <article>
+      <h3>My role</h3>
+      <p>I led KDS with a senior designer and four developers, two on iOS and two on Android, reporting to Glenn Garriock, our Chief Design Officer. I was responsible for the system's direction, its libraries and documentation, and design quality across the product.</p>
+      <p>Alongside the system I ran Design Operations: a Figma clean-up, shared workflows, and a "design gym" (a place where all the designers worked together on ongoing topics, to break silos and cross-pollinate between teams). Later I moved into a lead role, leading three product designers, a brand designer and a marketing designer, looking after our rituals, tools and hiring, while still designing app features myself.</p>
+    </article>
+  </section>
+
+  <hr>
+
+  <section id="wrap-up">
+    <h2>Wrap up</h2>
+
+    <article>
+      <h3>Outcomes</h3>
+      <ul>
+        <li><b>100% of foundations</b> and semantic tokens, shared by design and code, in light and dark themes.</li>
+        <li>Libraries for <b>both design and engineering</b>, with the 20% of components that covered 80% of our needs.</li>
+        <li><b>Consistency</b> not only in design files, but in what was implemented.</li>
+        <li><b>Better communication</b> between designers, developers and product managers, with one vocabulary for all of them.</li>
+        <li>Teams about <b>60% more productive</b>, by our estimate from Jira tickets and burndown charts.</li>
+        <li>After two rounds of layoffs took about half the company, our teams were still able to <b>keep shipping at the same pace</b>.</li>
+      </ul>
+    </article>
+
+    <article>
+      <h3>Learnings</h3>
+      <ul>
+        <li><b>Adoption is part of the design.</b> A system nobody can migrate to is a library on a shelf. Shipping foundations first made KDS useful months before it was complete.</li>
+        <li><b>The first component pays for the rest.</b> Most of the six months behind buttons went into the pipeline, libraries and workflow every later component reused.</li>
+        <li><b>Make status visible.</b> When every component says whether it's ready, people stop asking and start using it.</li>
+      </ul>
+    </article>
+  </section>
+
+  <section id="glenn">
+    <h2>What my manager said</h2>
+    <article>
+      <blockquote>
+        <p>I have had the privilege of working closely with Cristian during his tenure [...] at Kaia Health. Throughout our time together, I have been consistently impressed by his exceptional skills, dedication, and passion for his craft.</p>
+
+        <p>Cristian's expertise in design systems and strategic thinking has been instrumental in advancing our product development efforts. He possesses a keen ability to envision the bigger picture and align design initiatives with the long-term goals of the company.</p>
+
+        <p>Cristian wholeheartedly embraces the challenge of creating inclusive and user-friendly products that cater to all users, regardless of their abilities. His attention to detail and empathy in considering diverse needs result in more thoughtful and meaningful design solutions.</p>
+
+        <p>One of the qualities that stands out most about Cristian is his continuous drive for improvement. He actively seeks feedback, takes it constructively, and consistently strives to refine his design approach. This dedication to growth not only benefits his own professional development but also contributes to the overall productivity and success of our team.</p>
+
+        <p>His collaborative approach has been instrumental in driving the design system forward. By actively involving the product team and stakeholders, and leading workshops and discussions, he fosters a shared vision for the evolution of our design system. His proactive communication and willingness to listen to others' perspectives ensure that the design system remains aligned with our product strategy.</p>
+
+        <p>Cristian's contribution to our team's success has been invaluable, and I have no doubt that his dedication to excellence will continue to make a positive impact in the field of health care as well product design. I wholeheartedly recommend Cristian for any future endeavours, and I am confident he will be a tremendous asset to any organisation he joins.</p>
+
+        <p>It has been a pleasure working alongside Cristian, and I look forward to seeing his continued growth and success in his career.</p>
+
+        <p><strong>&mdash; <a href="https://www.linkedin.com/in/mrgarriock/">Glenn Garriock</a>, Chief Design Officer @ Kaia Health.</strong></p>
+      </blockquote>
+    </article>
+  </section>
+
+  <p class="end-mark" aria-hidden="true">◼︎</p>
+</Layout>

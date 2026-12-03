@@ -1,0 +1,19 @@
+---
+/* What was done in a position (its list), either as it is or behind a
+   "See more" that opens in place. A native <details>: no script, and it
+   works from the keyboard and for assistive technology as it is.
+   Styles: components/entry.css, "See more".
+
+     <EntryMore> <ul>…</ul> </EntryMore>          the list, open
+     <EntryMore toggle> <ul>…</ul> </EntryMore>   behind "See more" / "See less" */
+import Icon from './Icon.astro';
+
+interface Props { toggle?: boolean; }
+const { toggle = false } = Astro.props;
+---
+{toggle
+  ? <details class="entry-more">
+      <summary><span>See more</span><span>See less</span><Icon name="chevron-down" /></summary>
+      <slot />
+    </details>
+  : <slot />}

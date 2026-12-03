@@ -1,0 +1,31 @@
+/* The mode button, in the header beside the Guide.
+
+   <button class="button" data-scheme-cycle aria-label="Mode: system">
+     <svg data-mode="system"/> <svg data-mode="dark"/> <svg data-mode="light"/>
+   </button>
+
+   One icon-only ghost button (button.css) holding three icons; the one
+   for the mode in force shows: a computer while the site follows the
+   system, a moon in dark, a sun in light. appearance.js moves it on.
+
+   The icons are the site's set (icon.css). */
+
+@layer components {
+  [data-scheme-cycle] svg { display: none; }
+  :root:not([scheme]) [data-scheme-cycle] [data-mode="system"],
+  [scheme="dark"]  [data-scheme-cycle] [data-mode="dark"],
+  [scheme="light"] [data-scheme-cycle] [data-mode="light"] { display: block; }
+}
+
+/* Changing the mode: the whole page cross-fades from its old look to its
+   new one (appearance.js starts it; <html mode-changing> while it runs).
+   Only the length and the curve are set here; the fade itself is the
+   browser's. Outside the layers: these are the page's own pseudo-elements,
+   not a component's. */
+[mode-changing]::view-transition-group(root),
+[mode-changing]::view-transition-old(root),
+[mode-changing]::view-transition-new(root) {
+  animation-duration: var(--duration-mode);
+  animation-timing-function: var(--ease-in-out);
+}
+

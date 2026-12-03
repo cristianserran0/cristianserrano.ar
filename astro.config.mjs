@@ -1,0 +1,81 @@
+import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+import fs from 'node:fs';
+import path from 'node:path';
+
+/* Dev server only. The stylesheet is one entry file (src/styles/index.css)
+   that imports all the others, and the dev server puts a copy of it into
+   every page it serves. A change to an IMPORTED file did not refresh that
+   copy: pages were served with the previous styles, and the current ones
+   were swapped in a frame later -- a flash, and every transition playing
+   on every page load. So when any other stylesheet changes, the entry
+   file is marked as changed too, which makes the server rebuild its copy. */
+const entry = path.resolve('src/styles/index.css');
+const freshStyles = {
+  name: 'fresh-styles',
+  apply: 'serve',
+  handleHotUpdate({ file }) {
+    if (file.endsWith('.css') && file.includes('/src/styles/') && path.resolve(file) !== entry) {
+      const now = new Date();
+      fs.utimesSync(entry, now, now);
+    }
+  },
+};
+
+/* Dev server only: the answers to review checks (components/Check.astro,
+   public/js/review.js). POST /__review appends one answer to
+   review/answers.jsonl; GET returns the latest answer per check id. The
+   folder is git-ignored, and nothing of this exists in the built site. */
+const answers = path.resolve('review/answers.jsonl');
+const reviewAnswers = {
+  name: 'review-answers',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use('/__review', (req, res) => {
+      const reply = (status, body) => { res.statusCode = status; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(body)); };
+      if (req.method === 'GET') {
+        const latest = {};
+        if (fs.existsSync(answers)) {
+          for (const line of fs.readFileSync(answers, 'utf8').split('\n')) {
+            if (!line.trim()) continue;
+            try { const a = JSON.parse(line); latest[a.id] = a; } catch { /* a torn line: skip it */ }
+          }
+        }
+        return reply(200, latest);
+      }
+      if (req.method !== 'POST') return reply(405, { error: 'method' });
+      let raw = '';
+      req.on('data', (c) => { raw += c; if (raw.length > 20000) req.destroy(); });
+      req.on('end', () => {
+        let a;
+        try { a = JSON.parse(raw); } catch { return reply(400, { error: 'json' }); }
+        if (typeof a.id !== 'string' || !['yes', 'no', 'comment'].includes(a.answer)) return reply(400, { error: 'fields' });
+        const entry = { at: new Date().toISOString(), id: a.id, page: String(a.page || ''), question: String(a.question || ''), answer: a.answer, comment: String(a.comment || '') };
+        fs.mkdirSync(path.dirname(answers), { recursive: true });
+        fs.appendFileSync(answers, JSON.stringify(entry) + '\n');
+        reply(200, { ok: true });
+      });
+    });
+  },
+};
+
+export default defineConfig({
+  // The real address: canonical links, sharing tags, structured data and
+  // the sitemap are all built from it. (Not www.: that redirects here.)
+  site: 'https://cristianserrano.ar',
+  // Every address ends in a slash. The dev server would answer one typed
+  // without it (/about, /cv) with its 404 page, while Cloudflare adds the
+  // slash; so on the dev server only, both are accepted.
+  trailingSlash: process.argv.includes('dev') ? 'ignore' : 'always',
+  // Old addresses that now live on Home. public/_redirects sends them on
+  // with a 301 on Cloudflare; these do the same on the dev server, and
+  // leave a small redirect page in the build as a fallback.
+  redirects: { '/cv/': '/', '/work/': '/' },
+  integrations: [sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/template') && !page.includes('/work/justrelate/') })],
+  vite: { plugins: [freshStyles, reviewAnswers] },
+  build: {
+    // Always emit CSS as files. Inlined <style> would be blocked by the
+    // Content-Security-Policy in public/_headers (style-src 'self').
+    inlineStylesheets: 'never',
+  },
+});

@@ -1,0 +1,71 @@
+/* A piece as a tile: its image, title, then the label beneath it, like
+   the sign next to a picture.
+   <article class="work-tile">
+     <a href> <img> <h2>Title</h2> </a>
+     <p>Client · years</p>  <p>One-sentence label</p>
+   </article>
+
+   data-detail="title": only the image and the title, for a piece listed
+   under something that already says where and when (a position). Its
+   title is then an item of that list, not a heading of its own. */
+
+@layer components {
+  .work-tile a {
+    display: block;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .work-tile img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--tile-ratio);
+    object-fit: cover;
+    object-position: top;
+    border-radius: var(--radius-lg);
+    background-color: var(--fill-strong);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--duration-moderate) var(--ease-in-out),
+                box-shadow var(--duration-moderate) var(--ease-in-out);
+  }
+  .work-tile a:hover img {
+    transform: scale(var(--tile-hover-scale));
+    box-shadow: var(--shadow-lg);
+  }
+
+  .work-tile :is(h2, h3, h4) {
+    font: var(--type-heading);
+    letter-spacing: var(--type-heading-tracking);
+    color: var(--text-primary);
+    margin: var(--space-4) 0 0;
+  }
+  .work-tile a:hover :is(h2, h3, h4) { color: var(--link); }
+  .work-tile[data-detail="title"] :is(h2, h3, h4) {
+    font: var(--type-item);
+    letter-spacing: var(--type-item-tracking);
+    margin-top: var(--space-3);
+  }
+  .work-tile a:focus-visible { outline: none; }
+  .work-tile a:focus-visible img {
+    outline: var(--border-accent) solid var(--mark);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* client · years */
+  .work-tile :is(h2, h3, h4) + p,
+  .work-tile a + p {
+    font: var(--type-overline);
+    letter-spacing: var(--type-overline-tracking);
+    text-transform: var(--type-overline-case);
+    color: var(--text-secondary);
+    margin: var(--space-1) 0 0;
+  }
+  /* the label */
+  .work-tile p + p {
+    font: var(--type-meta-small);
+    letter-spacing: var(--type-meta-small-tracking);
+    color: var(--text-secondary);
+    margin: var(--space-2) 0 0;
+  }
+}

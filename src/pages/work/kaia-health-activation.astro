@@ -1,0 +1,142 @@
+---
+/* DRAFT (2026-12-02, WEB-20), written from Cristian's 2024 presentation and
+   the "Central product" Figma file. Facts still to confirm are <Check>s
+   (components/Check.astro). The images are on the "Activation visuals"
+   page of his Figma file "Kaia - Case studies": the diagrams redrawn there,
+   the screens exported from the Central product and Kaia COPD EU files. */
+import Layout from '../../layouts/Layout.astro';
+import PieceFacts from '../../components/PieceFacts.astro';
+import PieceFigure from '../../components/PieceFigure.astro';
+import Check from '../../components/Check.astro';
+const aImgs = import.meta.glob('/src/assets/work/kaia-health-activation/*.png', { eager: true });
+const aImg = (n) => (aImgs[`/src/assets/work/kaia-health-activation/${n}`] as any)?.default;
+---
+
+<Layout
+  piece="kaia-health-activation"
+  title="Onboarding and activation - Cristian Serrano"
+  description="Case study: onboarding and activation at Kaia Health — how Cristian Serrano redesigned the journey from sign-up to first session in two markets, after a first attempt had lowered activation."
+  readingTime={true}
+>
+
+  <section id="summary">
+    <article class="overview">
+      <p>At Kaia, most contracts are paid when a member does their first activity, and 40% of the people who finished onboarding never did. As the designer on the Growth team, I worked on closing that gap.</p>
+      <p>Our first attempt added screens to lead people from onboarding into their first session. Onboarding completion didn't move, but activation dropped by about a fifth, and we rolled it back. Taking it apart, and talking to members, showed it was never really about time: people didn't see enough value in the therapy to do even one exercise.</p>
+      <p>The second time, I zoomed out to the whole journey, from landing page to first session, in both markets, and made the value of the therapy show at every step. Together with simpler, shorter steps, that raised activation by <b>25%</b>, and left us with one way in that worked in every market, which made new markets far easier to open.</p>
+      <p class="note"><i>The figures in this case study are illustrative, not Kaia's actual numbers.</i></p>
+    </article>
+  </section>
+
+  <PieceFacts slug="kaia-health-activation" />
+
+  <hr>
+
+  <section id="context">
+    <h2>Context</h2>
+
+    <article>
+      <h3>Two ways in</h3>
+      <p>Kaia's apps offer exercise therapy for back, hip and knee pain, and for COPD. People reach them in two very different ways: in the US as an employee benefit, after checking they're eligible, and in Germany on prescription, as a DiGA, with an unlock code from their health insurer.</p>
+      <p>Marketing owned the websites and Therapy Delivery owned the therapy. Everything in between –landing pages, eligibility, sign-up, download, log-in and onboarding– was Growth's, which meant I worked across three journeys at once.</p>
+      <PieceFigure src={aImg("journey.png")} phone={aImg("journey-phone.png")} wide
+        alt="Two journeys of eight steps. In the US: website, landing page, eligibility check, sign-up, download, log-in, onboarding, therapy. In Germany the same, with an unlock code instead of the eligibility check. Marketing owns the website, Therapy Delivery the therapy, and Growth everything in between."
+        caption="Two ways in, and the part in between that was Growth’s." />
+    </article>
+
+    <article>
+      <h3>The problem</h3>
+      <p>For Kaia, a member is activated when they do at least one activity after onboarding, and that's when most contracts are paid. Almost everyone finished onboarding, about 98%, but 40% stopped there.</p>
+      <p>The exit survey seemed to point one way: 80% said "I don't have time", 15% "the onboarding is too long", and 5% "I can't exercise right now".</p>
+      <PieceFigure src={aImg("survey.png")} phone={aImg("survey-phone.png")}
+        alt="Exit survey answers: “I don’t have time” 80%, “The onboarding is too long” 15%, “I can’t exercise right now” 5%."
+        caption="Why people said they stopped after onboarding." />
+    </article>
+  </section>
+
+  <section id="first-attempt">
+    <h2>A first attempt</h2>
+
+    <article>
+      <h3>Showing what to do next</h3>
+      <p>Our reading was that people finished onboarding without knowing what to do next. So we added a bridge between onboarding and therapy: a moment where the program was built for them, an overview of it, a first session suggested right away, and the option to schedule it for later.</p>
+      <PieceFigure src={aImg("first-attempt.png")} phone={aImg("first-attempt-phone.png")} wide
+        alt="Five screens. The end of onboarding, then four added ones: the program being built, an overview of it, a first session suggested right away, and an option to pick a time for it later."
+        caption="The four screens we added after onboarding." />
+    </article>
+
+    <article>
+      <h3>Activation went down</h3>
+      <p>Onboarding completion held at about 98%. Activation, though, went down by about 20%, and with it, roughly a fifth of the revenue from new members. Rolling back wasn't an option at first, so we tried to make it work. In the end we had to roll it back: we were losing too much revenue.</p>
+    </article>
+
+    <article>
+      <h3>What went wrong</h3>
+      <p>We spent a couple of months on other work, wary of breaking activation again. Then we took the iteration apart step by step, to see what had worked and what hadn't, and talked to members. What we learned:</p>
+      <ul>
+        <li>Members <b>finished onboarding out of inertia</b>, not because they were engaged.</li>
+        <li>After a long onboarding, they <b>didn't feel like doing anything else</b>.</li>
+        <li>Making it longer <b>only made that worse</b>.</li>
+        <li>"I don't have time" really meant <b>"I'd rather do something else"</b>. They didn't see enough value in the therapy to do even one exercise: a value problem, not a time problem.</li>
+      </ul>
+      <p>There was a lesson for me too. I had a feeling it wasn't the right approach, but I wasn't zooming out enough, and I didn't make the case for it well.</p>
+    </article>
+  </section>
+
+  <section id="second-attempt">
+    <h2>Zooming out</h2>
+
+    <article>
+      <h3>The whole way in</h3>
+      <p>By the second iteration I knew the product and the team better, and had more room to act. Instead of adding to the end of onboarding, I looked at everything a person goes through before their first session, in both markets, and partnered with our brand and marketing designers so the websites were part of it too.</p>
+      <p>Working in silos, each team saw only its own part of the journey, not what people had just seen or what came next. So every step repeated what felt important to it, though people had already been told the same thing, often more than once, in the steps before. Seeing the journey whole, we cut the repetition and made the copy simpler throughout.</p>
+      <PieceFigure src={aImg("journey-changes.png")} phone={aImg("journey-changes-phone.png")} wide
+        alt="The journey again, with what changed at each step: the website brought into the journey, landing pages redesigned, a simpler eligibility check or unlock code, one sign-up for every market, one standard set of download screens, passkeys to log in, and a shorter onboarding that shows the value. No repetition and simpler copy at every step."
+        caption="What changed at each step." />
+    </article>
+
+    <article>
+      <h3>Sign-up and download</h3>
+      <p>Each market and product had grown its own sign-up. We unified them into one, with sign-up by email, Google, Apple or the employer's platform, and added passkeys, so signing in again takes a fingerprint instead of a password. The download screens, which differed by region, became one standard set.</p>
+      <PieceFigure src={aImg("signup.png")} phone={aImg("signup-phone.png")} wide
+        alt="Before: three different download pages, for Back Pain on Google Play, Back Pain on the App Store, and COPD on desktop. After: one sign-up with email, a code to confirm it, a screen to create a passkey, the system sheet saving it with Face ID, and one download screen."
+        caption="Before, a download page per platform. After, one sign-up with a passkey, and one download screen." />
+    </article>
+
+    <article>
+      <h3>Showing the value</h3>
+      <p>Since the problem was value, not time, the onboarding had to show it, and early. Instead of a long list of questions and a summary at the end, the program overview builds up as people answer, so every question shows what it's for, and people see the value of their answers almost instantly.</p>
+      <p>We did make it shorter too, with fewer screens and more context on each, so people reached the end with more energy left for their first session.</p>
+      <PieceFigure src={aImg("onboarding.png")} phone={aImg("onboarding-phone.png")} wide
+        alt="Six onboarding screens alternating between a question and the program overview: the overview starts with the focus area, a question about it, the overview adding the answer, a question about other areas, the overview adding them, and the whole program."
+        caption="Each answer shows up in the program right away." />
+    </article>
+  </section>
+
+  <hr>
+
+  <section id="wrap-up">
+    <h2>Wrap up</h2>
+
+    <article>
+      <h3>Outcomes</h3>
+      <ul>
+        <li><b>One pattern for every market.</b> Instead of a journey built separately for each market, we had one that worked and could be reused, with less to maintain. That made breaking into new markets far easier.</li>
+        <li><b>25% more members activated</b>, and a healthier funnel from sign-up onwards.</li>
+        <li>A <b>significant increase in annual recurring revenue</b>.</li>
+      </ul>
+    </article>
+
+    <article>
+      <h3>Learnings</h3>
+      <ul>
+        <li><b>It's OK to undo.</b> We held on to the change because rolling back felt off the table, and it cost us revenue every week we did.</li>
+        <li><b>Try small, validate quickly.</b> Taking the failed iteration apart taught us more than the iteration itself.</li>
+        <li><b>Listen past the answer.</b> "I don't have time" pointed at a shorter onboarding; the real problem was that people didn't see the value yet.</li>
+        <li><b>Zoom out before zooming in.</b> The problem showed up after onboarding, but its cause was the whole way in.</li>
+      </ul>
+    </article>
+  </section>
+
+  <p class="end-mark" aria-hidden="true">◼︎</p>
+</Layout>
