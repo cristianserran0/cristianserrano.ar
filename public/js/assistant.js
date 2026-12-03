@@ -142,7 +142,7 @@
   // Only used when the AI cannot answer (see offline()): full sentences,
   // from the same facts the pages state.
   var NOW = { read: '/',
-    text: ['Cristian is Head of Design at JustRelate, in Munich, since December 2024, and is looking for his next role. He defined the platform vision around JustRelate Home and conceptualised JR Coworker, the AI layer that calls each product’s skills to turn intent into execution.'],
+    text: ['Cristian is Head of Design at JustRelate, in Munich, since December 2024, and is looking for his next role. He built and led the design team, reporting directly to the CEO, envisioned JustRelate as one platform around JR Home, and led the creation of JR Coworker, a multi-level AI assistant from the website, through the platform, and into specific products.'],
     links: [['Read the CV', '/']] };
   var ANSWERS = [
     { match: /\b(site|token|tokens|css|styleguide|code|stack|guide|agent|assistant)\b/i, read: '/work/this-site/',

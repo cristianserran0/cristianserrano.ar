@@ -4,7 +4,7 @@
 
 The full text of every page: https://cristianserrano.ar/llms-full.txt
 
-Cristian Serrano is a digital product designer who focuses on making the complex simple. He is Head of Design at JustRelate (Munich, Germany), and looking for his next role. There he has led product vision, design team unification, and DesignOps from scratch. He also conceptualised JR Coworker — an AI layer tying together the JustRelate Home platform, the Builders, and the full product suite.
+Cristian Serrano is a digital product designer who focuses on making the complex simple. He is Head of Design at JustRelate (Munich, Germany), and looking for his next role. There he built and led the design team (up to 8 designers, reporting directly to the CEO), envisioned JustRelate as one platform around JR Home, and led the creation of JR Coworker, a multi-level AI assistant from the website, through the platform, and into specific products.
 
 ## About
 
@@ -18,7 +18,7 @@ Cristian Serrano is a digital product designer who focuses on making the complex
 
 ## Selected work
 
-- JustRelate (no case study published yet): Platform vision for JustRelate's unified Marketing, Sales & Service platform, trusted by 4,000+ companies. Led design team unification and built DesignOps from scratch. Conceptualised JR Coworker, the AI layer for the platform. Role: Head of Design (from Dec 2024; his most recent role).
+- JustRelate (no case study published yet): a customer engagement platform. Worked with the executive suite to standardize roles, processes and tools across the integration of 5 companies and 8+ products. Built and led the design team, up to 8 designers at its peak (11 people over his tenure), reporting directly to the CEO. Envisioned JustRelate as one platform around JR Home, unified multiple websites into one starting point for prospects, and led the creation of JR Coworker, a multi-level AI assistant. Role: Head of Design (from Dec 2024; his most recent role).
 - [Kinetic Design System — Kaia Health](/work/kaia-health-kinetic-design-system/): Cross-platform design system (Web, iOS, Android) for a digital health startup. Role: Product Designer, Design System Manager, Design Operations Lead (2021–2023).
 - [Onboarding and activation — Kaia Health](/work/kaia-health-activation/): Redesign of the journey from sign-up to first session for the US (employer benefit) and Germany (on prescription), after a first attempt lowered activation; activation then rose clearly (the page's figures are illustrative). Role: Product Designer on the Growth team (2024).
 - [Small Business Advisors — Globant + Google](/work/google-small-business-advisors/): Product design for Google My Business's advisory service connecting small and medium business owners with Google product experts. Role: Product Designer (2020).
