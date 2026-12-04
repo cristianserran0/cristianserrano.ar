@@ -47,6 +47,7 @@
      accelerates (eases off, then gets out of the way). */
   --duration-panel: 300ms;
   --delay-hint: 500ms;
+  --delay-hint-warm: 600ms;   /* after a tooltip, the next one within this long shows at once (tooltip.js) */
   --delay-scrollbar: 1000ms;   /* how long the page's scrollbar stays after the scrolling stops */
   /* every hover and small interactive change in the panels: one timing */
   --duration-interaction: 120ms;

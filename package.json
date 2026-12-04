@@ -14,7 +14,9 @@
     "logo": "node scripts/logo.mjs",
     "deploy": "wrangler deploy",
     "dev:worker": "npm run build && wrangler dev --env dev",
-    "review:watch": "node scripts/review-watch.mjs"
+    "review:watch": "node scripts/review-watch.mjs",
+    "db:local": "wrangler d1 migrations apply cristianserrano-ar-local --local --env dev",
+    "db:migrate": "wrangler d1 migrations apply cristianserrano-ar --remote"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

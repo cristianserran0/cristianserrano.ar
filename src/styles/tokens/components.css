@@ -53,6 +53,14 @@
   --side-nav-space:    15rem;    /* 240px: the panel the menu has to itself, on the left */
   --side-controls-space: 3.5rem; /* 56px: the strip on the right, one button and its 12px each side, for Guide and Display */
 
+  --answer-lines:      3;        /* an agent's answer on /stats/ shows this many lines until opened */
+  --skeleton-short:    40%;      /* a skeleton standing in for a number or a few words */
+  --chart-bar-max:     1.5rem;   /* 24px: a bar is never thicker; a short range leaves air between bars */
+  --chart-label-center: -50%;    /* a date centred under its bar */
+  --chart-label-middle: 50%;     /* a number centred on its gridline */
+  --stat-chart-height: 8rem;     /* 128px: visits by day on /stats/, room for three gridlines */
+  --stat-card-min:     8rem;     /* 128px: the totals on /stats/ fit four to a row in the column, two on a phone */
+
   /* controls */
   --tooltip-max:        15rem;     /* 240px, then it wraps */
   --tooltip-offset:     var(--space-1);   /* 4px below its control */

@@ -43,6 +43,7 @@
 @import "./components/switch.css";
 @import "./components/segmented.css";
 @import "./components/message.css";
+@import "./components/skeleton.css";
 @import "./components/menu-item.css";
 @import "./components/side-nav.css";
 @import "./components/work-tile.css";
@@ -58,3 +59,4 @@
 @import "./components/styleguide.css";
 @import "./components/review-check.css";
 @import "./components/checks.css";
+@import "./components/stats.css";

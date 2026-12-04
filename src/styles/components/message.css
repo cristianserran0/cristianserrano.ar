@@ -32,6 +32,9 @@
     font: var(--type-ui);
     letter-spacing: var(--type-ui-tracking);
   }
+  /* in running text, the space a paragraph leaves below it, so a page
+     ending on a message ends like one ending on a paragraph */
+  .prose .message { margin-bottom: var(--space-4); }   /* 16px: a body paragraph's 1em, not this 14px text's */
   .message > svg {
     flex: none;
     width: var(--icon-size-large);

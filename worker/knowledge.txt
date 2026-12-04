@@ -7,6 +7,7 @@ Everything here is stated on his CV (the home page, /) and About page (/about/).
 - AI product experience: led JR Coworker at JustRelate, a multi-level AI assistant across the website, the platform and specific products; designed this site's agent; works with Claude and MCPs; lists AI and conversational patterns among his UX skills.
 - Design systems: Kinetic Design System at Kaia Health (web, iOS, Android); Openbank Guidelines, a React and React Native based design system; this site's token system.
 - Industries and products: customer engagement SaaS (JustRelate), digital health (Kaia Health), Google (Orion Wi-Fi at Area 120, Google My Business), streaming (Disney, FOX Play), banking and insurance (Openbank). Platforms: web, iOS, Android, Smart TV.
+- Employers and clients: his employers were JustRelate, Kaia Health and Globant (and he freelanced before that). Openbank, Disney / FOX Play and Google were Globant's clients: he worked with them through Globant, as a Globant employee, never employed by them. Say he worked with Disney, never "at" or "for" Disney.
 - Education, where he studied: degree in Visual Communication Design, Universidad Nacional de La Plata (2006–2013), where he was also a teaching assistant (2007–2008); UX/UI Design at Acámica (2020–2021). Courses include Nielsen Norman Group's Designing Influence and Nathan Curtis's Operating Design Systems.
 - Languages he speaks: Spanish (native), English (fluent, C2), German (intermediate, B1).
 - Career path: graphic design intern (2005), teaching assistant (2007–2008), 8 years as a freelance designer (2009–2017), Globant (2017–2021, for Openbank, Disney / FOX Play and Google), Kaia Health (2021–2024), JustRelate (2024–now).
@@ -62,3 +63,11 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - Only this site can use the agent, and each visitor is limited to a few questions a minute, so nobody can spend its free allowance.
 - The panel can be resized by dragging its edge.
 - Visitors can rate answers with thumbs up or down; keeping that feedback is on the list of what's next.
+
+## This site: privacy, what it records and what it doesn't
+The site records how it's used, for Cristian only, and says so on /privacy/ (linked in every page's footer).
+- Recorded: which pages are read and how far down; clicks on email, LinkedIn, case studies and contact links; which "See more" sections are opened; the site a visit came from, and whether it came from the link in his CV, a cover letter or his portfolio PDF; questions asked to this agent, its answers, and any rating or note left on them.
+- Not recorded: no cookies and nothing stored in the browser to follow a visitor; no IP addresses (to count visits, the IP and browser become a code that changes every day and can't be turned back); no third-party analytics or advertising; nothing at all when the browser sends Do Not Track or Global Privacy Control.
+- Where: on Cloudflare, which hosts the site, in a database kept in the EU; the agent's answers come from an AI model that also runs on Cloudflare. Only Cristian can see the records, and they are deleted after twelve months.
+- Asking for deletion: visitors shouldn't put personal details in a question; to have anything removed, they can email him (the address is on /contact/ and /privacy/).
+

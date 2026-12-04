@@ -92,8 +92,7 @@
     font-weight: var(--weight-semibold);
     margin: 0 0 var(--space-3);
   }
-  /* its field is a .field, its actions are .buttons, its note a .message */
-  .panel-modal .message { margin-top: var(--space-3); }
+  /* its field is a .field, its actions are .buttons */
 
   .panel-modal form > div:last-child {
     display: flex;

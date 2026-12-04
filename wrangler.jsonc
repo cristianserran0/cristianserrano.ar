@@ -6,8 +6,9 @@
 // Response headers (security, caching) live in public/_headers.
 //
 // Static files are served without running any code. Only /api/* runs the
-// Worker (worker/index.js): the guide's AI answers, on Workers AI's free
-// plan, rate-limited per visitor. See worker/index.js for the limits.
+// Worker (worker/index.js): the agent's AI answers, on Workers AI's free
+// plan, rate-limited per visitor, and the record of how visitors use the
+// site (WEB-22), kept in D1 and read on /stats/.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cristianserrano-ar",
@@ -20,6 +21,10 @@
     "ai": { "binding": "AI" },
     "ratelimits": [
       { "name": "LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+    ],
+    // a database of their own, so trying a preview never counts as a visit
+    "d1_databases": [
+      { "binding": "DB", "database_name": "cristianserrano-ar-preview", "database_id": "34643955-1bae-4280-8d58-00440b0689ce", "migrations_dir": "migrations" }
     ]
   },
   "build": { "command": "npm run build" },
@@ -39,11 +44,35 @@
   "ratelimits": [
     { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
   ],
+  // How visitors use the site: pages, scroll depth, clicks, the agent's
+  // questions and their ratings (migrations/). Kept in the EU. Free plan:
+  // writes past the daily allowance are refused, never billed.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "cristianserrano-ar", "database_id": "3edeb561-aeee-4948-b5d8-cb756cf4f90a", "migrations_dir": "migrations" }
+  ],
+  // On the 1st of each month at 03:00 UTC: delete visit records older than
+  // a year (worker/visits.js, forget()), as /privacy/ promises. Free plan.
+  "triggers": { "crons": ["0 3 1 * *"] },
+  // /stats/ and /api/stats sit behind Cloudflare Access (Zero Trust, free
+  // plan; the application allows only Cristian's email). The Worker checks
+  // Access's token against this team and application too (worker/visits.js).
+  // Not secret: both appear in Access's login redirect. Previews leave them
+  // unset, so their /stats/ stays closed.
+  "vars": {
+    "ACCESS_TEAM": "old-term-d414",
+    "ACCESS_AUD": "c4d2fe7804eacecd02c45ca9f61febd34b197c8f54f201c8f7176cb04c427fb9"
+  },
   // `npm run dev:worker`: the site and /api/ask on this machine, with no
   // Cloudflare login. Bindings aren't inherited by an environment, so this
   // one has no AI and no rate limit; MOCK_AI streams a canned answer in the
-  // real model's shape instead.
+  // real model's shape instead. Its database is a local file
+  // (npm run db:local first); STATS_OPEN lets /stats/ read it without Access.
   "env": {
-    "dev": { "vars": { "MOCK_AI": "1" } }
+    "dev": {
+      "vars": { "MOCK_AI": "1", "STATS_OPEN": "1" },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "cristianserrano-ar-local", "database_id": "local", "migrations_dir": "migrations" }
+      ]
+    }
   }
 }
