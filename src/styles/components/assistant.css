@@ -45,6 +45,11 @@
       width: auto;
       box-shadow: var(--shadow-overlay);
     }
+    /* the page behind is covered, so it stays still: a swipe on the panel
+       (where nothing in it scrolls, or past the log's end) would otherwise
+       scroll the page underneath -- the window, on phones */
+    :root[assistant="open"],
+    :root[assistant="open"] body { overflow: hidden; }
   }
 
   /* ---- header ---- */
