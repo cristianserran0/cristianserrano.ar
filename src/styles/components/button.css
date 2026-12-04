@@ -103,6 +103,10 @@
     aspect-ratio: 1;
     padding: 0;
   }
+  /* on a touch screen, an icon-only button is 40 x 40, a finger's target */
+  @media (pointer: coarse) {
+    .button[data-has-text="false"] { height: var(--control-lg); }
+  }
 
   /* ---- on: a toggle that is pressed, or whose panel is open ---- */
   /* (the menu's chosen look: a tint of the accent, the icon in a deeper accent) */

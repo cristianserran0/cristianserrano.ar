@@ -86,9 +86,12 @@
   --font-size-14: 0.875rem;
   --font-size-16: 1rem;
   --font-size-18: 1.125rem;
+  --font-size-20: 1.25rem;    /* phones: heading */
   --font-size-22: 1.375rem;
   --font-size-24: 1.5rem;
+  --font-size-28: 1.75rem;    /* phones: title */
   --font-size-32: 2rem;
+  --font-size-48: 3rem;       /* phones: display */
   --font-size-60: 3.75rem;
   --font-size-66: 4.125rem;
 
@@ -163,11 +166,26 @@
   --weight-strong: var(--weight-semibold);
 }
 
-/* Phones: body text at 14 px (16 elsewhere), leading kept. One rule: to
-   go back, delete it. Headings, lead and captions keep their sizes. */
-@container page (max-width: 500px) {
-  main, .site-footer {
-    --type-body: var(--weight-380) var(--font-size-14)/var(--leading-relaxed) var(--font-sans);
+/* Phones: one scale, from 14px at the bottom to 48px at the top.
+   - Body text stays 16px, as everywhere (the earlier 14px made it smaller
+     than the place and dates around it); 18px stays 18px.
+   - Nothing is smaller than 14px: the 12 and 13px styles step up.
+   - The titles come down: display 60 -> 48px, and every step between
+     scales with it on the same curve (each size's ratio to the 16px body
+     taken to the power 0.83, the one that turns 60 into 48): title
+     32 -> 28, title-small 24 -> 22, heading 22 -> 20.
+   The whole screen, panels included, so a viewport query. */
+@media (max-width: 500px) {
+  :root {
+    --type-display:          var(--weight-semibold) var(--font-size-48)/var(--leading-tight) var(--font-sans);
+    --type-display-tracking: -0.116rem;   /* the same proportion as at 60px */
+    --type-title:            var(--weight-semibold) var(--font-size-28)/var(--leading-normal) var(--font-sans);
+    --type-title-small:      var(--weight-semibold) var(--font-size-22)/var(--leading-normal) var(--font-sans);
+    --type-heading:          var(--weight-medium) var(--font-size-20)/var(--leading-normal) var(--font-sans);
+    --type-caption:  var(--weight-light) var(--font-size-14)/var(--leading-normal) var(--font-sans);
+    --type-overline: var(--weight-bold) var(--font-size-14)/var(--leading-normal) var(--font-sans);
+    --type-ui-small: var(--weight-regular) var(--font-size-14)/var(--leading-20) var(--font-sans);
+    --type-code:     var(--weight-medium) var(--font-size-14)/var(--leading-code) var(--font-mono);
   }
 }
 

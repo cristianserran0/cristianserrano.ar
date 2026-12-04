@@ -160,9 +160,11 @@ numbers over adjectives.
   neutral levels (canvas, surface, raised, overlay, tooltip); a level one
   step lighter failed contrast, so do not nudge them without the check.
 - Variable Inter (`public/fonts/inter/`), weights chosen per size so stems
-  match: 18px→295, 16px→330, 14px→380. Body is 16px, 14px on phones.
-- Page titles are 60px on every page. Not smaller. (66px is kept as an
-  unused size; he may return to it.)
+  match: 18px→295, 16px→330, 14px→380. Body is 16px everywhere; nothing is under 14px on phones.
+- Page titles are 60px on every page, 48px on phones (where every step
+  between 16px body and the title scales down on one curve, and nothing
+  is under 14px: `tokens/type.css`, the last rule). Not smaller. (66px is
+  kept as an unused size; he may return to it.)
 - Accent is the vibrant blue. The site's design system is its own: do not
   describe it as derived from any Figma file.
 
