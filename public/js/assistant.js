@@ -604,6 +604,7 @@
     holdPlace(anchor);
     store(local, 'assistant', open ? 'open' : null);
     toggles.forEach(function (t) { t.setAttribute('aria-expanded', String(open)); });
+    fitViewport();
     if (open) {
       updateJumpSoon();
       // On touch screens focusing the box would pop up the keyboard
@@ -614,6 +615,29 @@
       if (back) back.focus({ preventScroll: true });
     }
   }
+  /* Phones: the panel fills the screen, but with the keyboard up iOS
+     shows only part of it (the visual viewport) and slides the page under
+     it. While open there, the panel is sized and placed to exactly that
+     visible part, so the input sits right above the keyboard and nothing
+     shows below it. Inline sizes are CSSOM, which the CSP allows. */
+  var phone = window.matchMedia('(max-width: 760px)');
+  var vv = window.visualViewport;
+  function fitViewport() {
+    if (!vv || !phone.matches || !isOpen()) {
+      panel.style.top = panel.style.height = panel.style.bottom = '';
+      return;
+    }
+    panel.style.top = vv.offsetTop + 'px';
+    panel.style.bottom = 'auto';
+    panel.style.height = vv.height + 'px';
+  }
+  if (vv) {
+    vv.addEventListener('resize', fitViewport);
+    vv.addEventListener('scroll', fitViewport);
+  }
+  if (phone.addEventListener) phone.addEventListener('change', fitViewport);
+  fitViewport();   // a panel kept open from the last visit
+
   var holding = 0;
   function holdPlace(anchor) {
     cancelAnimationFrame(holding);
