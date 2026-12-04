@@ -1,0 +1,43 @@
+---
+/* What the site records about visits (WEB-22), and what it doesn't.
+   Linked from the footer (Layout.astro). Keep it true to worker/visits.js
+   and public/js/visits.js: if what they record, or how long they keep it
+   (forget(), monthly), changes, this page changes. */
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Layout title="Privacy - Cristian Serrano" description="What this site records about visits, and what it doesn't." noindex brief>
+  <header>
+    <h1>Privacy</h1>
+  </header>
+
+  <section id="recorded">
+    <h2>What I record</h2>
+    <ul>
+      <li>Which pages are read, and how far down.</li>
+      <li>Clicks on email, LinkedIn, case studies and contact links, and which “See more” sections are opened.</li>
+      <li>The site a visit came from, and whether it came from the link in my CV, a cover letter or my portfolio PDF.</li>
+      <li>Questions asked to the agent, its answers, and any rating or note left on them.</li>
+    </ul>
+  </section>
+
+  <section id="not-recorded">
+    <h2>What I don’t</h2>
+    <ul>
+      <li>No cookies, and nothing stored in your browser to follow you.</li>
+      <li>No IP addresses. To count visits, your IP and browser are turned into a code that changes every day and can’t be turned back.</li>
+      <li>No third-party analytics or advertising.</li>
+      <li>Nothing at all if your browser sends Do Not Track or Global Privacy Control.</li>
+    </ul>
+  </section>
+
+  <section id="where">
+    <h2>Where it’s kept</h2>
+    <p>On Cloudflare, which hosts this site, in a database kept in the EU. The agent’s answers are written by an AI model that also runs on Cloudflare. Only I can see the records, for twelve months.</p>
+    <div class="message" data-type="important">
+      <Icon name="important" filled />
+      <div><p>Please don’t put personal details in a question to the agent. If you did, or want anything removed, <a href="mailto:cristianserrano@outlook.com?subject=Privacy">email me</a> and I’ll delete it.</p></div>
+    </div>
+  </section>
+</Layout>

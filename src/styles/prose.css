@@ -41,7 +41,11 @@
     margin-block: var(--space-16) var(--space-4);
   }
 
+  /* A brief page (Layout's `brief`: Privacy, Visits): a few short
+     sections under the page title, so a 32px section title would outweigh
+     what it heads. Its h2s take the h3 look instead, as About's do. */
   .prose h3,
+  .prose[data-brief] h2,
   .prose dt {
     font: var(--type-heading);
     letter-spacing: var(--type-heading-tracking);

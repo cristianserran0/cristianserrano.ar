@@ -1,0 +1,56 @@
+---
+/* How visitors use the site (WEB-22), for Cristian only. The page itself
+   holds no data: public/js/stats.js asks /api/stats, which answers only
+   through Cloudflare Access (worker/visits.js). Not indexed, not in the
+   sitemap, not in the agent's index.
+
+   Ordered by the questions it answers: how it's going (cards and visits
+   by day), where people came from, what they read (Reading), what they asked (Chats). */
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Layout title="Activity - Cristian Serrano" description="How visitors use the site." noindex brief>
+  <header>
+    <h1>Activity</h1>
+    <div class="segmented stats-days" role="group" aria-label="Days" data-stats-range>
+      <button type="button" aria-pressed="false" data-days="7">7 days</button>
+      <button type="button" aria-pressed="true" data-days="30">30 days</button>
+      <button type="button" aria-pressed="false" data-days="90">90 days</button>
+    </div>
+  </header>
+
+  <!-- shown when the data can't be read (outside Access, or the dev
+       server, which has no Worker); the page keeps its shape below -->
+  <div class="message stats-status" data-type="important" data-stats-status>
+    <Icon name="important" filled />
+    <div><p>Not available here. This page reads its data through Cloudflare Access.</p></div>
+  </div>
+
+  <section>
+    <dl class="stats-totals" data-stats="totals"></dl>
+    <div class="stats-chart" data-stats-chart></div>
+  </section>
+
+  <section>
+    <h2>Origins</h2>
+    <div data-stats="origins"></div>
+  </section>
+
+  <section>
+    <h2>Reading</h2>
+    <div data-stats="pages"></div>
+    <div data-stats="more"></div>
+  </section>
+
+  <section>
+    <h2>Chats</h2>
+    <div class="segmented stats-filter" role="group" aria-label="Show" data-chat-filter>
+      <button type="button" aria-pressed="true" data-filter="all">All</button>
+      <button type="button" aria-pressed="false" data-filter="attention">Needs a look</button>
+    </div>
+    <div data-stats="chats"></div>
+  </section>
+
+  <script is:inline src="/js/stats.js"></script>
+</Layout>

@@ -413,13 +413,16 @@
      a see-through tint behind a message. */
   --status-information: light-dark( var(--information), var(--information-soft) );
   --status-success:     light-dark( var(--success),     var(--success-soft) );
-  --status-warning:     light-dark( var(--warning),     var(--warning-soft) );
+  --status-warning:     light-dark( var(--warning),     #f0b428 );   /* dark: a brighter yellow than -soft, so the icon reads as yellow, not tan */
   --status-danger:      light-dark( var(--danger),      var(--danger-soft) );
   /* The tint: the vivid tone at 12% in light; in dark the SOFT tone at
-     14%, not the vivid one -- the same job at far less saturation. */
+     14%, not the vivid one -- the same job at far less saturation.
+     Warning is the exception: amber at 12% read beige beside the blue, so
+     its tint is a yellower amber, denser (22% light, 16% dark). Measured
+     on the styleguide: text 10.48:1 / 8.99:1, icon 3.07:1 / 7.04:1. */
   --fill-information:   light-dark( rgb(from var(--information) r g b / 0.12), rgb(from var(--information-soft) r g b / 0.14) );
   --fill-success:       light-dark( rgb(from var(--success) r g b / 0.12),     rgb(from var(--success-soft) r g b / 0.14) );
-  --fill-warning:       light-dark( rgb(from var(--warning) r g b / 0.12),     rgb(from var(--warning-soft) r g b / 0.14) );
+  --fill-warning:       light-dark( rgb(242 177 0 / 0.22),                    rgb(240 180 40 / 0.16) );   /* see below */
   --fill-danger:        light-dark( rgb(from var(--danger) r g b / 0.12),      rgb(from var(--danger-soft) r g b / 0.14) );
 
   /* Shadow tint. Light: the original site's navy, kept literal for now;

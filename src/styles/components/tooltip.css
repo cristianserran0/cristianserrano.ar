@@ -14,7 +14,8 @@
 
    Below, centred, 4px away (8px while the focus ring shows, to clear it);
    240px at most, then it wraps. Under the pointer it waits half a second
-   (--delay-hint) and fades in; on keyboard focus it shows at once. It is part of its control, so the pointer
+   (--delay-hint) and fades in, unless another tooltip was just showing
+   (then at once: see "warm" below); on keyboard focus it shows at once. It is part of its control, so the pointer
    can move onto it without it closing; Escape closes it (tooltip.js).
    A button whose menu is open shows none.
 
@@ -63,6 +64,16 @@
       opacity: 1;
       transition: opacity var(--duration-fast) var(--ease-enter) var(--delay-hint),
                   visibility var(--duration-instant) linear var(--delay-hint);
+    }
+  }
+  /* warm: a tooltip has just been showing (tooltip.js marks <html> while
+     the pointer moves on within --delay-hint-warm), so the next one shows
+     at once, as the pointer runs along a row of controls or a chart's bars.
+     A first tooltip still waits. */
+  @media (hover: hover) {
+    :root[data-tooltips-warm] :where(.button[data-has-text="false"], [data-tooltip]):hover::after {
+      transition: opacity var(--duration-fast) var(--ease-enter),
+                  visibility var(--duration-instant) linear;
     }
   }
   /* arriving by keyboard: at once -- the focus has already settled */

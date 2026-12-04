@@ -320,6 +320,7 @@
       b.setAttribute('aria-pressed', String(b.getAttribute('data-rate') === value));
     });
     persist();
+    sendRating({ id: m.id, rating: value });
     rated = { m: m, value: value, group: group };
     var r = REASONS[value];
     feedback.querySelector('[data-feedback-title]').textContent = r.title;
@@ -362,20 +363,38 @@
   feedback.addEventListener('click', function (e) { if (e.target === feedback) modal.close(); });   // backdrop
   feedback.querySelector('form').addEventListener('submit', function (e) {
     e.preventDefault();
-    // Prototype: kept in this browser only. A free store (Workers KV) can
-    // take it once the guide runs on the Worker.
-    var entry = {
-      at: new Date().toISOString(), page: here, rating: rated.value,
-      answer: rated.m.md !== undefined ? rated.m.md : (rated.m.text || []).join(' '),
+    // The reasons and the note join the rating already sent, on the
+    // Worker, next to the question and the answer (worker/visits.js).
+    sendRating({
+      id: rated.m.id, rating: rated.value,
       reasons: Array.prototype.map.call(feedback.querySelectorAll('[data-feedback-reasons] [aria-pressed="true"]'), function (b) { return b.textContent; }),
       note: feedback.querySelector('textarea').value.trim(),
-    };
-    var all; try { all = JSON.parse(read(local, 'guide-feedback') || '[]'); } catch (x) { all = []; }
-    all.push(entry); store(local, 'guide-feedback', JSON.stringify(all.slice(-50)));
+    });
     rated.m.rated = true; persist();
     if (!rated.group.querySelector('span')) rated.group.appendChild(el('span', null, 'Thanks for the feedback'));
     modal.close();
   });
+
+  // Only answers the Worker kept have an id (not the written fallbacks),
+  // and nothing is sent for a visitor who asked not to be tracked.
+  function sendRating(r) {
+    if (!r.id || !tracking() || !navigator.sendBeacon) return;
+    try { navigator.sendBeacon('/api/feedback', new Blob([JSON.stringify(r)], { type: 'application/json' })); } catch (x) {}
+  }
+  function tracking() { return !!(window.Visits && window.Visits.on); }
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return null;
+  }
+  // This conversation's id, so its questions read together on /stats/.
+  // It lives as long as the conversation: for the visit (sessionStorage),
+  // for the next visit too when it's kept, and is gone with Clear chat.
+  function chatId() {
+    var c = read(session, 'guide-chat') || read(local, 'assistant-chat');
+    if (!c) { c = newId(); store(session, 'guide-chat', c); }
+    if (kept) store(local, 'assistant-chat', c);
+    return c;
+  }
 
   function persist() {
     var json = JSON.stringify(transcript);
@@ -432,10 +451,11 @@
     turn = { li: li };
     busy(true);
     var question = lastQuestion();
+    var id = newId();
     function finish() { requestAnimationFrame(function () { settle(question); }); }
     turn.stop = window.GuideAI.stream({
       url: '/api/ask',
-      body: { messages: history(), page: lookingAt() },
+      body: { messages: history(), page: lookingAt(), id: id, chat: tracking() ? chatId() : null, track: tracking() },
       onReveal: function (shown, ages) {
         if (!body) { li.textContent = ''; li.className = ''; li.removeAttribute('aria-label'); body = el('div', 'assistant-md'); li.appendChild(body); }
         window.GuideAI.renderMarkdown(body, shown);
@@ -445,7 +465,7 @@
       onDone: function (finalText) {
         li.remove();
         turn = null; busy(false);
-        if (finalText.trim()) say({ from: 'assistant', md: finalText, rateable: true });
+        if (finalText.trim()) say({ from: 'assistant', md: finalText, rateable: true, id: id });
         finish();
       },
       onError: function (kind) {
@@ -618,6 +638,7 @@
   keepButton.addEventListener('click', function () {
     kept = !kept;
     store(local, 'assistant-transcript', kept ? JSON.stringify(transcript) : null);
+    store(local, 'assistant-chat', kept ? read(session, 'guide-chat') : null);
     renderMenu();
   });
   function renderMenu() { keepButton.setAttribute('aria-pressed', String(kept)); }
@@ -641,6 +662,8 @@
     store(session, 'guide-log', null);
     store(session, VIEW, null);
     store(local, 'assistant-transcript', null);
+    store(session, 'guide-chat', null);
+    store(local, 'assistant-chat', null);
     kept = false; renderMenu();
     userScrolled = false;
     setSpacer(restSpace());

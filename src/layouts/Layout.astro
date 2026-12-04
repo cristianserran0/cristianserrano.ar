@@ -15,6 +15,9 @@ interface Props {
   description: string;
   readingTime?: boolean;
   noindex?: boolean;
+  /* a page of a few short sections (Privacy, Visits): its section titles
+     take the heading size, not the section-title size (prose.css) */
+  brief?: boolean;
   /* On a case study: its slug in src/data/pieces.ts. The layout then draws
      the case study's opening (PieceHeader.astro). */
   piece?: string;
@@ -25,7 +28,7 @@ interface Props {
 }
 
 const pathname = Astro.url.pathname;
-const { title, description, readingTime = false, noindex = false, piece, sections = false } = Astro.props;
+const { title, description, readingTime = false, noindex = false, brief = false, piece, sections = false } = Astro.props;
 const current = piece ? getPiece(piece) : undefined;
 /* The menu lists this page's sections (side-nav.js fills it in), under
    the page's own name: a piece's title, or the page title's first part. */
@@ -163,17 +166,6 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 <!DOCTYPE html>
 <html lang="en" temperature="cold" accent="blue">
   <head>
-    <!-- Preconnect hints -->
-    <link rel="preconnect" href="https://www.googletagmanager.com">
-    <link rel="preconnect" href="https://www.google-analytics.com">
-    <link rel="preconnect" href="https://code.etracker.com">
-
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-02JHYJG539" is:inline></script>
-    <script defer is:inline src="/js/analytics.js"></script>
-    <!-- etracker -->
-    <script id="_etLoader" type="text/javascript" charset="UTF-8" data-block-cookies="true" data-secure-code="L9bc0V" src="https://code.etracker.com/code/e.js" async is:inline></script>
-
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{title}</title>
@@ -225,6 +217,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
     <script defer is:inline src="/js/scrollbar.js"></script>
     <script defer is:inline src="/js/piece-card.js"></script>
     <script defer is:inline src="/js/back-position.js"></script>
+    <script defer is:inline src="/js/visits.js"></script>
     {import.meta.env.DEV && <script defer is:inline src="/js/review.js"></script>}
   </head>
 
@@ -383,14 +376,14 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
           </div>
         </nav>
       <div class="page-body">
-        <main class="prose" id="content" tabindex="-1">
+        <main class="prose" id="content" tabindex="-1" data-brief={brief || undefined}>
           {piece && <PieceHeader slug={piece} readingTime={readingTime} />}
           <slot />
         </main>
 
         <footer class="site-footer">
           <p>Made with <span class="love">♥</span> en La Plata <span class="emoji" role="img" aria-label="argentina">🇦🇷</span> und München <span class="emoji" role="img" aria-label="deutschland">🇩🇪</span>.</p>
-          <p>&copy;<span class="current-year"></span> Cristian Serrano</p>
+          <p>&copy;<span class="current-year"></span> Cristian Serrano · <a href="/privacy/">Privacy</a></p>
         </footer>
       </div>
       </div>
@@ -474,10 +467,6 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
             </header>
             <ul class="chips feedback-reasons" data-feedback-reasons aria-label="Reasons"></ul>
             <textarea class="field" rows="3" aria-label="Anything to add? (optional)" placeholder="Anything to add? (optional)"></textarea>
-            <div class="message" data-type="information" role="status">
-              <Icon name="info" filled />
-              <div><p>Prototype: feedback stays in your browser for now.</p></div>
-            </div>
             <div>
               <button type="button" class="button" data-type="outlined" data-feedback-cancel><span>Skip</span></button>
               <button type="submit" class="button"><span>Send</span></button>

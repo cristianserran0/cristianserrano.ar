@@ -19,6 +19,7 @@
     localStorage.removeItem('temperature'); localStorage.removeItem('accent');
     if (localStorage.getItem('assistant') === 'open') d.setAttribute('assistant', 'open');
     localStorage.removeItem('guide-type'); localStorage.removeItem('guide-measure');   // choices the guide no longer offers
+    localStorage.removeItem('guide-feedback');   // ratings were kept here before the Worker kept them (WEB-22)
     sessionStorage.removeItem('nav-variant');   // a trial that is over (the diamond stayed)
     sessionStorage.removeItem('shell-variant');   // likewise (edge to edge, content stays)
     // Experiments (data/experiments.ts): the menu shows everywhere but on

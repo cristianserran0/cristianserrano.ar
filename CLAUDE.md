@@ -12,7 +12,16 @@ its code and its AI agent are part of what is being shown.
 - **Astro**, static output (`dist/`). No framework components, no client
   framework: plain `.astro` pages and small vanilla scripts in `public/js/`.
 - **Cloudflare Worker** (`wrangler.jsonc`, `worker/index.js`) serves the
-  static files. Only `POST /api/ask` runs code.
+  static files. Only `/api/*` runs code: `/api/ask` (the agent),
+  `/api/event` and `/api/feedback` (visits), `/api/stats` (read by `/stats/`).
+- **Visits** (WEB-22, `worker/visits.js`, `public/js/visits.js`): page
+  views, scroll depth, clicks, "See more", the agent's questions with their
+  answers and ratings, kept in D1 (EU). No cookies: a visit is a daily hash
+  of a secret salt, IP and browser. Bots and Do Not Track / GPC are skipped.
+  `?r=<tag>` on a link Cristian sends with an application records the tag,
+  then leaves the address. `/stats/` shows it all, for Cristian only, behind
+  Cloudflare Access. Google Analytics and etracker are gone; do not add
+  third-party analytics back.
 - **The Agent** (called the Guide until 2026-11-30; file names and
   identifiers still say `guide`): an assistant panel on every page
   (`public/js/assistant.js`, `guide-ai.js`,
@@ -280,9 +289,29 @@ Passing looks like:
   `alpha-cristianserrano-ar.cristianserrano.workers.dev` (not re-verified
   on 2026-11-28; confirm in the Cloudflare dashboard).
 - Previews do not inherit bindings; the `previews` block in
-  `wrangler.jsonc` declares the AI and rate limit again for them.
+  `wrangler.jsonc` declares the AI, rate limit and database again for them.
+  Previews write to their own database (`cristianserrano-ar-preview`), so
+  testing never counts as a visit; their `/stats/` stays closed.
+- **Database:** D1 `cristianserrano-ar` (live) and
+  `cristianserrano-ar-preview`, tables in `migrations/`. A new migration
+  goes to the live one with `npm run db:migrate`. The preview one is only in
+  the `previews` block, which `wrangler d1` can't see: apply it with a
+  temporary config naming that database (`-c`). A cron trigger on the 1st
+  of each month deletes records older than a year (`forget()`), because
+  `/privacy/` says so; change both together. Locally: `wrangler dev
+  --test-scheduled`, then open `/cdn-cgi/handler/scheduled`.
+- **Secret:** `VISIT_SALT` on the live Worker (`wrangler secret put`).
+  Changing it splits visits across the change; that's all.
+- **Access:** Zero Trust free plan, team `old-term-d414`, one self-hosted
+  application on `cristianserrano.ar/stats` and `/api/stats`, allowing only
+  Cristian's email (one-time PIN). Its team and audience tag are `vars` in
+  `wrangler.jsonc`; the Worker checks Access's token against them as well.
+  Keep the App Launcher off: its custom-domain option refuses public
+  hostnames and blocks saving.
 - `npm run dev` is the site at `localhost:4321`. `npm run dev:worker`
-  adds `/api/ask` locally with a canned answer, no Cloudflare login.
+  adds `/api/*` locally with a canned answer and a local database
+  (`npm run db:local` first), no Cloudflare login; there `/stats/` opens
+  without Access.
 
 Known issues:
 
