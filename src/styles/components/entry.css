@@ -21,9 +21,8 @@
    the entry is indented beside it, so the margin shows what belongs
    where. Role and employer form one block the height of the logo; a
    position's dates sit at the right end of its role's line. On
-   phones the logo stays beside the header, its case studies stay in
-   that column too, and the rest takes the full width (the last rule
-   here). */
+   phones too everything stays in the column beside the logo, the
+   header taller than it (the last rule here). */
 
 @layer components {
   /* The heading over a list of entries ("Experience", "Side projects"):
@@ -329,16 +328,19 @@
       grid-column: 1;
       grid-row: 1 / span 3;
     }
+    /* everything that belongs to the entry -- its header, its text, "See
+       more", its case studies -- keeps to the column beside the logo, as
+       on wider screens, so the margin still shows what belongs where */
     .entry > div > *,
     .entry-role > h3,
     .entry-role > .entry-when {
-      grid-column: 1 / -1;
+      grid-column: 2 / -1;
       white-space: normal;
     }
     .entry-role:first-of-type > :is(h3, h4, .entry-place, .entry-when) { grid-column: 2; }
-    /* a position's case studies keep to the column beside the logo, like
-       its header, so they read as that position's */
-    .entry > div > .projects { grid-column: 2 / -1; }
+    /* several roles at one employer keep their own column of client logos,
+       on the employer logo's line (below), so their list takes the full width */
+    .entry > div > .entry-roles { grid-column: 1 / -1; }
     .entry h4 small {
       display: block;
       padding-left: 0;
