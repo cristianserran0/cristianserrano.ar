@@ -52,6 +52,15 @@
        scroll the page underneath -- the window, on phones */
     :root[assistant="open"],
     :root[assistant="open"] body { overflow: hidden; }
+    /* ...and hidden once the panel has slid in. iOS draws its toolbar over
+       the page and lets what's under it show through; with the page gone,
+       what shows is the body's background, the panel's own colour. On
+       closing it's back at once, under the panel sliding away. */
+    .page { transition: visibility var(--duration-instant) linear; }
+    :root[assistant="open"] .page {
+      visibility: hidden;
+      transition: visibility var(--duration-instant) linear var(--duration-panel);
+    }
   }
 
   /* ---- header ---- */
