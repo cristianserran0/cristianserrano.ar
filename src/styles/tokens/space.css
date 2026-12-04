@@ -131,4 +131,16 @@
   main, .site-footer { --gutter: var(--space-4); }
 }
 
+  /* Touch screens: the default control is the large one, whole -- 40px
+     tall, its padding, a 20px icon (and, in type.css, a 16px label) -- so
+     every button, the header's menu button, menu rows, fields and chips
+     are a finger's target and match one another. */
+  @media (pointer: coarse) {
+    :root {
+      --control-sm:         var(--control-lg);
+      --control-pad-sm:     var(--control-pad-lg);
+      --control-label-pad:  var(--control-label-pad-large);
+      --icon-size:          var(--icon-size-large);
+    }
+  }
 } /* @layer tokens */

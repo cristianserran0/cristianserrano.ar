@@ -189,6 +189,12 @@
   }
 }
 
+/* Touch screens: a control's label is 16px, the large control's (its
+   height, padding and icon are in space.css). */
+@media (pointer: coarse) {
+  :root { --type-control: var(--type-control-large); }
+}
+
 } /* @layer tokens */
 
 /* EXPERIMENT (data/experiments.ts, "labels"): the small label over or
