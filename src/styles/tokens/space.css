@@ -137,6 +137,7 @@
      are a finger's target and match one another. */
   @media (pointer: coarse) {
     :root {
+      --control-xs:         var(--control-md);   /* the dense ones (segmented items, the thumbs under an answer): 36px */
       --control-sm:         var(--control-lg);
       --control-pad-sm:     var(--control-pad-lg);
       --control-label-pad:  var(--control-label-pad-large);
