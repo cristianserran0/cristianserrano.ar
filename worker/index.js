@@ -200,6 +200,7 @@ const ALSO = {
   speak: ['langu'], hobby: ['hobbi', 'inter'], hobbi: ['inter'], anima: ['motio'], motio: ['anima'],
   manag: ['lead', 'team'], peopl: ['team', 'lead'], salar: ['compe'], pay: ['salar'], money: ['salar'],
   remot: ['hybri', 'offic'], start: ['notic'], avail: ['notic'], join: ['notic'], reloc: ['locat'], based: ['locat'], live: ['locat'],
+  track: ['priva', 'recor'], cooki: ['priva'], save: ['priva', 'recor'], saved: ['priva', 'recor'], store: ['priva', 'recor'], data: ['priva', 'recor'], gdpr: ['priva'], delet: ['priva'],
 };
 function found(question, page) {
   const here = page && typeof page.path === 'string' ? page.path : '';
