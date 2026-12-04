@@ -19,7 +19,7 @@
     "db:migrate": "wrangler d1 migrations apply cristianserrano-ar --remote"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/sitemap": "^3.7.6",
     "astro": "latest"
   },
   "devDependencies": {
