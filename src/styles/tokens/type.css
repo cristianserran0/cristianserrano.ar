@@ -168,7 +168,8 @@
 
 /* Phones: one scale, from 14px at the bottom to 48px at the top.
    - Body text stays 16px, as everywhere (the earlier 14px made it smaller
-     than the place and dates around it); 18px stays 18px.
+     than the place and dates around it), and the agent's text is 16px
+     too; 18px stays 18px.
    - Nothing is smaller than 14px: the 12 and 13px styles step up.
    - The titles come down: display 60 -> 48px, and every step between
      scales with it on the same curve (each size's ratio to the 16px body
@@ -182,6 +183,9 @@
     --type-title:            var(--weight-semibold) var(--font-size-28)/var(--leading-normal) var(--font-sans);
     --type-title-small:      var(--weight-semibold) var(--font-size-22)/var(--leading-normal) var(--font-sans);
     --type-heading:          var(--weight-medium) var(--font-size-20)/var(--leading-normal) var(--font-sans);
+    /* the agent's messages and its input read like body text: 16px, at
+       16px's weight (330); also keeps iOS from zooming into the input */
+    --type-chat:             var(--weight-330) var(--font-size-16)/var(--leading-medium) var(--font-sans);
     --type-caption:  var(--weight-light) var(--font-size-14)/var(--leading-normal) var(--font-sans);
     --type-overline: var(--weight-bold) var(--font-size-14)/var(--leading-normal) var(--font-sans);
     --type-ui-small: var(--weight-regular) var(--font-size-14)/var(--leading-20) var(--font-sans);
