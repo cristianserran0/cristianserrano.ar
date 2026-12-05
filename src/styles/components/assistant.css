@@ -35,15 +35,31 @@
     transition: transform var(--duration-panel) var(--ease-enter);
   }
   [resizing] .assistant { transition: none; }   /* follows the pointer exactly */
-  /* Phones: the same panel, sliding in from the right as on wide screens,
-     but floating over the whole site -- header included -- with the
-     frame gap all round. It lies over the page, so it takes the overlay's
-     shadow. Closed with its own ×. */
+  /* Phones: the panel is the whole screen, edge to edge, header
+     included -- no gap, no rounded corners, no shadow: on a phone a
+     floating card only showed slivers of the page round its corners. It
+     still slides in from the right, and closes with its own ×. */
   @media (max-width: 760px) {
     .assistant {
-      inset: var(--frame-gap);
+      inset: 0;
       width: auto;
-      box-shadow: var(--shadow-overlay);
+      border-radius: 0;
+      box-shadow: none;
+      transform: translateX(100%);
+    }
+    /* the page behind is covered, so it stays still: a swipe on the panel
+       (where nothing in it scrolls, or past the log's end) would otherwise
+       scroll the page underneath -- the window, on phones */
+    :root[assistant="open"],
+    :root[assistant="open"] body { overflow: hidden; }
+    /* ...and hidden once the panel has slid in. iOS draws its toolbar over
+       the page and lets what's under it show through; with the page gone,
+       what shows is the body's background, the panel's own colour. On
+       closing it's back at once, under the panel sliding away. */
+    .page { transition: visibility var(--duration-instant) linear; }
+    :root[assistant="open"] .page {
+      visibility: hidden;
+      transition: visibility var(--duration-instant) linear var(--duration-panel);
     }
   }
 
@@ -418,9 +434,11 @@
   .guide-menu button {
     display: grid;
     grid-template-columns: 1fr auto;
+    align-content: center;
     align-items: baseline;
     column-gap: var(--space-2);
     width: 100%;
+    min-height: var(--control-sm);   /* a control's height: 40px on touch screens */
     padding: var(--space-2);
     border: none;
     border-radius: var(--radius-md);
@@ -430,8 +448,8 @@
     cursor: pointer;
   }
   .guide-menu button span {
-    font: var(--type-label-small);
-    letter-spacing: var(--type-label-small-tracking);
+    font: var(--type-control);        /* a menu row's label, as in every menu: 16px on touch */
+    letter-spacing: var(--type-ui-tracking);
   }
   .guide-menu button small {
     grid-column: 1;
