@@ -369,6 +369,11 @@
     padding: 0;
   }
 
+  /* the notice that the data can't be read: above the cards, hidden
+     until a fetch fails (stats.js) */
+  .stats-status { margin-bottom: var(--space-4); }
+  .stats-status[hidden] { display: none; }
+
   /* ---- empty: a range with nothing in it ----
      A list keeps its frame and headers with one quiet row; the chart keeps
      its height and baseline; the chats keep a card. The note is tertiary,
