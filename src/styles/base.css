@@ -14,6 +14,11 @@
     font: var(--type-body);
     letter-spacing: var(--type-body-tracking);
   }
+  /* Wrapping: a heading that breaks evens out its lines ("Hi! I'm /
+     Cristian :)", never one word left on its own); a paragraph avoids a
+     single word on its last line. Only where text actually wraps. */
+  :is(h1, h2, h3, h4) { text-wrap: balance; }
+  :is(p, li, dd, figcaption) { text-wrap: pretty; }
 
   ::selection { background: var(--selection-bg); }
 
