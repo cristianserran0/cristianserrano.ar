@@ -23,6 +23,7 @@
     letter-spacing: var(--type-chat-tracking);
     overflow: hidden;
     overscroll-behavior: contain;   /* header and composer too: never scroll the page */
+    container: agent / inline-size; /* its own width, for the wide layouts below */
     visibility: hidden;
     transform: translateX(calc(100% + var(--frame-gap)));
     /* leaving: accelerate away, then hide (so it drops out of the tab order) */
@@ -469,4 +470,67 @@
     .guide-menu button:hover:not(:disabled) { background: var(--state-hovered-tint); }
   }
   .guide-menu button:active:not(:disabled) { background: var(--state-pressed-tint); }
+}
+
+/* EXPERIMENT (data/experiments.ts, "agent-wide"): when the agent is wide
+   (640px and up, by its own width) and nothing has been asked yet, the
+   blank state takes the shape of a full-page assistant: the star, the
+   question and the input together in the middle, the options under the
+   input. Once anything is asked, the input goes back to the bottom.
+   The thread and the blank state are display: contents meanwhile, so
+   their parts and the input can be ordered as one column; nothing in the
+   markup moves. Unlayered, to beat the components layer. */
+@container agent (min-width: 640px) {
+  :is([experiment-agent-wide="cards"], [experiment-agent-wide="list"]) .assistant-thread:has(> .assistant-empty:not([hidden])) {
+    display: contents;
+    & > .assistant-empty { display: contents; }
+    & > .assistant-log,
+    & > .assistant-jump { display: none; }
+    &::before, &::after { display: none; }
+    & .assistant-mark { order: 1; align-self: center; margin-top: auto; }
+    & .assistant-empty h3 {
+      order: 2;
+      align-self: center;
+      max-width: var(--chat-measure);
+      margin: 0 var(--chat-padding-inline) var(--space-6);
+      font: var(--type-title-small);
+      letter-spacing: var(--type-title-small-tracking);
+      text-align: center;
+    }
+    & .assistant-options {
+      order: 4;
+      align-self: center;
+      width: min(100% - 2 * var(--space-3), var(--chat-measure));
+      margin: var(--space-4) 0 auto;
+    }
+    & ~ .assistant-composer { order: 3; }
+    & ~ .assistant-disclaimer { order: 5; }
+  }
+
+  /* cards: the options in a row under the input, each a small card */
+  [experiment-agent-wide="cards"] .assistant-thread:has(> .assistant-empty:not([hidden])) .assistant-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--guide-option-min), 1fr));
+    & button {
+      flex-direction: column;
+      align-items: flex-start;
+      height: 100%;
+    }
+  }
+
+  /* list: the options as plain lines under the input, an icon and the
+     question, no box and no second line */
+  [experiment-agent-wide="list"] .assistant-thread:has(> .assistant-empty:not([hidden])) .assistant-options {
+    gap: 0;
+    & button {
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-color: transparent;
+      background-color: transparent;
+      color: var(--text-secondary);
+    }
+    & button > span:first-child { width: auto; height: auto; background: none; }
+    & strong { font: var(--type-chat); }
+    & strong + span { display: none; }
+  }
 }

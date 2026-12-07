@@ -34,4 +34,10 @@ export const experiments: Experiment[] = [
     { value: 'action', label: 'Button beside the main action' },
     { value: 'header', label: 'Header with a close button' },
   ] },
+  // The agent when it is wide (640px and up) and nothing has been asked: the input in the middle, like a full-page assistant (components/assistant.css, "EXPERIMENT").
+  { key: 'agent-wide', label: 'Wide agent, before the first question', options: [
+    { value: 'base', label: 'As in the narrow panel' },
+    { value: 'cards', label: 'Input in the middle, cards under it' },
+    { value: 'list', label: 'Input in the middle, a list under it' },
+  ] },
 ];
