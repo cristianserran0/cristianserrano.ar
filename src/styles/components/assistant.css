@@ -481,7 +481,7 @@
    their parts and the input can be ordered as one column; nothing in the
    markup moves. Unlayered, to beat the components layer. */
 @container agent (min-width: 640px) {
-  :is([experiment-agent-wide="cards"], [experiment-agent-wide="list"]) .assistant-thread:has(> .assistant-empty:not([hidden])) {
+  :is([experiment-agent-wide="cards"], [experiment-agent-wide="list"], [experiment-agent-wide="full"]) .assistant-thread:has(> .assistant-empty:not([hidden])) {
     display: contents;
     & > .assistant-empty { display: contents; }
     & > .assistant-log,
@@ -508,7 +508,7 @@
   }
 
   /* cards: the options in a row under the input, each a small card */
-  [experiment-agent-wide="cards"] .assistant-thread:has(> .assistant-empty:not([hidden])) .assistant-options {
+  :is([experiment-agent-wide="cards"], [experiment-agent-wide="full"]) .assistant-thread:has(> .assistant-empty:not([hidden])) .assistant-options {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(var(--guide-option-min), 1fr));
     & button {
@@ -533,4 +533,22 @@
     & strong { font: var(--type-chat); }
     & strong + span { display: none; }
   }
+}
+
+/* EXPERIMENT "agent-wide", option "full": the snap. While dragging inside
+   the snap zone the page dims, saying it is about to go; on release the
+   agent widens to the window and the page closes to nothing, then hides.
+   Dragging the divider back from the left edge brings the page back. */
+[experiment-agent-wide="full"][agent-snap] .page { opacity: var(--opacity-disabled); }
+[experiment-agent-wide="full"][assistant="open"]:not([resizing]) .assistant {
+  transition: transform var(--duration-panel) var(--ease-enter),
+              width var(--duration-panel) var(--ease-enter);
+}
+[experiment-agent-wide="full"][assistant="open"]:not([resizing]) body::after {
+  transition: transform var(--duration-panel) var(--ease-enter),
+              width var(--duration-panel) var(--ease-enter);
+}
+[experiment-agent-wide="full"][assistant="open"][agent-full] :is(.page, body::before) {
+  visibility: hidden;
+  transition-property: top, right, bottom, left, border-radius, padding, visibility;
 }

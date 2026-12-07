@@ -39,5 +39,6 @@ export const experiments: Experiment[] = [
     { value: 'base', label: 'As in the narrow panel' },
     { value: 'cards', label: 'Input in the middle, cards under it' },
     { value: 'list', label: 'Input in the middle, a list under it' },
+    { value: 'full', label: 'Cards, and snaps to full width' },
   ] },
 ];

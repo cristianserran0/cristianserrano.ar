@@ -173,3 +173,11 @@
   }
 } /* @layer tokens */
 
+/* EXPERIMENT (data/experiments.ts, "agent-wide", option "full"): dragging
+   the divider until the page would be under 500px snaps the agent to the
+   whole window ([agent-full], set by assistant.js); the page goes. */
+[experiment-agent-wide="full"] { --agent-snap-page: 31.25rem; }   /* 500px */
+[experiment-agent-wide="full"][agent-full] {
+  --assistant-size: calc(100vw - 2 * var(--frame-gap));
+  --panel-width: 0px;
+}
