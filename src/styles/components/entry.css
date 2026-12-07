@@ -41,6 +41,8 @@
     column-gap: var(--entry-gap);
     margin-top: var(--space-between-entries);
   }
+  /* the first entry under a section title sits closer to it */
+  h2 + .entry { margin-top: var(--space-after-section-title); }
   .entry-logo {
     display: grid;
     place-items: center;

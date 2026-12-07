@@ -53,6 +53,7 @@
   --space-after-title:       var(--space-16);   /* below a page's title */
   --space-before-section:    var(--space-16);   /* above a section title, a divider, the project grid */
   --space-between-entries:   var(--space-12);   /* between CV entries */
+  --space-after-section-title: var(--space-12); /* from a section title to its first CV entry */
   --space-before-subheading: var(--space-8);    /* above a subheading (h3) */
   --space-header-figure:     var(--space-24);   /* around a case study's opening image */
 
@@ -158,13 +159,14 @@
   }
 
   /* Narrow: the large gaps come down with the type. The page top keeps
-     24px clear under the 56px top bar. */
+     its full height, so the title has air under the top bar; the gaps
+     right under a title tighten most. */
   @container page (max-width: 500px) {
     main {
-      --space-page-top:          var(--space-16);
-      --space-after-title:       var(--space-10);
+      --space-after-title:       var(--space-6);
       --space-before-section:    var(--space-10);
       --space-between-entries:   var(--space-8);
+      --space-after-section-title: var(--space-6);
       --space-before-subheading: var(--space-6);
       --space-header-figure:     var(--space-12);
     }
