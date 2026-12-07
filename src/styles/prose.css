@@ -21,6 +21,16 @@
     margin-bottom: var(--space-16);
   }
 
+  /* his photo in a page's header (About): a rounded square above the title */
+  .prose > header > .portrait {
+    display: block;
+    width: var(--portrait-size);
+    height: var(--portrait-size);
+    margin-bottom: var(--space-8);
+    border-radius: var(--radius-around-4);
+    object-fit: cover;
+  }
+
   .prose hgroup p {
     font: var(--type-subtitle);
     letter-spacing: var(--type-subtitle-tracking);

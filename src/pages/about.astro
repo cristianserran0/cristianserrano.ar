@@ -1,13 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import profile from '../data/profile.json';   // the role and summary, said once for every page (and llms.txt, checked at build)
+import profile from '../data/profile.json';
+import { Image } from 'astro:assets';
+import portrait from '../assets/cristian-serrano.jpg';   // the role and summary, said once for every page (and llms.txt, checked at build)
 ---
 
 <Layout
   title={`About Cristian Serrano - ${profile.role}`}
   description="Who Cristian Serrano is beyond the work: curiosity-driven, always learning, Head of Design at JustRelate -- what he looks for in a team, and what he brings to it."
+  sharePortrait
 >
   <header>
+    <!-- his photo, named and described as him, so search engines put his face to his name -->
+    <Image class="portrait" src={portrait} alt="Cristian Serrano" width={160} height={160} densities={[1, 2]} loading="eager" />
     <h1>So, about me</h1>
   </header>
 

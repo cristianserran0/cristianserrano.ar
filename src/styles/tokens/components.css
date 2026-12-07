@@ -59,6 +59,7 @@
   --chart-label-center: -50%;    /* a date centred under its bar */
   --chart-label-middle: 50%;     /* a number centred on its gridline */
   --stat-chart-height: 8rem;     /* 128px: visits by day on /stats/, room for three gridlines */
+  --portrait-size:     7.5rem;   /* 120px: his photo on About */
   --stat-card-min:     8rem;     /* 128px: the totals on /stats/ fit four to a row in the column, two on a phone */
 
   /* controls */
