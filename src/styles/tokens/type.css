@@ -91,7 +91,7 @@
   --font-size-24: 1.5rem;
   --font-size-28: 1.75rem;    /* phones: title */
   --font-size-32: 2rem;
-  --font-size-48: 3rem;       /* phones: display */
+  --font-size-44: 2.75rem;    /* narrow: display -- "Hi! I'm Cristian :)" fits one line from a 353px panel */
   --font-size-60: 3.75rem;
   --font-size-66: 4.125rem;
 
@@ -170,17 +170,17 @@
    - Body text stays 16px, as everywhere (the earlier 14px made it smaller
      than the place and dates around it); 18px stays 18px.
    - Nothing is smaller than 14px: the 12 and 13px styles step up.
-   - The titles come down: display 60 -> 48px, and every step between
-     scales with it on the same curve (each size's ratio to the 16px body
-     taken to the power 0.83, the one that turns 60 into 48): title
-     32 -> 28, title-small 24 -> 22, heading 22 -> 20.
+   - The titles come down: display 60 -> 44px (the size at which Home's
+     "Hi! I'm Cristian :)" fits one line on a 360px phone), and the steps
+     between follow the same curve, rounded to whole sizes: title 32 -> 28,
+     title-small 24 -> 22, heading 22 -> 20.
    The page follows its own panel's width, like the rest of its layout
    (entry.css, layout.css, prose.css): a page squeezed by a wide agent
    panel on a desktop is as narrow as a phone, and reads like one. */
 @container page (max-width: 500px) {
   main, .site-footer {
-    --type-display:          var(--weight-semibold) var(--font-size-48)/var(--leading-tight) var(--font-sans);
-    --type-display-tracking: -0.116rem;   /* the same proportion as at 60px */
+    --type-display:          var(--weight-semibold) var(--font-size-44)/var(--leading-tight) var(--font-sans);
+    --type-display-tracking: -0.106rem;   /* the same proportion as at 60px */
     --type-title:            var(--weight-semibold) var(--font-size-28)/var(--leading-normal) var(--font-sans);
     --type-title-small:      var(--weight-semibold) var(--font-size-22)/var(--leading-normal) var(--font-sans);
     --type-heading:          var(--weight-medium) var(--font-size-20)/var(--leading-normal) var(--font-sans);
