@@ -8,9 +8,10 @@
    only what it falls back on when the AI cannot be reached or the day's
    free allowance is used up. It knows which room the visitor is in (the
    #guide-data JSON block, written by Layout.astro from src/data/pieces.ts).
-   The conversation follows the visitor from page to page for the session
-   (sessionStorage); "Keep this chat" also keeps it for next time
-   (localStorage).
+   Chats follow the visitor from page to page for the session
+   (sessionStorage); "Keep this chat" also keeps one for next time
+   (localStorage). The title in the header is the open chat's, and lists
+   the others, with New chat last.
 
    All text is inserted with textContent, never as HTML, so nothing typed
    into the box can inject markup. */
@@ -228,13 +229,42 @@
     return { text: [FALLBACK], suggestions: STARTERS };
   }
 
-  // ---- transcript ----
-  var kept = !!read(local, 'assistant-transcript');
-  var transcript = [];
-  try { transcript = JSON.parse(read(local, 'assistant-transcript') || read(session, 'guide-log') || '[]'); } catch (e) {}
-  // Only the conversation is stored. Older versions also stored room
-  // greetings and tour stops -- drop those.
-  transcript = transcript.filter(function (m) { return !m.room && !m.stop; });
+  // ---- chats ----
+  // A chat is { id, kept, updated, messages }. Every chat of the visit is
+  // in sessionStorage; the kept ones also in localStorage, for the next
+  // visit. The open one is `chat`; until its first question it is in no
+  // list, so an empty chat is never listed. Its id also groups its
+  // questions on /stats/.
+  var MAX_CHATS = 20;
+  function parse(v) { try { return JSON.parse(v); } catch (e) { return null; } }
+  function byNewest(a, b) { return (b.updated || 0) - (a.updated || 0); }
+  function blankChat(specimen) {
+    return { id: newId() || 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2), kept: false, updated: 0, messages: [], specimen: !!specimen };
+  }
+  var chats = parse(read(session, 'agent-chats')) || [];
+  (parse(read(local, 'agent-kept')) || []).forEach(function (c) {
+    if (!chats.some(function (o) { return o.id === c.id; })) chats.push(c);
+  });
+  // The one-chat version stored a single conversation: it becomes a chat.
+  // (Older still, it also stored room greetings and tour stops: dropped.)
+  var oldLog = parse(read(local, 'assistant-transcript') || read(session, 'guide-log'));
+  if (oldLog && oldLog.length) {
+    var oldMessages = oldLog.filter(function (m) { return !m.room && !m.stop; });
+    if (oldMessages.length) chats.push({ id: read(session, 'guide-chat') || read(local, 'assistant-chat') || blankChat().id,
+      kept: !!read(local, 'assistant-transcript'), updated: Date.now(), messages: oldMessages });
+  }
+  ['assistant-transcript', 'assistant-chat'].forEach(function (k) { store(local, k, null); });
+  ['guide-log', 'guide-chat'].forEach(function (k) { store(session, k, null); });
+  chats = chats.filter(function (c) { return c && c.messages && c.messages.length; }).sort(byNewest);
+  var current = read(session, 'agent-current');
+  var chat = chats.filter(function (c) { return c.id === current; })[0] || chats[0] || blankChat();
+  var transcript = chat.messages;
+
+  // A chat's title is its first question, as asked; the panel's name until then.
+  function titleOf(c) {
+    var q = c.messages.filter(function (m) { return m.from === 'user'; })[0];
+    return q && q.text && q.text[0] ? q.text[0].replace(/\s+/g, ' ').trim() : 'Agent';
+  }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -243,14 +273,46 @@
     return n;
   }
 
+  // ---- what the agent did: the step line above an answer ----
+  // Written answers name a page by its path; the Worker sends names.
+  var PAGE_NAMES = { '/': 'Home', '/about/': 'About', '/contact/': 'Contact', '/work/this-site/': 'This site' };
+  function readNames(r) {
+    if (typeof r === 'string') return PAGE_NAMES[r] || r;
+    return listed(r.map(function (p) { return p.title; }).filter(Boolean));
+  }
+
+  // ---- cards: a case study the answer links to, as a card under it ----
+  // Found in the answer's own links, in order, at most three; never the
+  // page the visitor is on.
+  function cardsFor(md) {
+    var found = [], re = /\]\((\/work\/[^)\s#?]+?)\/?\)/g, m;
+    while ((m = re.exec(md)) && found.length < 3) {
+      var path = m[1] + '/';
+      var p = pieces.filter(function (x) { return x.href === path; })[0];
+      if (p && path !== here && found.indexOf(p) < 0) found.push(p);
+    }
+    if (!found.length) return null;
+    var ul = el('ul', 'assistant-cards');
+    found.forEach(function (p) {
+      var a = el('a'); a.href = p.href;
+      if (p.thumb) { var img = el('img'); img.src = p.thumb; img.alt = ''; img.width = 48; img.height = 48; a.appendChild(img); }
+      var t = el('span'); t.appendChild(el('strong', null, p.title)); t.appendChild(el('span', null, client(p))); a.appendChild(t);
+      a.appendChild(setIcon('arrow-right'));
+      var li = el('li'); li.appendChild(a); ul.appendChild(li);
+    });
+    return ul;
+  }
+
   function render(m) {
     var li = el('li');
     li.setAttribute('data-from', m.from);
-    if (m.read) li.appendChild(el('p', 'assistant-step', 'Read ' + m.read + ' for context'));
+    if (m.read && (typeof m.read === 'string' || m.read.length)) li.appendChild(el('p', 'assistant-step', 'Read ' + readNames(m.read)));
     if (m.md !== undefined) {
       var body = el('div', 'assistant-md');
       window.GuideAI.renderMarkdown(body, m.md);
       li.appendChild(body);
+      var cards = cardsFor(m.md);
+      if (cards) li.appendChild(cards);
     }
     (m.text || []).forEach(function (t) {
       // What the visitor wrote keeps its shape: its line breaks (the
@@ -386,20 +448,26 @@
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     return null;
   }
-  // This conversation's id, so its questions read together on /stats/.
-  // It lives as long as the conversation: for the visit (sessionStorage),
-  // for the next visit too when it's kept, and is gone with Clear chat.
-  function chatId() {
-    var c = read(session, 'guide-chat') || read(local, 'assistant-chat');
-    if (!c) { c = newId(); store(session, 'guide-chat', c); }
-    if (kept) store(local, 'assistant-chat', c);
-    return c;
-  }
+  // The open chat's id, so its questions read together on /stats/. It
+  // lives as long as the chat does.
+  function chatId() { return chat.id; }
 
+  // The open chat goes to the top of the list once it has a question; a
+  // specimen (the agent patterns page) is shown, never stored.
   function persist() {
-    var json = JSON.stringify(transcript);
-    store(session, 'guide-log', json);
-    if (kept) store(local, 'assistant-transcript', json);
+    chat.messages = transcript;
+    chat.updated = Date.now();
+    if (!chat.specimen && transcript.length && chats.indexOf(chat) < 0) chats.unshift(chat);
+    chats.sort(byNewest);
+    chats = chats.slice(0, MAX_CHATS);
+    save();
+    renderTitle();
+  }
+  function save() {
+    store(session, 'agent-chats', JSON.stringify(chats));
+    var kept = chats.filter(function (c) { return c.kept; });
+    store(local, 'agent-kept', kept.length ? JSON.stringify(kept) : null);
+    store(session, 'agent-current', chat.specimen ? null : chat.id);
   }
 
   var turn = null;   // the answer streaming right now: { stop, li, scrolled }
@@ -439,25 +507,41 @@
     return { path: here, heading: heading };
   }
 
-  // The reply slot appears at once with thinking dots; the first revealed
-  // word turns it into the answer in place -- no second bubble, no reflow.
-  function streamAnswer(q) {
+  // THINKING. The reply slot appears at once with a step line, in the
+  // present tense and shimmering while the agent works: "Thinking", then
+  // "Reading Home and About" once the Worker says what it read. The first
+  // revealed word settles it into the past tense ("Read Home and About"),
+  // and the answer grows under it, in place -- no second bubble, no
+  // reflow. With nothing read, the line goes when the answer starts.
+  function streamAnswer(q, written) {
     var li = el('li', 'assistant-pending');
     li.setAttribute('data-from', 'assistant');
-    li.setAttribute('aria-label', 'Thinking');
-    for (var i = 0; i < 3; i++) li.appendChild(el('span'));
+    var step = el('p', 'assistant-step', 'Thinking');
+    step.setAttribute('data-working', '');
+    li.appendChild(step);
     log.insertBefore(li, spacer);
-    var body = null;
+    var body = null, readList = [];
     turn = { li: li };
     busy(true);
     var question = lastQuestion();
-    var id = newId();
+    var id = written ? null : newId();
     function finish() { requestAnimationFrame(function () { settle(question); }); }
     turn.stop = window.GuideAI.stream({
       url: '/api/ask',
+      text: written ? written.answer : undefined,
+      read: written ? written.read : undefined,
       body: { messages: history(), page: lookingAt(), id: id, chat: tracking() ? chatId() : null, track: tracking() },
+      onRead: function (list) {
+        readList = list;
+        if (!body && list.length) step.textContent = 'Reading ' + readNames(list);
+      },
       onReveal: function (shown, ages) {
-        if (!body) { li.textContent = ''; li.className = ''; li.removeAttribute('aria-label'); body = el('div', 'assistant-md'); li.appendChild(body); }
+        if (!body) {
+          li.className = '';
+          step.removeAttribute('data-working');
+          if (readList.length) step.textContent = 'Read ' + readNames(readList); else step.remove();
+          body = el('div', 'assistant-md'); li.appendChild(body);
+        }
         window.GuideAI.renderMarkdown(body, shown);
         window.GuideAI.fadeNewest(body, ages);
         updateJumpSoon();                    // the view itself never moves
@@ -465,7 +549,7 @@
       onDone: function (finalText) {
         li.remove();
         turn = null; busy(false);
-        if (finalText.trim()) say({ from: 'assistant', md: finalText, rateable: true, id: id });
+        if (finalText.trim()) say({ from: 'assistant', md: finalText, read: readList, rateable: true, id: id });
         finish();
       },
       onError: function (kind) {
@@ -660,12 +744,11 @@
   // for -- the guide doesn't prompt; it's here when wanted.
   var keepButton = menu.querySelector('[data-guide-keep]');
   keepButton.addEventListener('click', function () {
-    kept = !kept;
-    store(local, 'assistant-transcript', kept ? JSON.stringify(transcript) : null);
-    store(local, 'assistant-chat', kept ? read(session, 'guide-chat') : null);
+    chat.kept = !chat.kept;
+    save();
     renderMenu();
   });
-  function renderMenu() { keepButton.setAttribute('aria-pressed', String(kept)); }
+  function renderMenu() { keepButton.setAttribute('aria-pressed', String(!!chat.kept)); }
   // A popover lives in the top layer, so it's placed by hand under its button.
   menu.addEventListener('beforetoggle', function (e) {
     if (e.newState !== 'open') return;
@@ -675,26 +758,79 @@
   });
   renderMenu();
 
-  // Clear: an empty conversation and the blank state again. Stops an answer
-  // in flight first, and resets everything that belongs to the conversation
-  // together (the saved scroll, the keep-it choice), so
-  // nothing from the old one shows up in the next.
+  // Clear: this chat is deleted (from both lists) and a new, empty one
+  // opens, with the blank state.
   clearBtn.addEventListener('click', function () {
     if (turn) turn.stop();
-    transcript = [];
-    Array.prototype.slice.call(log.children).forEach(function (n) { if (n !== spacer) n.remove(); });
-    store(session, 'guide-log', null);
-    store(session, VIEW, null);
-    store(local, 'assistant-transcript', null);
-    store(session, 'guide-chat', null);
-    store(local, 'assistant-chat', null);
-    kept = false; renderMenu();
-    userScrolled = false;
-    setSpacer(restSpace());
-    log.scrollTop = 0;
-    updateEmpty(); updateJump();
+    var gone = chat;
+    chats = chats.filter(function (c) { return c !== gone; });
+    openChat(blankChat());
     if (menu.matches(':popover-open')) menu.hidePopover();
     input.focus({ preventScroll: true });
+  });
+
+  // Opening a chat: an answer in flight is stopped first (and kept in the
+  // chat it belongs to), then the log is redrawn, on its latest message.
+  function openChat(c) {
+    if (turn) turn.stop();
+    chat = c; transcript = c.messages;
+    Array.prototype.slice.call(log.children).forEach(function (n) { if (n !== spacer) n.remove(); });
+    transcript.forEach(render);
+    store(session, VIEW, null);
+    userScrolled = false;
+    setSpacer(restSpace());
+    log.scrollTop = transcript.length ? log.scrollHeight : 0;
+    updateEmpty(); updateJump(); renderMenu(); renderTitle();
+    save();
+  }
+
+  // ---- the title: the open chat's, and the list of chats ----
+  var titleButton = panel.querySelector('.assistant-title');
+  var titleText = titleButton.querySelector('[data-chat-title]');
+  var chatsMenu = document.getElementById('agent-chats');
+  var chatList = chatsMenu.querySelector('[data-chat-list]');
+  var newChat = chatsMenu.querySelector('[data-chat-new]');
+  function renderTitle() {
+    titleText.textContent = titleOf(chat);
+    titleButton.disabled = !chats.length;    // nothing to list yet: just the name
+  }
+  chatsMenu.addEventListener('beforetoggle', function (e) {
+    if (e.newState !== 'open') return;
+    chatList.textContent = '';
+    chats.forEach(function (c) {
+      var b = el('button'); b.type = 'button';
+      b.appendChild(el('span', null, titleOf(c)));
+      if (c === chat) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', function () { chatsMenu.hidePopover(); if (c !== chat) openChat(c); });
+      var li = el('li'); li.appendChild(b); chatList.appendChild(li);
+    });
+    newChat.disabled = !transcript.length;   // this one is new already
+    var r = titleButton.getBoundingClientRect();
+    chatsMenu.style.top = Math.round(r.bottom + 6) + 'px';           // CSSOM: CSP-safe
+    chatsMenu.style.left = Math.round(r.left) + 'px';
+  });
+  newChat.addEventListener('click', function () {
+    chatsMenu.hidePopover();
+    openChat(blankChat());
+    input.focus({ preventScroll: true });
+  });
+  renderTitle();
+
+  // ---- the agent patterns page: a written answer, streamed as the AI's ----
+  // Its buttons play a specimen (#agent-specimen) in a chat of its own,
+  // which is never stored.
+  var specimen = parse((document.getElementById('agent-specimen') || {}).textContent);
+  document.querySelectorAll('[data-agent-specimen]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!specimen || !window.GuideAI) return;
+      var s = specimen[b.getAttribute('data-agent-specimen')];
+      if (!s) return;
+      setOpen(true, b);
+      openChat(blankChat(true));
+      var question = say({ from: 'user', text: [s.question] });
+      pin(question);
+      streamAnswer(s.question, s);
+    });
   });
 
   // The browser restores the window's scroll on reload and Back, but not a

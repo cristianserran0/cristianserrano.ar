@@ -120,7 +120,11 @@ async function ask(req, env, ctx) {
   // The question, with the one before it: a follow-up ("did he do that
   // too?") is searched with what it follows.
   const asked = messages.filter((m) => m.role === 'user').slice(-2).map((m) => m.content).join(' ');
-  const system = SYSTEM + found(asked, body.page) + looking(body.page);
+  const more = found(asked, body.page);
+  const system = SYSTEM + more.text + looking(body.page);
+  // What it read, for the step line above the answer (assistant.js): the
+  // page they're on, then the other pages the search picked.
+  const read = readList(body.page, more.picked);
 
   // The question is kept with its answer (worker/visits.js), under the id
   // the browser made for it, so a later thumbs up or down finds it.
@@ -131,7 +135,7 @@ async function ask(req, env, ctx) {
   };
   const kept = (stream, outcome) => (row ? keepQuestion(env, ctx, { ...row, outcome }, stream) : stream);
 
-  if (env.MOCK_AI === '1') return sse(kept(mockStream(question), 'answered'));
+  if (env.MOCK_AI === '1') return sse(kept(mockStream(question), 'answered'), read);
   if (!env.AI) { kept(null, 'model'); return json(503, { error: 'model' }); }
 
   try {
@@ -141,7 +145,7 @@ async function ask(req, env, ctx) {
       stream: true,
       ...MODEL_OPTIONS,
     });
-    return sse(kept(stream, 'answered'));
+    return sse(kept(stream, 'answered'), read);
   } catch (err) {
     // The free plan's daily allowance is used up: a normal state, not a fault.
     const quota = /4006|daily free allocation|neurons/i.test(String(err && err.message));
@@ -207,7 +211,7 @@ function found(question, page) {
   const here = page && typeof page.path === 'string' ? page.path : '';
   const asked = terms(question);
   const q = [...new Set([...asked, ...asked.flatMap((t) => ALSO[t] || [])])];
-  if (!q.length) return '';
+  if (!q.length) return { text: '', picked: [] };
   const scored = DOCS.map((d, i) => {
     let s = 0;
     for (const t of q) {
@@ -227,11 +231,27 @@ function found(question, page) {
     if (chars + e.text.length > FOUND_CHARS) continue;
     picked.push(e); chars += e.text.length;
   }
-  if (!picked.length) return '';
-  return `
+  if (!picked.length) return { text: '', picked };
+  return { picked, text: `
 
 MORE FROM THE KNOWLEDGE BASE (picked for this question; true, though not on the page they're on. Pages are given with their address, so you may link to them)
-${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}`;
+${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
+}
+
+/* The pages an answer was written from, by their short names, at most
+   three: the page the visitor is on first. Entries of knowledge.txt are
+   not pages and are not named. */
+const SHORT = { '/': 'Home', '/about/': 'About', '/contact/': 'Contact' };
+function pageName(path) {
+  const p = PAGES[path];
+  return SHORT[path] || (p ? p.title.replace(/\s+-\s+Cristian Serrano$/, '') : null);
+}
+function readList(page, picked) {
+  const paths = [];
+  const here = page && typeof page.path === 'string' ? page.path.slice(0, 200) : '';
+  if (PAGES[here]) paths.push(here);
+  for (const e of picked) if (e.path && PAGES[e.path] && !paths.includes(e.path)) paths.push(e.path);
+  return paths.slice(0, 3).map((path) => ({ title: pageName(path), path }));
 }
 
 /* What the visitor is looking at: the whole page they're on, every
@@ -259,9 +279,10 @@ ${text}
 """`;
 }
 
-function sse(stream) {
+function sse(stream, read = []) {
   return new Response(stream, {
-    headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache', connection: 'keep-alive' },
+    headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache', connection: 'keep-alive',
+      'x-agent-read': encodeURIComponent(JSON.stringify(read)) },
   });
 }
 

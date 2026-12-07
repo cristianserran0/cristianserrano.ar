@@ -2,8 +2,12 @@
    A floating panel beside the page on wide screens; a sheet rising from the
    bottom below the "shell" breakpoint (tokens/space.css).
 
-   In the log, the guide's own messages can carry: a step ("Read … for
-   context"), links and suggestion buttons. */
+   In the log, the agent's own messages can carry: a step line ("Thinking",
+   "Reading Home" while it works; "Read Home" after), the answer's blocks
+   (one spacing rhythm), cards for the case studies it links to, links and
+   suggestion buttons. The header's title is the open chat's and opens
+   the list of chats. Every block can be seen streaming on
+   /agent-patterns/. */
 
 @layer components {
   .assistant {
@@ -74,10 +78,50 @@
   }
   .assistant-actions { display: flex; gap: var(--space-1); }
   .assistant-header h2 {
+    min-width: 0;
     font: var(--type-chat);
     letter-spacing: var(--type-chat-tracking);
     font-weight: var(--weight-semibold);
   }
+  /* The title: the open chat's, a button opening the list of chats. Its
+     text stays on the header's 16px edge; the button's padding reaches
+     out past it. With no chats yet it is just the name, no chevron. */
+  .assistant-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    max-width: 100%;
+    height: var(--control-sm);
+    margin-inline-start: calc(-1 * var(--space-2));
+    padding-inline: var(--space-2);
+    border: none;
+    border-radius: var(--radius-md);
+    background: none;
+    color: inherit;
+    font: var(--type-chat);
+    letter-spacing: var(--type-chat-tracking);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+  .assistant-title span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .assistant-title svg {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    color: var(--text-tertiary);
+    transition: scale var(--duration-fast) var(--ease-standard);
+  }
+  .assistant-title:disabled { opacity: 1; cursor: default; }   /* not a faded control: just the name */
+  .assistant-title:disabled svg { display: none; }
+  .assistant-header:has(.agent-chats:popover-open) .assistant-title svg { scale: 1 -1; }
+  @media (hover: hover) {
+    .assistant-title:not(:disabled):hover { background-image: linear-gradient(var(--state-hovered), var(--state-hovered)); }
+  }
+  .assistant-title:not(:disabled):active { background-image: linear-gradient(var(--state-pressed), var(--state-pressed)); }
 
   /* ---- log ---- */
   /* The guide scrolls on its own: only the log scrolls, so its scrollbar
@@ -128,7 +172,20 @@
     color: var(--text-tertiary);
   }
   .assistant-log .assistant-step { margin-block: var(--space-1) var(--space-3); }
-  .assistant-step::after { content: " ›"; }
+  .assistant-step:not([data-working])::after { content: " ›"; }
+
+  /* THINKING: while the agent works, its step line is in the present tense
+     ("Thinking", "Reading Home") and a light passes across it, left to
+     right. With reduced motion the light stands still. */
+  .assistant-step[data-working] {
+    background: var(--shimmer-text) 0 0 / var(--shimmer-size);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer var(--duration-shimmer) linear infinite;
+  }
+  .assistant-log .assistant-pending .assistant-step { margin-bottom: 0; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
   .assistant-links,
   .assistant-suggestions {
@@ -222,16 +279,123 @@
      On the message, not on .assistant-md: a scripted answer (the
      greeting, a reply without the model) is plain paragraphs. */
   .assistant-log [data-from="assistant"] { color: var(--text-secondary); }
-  .assistant-md p,
-  .assistant-md ul,
-  .assistant-md ol { margin-block: 0; }
-  .assistant-md > * + * { margin-top: var(--space-2); }   /* after the reset above */
+  /* ONE RHYTHM for an answer's blocks (guide-ai.js renderMarkdown):
+     every block is one gap from the one before -- paragraphs, lists,
+     quotes, code, tables, cards. A heading or a rule starts a new part:
+     more space before it, and a heading stays close to what it heads.
+     Inside a list, items are closer than blocks. */
+  /* (Named through the log, to outrank the log's own paragraph spacing.) */
+  .assistant-md :where(p, ul, ol, h3, h4, blockquote, pre, hr) { margin-block: 0; }
+  .assistant-log .assistant-md > * + * { margin-top: var(--chat-block-gap); }
+  .assistant-log .assistant-md > * + :is(h3, h4, hr),
+  .assistant-log .assistant-md > hr + * { margin-top: var(--chat-part-gap); }
+  .assistant-log .assistant-md > :is(h3, h4) + * { margin-top: var(--space-1); }
   .assistant-md ul,
   .assistant-md ol { padding-inline-start: var(--space-6); }
   .assistant-md ul { list-style-type: disc; }
   .assistant-md ol { list-style-type: decimal; }
   .assistant-md li + li { margin-top: var(--space-1); }
   .assistant-md strong { font-weight: var(--weight-semibold); color: var(--text-primary); }
+
+  /* headings: the text's own size, bold (a narrow panel has no room for
+     a scale of sizes); the panel's title is the h2 */
+  .assistant-md :is(h3, h4) {
+    font: var(--type-chat);
+    letter-spacing: var(--type-chat-tracking);
+    font-weight: var(--weight-semibold);
+    color: var(--text-primary);
+  }
+  .assistant-md hr {
+    border: none;
+    border-top: var(--border-hairline) solid var(--border-subtle);
+  }
+  /* a quote: what a source said, set off by a bar */
+  .assistant-md blockquote {
+    padding-inline-start: var(--space-3);
+    border-inline-start: var(--border-rule) solid var(--border-subtle);
+    color: var(--text-tertiary);
+  }
+  .assistant-md blockquote p + p { margin-top: var(--space-1); }
+  /* code: inline and block as everywhere (base.css); a block wraps rather
+     than scroll, and a language, when given, is a caption above it */
+  .assistant-code > span {
+    display: block;
+    margin-bottom: var(--space-1);
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    color: var(--text-tertiary);
+  }
+  /* a table scrolls sideways inside the answer, never the panel */
+  .assistant-table {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+  .assistant-table table {
+    min-width: 100%;
+    border-collapse: collapse;
+  }
+  .assistant-table :is(th, td) {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: var(--border-hairline) solid var(--border-subtle);
+    text-align: left;
+    vertical-align: top;
+  }
+  .assistant-table :is(th, td):first-child { padding-inline-start: 0; }
+  .assistant-table :is(th, td):last-child { padding-inline-end: 0; }
+  .assistant-table th { font-weight: var(--weight-semibold); color: var(--text-primary); }
+  .assistant-table tr:last-child td { border-bottom: none; }
+
+  /* CARDS: a case study the answer links to, under it -- its image, its
+     title and client, and where it goes. A whole card is the link. */
+  .assistant-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: var(--chat-block-gap) 0 0;
+    padding: 0;
+    list-style-type: none;
+  }
+  .assistant-cards a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2);
+    padding-inline-end: var(--space-3);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-around-2);
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .assistant-cards a:hover { background-image: linear-gradient(var(--state-hovered), var(--state-hovered)); }
+  }
+  .assistant-cards a:active { background-image: linear-gradient(var(--state-pressed), var(--state-pressed)); }
+  .assistant-cards img {
+    flex: none;
+    width: var(--chat-card-thumb);
+    height: var(--chat-card-thumb);
+    border-radius: var(--radius-md);
+    background: var(--fill-subtle);
+    object-fit: cover;
+  }
+  .assistant-cards a > span { flex: 1; min-width: 0; }
+  .assistant-cards strong {
+    display: block;
+    font-weight: var(--weight-medium);
+  }
+  .assistant-cards strong + span {
+    display: block;
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    color: var(--text-tertiary);
+  }
+  .assistant-cards svg {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    color: var(--text-tertiary);
+  }
   .assistant-md a { color: var(--text-primary); text-decoration-color: var(--mark); }
   .assistant-md a:hover { color: var(--link); }
 
@@ -239,23 +403,6 @@
      across re-renders with a negative animation-delay */
   .assistant-md .word { animation: word-in var(--duration-word) var(--ease-standard) both; }
   @keyframes word-in { from { opacity: 0; } }
-
-  /* thinking: three dots in the reply slot, the moment you send */
-  .assistant-pending {
-    display: flex;
-    gap: var(--space-1);
-    padding-block: var(--space-2);
-  }
-  .assistant-pending span {
-    width: var(--pending-dot);
-    height: var(--pending-dot);
-    border-radius: var(--radius-full);
-    background: var(--text-tertiary);
-    animation: pending var(--duration-pulse) var(--ease-in-out) infinite;
-  }
-  .assistant-pending span:nth-child(2) { animation-delay: calc(var(--duration-pulse) / 6); }
-  .assistant-pending span:nth-child(3) { animation-delay: calc(var(--duration-pulse) / 3); }
-  @keyframes pending { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
 
   /* Send becomes Stop while an answer streams, in the same place */
   .assistant-composer [data-icon="stop"] { display: none; }
@@ -458,7 +605,32 @@
     letter-spacing: var(--type-caption-tracking);
     color: var(--text-tertiary);
   }
+  /* the list of chats: the open one checked; New chat last, under a line */
+  .agent-chats ul {
+    max-height: var(--chat-list-max);
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+  }
+  .agent-chats ul:not(:empty) {
+    margin-bottom: var(--space-1);
+    padding-bottom: var(--space-1);
+    border-bottom: var(--border-hairline) solid var(--border-subtle);
+  }
+  .agent-chats ul span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .guide-menu [data-chat-new] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .guide-menu [data-chat-new] svg { width: var(--icon-size); height: var(--icon-size); }
   /* the chosen one: a check in the accent, on the right */
+  .guide-menu [aria-current="true"]::after,
   .guide-menu [aria-pressed="true"]::after {
     content: "✓";
     grid-column: 2;

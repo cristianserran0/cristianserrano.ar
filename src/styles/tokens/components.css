@@ -87,7 +87,13 @@
   --chat-padding-block:  1.125rem; /* 18px */
   --chat-padding-inline: 1.25rem;  /* 20px */
   --chat-bubble-max:     85%;      /* the visitor's own messages */
-  --pending-dot:         0.375rem; /* thinking dots */
+  --chat-block-gap:      var(--space-3);  /* 12px between an answer's blocks: paragraphs, lists, code, tables, cards */
+  --chat-part-gap:       var(--space-6);  /* 24px before a heading or a rule: a new part of the answer */
+  --chat-card-thumb:     3rem;            /* 48px: a case study's image on a card under an answer */
+  --chat-list-max:       50vh;            /* the list of chats scrolls past half the window */
+  /* the thinking step's light: the line's colour, brighter in the middle, passing across */
+  --shimmer-text:        linear-gradient(90deg, var(--text-tertiary) 0% 40%, var(--text-primary) 50%, var(--text-tertiary) 60% 100%);
+  --shimmer-size:        300% 100%;
   --guide-mark:          4rem;     /* the star in the blank state */
   /* Its shape, as a mask: a four-point star with soft tips. Only the
      shape is used; the colour is the rule's gradient. */

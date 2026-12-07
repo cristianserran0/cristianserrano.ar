@@ -27,7 +27,12 @@
     // paragraphs) survive. A word still arriving isn't revealable yet.
     function words() { return buffer.match(/\s*\S+/g) || []; }
     function revealable(w) { return done || /\s$/.test(buffer) ? w.length : Math.max(0, w.length - 1); }
-    function shown() { return cleanTrailingMarkdown(hideIncompleteLink(words().slice(0, revealed).join(''))); }
+    function shown() {
+      var w = words(), text = w.slice(0, revealed).join('');
+      // a table row shows whole: the line being written waits until the next one starts
+      if (revealed < w.length || !done) text = holdTableRow(text);
+      return cleanTrailingMarkdown(hideIncompleteLink(text));
+    }
     function ages(now) {
       var out = [];
       for (var i = times.length - 1; i >= 0 && now - times[i] < FADE_MS; i--) out.unshift(now - times[i]);
@@ -62,6 +67,23 @@
       failed = true; stopTicker(); opts.onError(kind);
     }
 
+    // A written answer (the agent patterns page): the same reveal, fed in
+    // uneven bursts like the network, so the patterns can be judged
+    // streaming without calling the model.
+    if (opts.text !== undefined) {
+      // As the Worker does: what was read arrives first, then the words.
+      var at = 0, source = opts.text;
+      setTimeout(function () { if (!stopped && opts.onRead) opts.onRead(opts.read || []); }, 700);
+      setTimeout(function feed() {
+        if (stopped || failed) return;
+        if (at >= source.length) { done = true; return; }
+        var n = 1 + Math.floor(Math.random() * 18);
+        buffer += source.slice(at, at + n); at += n;
+        setTimeout(feed, Math.random() < 0.15 ? 300 : 30);
+      }, 1800);
+      return { stop: stopNow };
+    }
+
     fetch(opts.url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -72,6 +94,12 @@
         return res.json().catch(function () { return {}; }).then(function (j) {
           fail(j.error || (res.status === 429 ? 'rate' : 'model'));
         });
+      }
+      // what the Worker read for this answer (worker/index.js, x-agent-read)
+      if (opts.onRead) {
+        var read = [];
+        try { read = JSON.parse(decodeURIComponent(res.headers.get('x-agent-read') || '%5B%5D')); } catch (e) {}
+        if (!stopped) opts.onRead(Array.isArray(read) ? read : []);
       }
       // SSE with a persistent line buffer: chunks split mid-line, and a
       // naive split per chunk would silently drop text.
@@ -104,17 +132,16 @@
       fail('network');
     });
 
-    return {
-      // Stop, in this order: guard late handlers, cancel the fetch, freeze
-      // the reveal, leave a clean, valid partial.
-      stop: function () {
-        if (stopped || failed) return;
-        stopped = true;
-        controller.abort();
-        stopTicker();
-        opts.onDone(shown(), true);
-      },
-    };
+    // Stop, in this order: guard late handlers, cancel the fetch, freeze
+    // the reveal, leave a clean, valid partial.
+    function stopNow() {
+      if (stopped || failed) return;
+      stopped = true;
+      controller.abort();
+      stopTicker();
+      opts.onDone(shown(), true);
+    }
+    return { stop: stopNow };
   }
 
   // ---- 2. never show raw syntax ----
@@ -129,10 +156,20 @@
       } else break;
     }
     var out = lines.join('\n');
-    if ((out.match(/\*\*/g) || []).length % 2) out += '**';
-    if ((out.replace(/\*\*/g, '').match(/\*/g) || []).length % 2) out += '*';
-    if ((out.match(/`/g) || []).length % 2) out += '`';
+    // Inside a code block still being written, marks are code: nothing to close.
+    if ((out.match(/^\s*```/gm) || []).length % 2) return out;
+    // Outside code blocks and quoted code, close what is open.
+    var prose = out.replace(/^\s*```[\s\S]*?^\s*```.*$/gm, '').replace(/`[^`\n]*`/g, '');
+    if ((prose.match(/\*\*/g) || []).length % 2) out += '**';
+    if ((prose.replace(/\*\*/g, '').match(/\*/g) || []).length % 2) out += '*';
+    if ((prose.match(/`/g) || []).length % 2) out += '`';
     return out;
+  }
+  // While streaming, the last line is still being written; a table row
+  // with half its cells would draw a ragged row, so it waits.
+  function holdTableRow(text) {
+    var cut = text.lastIndexOf('\n');
+    return /^\s*\|/.test(text.slice(cut + 1)) ? text.slice(0, cut + 1) : text;
   }
   // Added to the brief's trimmer: a link still arriving ("[the wo" or
   // "[the work](/wo") is held back until it's complete.
@@ -172,34 +209,82 @@
     }
     if (at < text.length) parent.appendChild(document.createTextNode(text.slice(at)));
   }
-  // Line by line: runs of "- " or "1. " lines become a list even straight
+  // Line by line, into blocks: paragraphs, headings, lists, quotes, code
+  // blocks, tables and rules (their spacing is one rhythm, in
+  // assistant.css). Runs of "- " or "1. " lines become a list even straight
   // after a sentence with no blank line (models write it that way); other
-  // lines gather into paragraphs, a blank line ends one; a heading is shown
-  // as a bold line (a chat reply has no outline to head).
+  // lines gather into paragraphs, and a blank line ends one. Headings are
+  // h3 (# and ##) and h4 (### and smaller): the panel's own title is the h2.
+  var BULLET = /^\s*[-*•]\s+/, NUMBER = /^\s*\d+[.)]\s+/, FENCE = /^\s*```\s*([\w+#.-]*)\s*$/,
+      RULE = /^\s*([-*_])(\s*\1){2,}\s*$/, QUOTE = /^\s*>\s?(.*)$/, HEADING = /^\s*(#{1,6})\s+(.*)$/,
+      ROW = /^\s*\|/, DIVIDER = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+  function make(tag, cls) { var n = document.createElement(tag); if (cls) n.className = cls; return n; }
+  function cells(line) { return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return c.trim(); }); }
   function renderMarkdown(target, md) {
     target.textContent = '';
-    var bullet = /^\s*[-*•]\s+/, number = /^\s*\d+[.)]\s+/;
-    var p = null, list = null, listOrdered = false;
+    var p = null, list = null, listOrdered = false, quote = null, qp = null, table = null, code = null;
+    function end() { p = null; list = null; quote = null; qp = null; table = null; }
     md.split('\n').forEach(function (line) {
-      if (!line.trim()) { p = null; list = null; return; }
-      var ordered = number.test(line);
-      if (ordered || bullet.test(line)) {
-        if (!list || listOrdered !== ordered) {
-          list = document.createElement(ordered ? 'ol' : 'ul'); listOrdered = ordered;
-          target.appendChild(list);
-        }
-        p = null;
-        var li = document.createElement('li');
-        inline(li, line.replace(ordered ? number : bullet, ''));
-        list.appendChild(li);
+      // inside a code block, every line is code until the closing fence
+      if (code) {
+        if (/^\s*```\s*$/.test(line)) code = null;
+        else code.textContent += (code.textContent ? '\n' : '') + line;
         return;
       }
-      list = null;
-      if (p) p.appendChild(document.createElement('br'));
-      else { p = document.createElement('p'); target.appendChild(p); }
-      var heading = line.match(/^\s*#{1,6}\s+(.*)$/);
-      if (heading) { var s = document.createElement('strong'); inline(s, heading[1]); p.appendChild(s); }
-      else inline(p, line);
+      var fence = line.match(FENCE);
+      if (fence) {
+        end();
+        var box = make('div', 'assistant-code');
+        if (fence[1]) box.appendChild(make('span')).textContent = fence[1];
+        var pre = make('pre');                 // it wraps (base.css): nothing scrolls sideways
+        code = pre.appendChild(make('code'));
+        box.appendChild(pre);
+        target.appendChild(box);
+        return;
+      }
+      if (!line.trim()) { end(); return; }
+      if (RULE.test(line)) { end(); target.appendChild(make('hr')); return; }
+      var h = line.match(HEADING);
+      if (h) { end(); var head = make(h[1].length <= 2 ? 'h3' : 'h4'); inline(head, h[2]); target.appendChild(head); return; }
+      var q = line.match(QUOTE);
+      if (q) {
+        if (!quote) { end(); quote = target.appendChild(make('blockquote')); }
+        if (!q[1].trim()) { qp = null; return; }
+        if (qp) qp.appendChild(make('br')); else qp = quote.appendChild(make('p'));
+        inline(qp, q[1]);
+        return;
+      }
+      if (ROW.test(line)) {
+        if (DIVIDER.test(line)) return;      // the line under the header row
+        if (!table) {
+          end();
+          var scroll = make('div', 'assistant-table');
+          scroll.tabIndex = 0;
+          table = scroll.appendChild(make('table'));
+          target.appendChild(scroll);
+          var row = table.appendChild(make('thead')).appendChild(make('tr'));
+          cells(line).forEach(function (c) { inline(row.appendChild(make('th')), c); });
+          table.appendChild(make('tbody'));
+          return;
+        }
+        var tr = table.tBodies[0].appendChild(make('tr'));
+        cells(line).forEach(function (c) { inline(tr.appendChild(make('td')), c); });
+        return;
+      }
+      var ordered = NUMBER.test(line);
+      if (ordered || BULLET.test(line)) {
+        if (!list || listOrdered !== ordered) {
+          end();
+          list = target.appendChild(make(ordered ? 'ol' : 'ul')); listOrdered = ordered;
+        }
+        p = null;
+        inline(list.appendChild(make('li')), line.replace(ordered ? NUMBER : BULLET, ''));
+        return;
+      }
+      list = null; quote = null; table = null;
+      if (p) p.appendChild(make('br'));
+      else p = target.appendChild(make('p'));
+      inline(p, line);
     });
   }
 

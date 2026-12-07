@@ -52,7 +52,8 @@
   /* every hover and small interactive change in the panels: one timing */
   --duration-interaction: 120ms;
   --duration-word: 280ms;    /* a revealed word fading in (guide-ai.js: FADE_MS) */
-  --duration-pulse: 1200ms;  /* the thinking dots */   /* hover this long before a hint (the resize line) shows */
+  --duration-pulse: 1200ms;  /* a loading skeleton's pulse */   /* hover this long before a hint (the resize line) shows */
+  --duration-shimmer: 2000ms;  /* the light passing across the agent's thinking step */
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   /* Travelling: a jump to another section of the page, and the menu's
      marker going there with it. Slow out, slow in; the time grows with
@@ -99,6 +100,7 @@
     --duration-panel:    0ms;
     --duration-interaction: 0ms;
     --duration-word:     0ms;
+    --duration-shimmer:  0ms;
     --duration-shuffle: 0ms;
     --duration-page:    0ms;
     --duration-travel-min: 0ms;

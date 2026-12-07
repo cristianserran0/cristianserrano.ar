@@ -71,7 +71,7 @@ export default defineConfig({
   // with a 301 on Cloudflare; these do the same on the dev server, and
   // leave a small redirect page in the build as a fallback.
   redirects: { '/cv/': '/', '/work/': '/' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/stats') && !page.includes('/template') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/stats') && !page.includes('/template') && !page.includes('/agent-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
   vite: { plugins: [freshStyles, reviewAnswers] },
   build: {
     // Always emit CSS as files. Inlined <style> would be blocked by the
