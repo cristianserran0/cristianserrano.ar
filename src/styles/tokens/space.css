@@ -40,9 +40,21 @@
   --space-4:  1rem;
   --space-6:  1.5rem;
   --space-8:  2rem;
+  --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
   --space-24: 6rem;
+
+  /* The page's large vertical gaps, by role. Narrow pages (the page panel
+     at 500px or less) take smaller ones, on the same curve as the type
+     (end of this file): the gaps were the same at every width while the
+     text came down. */
+  --space-page-top:          var(--space-24);   /* above a page's title, under the top bar */
+  --space-after-title:       var(--space-16);   /* below a page's title */
+  --space-before-section:    var(--space-16);   /* above a section title, a divider, the project grid */
+  --space-between-entries:   var(--space-12);   /* between CV entries */
+  --space-before-subheading: var(--space-8);    /* above a subheading (h3) */
+  --space-header-figure:     var(--space-24);   /* around a case study's opening image */
 
   /* ---- named ---- */
   --gutter:         var(--space-8);    /* page edge to content */
@@ -142,6 +154,19 @@
       --control-pad-sm:     var(--control-pad-lg);
       --control-label-pad:  var(--control-label-pad-large);
       --icon-size:          var(--icon-size-large);
+    }
+  }
+
+  /* Narrow: the large gaps come down with the type. The page top keeps
+     24px clear under the 56px top bar. */
+  @container page (max-width: 500px) {
+    main {
+      --space-page-top:          var(--space-16);
+      --space-after-title:       var(--space-10);
+      --space-before-section:    var(--space-10);
+      --space-between-entries:   var(--space-8);
+      --space-before-subheading: var(--space-6);
+      --space-header-figure:     var(--space-12);
     }
   }
 } /* @layer tokens */

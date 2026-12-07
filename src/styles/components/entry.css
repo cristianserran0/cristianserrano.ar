@@ -39,7 +39,7 @@
     display: grid;
     grid-template-columns: var(--entry-logo) minmax(0, 1fr);
     column-gap: var(--entry-gap);
-    margin-top: var(--space-12);
+    margin-top: var(--space-between-entries);
   }
   .entry-logo {
     display: grid;

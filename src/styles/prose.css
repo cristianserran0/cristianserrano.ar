@@ -12,13 +12,13 @@
 
 @layer prose {
   /* ---- page header ---- */
-  .prose > header { padding-top: var(--space-24); }
+  .prose > header { padding-top: var(--space-page-top); }
 
   .prose h1 {
     font: var(--type-display);
     letter-spacing: var(--type-display-tracking);
     color: var(--text-primary);
-    margin-bottom: var(--space-16);
+    margin-bottom: var(--space-after-title);
   }
 
   /* his photo in a page's header (About): a rounded square above the title */
@@ -48,7 +48,7 @@
     font: var(--type-title);
     letter-spacing: var(--type-title-tracking);
     color: var(--text-primary);
-    margin-block: var(--space-16) var(--space-4);
+    margin-block: var(--space-before-section) var(--space-4);
   }
 
   /* A brief page (Layout's `brief`: Privacy, Visits): a few short
@@ -60,7 +60,7 @@
     font: var(--type-heading);
     letter-spacing: var(--type-heading-tracking);
     color: var(--text-primary);
-    margin-block: var(--space-8) var(--space-2);
+    margin-block: var(--space-before-subheading) var(--space-2);
     padding-top: var(--text-gap);
   }
 
@@ -134,12 +134,12 @@
   .prose hr {
     border: var(--border-rule) solid var(--mark);
     width: var(--divider-width);
-    margin-block: var(--space-16);
+    margin-block: var(--space-before-section);
   }
 
   /* ---- figures ---- */
   .prose figure { margin-block: var(--space-8); }
-  .prose > header figure { margin-block: var(--space-24); }
+  .prose > header figure { margin-block: var(--space-header-figure); }
 
   .prose figure img {
     display: block;
