@@ -172,3 +172,10 @@
     }
   }
 } /* @layer tokens */
+
+/* EXPERIMENT (data/experiments.ts, "title-gap"): on narrow pages, 32px
+   from a page's title to its first paragraph instead of 24px. Unlayered,
+   so it beats the tokens layer. */
+@container page (max-width: 500px) {
+  [experiment-title-gap="32"] main { --space-after-title: var(--space-8); }
+}

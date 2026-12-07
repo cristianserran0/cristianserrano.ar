@@ -34,4 +34,9 @@ export const experiments: Experiment[] = [
     { value: 'action', label: 'Button beside the main action' },
     { value: 'header', label: 'Header with a close button' },
   ] },
+  // On narrow pages (500px or less), the gap from a page's title to its first paragraph (tokens/space.css, "EXPERIMENT").
+  { key: 'title-gap', label: 'Narrow: title to first paragraph', options: [
+    { value: '24', label: '24px' },
+    { value: '32', label: '32px' },
+  ] },
 ];
