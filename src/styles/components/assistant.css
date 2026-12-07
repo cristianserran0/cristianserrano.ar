@@ -225,6 +225,7 @@
     padding: var(--space-3);
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-around-3);
+    background: var(--fill-input);   /* a field's fill: a touch darker than the panel in light, lighter in dark */
   }
   .assistant-composer:focus-within { border-color: var(--mark); }
   .assistant-composer textarea {

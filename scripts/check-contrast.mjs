@@ -63,6 +63,8 @@ const TEXT = [
   ['--text-selected', '--bg-surface+--fill-selected+--state-hovered'],
   // a switch's thumb while off: ink on the input fill (a shape; passes as text too)
   ['--text-secondary', '--bg-surface+--fill-input'],
+  // what is typed in a field (and the agent's input), and its placeholder
+  ['--text-primary', '--bg-surface+--fill-input'], ['--text-tertiary', '--bg-surface+--fill-input'],
   // Inline code, on a panel. NOT on an overlay: there the accent text on
   // the input fill drops to 3.97:1 (dark, magenta), so code inside a
   // modal or a pop-up would need another colour first.
