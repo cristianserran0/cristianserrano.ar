@@ -102,8 +102,10 @@
     border-radius: var(--radius-md);
     background: none;
     color: inherit;
-    font: var(--type-chat);
-    letter-spacing: var(--type-chat-tracking);
+    /* a drop-down's button, like the top bar's (side-nav.css .menu-trigger):
+       the controls' text, not the chat's */
+    font: var(--type-control);
+    letter-spacing: var(--type-ui-tracking);
     font-weight: var(--weight-semibold);
     cursor: pointer;
   }
