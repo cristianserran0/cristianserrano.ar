@@ -252,7 +252,7 @@
   /* Where the window scrolls (phones), the height is said outright: the
      bar never moves, and Safari measures the button from the top of the
      document there, so a scrolled page put the menu out of view above.
-     48px is where the button's bottom puts it: 12 + 32 + 4. Sideways,
+     That is where the button's bottom puts it: 12 + the control + 4 (48px, 56px on touch). Sideways,
      nothing scrolls, so the button still decides. (Same in checks.css
      and experiments.css.) */
   @media (max-width: 760px) {
