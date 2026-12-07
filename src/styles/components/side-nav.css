@@ -171,12 +171,15 @@
   }
   .menu-trigger:active { background-image: linear-gradient(var(--state-pressed), var(--state-pressed)); }
 
-  /* the pages: inline while they fit; the drop-down takes over on phones */
+  /* the pages: inline while at least two of them and "more" fit; with room
+     for fewer, the drop-down takes over (nav-overflow.js measures and marks
+     the nav [data-collapsed]). Without the script, a fixed width decides. */
   .menu-trigger[data-kind="pages"] { display: none; }
+  .site-nav[data-collapsed] :is(.site-links, .site-more) { display: none; }
+  .site-nav[data-collapsed] .menu-trigger[data-kind="pages"] { display: inline-flex; }
   @container header (max-width: 560px) {
-    .site-links,
-    .site-more { display: none; }
-    .menu-trigger[data-kind="pages"] { display: inline-flex; }
+    .site-nav:not([data-fit]) :is(.site-links, .site-more) { display: none; }
+    .site-nav:not([data-fit]) .menu-trigger[data-kind="pages"] { display: inline-flex; }
   }
 
   /* the drop-down itself: an overlay under the bar */

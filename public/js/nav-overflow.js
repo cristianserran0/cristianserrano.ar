@@ -4,7 +4,12 @@
    page you are on for as long as it can; the rest go from the end. The
    controls on the right are never touched. On phones the whole menu is
    one drop-down and this does nothing; without script every page stays
-   in the row. */
+   in the row.
+
+   The row stays while it can hold at least two pages and "more"; with
+   room for fewer, the nav is marked [data-collapsed] and the drop-down
+   takes over (side-nav.css). With this script running the nav carries
+   [data-fit], which turns off the fixed-width fallback in the CSS. */
 (function () {
   var nav = document.querySelector('.site-nav');
   var links = nav && nav.querySelector('.site-links');
@@ -25,6 +30,7 @@
 
   function fit() {
     var i;
+    nav.removeAttribute('data-collapsed');
     for (i = 0; i < items.length; i++) move(i, false);
     more.hidden = true;
     if (links.offsetParent && overflows()) {
@@ -36,8 +42,13 @@
       // ...and the current one too, when even that is not enough
       for (i = items.length - 1; i > 0 && overflows(); i--) move(i, true);
     }
+    // fewer than two pages left in the row: the drop-down instead
+    var shown = items.filter(function (it) { return !it.hidden; }).length;
+    if (!more.hidden && shown < 2) { nav.setAttribute('data-collapsed', ''); more.hidden = true; }
     if (more.hidden && menu.matches(':popover-open')) menu.hidePopover();
   }
+
+  nav.setAttribute('data-fit', '');
 
   fit();
   if (window.ResizeObserver) new ResizeObserver(fit).observe(nav);
