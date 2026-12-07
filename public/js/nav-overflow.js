@@ -30,7 +30,8 @@
 
   function fit() {
     var i;
-    nav.removeAttribute('data-collapsed');
+    // measure with the row laid out, without dropping [data-collapsed] (side-nav.css)
+    nav.setAttribute('data-measuring', '');
     for (i = 0; i < items.length; i++) move(i, false);
     more.hidden = true;
     if (links.offsetParent && overflows()) {
@@ -44,13 +45,18 @@
     }
     // fewer than two pages left in the row: the drop-down instead
     var shown = items.filter(function (it) { return !it.hidden; }).length;
-    if (!more.hidden && shown < 2) { nav.setAttribute('data-collapsed', ''); more.hidden = true; }
+    var collapse = !more.hidden && shown < 2;
+    if (collapse) more.hidden = true;
+    nav.toggleAttribute('data-collapsed', collapse);
+    nav.removeAttribute('data-measuring');
     if (more.hidden && menu.matches(':popover-open')) menu.hidePopover();
   }
 
   nav.setAttribute('data-fit', '');
 
   fit();
+  // from the next frame on, folding into the drop-down animates (side-nav.css)
+  requestAnimationFrame(function () { requestAnimationFrame(function () { nav.setAttribute('data-ready', ''); }); });
   if (window.ResizeObserver) new ResizeObserver(fit).observe(nav);
   else window.addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);

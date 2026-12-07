@@ -157,6 +157,30 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* the label sits as in a menu item (menu-item.css): 2px more each side,
+     so the drop-down's button and the row's chosen page line up */
+  .menu-trigger > [data-menu-current] { padding-inline: var(--space-half); }
+  /* When the row of pages folds into the drop-down, the chosen page's
+     pill stays where it was and the chevron grows in at its end, instead
+     of the pill jumping wider. Only after the first fit (data-ready, set
+     by nav-overflow.js), so a page that loads folded does not animate. */
+  .site-nav[data-ready] .menu-trigger[data-kind="pages"] {
+    transition: padding var(--duration-fast) var(--ease-standard);
+  }
+  .site-nav[data-ready] .menu-trigger[data-kind="pages"] > svg:last-child {
+    transition: width var(--duration-fast) var(--ease-standard),
+                margin var(--duration-fast) var(--ease-standard),
+                opacity var(--duration-fast) var(--ease-standard),
+                scale var(--duration-fast) var(--ease-standard);
+  }
+  @starting-style {
+    .site-nav[data-ready] .menu-trigger[data-kind="pages"] { padding-inline-end: var(--control-pad-sm); }
+    .site-nav[data-ready] .menu-trigger[data-kind="pages"] > svg:last-child {
+      width: 0;
+      margin-inline-start: calc(-1 * var(--space-1));
+      opacity: 0;
+    }
+  }
   .menu-trigger svg {
     flex: none;
     width: var(--icon-size);
@@ -177,6 +201,12 @@
   .menu-trigger[data-kind="pages"] { display: none; }
   .site-nav[data-collapsed] :is(.site-links, .site-more) { display: none; }
   .site-nav[data-collapsed] .menu-trigger[data-kind="pages"] { display: inline-flex; }
+  /* while nav-overflow.js measures, the row is laid out and the drop-down's
+     button is only taken out of the flow, not removed, so its chevron's
+     entrance does not restart on every resize */
+  .site-nav[data-measuring] .site-links { display: flex; }
+  .site-nav[data-measuring] .site-more:not([hidden]) { display: inline-flex; }
+  .site-nav[data-measuring] .menu-trigger[data-kind="pages"] { position: absolute; visibility: hidden; }
   @container header (max-width: 560px) {
     .site-nav:not([data-fit]) :is(.site-links, .site-more) { display: none; }
     .site-nav:not([data-fit]) .menu-trigger[data-kind="pages"] { display: inline-flex; }
