@@ -1,5 +1,6 @@
 ---
 import '../styles/index.css';
+import profile from '../data/profile.json';
 import PieceHeader from '../components/PieceHeader.astro';
 import Icon from '../components/Icon.astro';
 import { icons } from '../data/icons';
@@ -107,7 +108,7 @@ const jsonLd = {
       '@type': 'Person',
       '@id': PERSON,
       name: 'Cristian Serrano',
-      jobTitle: 'Product Designer',
+      jobTitle: profile.role,
       url: abs('/'),
       sameAs: ['https://www.linkedin.com/in/cristianserrano'],
       // who he works for and where he studied: facts the CV states, so search
@@ -117,7 +118,7 @@ const jsonLd = {
       address: { '@type': 'PostalAddress', addressLocality: 'Munich', addressCountry: 'DE' },
       knowsLanguage: ['en', 'de', 'es'],
       knowsAbout: ['Product Design', 'Design Systems', 'Design Operations', 'Design Leadership', 'UX Design', 'AI Product Design', 'SaaS'],
-      description: 'Cristian Serrano is a Senior Product Designer and Design Systems specialist with 17+ years of experience, based in Munich, Germany. Head of Design at JustRelate, and looking for his next role.',
+      description: profile.personDescription,
     },
     { '@type': 'WebSite', '@id': WEBSITE, url: abs('/'), name: 'Cristian Serrano', inLanguage: 'en', publisher: { '@id': PERSON } },
     {
@@ -185,7 +186,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
     <meta property="og:image" content={ogImage}>
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content={current ? current.alt : 'Cristian Serrano, digital product designer'}>
+    <meta property="og:image:alt" content={current ? current.alt : `Cristian Serrano, ${profile.role.toLowerCase()}`}>
     <meta property="og:site_name" content="Cristian Serrano">
     <meta property="og:locale" content="en">
     <meta name="twitter:card" content="summary_large_image">

@@ -1,9 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import profile from '../data/profile.json';   // the role and summary, said once for every page (and llms.txt, checked at build)
 ---
 
 <Layout
-  title="About Cristian Serrano - Digital Product Designer"
+  title={`About Cristian Serrano - ${profile.role}`}
   description="Who Cristian Serrano is beyond the work: curiosity-driven, always learning, Head of Design at JustRelate -- what he looks for in a team, and what he brings to it."
 >
   <header>

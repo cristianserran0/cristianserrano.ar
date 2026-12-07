@@ -1,10 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import profile from '../data/profile.json';   // the role and summary, said once for every page (and llms.txt, checked at build)
 ---
 
 <Layout
   title="Page not found - Cristian Serrano"
-  description="Page not found — Cristian Serrano, Digital Product Designer."
+  description={`Page not found — Cristian Serrano, ${profile.role}.`}
 >
   <header>
     <h1>"This is not the page you're looking for..."</h1>

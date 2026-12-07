@@ -112,6 +112,12 @@ if (glance) {
   fs.writeFileSync(fullPath, [...text.slice(0, 4), glance, '', ...text.slice(4)].join('\n'));
 }
 
+// public/llms.txt is hand-written (the agent reads it too), so its heading
+// must say the role src/data/profile.json says; the build stops if not.
+const profile = JSON.parse(fs.readFileSync(new URL('../src/data/profile.json', import.meta.url), 'utf8'));
+const head = fs.readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8').split('\n')[0];
+if (!head.includes(`${profile.role} · ${profile.focus}`)) { console.error(`✗ public/llms.txt heading doesn't match src/data/profile.json ("${profile.role} · ${profile.focus}")`); process.exit(1); }
+
 const n = Object.keys(index).length;
 const s = Object.values(index).reduce((a, p) => a + p.sections.length, 0);
 console.log(`✓ guide index: ${n} pages, ${s} sections -> dist/guide/pages.json, dist/llms-full.txt`);

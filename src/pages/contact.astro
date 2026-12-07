@@ -1,10 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import profile from '../data/profile.json';   // the role and summary, said once for every page (and llms.txt, checked at build)
 ---
 
 <Layout
-  title="Contact Cristian Serrano - Digital Product Designer"
-  description="Get in touch with Cristian Serrano, Senior Product Designer based in Munich, Germany."
+  title={`Contact Cristian Serrano - ${profile.role}`}
+  description={`Get in touch with Cristian Serrano, ${profile.role.toLowerCase()} based in Munich, Germany.`}
 >
   <header>
     <h1>Get in touch</h1>
