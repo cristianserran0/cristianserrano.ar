@@ -95,6 +95,23 @@ const full = [
 ].join('\n');
 fs.writeFileSync(path.join(DIST, 'llms-full.txt'), full.replace(/\]\(\//g, '](' + SITE + '/'));
 
+// The recruiter facts the agent knows (worker/knowledge.txt, "Cristian at a
+// glance": role, location, notice period, work permit, employers and
+// clients) are public, so AI search engines get them too: added to the end
+// of /llms.txt and the top of /llms-full.txt. One source, kept in the
+// knowledge base; the hand-written /llms.txt stays as it is in public/.
+const knowledge = fs.readFileSync(new URL('../worker/knowledge.txt', import.meta.url), 'utf8');
+const at = knowledge.indexOf('## Cristian at a glance');
+const next = at < 0 ? -1 : knowledge.indexOf('\n## ', at + 1);
+const glance = at < 0 ? '' : knowledge.slice(at, next < 0 ? undefined : next).trim();
+if (glance) {
+  const llms = path.join(DIST, 'llms.txt');
+  fs.writeFileSync(llms, fs.readFileSync(llms, 'utf8').trimEnd() + '\n\n' + glance + '\n');
+  const fullPath = path.join(DIST, 'llms-full.txt');
+  const text = fs.readFileSync(fullPath, 'utf8').split('\n');
+  fs.writeFileSync(fullPath, [...text.slice(0, 4), glance, '', ...text.slice(4)].join('\n'));
+}
+
 const n = Object.keys(index).length;
 const s = Object.values(index).reduce((a, p) => a + p.sections.length, 0);
 console.log(`✓ guide index: ${n} pages, ${s} sections -> dist/guide/pages.json, dist/llms-full.txt`);

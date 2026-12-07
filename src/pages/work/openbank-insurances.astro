@@ -1,4 +1,7 @@
 ---
+/* Not indexed (and out of the sitemap) while it only says "Case study in
+   progress": a page that thin counts against the site in search. Take
+   noindex off when it's written. */
 import Layout from '../../layouts/Layout.astro';
 import PieceFacts from '../../components/PieceFacts.astro';
 ---
@@ -7,6 +10,7 @@ import PieceFacts from '../../components/PieceFacts.astro';
   piece="openbank-insurances"
   title="Openbank Insurances - Cristian Serrano"
   description="Case study: Openbank Insurances — UX and visual design work by Cristian Serrano for Openbank's insurance product offerings, via Globant."
+  noindex
 >
 
   <section id="summary">
