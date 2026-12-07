@@ -77,8 +77,12 @@
     padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   }
   .assistant-actions { display: flex; gap: var(--space-1); }
+  /* The title takes the row up to the actions; it is cut short only when
+     less than an icon's width would be left before them. */
   .assistant-header h2 {
+    flex: 1;
     min-width: 0;
+    padding-inline-end: calc(var(--icon-size) - var(--space-2));   /* with the row's gap: an icon's width */
     font: var(--type-chat);
     letter-spacing: var(--type-chat-tracking);
     font-weight: var(--weight-semibold);
@@ -90,7 +94,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    max-width: 100%;
+    max-width: calc(100% + var(--space-2));   /* the row, plus the 8px it reaches out at the start */
     height: var(--control-sm);
     margin-inline-start: calc(-1 * var(--space-2));
     padding-inline: var(--space-2);
