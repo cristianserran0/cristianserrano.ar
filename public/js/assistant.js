@@ -484,6 +484,9 @@
       }, 350);
       return;
     }
+    // "agent patterns: short" / "agent patterns: full": a specimen, in this chat
+    var test = q.toLowerCase().match(/^agent patterns:\s*(\w+)$/);
+    if (test && specimens[test[1]]) { streamAnswer(q, specimens[test[1]]); return; }
     streamAnswer(q);
   }
 
@@ -816,15 +819,15 @@
   });
   renderTitle();
 
-  // ---- the agent patterns page: a written answer, streamed as the AI's ----
-  // Its buttons play a specimen (#agent-specimen) in a chat of its own,
-  // which is never stored.
-  var specimen = parse((document.getElementById('agent-specimen') || {}).textContent);
+  // ---- specimens: written answers, streamed as the AI's, for testing ----
+  // The buttons on /agent-patterns/ play one in a chat of its own, never
+  // stored (ask() plays them too when their phrase is typed). Nothing
+  // goes to the Worker.
+  var specimens = data.specimens || {};
   document.querySelectorAll('[data-agent-specimen]').forEach(function (b) {
     b.addEventListener('click', function () {
-      if (!specimen || !window.GuideAI) return;
-      var s = specimen[b.getAttribute('data-agent-specimen')];
-      if (!s) return;
+      var s = specimens[b.getAttribute('data-agent-specimen')];
+      if (!s || !window.GuideAI || turn) return;
       setOpen(true, b);
       openChat(blankChat(true));
       var question = say({ from: 'user', text: [s.question] });

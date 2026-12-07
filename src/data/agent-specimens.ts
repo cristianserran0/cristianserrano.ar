@@ -1,9 +1,10 @@
 /* The agent patterns specimens: written answers that exercise every
-   pattern of the agent's answers. Played on /agent-patterns/ (in the
-   browser, no model), and answered by the Worker when someone types
-   "agent patterns: short" or "agent patterns: full" -- the real path,
-   headers and streaming included, for debugging on a deploy. The Worker
-   reads them from dist/guide/specimens.json (src/pages/guide). */
+   pattern of the agent's answers, for testing it without the model. The
+   agent plays one, streamed like the AI's, from the buttons on
+   /agent-patterns/ or when "agent patterns: short" or "agent patterns:
+   full" is typed into it, on any page. The browser does it all
+   (assistant.js); the Worker is never called. Handed over in the
+   #guide-data block (Layout.astro). */
 export type Specimen = { question: string; read: { title: string; path: string }[]; answer: string };
 
 export const specimens: Record<string, Specimen> = {

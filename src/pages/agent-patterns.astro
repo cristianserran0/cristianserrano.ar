@@ -5,14 +5,13 @@
    instead of the model's, so nothing is called and nothing is stored.
    Each button opens the agent and streams one specimen in a chat of its
    own (assistant.js, "the agent patterns page"). The specimens are in
-   src/data/agent-specimens.ts; typed into the agent as "agent patterns:
-   short" or "agent patterns: full", the Worker answers with them too.
+   src/data/agent-specimens.ts; typing "agent patterns: short" or "agent
+   patterns: full" into the agent plays them too, on any page.
 
    Not a real page: hidden from search engines, from the agent's index
    (scripts/guide-index.mjs skips noindex pages) and from the sitemap
    (astro.config.mjs). */
 import Layout from '../layouts/Layout.astro';
-import { specimens } from '../data/agent-specimens';
 
 
 ---
@@ -29,5 +28,4 @@ import { specimens } from '../data/agent-specimens';
     <button type="button" class="button" data-type="outlined" data-agent-specimen="short"><span>A short answer</span></button>
     <button type="button" class="button" data-type="outlined" data-agent-specimen="full"><span>Every block</span></button>
   </p>
-  <script type="application/json" id="agent-specimen" set:html={JSON.stringify(specimens)} />
 </Layout>
