@@ -230,6 +230,8 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
     <script defer is:inline src="/js/scrollbar.js"></script>
     <script defer is:inline src="/js/piece-card.js"></script>
     <script defer is:inline src="/js/back-position.js"></script>
+    <!-- alpha only: reloads by itself when a new build is up (the script checks the address) -->
+    <script defer is:inline src="/js/alpha-refresh.js"></script>
     <script defer is:inline src="/js/visits.js"></script>
     {import.meta.env.DEV && <script defer is:inline src="/js/review.js"></script>}
   </head>

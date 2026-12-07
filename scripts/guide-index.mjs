@@ -118,6 +118,11 @@ const profile = JSON.parse(fs.readFileSync(new URL('../src/data/profile.json', i
 const head = fs.readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8').split('\n')[0];
 if (!head.includes(`${profile.role} · ${profile.focus}`)) { console.error(`✗ public/llms.txt heading doesn't match src/data/profile.json ("${profile.role} · ${profile.focus}")`); process.exit(1); }
 
+// /version.json: which build this is, for the alpha preview to notice a
+// new one and reload (public/js/alpha-refresh.js). Cloudflare's build sets
+// the commit; locally, the build time.
+fs.writeFileSync(path.join(DIST, 'version.json'), JSON.stringify({ version: process.env.WORKERS_CI_COMMIT_SHA || String(Date.now()) }));
+
 const n = Object.keys(index).length;
 const s = Object.values(index).reduce((a, p) => a + p.sections.length, 0);
 console.log(`✓ guide index: ${n} pages, ${s} sections -> dist/guide/pages.json, dist/llms-full.txt`);
