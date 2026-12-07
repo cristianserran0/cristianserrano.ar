@@ -6,13 +6,14 @@
    the old CV page (src/pages/_cv.astro, out of the build; /cv/ redirects here). Side projects have a
    page of their own (side-projects.astro). */
 import Layout from '../layouts/Layout.astro';
+import profile from '../data/profile.json';   // the role and summary, said once for every page (and llms.txt, checked at build)
 import CvExperience from '../components/CvExperience.astro';
 import CvMore from '../components/CvMore.astro';
 ---
 
 <Layout
-  title="Cristian Serrano - Digital Product Designer"
-  description="Cristian Serrano is a Senior Product Designer and Design Systems specialist with 17+ years of experience, based in Munich. Focused on making the complex simple."
+  title={`Cristian Serrano - ${profile.role} · ${profile.focus}`}
+  description={profile.summary}
 >
   <header class="intro">
     <h1>Hi! I'm Cristian :) </h1>

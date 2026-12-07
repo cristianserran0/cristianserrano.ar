@@ -1,11 +1,13 @@
 ---
 import '../styles/index.css';
+import profile from '../data/profile.json';
 import PieceHeader from '../components/PieceHeader.astro';
 import Icon from '../components/Icon.astro';
 import { icons } from '../data/icons';
 import { piece as getPiece, featured, href, aboutCristian } from '../data/pieces';
 import { getImage } from 'astro:assets';
 import ogDefault from '../assets/og/default.png';
+import portraitSource from '../assets/cristian-serrano.jpg';
 import { experiments } from '../data/experiments';
 import { questions } from '../data/checks';
 import Check from '../components/Check.astro';
@@ -18,6 +20,8 @@ interface Props {
   /* a page of a few short sections (Privacy, Visits): its section titles
      take the heading size, not the section-title size (prose.css) */
   brief?: boolean;
+  /* share his photo instead of the site's screenshot (About) */
+  sharePortrait?: boolean;
   /* On a case study: its slug in src/data/pieces.ts. The layout then draws
      the case study's opening (PieceHeader.astro). */
   piece?: string;
@@ -28,7 +32,7 @@ interface Props {
 }
 
 const pathname = Astro.url.pathname;
-const { title, description, readingTime = false, noindex = false, brief = false, piece, sections = false } = Astro.props;
+const { title, description, readingTime = false, noindex = false, brief = false, sharePortrait = false, piece, sections = false } = Astro.props;
 const current = piece ? getPiece(piece) : undefined;
 /* The menu lists this page's sections (side-nav.js fills it in), under
    the page's own name: a piece's title, or the page title's first part. */
@@ -83,7 +87,11 @@ const abs = (path: string) => new URL(path, SITE).href;
 // build time; otherwise a real screenshot of the site (assets/og/default).
 const ogSource = current && typeof current.hero !== 'string' ? current.hero : ogDefault;
 const og = await getImage({ src: ogSource, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg', quality: 82 });
-const ogImage = abs(og.src);
+// His photo (assets/cristian-serrano.jpg): the Person's image in the
+// structured data on every page, so search engines and AI answers put his
+// face to his name; and the sharing image of a page that asks for it (About).
+const portrait = await getImage({ src: portraitSource, width: 800, height: 800, format: 'jpg', quality: 82 });
+const ogImage = abs(sharePortrait ? portrait.src : og.src);
 
 /* Structured data: one connected graph, so search engines and AI systems
    read "a case study by Cristian Serrano, for <client>, <years>" as facts
@@ -107,13 +115,18 @@ const jsonLd = {
       '@type': 'Person',
       '@id': PERSON,
       name: 'Cristian Serrano',
-      jobTitle: 'Product Designer',
+      jobTitle: profile.role,
       url: abs('/'),
-      sameAs: ['https://www.linkedin.com/in/cristianserrano'],
+      image: abs(portrait.src),
+      sameAs: ['https://www.linkedin.com/in/cristianserrano', 'https://adplist.org/mentors/cristian-serrano'],
+      // who he works for and where he studied: facts the CV states, so search
+      // engines and AI answers can tell this Cristian Serrano from others
+      worksFor: { '@type': 'Organization', name: 'JustRelate Group', url: 'https://www.justrelate.com/' },
+      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidad Nacional de La Plata', url: 'https://unlp.edu.ar/' },
       address: { '@type': 'PostalAddress', addressLocality: 'Munich', addressCountry: 'DE' },
       knowsLanguage: ['en', 'de', 'es'],
       knowsAbout: ['Product Design', 'Design Systems', 'Design Operations', 'Design Leadership', 'UX Design', 'AI Product Design', 'SaaS'],
-      description: 'Cristian Serrano is a Senior Product Designer and Design Systems specialist with 17+ years of experience, based in Munich, Germany. Head of Design at JustRelate, and looking for his next role.',
+      description: profile.personDescription,
     },
     { '@type': 'WebSite', '@id': WEBSITE, url: abs('/'), name: 'Cristian Serrano', inLanguage: 'en', publisher: { '@id': PERSON } },
     {
@@ -179,9 +192,9 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
     <meta property="og:title" content={title}>
     <meta property="og:description" content={description}>
     <meta property="og:image" content={ogImage}>
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content={current ? current.alt : 'Cristian Serrano, digital product designer'}>
+    <meta property="og:image:width" content={sharePortrait ? "800" : "1200"}>
+    <meta property="og:image:height" content={sharePortrait ? "800" : "630"}>
+    <meta property="og:image:alt" content={sharePortrait ? 'Cristian Serrano' : current ? current.alt : `Cristian Serrano, ${profile.role.toLowerCase()}`}>
     <meta property="og:site_name" content="Cristian Serrano">
     <meta property="og:locale" content="en">
     <meta name="twitter:card" content="summary_large_image">

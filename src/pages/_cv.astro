@@ -6,13 +6,14 @@
    Home (pages/index.astro), which shows the same behind "See more". Not
    in the menu: Home is the CV now; this address still works. */
 import Layout from '../layouts/Layout.astro';
+import profile from '../data/profile.json';   // the role and summary, said once for every page (and llms.txt, checked at build)
 import CvExperience from '../components/CvExperience.astro';
 import CvMore from '../components/CvMore.astro';
 ---
 
 
 <Layout
-  title="CV Cristian Serrano - Digital Product Designer"
+  title={`CV Cristian Serrano - ${profile.role}`}
   description="CV of Cristian Serrano — most recently Head of Design at JustRelate, with experience at Kaia Health, Globant, Google, Disney, and Openbank."
 >
   <header>
