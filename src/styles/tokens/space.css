@@ -163,7 +163,7 @@
      right under a title tighten most. */
   @container page (max-width: 500px) {
     main {
-      --space-after-title:       var(--space-6);
+      --space-after-title:       var(--space-8);
       --space-before-section:    var(--space-10);
       --space-between-entries:   var(--space-8);
       --space-after-section-title: var(--space-6);
@@ -173,9 +173,3 @@
   }
 } /* @layer tokens */
 
-/* EXPERIMENT (data/experiments.ts, "title-gap"): on narrow pages, 32px
-   from a page's title to its first paragraph instead of 24px. Unlayered,
-   so it beats the tokens layer. */
-@container page (max-width: 500px) {
-  [experiment-title-gap="32"] main { --space-after-title: var(--space-8); }
-}
