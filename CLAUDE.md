@@ -161,7 +161,7 @@ numbers over adjectives.
   neutral levels (canvas, surface, raised, overlay, tooltip); a level one
   step lighter failed contrast, so do not nudge them without the check.
 - Variable Inter (`public/fonts/inter/`), weights chosen per size so stems
-  match: 18px→295, 16px→330, 14px→380. Body is 16px everywhere; nothing is under 14px on phones.
+  match: 18px→295, 16px→330, 14px→380. Body is 16px everywhere, and so is the agent's text; nothing is under 14px at any width.
 - Page titles are 60px on every page, 44px on phones (where every step
   between 16px body and the title scales down on one curve, and nothing
   is under 14px: `tokens/type.css`, the last rule). Not smaller. (66px is
