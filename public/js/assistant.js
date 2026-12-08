@@ -122,10 +122,11 @@
 
   function byCategory(re) { return pieces.filter(function (p) { return re.test(p.category); }); }
   // "A, B and C"
-  function listed(words) { return words.length > 1 ? words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1] : words.join(''); }
+  function listed(words) {   // a, b, and c (two: a and b)
+    if (words.length < 3) return words.join(' and ');
+    return words.slice(0, -1).join(', ') + ', and ' + words[words.length - 1];
+  }
   function client(p) { return p.client.replace(/^Globant \+ /, ''); }
-  function names(list) { return listed(list.map(function (p) { return p.title; })); }
-  function pieceLinks(list) { return list.map(function (p) { return [p.title, p.href]; }); }
 
   // ---- the topics offered before the first question ----
   // On a case study, two about that piece; anywhere else, three about
@@ -145,27 +146,47 @@
   // ---- offline answers, in priority order ----
   // Only used when the AI cannot answer (see offline()): full sentences,
   // from the same facts the pages state.
+  // Written as markdown, like the AI's answers, so they read the same:
+  // the answer first, a list when there are several things, the facts to
+  // catch in bold, and the page with the full story linked in the text
+  // (a case study linked becomes a card under the answer).
+  // A list of case studies: linked in the list when there are more than
+  // the three cards an answer shows; otherwise named, with the cards
+  // (see: their pages) as the way in -- not the same link twice.
+  function pieceList(list) {
+    var linked = list.length > 3;
+    return list.map(function (p) { return '- ' + (linked ? '[' + p.title + '](' + p.href + ')' : '**' + p.title + '**') + ', ' + client(p); }).join('\n');
+  }
+  function pages(list) { return list.length > 3 ? null : list.map(function (p) { return p.href; }); }
   var NOW = { read: '/',
-    text: ['Cristian is Head of Design at JustRelate, in Munich, since December 2024, and is looking for his next role. He built and led the design team, reporting directly to the CEO, envisioned JustRelate as one platform around JR Home, and led the creation of JR Coworker, a multi-level AI assistant from the website, through the platform, and into specific products.'],
-    links: [['Read the CV', '/']] };
+    md: 'Cristian is **Head of Design at JustRelate**, in Munich, since December 2024, and is **looking for his next role**. There he:\n\n' +
+        '- **Built and led the design team**, reporting directly to the CEO\n' +
+        '- **Envisioned one platform** around JR Home\n' +
+        '- **Led JR Coworker**, a multi-level AI assistant, from the website through the platform into each product\n\n' +
+        'The rest is in his [CV](/).' };
   var AI = { read: '/',
-    text: ['At JustRelate, Cristian led the creation of JR Coworker, a multi-level AI assistant that helps users from the website, through the platform, and into specific products. He also designed the agent you are talking to: it answers from this site’s own text, on a free AI model, and shows what it read.'],
-    links: [['Read how this site is made', '/work/this-site/']] };
+    md: 'Two things: one at work, and the one you are using now.\n\n' +
+        '- **JR Coworker**, at JustRelate: a multi-level AI assistant that helps people from the website, through the platform, and into each product.\n' +
+        '- **This agent**: it answers from the site’s own text, on a free AI model, and shows what it read.\n\n' +
+        'How the agent is made is in [This site](/work/this-site/).' };
   var ANSWERS = [
     { match: /\b(site|token|tokens|css|styleguide|code|stack|guide|agent|assistant)\b/i, read: '/work/this-site/',
-      text: ['Cristian designed this site as a small product. Colour, type, space and effects live in one token source that every style reads from, and a build check fails on any value set anywhere else.',
-             'The pages only say what things are; the styles decide how they look. The agent you are talking to answers from the site’s own text, on a free AI model.'],
-      links: [['Read the case study', '/work/this-site/']] },
-    { match: /\b(justrelate|coworker|head of design|current|currently|now)\b/i, read: NOW.read, text: NOW.text, links: NOW.links },
+      md: 'Cristian designed this site as a **small product**:\n\n' +
+          '- **One token source** for colour, type, space, and effects; a build check fails on any value set anywhere else.\n' +
+          '- **The markup says what things are**; the styles decide how they look.\n' +
+          '- **This agent** answers from the site’s own text, on a free AI model.\n\n' +
+          'The full story is in [This site](/work/this-site/).' },
+    { match: /\b(justrelate|coworker|head of design|current|currently|now)\b/i, read: NOW.read, md: NOW.md },
     { match: /\b(work|project|projects|case|portfolio|design system|design systems|kaia|openbank|google)\b/i, read: '/',
-      text: ['Cristian’s featured work is ' + listed(pieces.map(function (p) { return p.title + ' (' + client(p) + ')'; })) + '. Each one has its own case study.'],
-      links: [['See the work', '/']] },
+      md: 'Cristian’s featured work, each with its own case study:\n\n' + pieceList(pieces), see: pages(pieces), cards: pieces.length <= 3 },
     { match: /\b(contact|email|mail|hire|linkedin|reach|talk)\b/i, read: '/contact/',
-      text: ['The quickest way to reach Cristian is LinkedIn; email works too. Both are on the contact page.'],
-      links: [['How to get in touch', '/contact/']] },
+      md: 'The quickest way to reach Cristian is **LinkedIn**; **email** works too. Both are on [Contact](/contact/).' },
     { match: /\b(cv|resume|career|experience|years|skills|background|who|what does|about)\b/i, read: '/',
-      text: ['Cristian is a product designer with 17+ years of experience, focused on product design, design systems and design leadership, with a strong background in visual and UI design. Before JustRelate he led the Kinetic Design System at Kaia Health and worked with Google, Disney and Openbank through Globant.'],
-      links: [['Read the CV', '/']] },
+      md: 'Cristian is a product designer with **17+ years** of experience.\n\n' +
+          '- **Focus**: product design, design systems, and design leadership\n' +
+          '- **Background**: visual and UI design\n' +
+          '- **Before JustRelate**: the Kinetic Design System at Kaia Health, and Google, Disney, and Openbank through Globant\n\n' +
+          'The rest is in his [CV](/).' },
   ];
   var FALLBACK = 'Without the AI I only know a few things: Cristian’s work, his CV, how to contact him, and how this site is built. These I can answer:';
 
@@ -226,18 +247,19 @@
   function answer(q) {
     var t = q.trim();
     if (room.kind === 'piece') {
-      if (t === Q_SPECIAL) return { text: [room.label] };
+      if (t === Q_SPECIAL) return { md: room.label };
       if (t === Q_ROLE || /\b(role|team|time|how long|platform)/i.test(t))
-        return { text: ['On ' + room.title + ', Cristian’s role was ' + room.facts.role + '.' + (room.facts.time ? ' Time on it: ' + room.facts.time + '.' : '') + ' It covers ' + room.facts.platforms + '.'] };
+        return { md: 'On ' + room.title + ', Cristian’s role was **' + room.facts.role + '**.\n\n' +
+          (room.facts.time ? '- **Time on it**: ' + room.facts.time + '\n' : '') + '- **Platforms**: ' + room.facts.platforms };
     }
     if (t === Q_NOW) return NOW;
     if (t === Q_AI) return AI;
-    if (t === Q_SYSTEMS && systems.length) return { read: '/', text: ['Cristian has built design systems from the ground up at ' + listed(systems.map(client)) + ': ' + names(systems) + '. Each has its own case study.'], links: pieceLinks(systems) };
-    if (t === Q_LED && led.length) return { read: '/', text: ['The case studies where Cristian led teams and set up how design works are ' + names(led) + '.'], links: pieceLinks(led) };
+    if (t === Q_SYSTEMS && systems.length) return { read: '/', md: 'Cristian has built design systems **from the ground up** at ' + listed(systems.map(client).map(function (c) { return '**' + c + '**'; })) + ':\n\n' + pieceList(systems), see: pages(systems) };
+    if (t === Q_LED && led.length) return { read: '/', md: 'Where Cristian **led teams** and set up how design works:\n\n' + pieceList(led), see: pages(led) };
     for (var i = 0; i < ANSWERS.length; i++) if (ANSWERS[i].match.test(t)) {
-      var a = ANSWERS[i]; return { read: a.read, text: a.text, links: a.links };
+      var a = ANSWERS[i]; return { read: a.read, md: a.md, see: a.see, cards: a.cards };
     }
-    return { text: [FALLBACK], suggestions: STARTERS };
+    return { md: FALLBACK, suggestions: STARTERS };
   }
 
   // ---- chats ----
@@ -320,9 +342,12 @@
     if (m.read && (typeof m.read === 'string' || m.read.length)) li.appendChild(el('p', 'assistant-step', 'Read ' + readNames(m.read)));
     if (m.md !== undefined) {
       var body = el('div', 'assistant-md');
-      window.GuideAI.renderMarkdown(body, m.md);
+      if (window.GuideAI) window.GuideAI.renderMarkdown(body, m.md);
+      else m.md.split(/\n\n+/).forEach(function (b) { body.appendChild(el('p', null, b.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*`]|^- /gm, ''))); });
       li.appendChild(body);
-      var cards = cardsFor(m.md);
+      // cards for the case studies linked in the answer, or named in it
+      // (see); none for a list that links every one already (cards: false)
+      var cards = m.cards === false ? null : cardsFor(m.md + (m.see || []).map(function (h) { return ' [](' + h + ')'; }).join(''));
       if (cards) li.appendChild(cards);
     }
     (m.text || []).forEach(function (t) {
@@ -594,7 +619,7 @@
       rate: 'That’s a lot of questions at once; give me a minute.',
     }[kind] || 'I couldn’t reach the AI just now.';
     var a = answer(q);
-    return { offline: true, rateable: true, read: a.read, text: [why + ' Here’s what I know offline:'].concat(a.text), links: a.links, suggestions: a.suggestions };
+    return { offline: true, rateable: true, read: a.read, md: '*' + why + ' Here’s what I know offline.*\n\n' + a.md, see: a.see, cards: a.cards, suggestions: a.suggestions };
   }
 
   // Send becomes Stop while an answer streams, in the same place.

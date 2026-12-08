@@ -184,7 +184,6 @@
     color: var(--text-tertiary);
   }
   .assistant-log .assistant-step { margin-block: var(--space-1) var(--space-3); }
-  .assistant-step:not([data-working])::after { content: " ›"; }
 
   /* THINKING: while the agent works, its step line is in the present tense
      ("Thinking", "Reading Home") and a light passes across it, left to
