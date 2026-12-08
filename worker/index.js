@@ -276,6 +276,7 @@ const FOUND_CHARS = 7000;     // and no more text than this
 // also in every "case study"). Applied to the question only; stems.
 const ALSO = {
   study: ['educa', 'degre', 'unive'], schoo: ['educa', 'unive'], colle: ['educa', 'unive'], degre: ['educa'], unive: ['educa'],
+  tools: ['skill'], softw: ['tools', 'skill'], stack: ['tools', 'skill'], figma: ['tools', 'skill'], tech: ['skill'], techn: ['skill'],
   speak: ['langu'], hobby: ['hobbi', 'inter'], hobbi: ['inter'], anima: ['motio'], motio: ['anima'],
   manag: ['lead', 'team'], peopl: ['team', 'lead'], salar: ['compe'], pay: ['salar'], money: ['salar'],
   remot: ['hybri', 'offic'], start: ['notic'], avail: ['notic'], join: ['notic'], reloc: ['locat'], based: ['locat'], live: ['locat'],
