@@ -118,11 +118,13 @@
             if (s.indexOf('data:') !== 0) return;
             var payload = s.slice(5).trim();
             if (payload === '[DONE]') return;
-            // Workers AI's own shape {response}, or the OpenAI-style shape
-            // newer models stream {choices:[{delta:{content}}]}.
+            // The OpenAI-style shape {choices:[{delta:{content}}]} first:
+            // Workers AI's own {response} beside it is sometimes a number
+            // (" 2021" arrives as 2021, its space gone: "Dec2021").
             try {
               var j = JSON.parse(payload);
-              buffer += j.response || (j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content) || '';
+              var c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+              buffer += typeof c === 'string' ? c : typeof j.response === 'string' ? j.response : j.response != null ? String(j.response) : '';
             } catch (e) {}
           });
           return read();
