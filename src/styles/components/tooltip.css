@@ -28,6 +28,12 @@
 
 @layer components {
   .button[data-has-text="false"] { position: relative; }
+  /* While its tooltip may show, the control is lifted above what follows
+     it. Pressed, a button scales (button.css), and a scaled element is a
+     layer of its own: its tooltip can then rise no higher than the button,
+     and the top bar's fade under it (side-nav.css) painted over the
+     tooltip until the press let go. */
+  :where(.button[data-has-text="false"], [data-tooltip]):is(:hover, :focus-visible, :active) { z-index: var(--z-tooltip); }
 
   :where(.button[data-has-text="false"], [data-tooltip])::after {
     content: attr(aria-label);
