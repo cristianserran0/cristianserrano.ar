@@ -653,87 +653,46 @@
   .guide-menu button:active:not(:disabled) { background: var(--state-pressed-tint); }
 }
 
-/* EXPERIMENT (data/experiments.ts, "agent-wide"): when the agent is wide
-   (640px and up, by its own width) and nothing has been asked yet, the
-   blank state takes the shape of a full-page assistant: the star, the
-   question and the input together in the middle, the options under the
-   input. Once anything is asked, the input goes back to the bottom.
-   The thread and the blank state are display: contents meanwhile, so
-   their parts and the input can be ordered as one column; nothing in the
-   markup moves. Unlayered, to beat the components layer. */
-@container agent (min-width: 640px) {
-  :is([experiment-agent-wide="cards"], [experiment-agent-wide="list"], [experiment-agent-wide="full"]) .assistant-thread:has(> .assistant-empty:not([hidden])) {
-    display: contents;
-    & > .assistant-empty { display: contents; }
-    & > .assistant-log,
-    & > .assistant-jump { display: none; }
-    &::before, &::after { display: none; }
-    & .assistant-mark { order: 1; align-self: center; margin-top: auto; }
-    & .assistant-empty h3 {
-      order: 2;
-      align-self: center;
-      max-width: var(--chat-measure);
-      margin: 0 var(--chat-padding-inline) var(--space-6);
-      font: var(--type-title-small);
-      letter-spacing: var(--type-title-small-tracking);
-      text-align: center;
-    }
-    & .assistant-options {
-      order: 4;
-      align-self: center;
-      width: min(100% - 2 * var(--space-3), var(--chat-measure));
-      margin: var(--space-4) 0 auto;
-    }
-    & ~ .assistant-composer { order: 3; }
-    & ~ .assistant-disclaimer { order: 5; }
-  }
-
-  /* cards: the options in a row under the input, each a small card */
-  :is([experiment-agent-wide="cards"], [experiment-agent-wide="full"]) .assistant-thread:has(> .assistant-empty:not([hidden])) .assistant-options {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(var(--guide-option-min), 1fr));
-    & button {
-      flex-direction: column;
-      align-items: flex-start;
-      height: 100%;
+/* When the agent is wide (640px and up, by its own width) and nothing
+   has been asked yet, the blank state takes the shape of a full-page
+   assistant: the star, the question and the input together in the
+   middle, the options in a row of cards under the input. Once anything
+   is asked, the input goes back to the bottom. The thread and the blank
+   state are display: contents meanwhile, so their parts and the input
+   can be ordered as one column; nothing in the markup moves. */
+@layer components {
+  @container agent (min-width: 640px) {
+    .assistant-thread:has(> .assistant-empty:not([hidden])) {
+      display: contents;
+      & > .assistant-empty { display: contents; }
+      & > .assistant-log,
+      & > .assistant-jump { display: none; }
+      &::before, &::after { display: none; }
+      & .assistant-mark { order: 1; align-self: center; margin-top: auto; }
+      & .assistant-empty h3 {
+        order: 2;
+        align-self: center;
+        max-width: var(--chat-measure);
+        margin: 0 var(--chat-padding-inline) var(--space-6);
+        font: var(--type-title-small);
+        letter-spacing: var(--type-title-small-tracking);
+        text-align: center;
+      }
+      & .assistant-options {
+        order: 4;
+        align-self: center;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(var(--guide-option-min), 1fr));
+        width: min(100% - 2 * var(--space-3), var(--chat-measure));
+        margin: var(--space-4) 0 auto;
+      }
+      & .assistant-options button {
+        flex-direction: column;
+        align-items: flex-start;
+        height: 100%;
+      }
+      & ~ .assistant-composer { order: 3; }
+      & ~ .assistant-disclaimer { order: 5; }
     }
   }
-
-  /* list: the options as plain lines under the input, an icon and the
-     question, no box and no second line */
-  [experiment-agent-wide="list"] .assistant-thread:has(> .assistant-empty:not([hidden])) .assistant-options {
-    gap: 0;
-    & button {
-      gap: var(--space-2);
-      padding: var(--space-2) var(--space-3);
-      border-color: transparent;
-      background-color: transparent;
-      color: var(--text-secondary);
-    }
-    & button > span:first-child { width: auto; height: auto; background: none; }
-    & strong { font: var(--type-chat); }
-  }
 }
-
-/* EXPERIMENT "agent-wide", option "full": the snap. While dragging inside
-   the snap zone the page dims, saying it is about to go; on release the
-   agent widens to the window and the page closes to nothing, then hides.
-   Dragging the divider back from the left edge brings the page back. */
-[experiment-agent-wide="full"][agent-snap] .page { opacity: var(--opacity-disabled); }
-[experiment-agent-wide="full"][assistant="open"]:not([resizing]) .assistant {
-  transition: transform var(--duration-panel) var(--ease-enter),
-              width var(--duration-panel) var(--ease-enter);
-}
-[experiment-agent-wide="full"][assistant="open"]:not([resizing]) body::after {
-  transition: transform var(--duration-panel) var(--ease-enter),
-              width var(--duration-panel) var(--ease-enter);
-}
-[experiment-agent-wide="full"][assistant="open"][agent-full] :is(.page, body::before) {
-  visibility: hidden;
-  transition-property: top, right, bottom, left, border-radius, padding, visibility;
-}
-
-/* EXPERIMENT "composer": the input carved into the panel, an inner
-   shadow under its top edge (tokens/effects.css). Unlayered, to win. */
-[experiment-composer="soft"] .assistant-composer { box-shadow: var(--shadow-carved-soft); }
-[experiment-composer="deep"] .assistant-composer { box-shadow: var(--shadow-carved-deep); }

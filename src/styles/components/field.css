@@ -83,3 +83,10 @@
   }
   .form-item:has([aria-invalid="true"]) p { color: var(--text-secondary); }
 }
+
+/* EXPERIMENT (data/experiments.ts, "field"): a field carved into its
+   surface, an inner shadow under its top edge (tokens/effects.css). Every
+   field, and the agent's input, which is one. A transparent field has no
+   surface of its own, so no shadow. Unlayered, to win. */
+[experiment-field="soft"] :is(.field:not([data-background="transparent"]), .assistant-composer) { box-shadow: var(--shadow-carved-soft); }
+[experiment-field="deep"] :is(.field:not([data-background="transparent"]), .assistant-composer) { box-shadow: var(--shadow-carved-deep); }

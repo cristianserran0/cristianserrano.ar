@@ -29,20 +29,8 @@ export const experiments: Experiment[] = [
     { value: '13-medium', label: 'Medium, 13px, no capitals' },
     { value: '14-regular', label: 'Regular, 14px, no capitals' },
   ] },
-  // How a modal is closed: a button beside its main action, or a header with a close button at the top right (components/modal.css, "EXPERIMENT").
-  { key: 'modal', label: 'Closing a modal', options: [
-    { value: 'action', label: 'Button beside the main action' },
-    { value: 'header', label: 'Header with a close button' },
-  ] },
-  // The agent when it is wide (640px and up) and nothing has been asked: the input in the middle, like a full-page assistant (components/assistant.css, "EXPERIMENT").
-  { key: 'agent-wide', label: 'Wide agent, before the first question', options: [
-    { value: 'base', label: 'As in the narrow panel' },
-    { value: 'cards', label: 'Input in the middle, cards under it' },
-    { value: 'list', label: 'Input in the middle, a list under it' },
-    { value: 'full', label: 'Cards, and snaps to full width' },
-  ] },
-  // The agent's input: flat on the panel, or carved into it with an inner shadow (components/assistant.css, "EXPERIMENT").
-  { key: 'composer', label: 'Agent input', options: [
+  // Fields, the agent's input among them: flat on their surface, or carved into it with an inner shadow (components/field.css, "EXPERIMENT").
+  { key: 'field', label: 'Fields', options: [
     { value: 'flat', label: 'Flat' },
     { value: 'soft', label: 'Carved, soft' },
     { value: 'deep', label: 'Carved, deeper' },

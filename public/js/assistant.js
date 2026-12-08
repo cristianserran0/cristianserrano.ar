@@ -885,23 +885,11 @@
     // stylesheet's default, which may follow the window: it must be left
     // alone, not measured and pinned (measuring it at load also raced
     // the stylesheet and pinned whatever width it had at that instant).
-    // EXPERIMENT "agent-wide", option "full" (assistant.css): dragged until
-    // the page would be under --agent-snap-page, the agent takes the window.
-    var fullMode = function () { return d.getAttribute('experiment-agent-wide') === 'full'; };
-    var inSnap = function (w) {
-      return fullMode() && window.innerWidth - w - 3 * rootPx('--frame-gap') < rootPx('--agent-snap-page');
-    };
-    var setFull = function (on, save) {
-      d.toggleAttribute('agent-full', on);
-      if (save) store(local, 'assistant-full', on ? '1' : null);
-    };
-    if (fullMode() && read(local, 'assistant-full')) setFull(true, false);
 
     var chosen = function () { return d.style.getPropertyValue('--assistant-width') !== ''; };
     var fit = function () { if (chosen()) setWidth(width(), false); else describe(width()); };
     var reset = function () {
       var a = readingAnchor();
-      setFull(false, true);
       d.style.removeProperty('--assistant-width');
       store(local, 'assistant-width', null);
       keepPlace(a);
@@ -913,16 +901,7 @@
       if (e.button !== 0) return;
       e.preventDefault();
       resizer.setPointerCapture(e.pointerId);
-      // leaving full width: the page comes back at its narrowest, under the pointer
-      var from = e.clientX, w0 = null;
-      if (d.hasAttribute('agent-full')) {
-        setFull(false, false); setWidth(limits().max, false);
-        // measured from where the divider now is, so it waits at the
-        // page's narrowest until the pointer reaches it, then follows
-        // (and from the width set, not measured: the panel is mid-transition)
-        var r = resizer.getBoundingClientRect(); from = r.left + r.width / 2; w0 = limits().max;
-      }
-      drag = { x: from, w: w0 === null ? width() : w0, anchor: readingAnchor(), frame: 0 };
+      drag = { x: e.clientX, w: width(), anchor: readingAnchor(), frame: 0 };
       d.setAttribute('resizing', '');
     });
     resizer.addEventListener('pointermove', function (e) {
@@ -932,7 +911,6 @@
       cancelAnimationFrame(drag.frame);
       drag.frame = requestAnimationFrame(function () {
         setWidth(drag.w + (drag.x - x), false);   // the guide is on the right: left = wider
-        d.toggleAttribute('agent-snap', inSnap(drag.w + (drag.x - x)));
         keepPlace(drag.anchor);                    // the paragraph you were on stays put
       });
     });
@@ -942,8 +920,6 @@
       var moved = drag.moved;
       drag = null;
       d.removeAttribute('resizing');
-      if (d.hasAttribute('agent-snap')) { d.removeAttribute('agent-snap'); setFull(true, true); return; }
-      if (moved && fullMode()) setFull(false, true);
       // only a real drag is a choice: a click on the border (or the two of
       // a double-click) must not pin the default width as the visitor's own
       if (moved) setWidth(width(), true);
@@ -954,12 +930,9 @@
 
     resizer.addEventListener('keydown', function (e) {
       var step = e.shiftKey ? 64 : 16, w = width(), l = limits(), a = readingAnchor();
-      // at full width, the other keys start again from the page's narrowest
-      if (d.hasAttribute('agent-full') && /^Arrow(Left|Right)$|^Home$/.test(e.key)) { setFull(false, true); w = l.max; }
       if (e.key === 'ArrowLeft') setWidth(w + step, true);
       else if (e.key === 'ArrowRight') setWidth(w - step, true);
       else if (e.key === 'Home') setWidth(l.min, true);
-      else if (e.key === 'End' && fullMode()) setFull(true, true);
       else if (e.key === 'End') setWidth(l.max, true);
       else if (e.key === 'Enter') reset();
       else return;

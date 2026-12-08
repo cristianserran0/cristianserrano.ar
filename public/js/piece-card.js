@@ -9,8 +9,8 @@
    The card's content is the tile's own <template> (WorkTiles.astro), so
    nothing about a piece is written here. It is a modal of the page
    panel (styles/components/modal.css): the page goes inert while it is
-   open, the guide does not. Escape, the Close button and a click on the
-   backdrop close it, and focus goes back to the tile. */
+   open, the guide does not. Escape, the header's close button and a click
+   on the backdrop close it, and focus goes back to the tile. */
 (function () {
   var wrap = document.querySelector('[data-piece-modal]');
   var page = document.querySelector('.page');
@@ -22,11 +22,10 @@
 
   function open(link) {
     opener = link;
+    var card = cardOf(link);
     slot.textContent = '';
-    slot.appendChild(cardOf(link).content.cloneNode(true));
-    // the header's copy of the title (shown in the header version of the modal)
-    var title = slot.querySelector('#piece-card-title'), copy = wrap.querySelector('[data-piece-title]');
-    if (title && copy) copy.textContent = title.textContent;
+    slot.appendChild(card.content.cloneNode(true));
+    wrap.querySelector('[data-piece-title]').textContent = card.getAttribute('data-title');   // the header's title
     page.inert = true;
     wrap.hidden = false;
     wrap.scrollTop = 0;

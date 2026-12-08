@@ -416,10 +416,9 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          scrolls). Filled from the tile's own template by piece-card.js. -->
     <div class="panel-modal page-modal" data-piece-modal hidden>
       <dialog class="piece-card" open aria-modal="true" aria-labelledby="piece-card-title">
-        <!-- EXPERIMENT "modal": the header version. Its title is copied
-             from the card by piece-card.js; shown only in that version. -->
+        <!-- its title is the card's, put in by piece-card.js -->
         <header class="modal-header">
-          <h2 data-piece-title></h2>
+          <h2 id="piece-card-title" data-piece-title></h2>
           <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-piece-close aria-label="Close">
             <Icon name="close" />
           </button>
@@ -493,7 +492,6 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
           <form>
             <header class="modal-header">
               <h3 id="feedback-title" data-feedback-title>What went wrong?</h3>
-              <!-- EXPERIMENT "modal": shown only in the header version, where it stands in for Skip -->
               <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-feedback-cancel aria-label="Skip">
                 <Icon name="close" />
               </button>
@@ -501,7 +499,6 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
             <ul class="chips feedback-reasons" data-feedback-reasons aria-label="Reasons"></ul>
             <textarea class="field" rows="3" aria-label="Anything to add? (optional)" placeholder="Anything to add? (optional)"></textarea>
             <div>
-              <button type="button" class="button" data-type="outlined" data-feedback-cancel><span>Skip</span></button>
               <button type="submit" class="button"><span>Send</span></button>
             </div>
           </form>
