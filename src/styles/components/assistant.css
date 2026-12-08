@@ -502,15 +502,23 @@
     padding: var(--space-3);
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-around-3);
-    background: var(--bg-surface);
+    background: var(--bg-raised);        /* a button, so it has volume: in dark mode a */
+    box-shadow: var(--shadow-resting);   /* lighter surface, where shadows don't show */
     color: var(--text-primary);
     text-align: left;
     cursor: pointer;
+    transition: box-shadow var(--duration-interaction) var(--ease-standard);
   }
   @media (hover: hover) {
-    .assistant-options button:hover { background-image: linear-gradient(var(--state-hovered), var(--state-hovered)); }
+    .assistant-options button:hover {
+      background-image: linear-gradient(var(--state-hovered), var(--state-hovered));
+      box-shadow: var(--shadow-active);   /* lifted under the pointer */
+    }
   }
-  .assistant-options button:active { background-image: linear-gradient(var(--state-pressed), var(--state-pressed)); }
+  .assistant-options button:active {
+    background-image: linear-gradient(var(--state-pressed), var(--state-pressed));
+    box-shadow: var(--shadow-resting);   /* pressed back down */
+  }
   .assistant-options button > span:first-child {
     display: grid;
     place-items: center;
