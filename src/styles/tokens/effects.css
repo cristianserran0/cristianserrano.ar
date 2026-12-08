@@ -22,17 +22,15 @@
                    0 8px 24px rgb(from var(--shadow-tint) r g b / 0.15);
   --shadow-overlay: 0 2px 6px rgb(from var(--shadow-tint) r g b / 0.12),
                     0 16px 48px rgb(from var(--shadow-tint) r g b / 0.22);
-  /* EXPERIMENT field: a field carved into its surface -- a shadow inside
-     its top edge, as if the surface casts it. Several layers, tight to
-     wide, each fainter than the last, so it fades smoothly from the edge
-     instead of stopping at one blur (soft, then deeper). */
-  --shadow-carved-soft: inset 0 1px 1px  rgb(from var(--shadow-tint) r g b / 0.04),
-                        inset 0 2px 4px  rgb(from var(--shadow-tint) r g b / 0.03),
-                        inset 0 4px 10px rgb(from var(--shadow-tint) r g b / 0.02);
-  --shadow-carved-deep: inset 0 1px 1px  rgb(from var(--shadow-tint) r g b / 0.06),
-                        inset 0 2px 4px  rgb(from var(--shadow-tint) r g b / 0.05),
-                        inset 0 4px 10px rgb(from var(--shadow-tint) r g b / 0.04),
-                        inset 0 8px 20px rgb(from var(--shadow-tint) r g b / 0.03);
+  /* A field: carved into its surface in light mode -- a shadow inside its
+     top edge, as if the surface casts it, in layers from tight to wide so
+     it fades smoothly -- and raised in dark mode, where it is a step
+     lighter than its surface (--fill-input) and casts nothing. So the
+     shadow's colours are light-dark(): the light one is --shadow-tint's
+     (0 25 100), the dark one nothing. */
+  --shadow-field: inset 0 1px 1px  light-dark(rgb(0 25 100 / 0.04), transparent),
+                  inset 0 2px 4px  light-dark(rgb(0 25 100 / 0.03), transparent),
+                  inset 0 4px 10px light-dark(rgb(0 25 100 / 0.02), transparent);
   --backdrop-blur: 3px;   /* how much a modal blurs its panel */
   /* under the guide's star, as drop-shadows so they follow its shape:
      where it touches the surface, and what it casts below */
@@ -120,3 +118,13 @@
 }
 
 } /* @layer tokens */
+
+/* EXPERIMENT (data/experiments.ts, "field"): how deep the carving is.
+   Now soft; here deeper, four layers. When decided: put the winner in
+   --shadow-field above and delete this block. */
+[experiment-field="deep"] {
+  --shadow-field: inset 0 1px 1px  light-dark(rgb(0 25 100 / 0.06), transparent),
+                  inset 0 2px 4px  light-dark(rgb(0 25 100 / 0.05), transparent),
+                  inset 0 4px 10px light-dark(rgb(0 25 100 / 0.04), transparent),
+                  inset 0 8px 20px light-dark(rgb(0 25 100 / 0.03), transparent);
+}

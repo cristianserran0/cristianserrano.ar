@@ -22,6 +22,9 @@
    field is invalid: the danger colour is not used for text on this site
    (4.18:1 on the dark overlay).
 
+   Carved into its surface in light mode (an inner shadow), raised in dark
+   (a step lighter): --shadow-field and --fill-input.
+
    32px tall for one line, like every control. The focus ring is the
    site-wide one (base.css). Its corners are the 8px every control has. */
 
@@ -34,6 +37,7 @@
     border: var(--border-hairline) solid var(--border-default);
     border-radius: var(--radius-md);
     background-color: var(--fill-input);
+    box-shadow: var(--shadow-field);   /* carved in light mode, raised in dark (effects.css) */
     color: var(--text-primary);
     font: var(--type-ui);
     letter-spacing: var(--type-ui-tracking);
@@ -42,7 +46,7 @@
   .field::placeholder { color: var(--text-tertiary); }
 
   .field[data-background="opaque"]      { background-color: var(--bg-surface); }
-  .field[data-background="transparent"] { background-color: transparent; }
+  .field[data-background="transparent"] { background-color: transparent; box-shadow: none; }   /* no surface of its own to carve */
 
   .field[aria-invalid="true"] { border-color: var(--status-danger); }
 
@@ -83,14 +87,3 @@
   }
   .form-item:has([aria-invalid="true"]) p { color: var(--text-secondary); }
 }
-
-/* EXPERIMENT (data/experiments.ts, "field"): a field carved into its
-   surface, an inner shadow under its top edge (tokens/effects.css). Every
-   field, and the agent's input, which is one. A transparent field has no
-   surface of its own, so no shadow. Its fill goes a step below the
-   surface in dark mode as well (--fill-input-carved, colour.css); an
-   opaque or transparent field keeps the fill it asked for. Unlayered, to win. */
-[experiment-field="soft"] :is(.field:not([data-background="transparent"]), .assistant-composer) { box-shadow: var(--shadow-carved-soft); }
-[experiment-field="deep"] :is(.field:not([data-background="transparent"]), .assistant-composer) { box-shadow: var(--shadow-carved-deep); }
-/* and its fill a step below the surface: darker in dark mode too */
-:is([experiment-field="soft"], [experiment-field="deep"]) :is(.field:not([data-background]), .assistant-composer) { background-color: var(--fill-input-carved); }

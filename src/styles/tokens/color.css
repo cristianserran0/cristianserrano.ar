@@ -371,12 +371,6 @@
                                 rgb(from var(--white) r g b / 0.12) );
   --fill-input:     light-dark( rgb(from var(--neutral-900) r g b / 0.03),
                                 rgb(from var(--white) r g b / 0.05) );
-  /* EXPERIMENT field (components/field.css): a carved field sits below
-     its surface, so in dark mode it is a step DARKER than it (light mode
-     is unchanged: the input fill already darkens). See-through, so it is
-     a step below whatever surface it is carved into. */
-  --fill-input-carved: light-dark( rgb(from var(--neutral-900) r g b / 0.03),
-                                   rgb(from var(--black) r g b / 0.30) );
   --state-hovered:  light-dark( rgb(from var(--neutral-900) r g b / 0.10),
                                 rgb(from var(--white) r g b / 0.07) );
   --state-pressed:  light-dark( rgb(from var(--neutral-900) r g b / 0.20),

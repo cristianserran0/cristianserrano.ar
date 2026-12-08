@@ -29,10 +29,9 @@ export const experiments: Experiment[] = [
     { value: '13-medium', label: 'Medium, 13px, no capitals' },
     { value: '14-regular', label: 'Regular, 14px, no capitals' },
   ] },
-  // Fields, the agent's input among them: flat on their surface, or carved into it with an inner shadow (components/field.css, "EXPERIMENT").
-  { key: 'field', label: 'Fields', options: [
-    { value: 'flat', label: 'Flat' },
-    { value: 'soft', label: 'Carved, soft' },
-    { value: 'deep', label: 'Carved, deeper' },
+  // How deep a field is carved in light mode, the agent's input among them (tokens/effects.css, "EXPERIMENT").
+  { key: 'field', label: 'Field carving (light mode)', options: [
+    { value: 'soft', label: 'Soft' },
+    { value: 'deep', label: 'Deeper' },
   ] },
 ];
