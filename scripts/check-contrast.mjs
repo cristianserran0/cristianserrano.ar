@@ -69,6 +69,9 @@ const TEXT = [
   // the input fill drops to 3.97:1 (dark, magenta), so code inside a
   // modal or a pop-up would need another colour first.
   ['--link', '--bg-surface+--fill-input'],
+  // EXPERIMENT field: a carved field, on a panel and in a dialog
+  ['--text-primary', '--bg-surface+--fill-input-carved'], ['--text-tertiary', '--bg-surface+--fill-input-carved'],
+  ['--text-primary', '--bg-raised+--fill-input-carved'], ['--text-tertiary', '--bg-raised+--fill-input-carved'],
 ];
 // A message's icon on its tint: a graphic, 3:1. The danger colour is
 // checked as a shape only: as TEXT it does not reach 4.5:1 on the dark

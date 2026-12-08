@@ -87,6 +87,10 @@
 /* EXPERIMENT (data/experiments.ts, "field"): a field carved into its
    surface, an inner shadow under its top edge (tokens/effects.css). Every
    field, and the agent's input, which is one. A transparent field has no
-   surface of its own, so no shadow. Unlayered, to win. */
+   surface of its own, so no shadow. Its fill goes a step below the
+   surface in dark mode as well (--fill-input-carved, colour.css); an
+   opaque or transparent field keeps the fill it asked for. Unlayered, to win. */
 [experiment-field="soft"] :is(.field:not([data-background="transparent"]), .assistant-composer) { box-shadow: var(--shadow-carved-soft); }
 [experiment-field="deep"] :is(.field:not([data-background="transparent"]), .assistant-composer) { box-shadow: var(--shadow-carved-deep); }
+/* and its fill a step below the surface: darker in dark mode too */
+:is([experiment-field="soft"], [experiment-field="deep"]) :is(.field:not([data-background]), .assistant-composer) { background-color: var(--fill-input-carved); }
