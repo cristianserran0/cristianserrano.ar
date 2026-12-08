@@ -429,12 +429,13 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
     <aside class="assistant" id="assistant" aria-label="Assistant">
       <header class="assistant-header">
-        <!-- The title is the chat's: "Agent" until the first question, then
-             that question. It opens the list of chats, with New chat last
-             (assistant.js fills it). -->
-        <h2>
-          <button type="button" class="assistant-title" popovertarget="agent-chats" aria-haspopup="true" disabled>
-            <span data-chat-title>Agent</span>
+        <!-- The title is the chat's: its first question, "New chat" while
+             it is empty, and nothing at all before there is any chat. It
+             opens the list of chats, with New chat last (assistant.js
+             fills it and shows it). -->
+        <h2 hidden>
+          <button type="button" class="assistant-title" popovertarget="agent-chats" aria-haspopup="true">
+            <span data-chat-title>New chat</span>
             <Icon name="chevron-down" />
           </button>
         </h2>

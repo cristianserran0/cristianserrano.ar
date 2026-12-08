@@ -84,7 +84,7 @@
     gap: var(--space-2);
     padding: var(--space-3);   /* the site header's: a control and 12px all round */
   }
-  .assistant-actions { display: flex; gap: var(--space-1); }
+  .assistant-actions { display: flex; gap: var(--space-1); margin-inline-start: auto; }   /* at the right, title or not */
   /* The title takes the row up to the actions; it is cut short only when
      less than an icon's width would be left before them. */
   .assistant-header h2 {
@@ -97,8 +97,8 @@
   }
   /* The title: the open chat's, a button opening the list of chats,
      12px from the panel's edges like the top bar's drop-down
-     (side-nav.css .menu-trigger), with its padding. With no chats yet it
-     is just the name, no chevron. */
+     (side-nav.css .menu-trigger), with its padding. With no chats yet
+     there is no title (assistant.js hides its h2). */
   .assistant-title {
     display: inline-flex;
     align-items: center;
@@ -129,13 +129,11 @@
     color: var(--text-tertiary);
     transition: scale var(--duration-fast) var(--ease-standard);
   }
-  .assistant-title:disabled { opacity: 1; cursor: default; }   /* not a faded control: just the name */
-  .assistant-title:disabled svg { display: none; }
   .assistant-header:has(.agent-chats:popover-open) .assistant-title svg { scale: 1 -1; }
   @media (hover: hover) {
-    .assistant-title:not(:disabled):hover { background-image: linear-gradient(var(--state-hovered), var(--state-hovered)); }
+    .assistant-title:hover { background-image: linear-gradient(var(--state-hovered), var(--state-hovered)); }
   }
-  .assistant-title:not(:disabled):active { background-image: linear-gradient(var(--state-pressed), var(--state-pressed)); }
+  .assistant-title:active { background-image: linear-gradient(var(--state-pressed), var(--state-pressed)); }
 
   /* ---- log ---- */
   /* The guide scrolls on its own: only the log scrolls, so its scrollbar

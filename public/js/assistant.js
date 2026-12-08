@@ -264,10 +264,10 @@
   var chat = chats.filter(function (c) { return c.id === current; })[0] || chats[0] || blankChat();
   var transcript = chat.messages;
 
-  // A chat's title is its first question, as asked; the panel's name until then.
+  // A chat's title is its first question, as asked; "New chat" until then.
   function titleOf(c) {
     var q = c.messages.filter(function (m) { return m.from === 'user'; })[0];
-    return q && q.text && q.text[0] ? q.text[0].replace(/\s+/g, ' ').trim() : 'Agent';
+    return q && q.text && q.text[0] ? q.text[0].replace(/\s+/g, ' ').trim() : 'New chat';
   }
 
   function el(tag, cls, text) {
@@ -797,9 +797,13 @@
   var chatsMenu = document.getElementById('agent-chats');
   var chatList = chatsMenu.querySelector('[data-chat-list]');
   var newChat = chatsMenu.querySelector('[data-chat-new]');
+  // No chats yet: no title at all (the panel is the blank state). Once
+  // there are chats, the open one's title, "New chat" while it is empty,
+  // always with the list of the others.
+  var titleHeading = titleButton.parentElement;
   function renderTitle() {
     titleText.textContent = titleOf(chat);
-    titleButton.disabled = !chats.length;    // nothing to list yet: just the name
+    titleHeading.hidden = !chats.length;
   }
   chatsMenu.addEventListener('beforetoggle', function (e) {
     if (e.newState !== 'open') return;
