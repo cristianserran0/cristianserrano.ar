@@ -190,13 +190,19 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
   // one of the set's icons; `twin` adds its filled drawing, which the styles
   // show while the icon's button is pressed (styles/components/icon.css)
+  // Trusted Types (public/_headers): raw HTML only through this named
+  // policy, and only for these drawings -- the site's own icons, handed
+  // over in the page's own data, never anything a visitor or the model wrote.
+  var iconPolicy = window.trustedTypes && window.trustedTypes.createPolicy
+    ? window.trustedTypes.createPolicy('icons', { createHTML: function (s) { return s; } })
+    : { createHTML: function (s) { return s; } };
   function setIcon(key, twin) {
     var svg = document.createElementNS(SVGNS, 'svg'), d = SET[key] || {};
     svg.setAttribute('class', 'icon'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
     if (/^(arrow|chevron)-/.test(key)) svg.setAttribute('data-angular', '');
-    svg.innerHTML = twin && d.filled
+    svg.innerHTML = iconPolicy.createHTML(twin && d.filled
       ? '<g class="icon-outline">' + d.outline + '</g><g class="icon-filled">' + d.filled + '</g>'
-      : (d.outline || '');
+      : (d.outline || ''));
     return svg;
   }
   function icon(name) {

@@ -186,11 +186,11 @@ function bytes(b64url) {
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 }
 
-/* Records older than twelve months are deleted, as /privacy/ says. Run
-   once a month by the Worker's cron trigger (index.js, wrangler.jsonc). */
+/* Records older than three months are deleted, as /privacy/ says. Run
+   every day by the Worker's cron trigger (index.js, wrangler.jsonc). */
 export async function forget(env) {
   if (!env.DB) return;
-  const before = new Date(Date.now() - 365 * 864e5).toISOString();
+  const before = new Date(Date.now() - 90 * 864e5).toISOString();   // three months, as /privacy/ says
   await env.DB.batch([
     env.DB.prepare('DELETE FROM events WHERE at < ?').bind(before),
     env.DB.prepare('DELETE FROM questions WHERE at < ?').bind(before),

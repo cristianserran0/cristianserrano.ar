@@ -13,7 +13,10 @@ its code and its AI agent are part of what is being shown.
   framework: plain `.astro` pages and small vanilla scripts in `public/js/`.
 - **Cloudflare Worker** (`wrangler.jsonc`, `worker/index.js`) serves the
   static files. Only `/api/*` runs code: `/api/ask` (the agent),
-  `/api/event` and `/api/feedback` (visits), `/api/stats` (read by `/stats/`).
+  `/api/event` and `/api/feedback` (visits), `/api/stats` (read by `/stats/`),
+  `/api/a2a` (the agent for other agents: Agent2Agent JSON-RPC
+  `message/send`, described by `public/.well-known/agent-card.json`; no
+  Origin check, rate-limited, not recorded).
 - **Visits** (WEB-22, `worker/visits.js`, `public/js/visits.js`): page
   views, scroll depth, clicks, "See more", the agent's questions with their
   answers and ratings, kept in D1 (EU). No cookies: a visit is a daily hash
@@ -299,8 +302,8 @@ Passing looks like:
   `cristianserrano-ar-preview`, tables in `migrations/`. A new migration
   goes to the live one with `npm run db:migrate`. The preview one is only in
   the `previews` block, which `wrangler d1` can't see: apply it with a
-  temporary config naming that database (`-c`). A cron trigger on the 1st
-  of each month deletes records older than a year (`forget()`), because
+  temporary config naming that database (`-c`). A cron trigger every day
+  deletes records older than three months (`forget()`), because
   `/privacy/` says so; change both together. Locally: `wrangler dev
   --test-scheduled`, then open `/cdn-cgi/handler/scheduled`.
 - **Secret:** `VISIT_SALT` on the live Worker (`wrangler secret put`).

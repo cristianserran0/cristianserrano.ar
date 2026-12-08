@@ -20,7 +20,8 @@
   "previews": {
     "ai": { "binding": "AI" },
     "ratelimits": [
-      { "name": "LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+      { "name": "LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } },
+      { "name": "RECORDS", "namespace_id": "1004", "simple": { "limit": 60, "period": 60 } }
     ],
     // a database of their own, so trying a preview never counts as a visit
     "d1_databases": [
@@ -41,8 +42,12 @@
   "ai": { "binding": "AI" },
   // Per-visitor limit on /api/ask: 5 questions a minute. The window can only
   // be 10 or 60 seconds; the daily AI allowance is the real ceiling.
+  // Per-visitor limit on /api/event and /api/feedback: 60 requests a
+  // minute, far above a reader's (a page view, a few scroll and click
+  // events, batched), so only a script flooding the record is stopped.
   "ratelimits": [
-    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "RECORDS", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } }
   ],
   // How visitors use the site: pages, scroll depth, clicks, the agent's
   // questions and their ratings (migrations/). Kept in the EU. Free plan:
@@ -50,9 +55,10 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "cristianserrano-ar", "database_id": "3edeb561-aeee-4948-b5d8-cb756cf4f90a", "migrations_dir": "migrations" }
   ],
-  // On the 1st of each month at 03:00 UTC: delete visit records older than
-  // a year (worker/visits.js, forget()), as /privacy/ promises. Free plan.
-  "triggers": { "crons": ["0 3 1 * *"] },
+  // Every day at 03:00 UTC: delete visit records older than three months
+  // (worker/visits.js, forget()), as /privacy/ promises. Daily, so nothing
+  // outstays the promise by more than a day. Free plan.
+  "triggers": { "crons": ["0 3 * * *"] },
   // /stats/ and /api/stats sit behind Cloudflare Access (Zero Trust, free
   // plan; the application allows only Cristian's email). The Worker checks
   // Access's token against this team and application too (worker/visits.js).

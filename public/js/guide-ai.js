@@ -179,16 +179,19 @@
 
   // ---- markdown -> DOM (paragraphs, lists, headings, bold, italic, code, links) ----
   var INLINE = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*\*([^*]+)\*\*\*|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`/g;
-  // A link the model wrote: kept only if it goes somewhere real -- a page
-  // of this site (not the bare "/", which models use as a placeholder),
-  // http(s), or mailto. Anything else shows as plain text, and so does a
-  // link to the page the visitor is already on (the prompt says so too;
-  // this holds when the model forgets).
+  // A link the model wrote: kept only if it goes somewhere of Cristian's --
+  // a page of this site (not the bare "/", which models use as a
+  // placeholder), his LinkedIn, or email. Anything else shows as plain
+  // text: a visitor who talks the model into writing a link to some other
+  // site (prompt injection) gets words, not a link. So does a link to the
+  // page the visitor is already on (the prompt says so too; this holds
+  // when the model forgets).
   function here(u) {
     var trim = function (p) { return p.replace(/[?#].*$/, '').replace(/\/?$/, '/'); };
     return u.charAt(0) === '/' && trim(u) === trim(location.pathname);
   }
-  function safeHref(u) { return u !== '/' && !here(u) && /^(https?:\/\/|mailto:|\/(?!\/))/.test(u) ? u : null; }
+  var OURS = /^(https:\/\/(www\.)?linkedin\.com\/in\/cristianserrano\/?$|https:\/\/(www\.)?cristianserrano\.ar(\/|$)|mailto:cristianserrano@outlook\.com(\?|$)|\/(?!\/))/;
+  function safeHref(u) { return u !== '/' && !here(u) && OURS.test(u) ? u : null; }
   function inline(parent, text) {
     var at = 0, m;
     INLINE.lastIndex = 0;

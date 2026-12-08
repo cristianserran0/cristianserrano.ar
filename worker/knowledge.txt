@@ -68,6 +68,6 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 The site records how it's used, for Cristian only, and says so on /privacy/ (linked in every page's footer).
 - Recorded: which pages are read and how far down; clicks on email, LinkedIn, case studies and contact links; which "See more" sections are opened; the site a visit came from, and whether it came from the link in his CV, a cover letter or his portfolio PDF; questions asked to this agent, its answers, and any rating or note left on them.
 - Not recorded: no cookies and nothing stored in the browser to follow a visitor; no IP addresses (to count visits, the IP and browser become a code that changes every day and can't be turned back); no third-party analytics or advertising; nothing at all when the browser sends Do Not Track or Global Privacy Control.
-- Where: on Cloudflare, which hosts the site, in a database kept in the EU; the agent's answers come from an AI model that also runs on Cloudflare. Only Cristian can see the records, and they are deleted after twelve months.
+- Where: on Cloudflare, which hosts the site, in a database kept in the EU; the agent's answers come from an AI model that also runs on Cloudflare. Only Cristian can see the records, and they are deleted after three months.
 - Asking for deletion: visitors shouldn't put personal details in a question; to have anything removed, they can email him (the address is on /contact/ and /privacy/).
 

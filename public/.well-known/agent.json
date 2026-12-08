@@ -1,0 +1,42 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "Cristian Serrano's agent",
+  "description": "Answers questions about Cristian Serrano, a product design leader: his work, case studies, CV, and how his website is built. It answers only from what his website says.",
+  "url": "https://cristianserrano.ar/api/a2a",
+  "preferredTransport": "JSONRPC",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "Cristian Serrano",
+    "url": "https://cristianserrano.ar/"
+  },
+  "documentationUrl": "https://cristianserrano.ar/work/this-site/",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/markdown"
+  ],
+  "skills": [
+    {
+      "id": "about-cristian",
+      "name": "About Cristian",
+      "description": "Answers questions about Cristian Serrano's experience, case studies, design systems, AI product work, leadership, and availability, from his website's own text.",
+      "tags": [
+        "portfolio",
+        "product design",
+        "design systems",
+        "hiring"
+      ],
+      "examples": [
+        "What is Cristian doing now?",
+        "Where has he built design systems?",
+        "Where has he led teams?"
+      ]
+    }
+  ]
+}

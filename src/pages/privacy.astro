@@ -2,7 +2,7 @@
 /* What the site records about visits (WEB-22), and what it doesn't.
    Linked from the footer (Layout.astro). Keep it true to worker/visits.js
    and public/js/visits.js: if what they record, or how long they keep it
-   (forget(), monthly), changes, this page changes. */
+   (forget(), daily), changes, this page changes. */
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 ---
@@ -34,7 +34,7 @@ import Icon from '../components/Icon.astro';
 
   <section id="where">
     <h2>Where it’s kept</h2>
-    <p>On Cloudflare, which hosts this site, in a database kept in the EU. The agent’s answers are written by an AI model that also runs on Cloudflare. Only I can see the records, for twelve months.</p>
+    <p>On Cloudflare, which hosts this site, in a database kept in the EU. The agent’s answers are written by an AI model that also runs on Cloudflare. Only I can see the records, for three months.</p>
     <div class="message" data-type="important">
       <Icon name="important" filled />
       <div><p>Please don’t put personal details in a question to the agent. If you did, or want anything removed, <a href="mailto:cristianserrano@outlook.com?subject=Privacy">email me</a> and I’ll delete it.</p></div>
