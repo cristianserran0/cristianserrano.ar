@@ -473,10 +473,11 @@
     background: var(--mark-gradient);
     mask: var(--guide-mark-shape) center / contain no-repeat;
   }
+  /* Two levels: the question a title, the options under it plain text
+     (regular, not semibold), so the question leads. */
   .assistant-empty h3 {
-    font: var(--type-label);
-    letter-spacing: var(--type-label-tracking);
-    font-weight: var(--weight-semibold);
+    font: var(--type-title-small);
+    letter-spacing: var(--type-title-small-tracking);
     max-width: var(--guide-options);
     margin: 0 0 var(--space-3);
     text-wrap: balance;
@@ -523,7 +524,6 @@
     display: block;
     font: var(--type-chat);
     letter-spacing: var(--type-chat-tracking);
-    font-weight: var(--weight-medium);
   }
 
   /* Fades over the conversation's edges: the panel's own colour, shown
@@ -675,8 +675,6 @@
         align-self: center;
         max-width: var(--chat-measure);
         margin: 0 var(--chat-padding-inline) var(--space-6);
-        font: var(--type-title-small);
-        letter-spacing: var(--type-title-small-tracking);
         text-align: center;
       }
       & .assistant-options {
