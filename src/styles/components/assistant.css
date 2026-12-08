@@ -502,23 +502,23 @@
     padding: var(--space-3);
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-around-3);
-    background: var(--bg-raised);        /* a button, so it has volume: in dark mode a */
-    box-shadow: var(--shadow-resting);   /* lighter surface, where shadows don't show */
+    /* A button bigger than a button, so it has volume, in three states:
+       resting, lifted under the pointer, and pressed flat into the panel.
+       In light mode only the shadow says it (the surfaces are all white);
+       in dark mode, where shadows don't show, the surface does: a level
+       lighter when raised, two when lifted, the panel's own when pressed. */
+    background-color: var(--bg-raised);
+    box-shadow: var(--shadow-resting);
     color: var(--text-primary);
     text-align: left;
     cursor: pointer;
-    transition: box-shadow var(--duration-interaction) var(--ease-standard);
+    transition: background-color var(--duration-interaction) var(--ease-standard),
+                box-shadow var(--duration-interaction) var(--ease-standard);
   }
   @media (hover: hover) {
-    .assistant-options button:hover {
-      background-image: linear-gradient(var(--state-hovered), var(--state-hovered));
-      box-shadow: var(--shadow-active);   /* lifted under the pointer */
-    }
+    .assistant-options button:hover { background-color: var(--bg-overlay); box-shadow: var(--shadow-active); }
   }
-  .assistant-options button:active {
-    background-image: linear-gradient(var(--state-pressed), var(--state-pressed));
-    box-shadow: var(--shadow-resting);   /* pressed back down */
-  }
+  .assistant-options button:active { background-color: var(--bg-surface); box-shadow: none; }
   .assistant-options button > span:first-child {
     display: grid;
     place-items: center;
