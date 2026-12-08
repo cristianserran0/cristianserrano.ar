@@ -164,23 +164,23 @@
   var FALLBACK = 'Without the AI I only know a few things: Cristian’s work, his CV, how to contact him, and how this site is built. These I can answer:';
 
   // The blank state: a greeting by the visitor's own clock, and this
-  // room's questions as cards (q is what gets asked). Descriptions come
-  // from the pieces, never typed twice.
+  // room's questions as cards (q is what gets asked). A card is the
+  // question alone: a line under it would give the answer away.
   function blankState() {
     var h = new Date().getHours();
     var hello = h >= 5 && h < 12 ? 'Good morning!' : h >= 12 && h < 18 ? 'Good afternoon!' : 'Good evening!';
     if (room.kind === 'piece') {
       return { title: hello + ' Curious about ' + room.title + '?', options: [
-        { q: Q_SPECIAL, title: Q_SPECIAL, text: 'The piece in a few lines', icon: 'sparkle' },
-        { q: Q_ROLE, title: Q_ROLE, text: 'Role, time and platforms', icon: 'person' },
+        { q: Q_SPECIAL, title: Q_SPECIAL, icon: 'sparkle' },
+        { q: Q_ROLE, title: Q_ROLE, icon: 'person' },
       ] };
     }
     return {
       title: hello + ' What would you like to know?',
       options: [
-        { q: Q_NOW, title: Q_NOW, text: 'Looking for his next role', icon: 'person' },
-        { q: Q_SYSTEMS, title: Q_SYSTEMS, text: listed(systems.map(client)), icon: 'layers' },
-        { q: Q_LED, title: Q_LED, text: 'Teams and design operations', icon: 'people' },
+        { q: Q_NOW, title: Q_NOW, icon: 'person' },
+        { q: Q_SYSTEMS, title: Q_SYSTEMS, icon: 'layers' },
+        { q: Q_LED, title: Q_LED, icon: 'people' },
       ],
     };
   }
@@ -593,7 +593,7 @@
   blank.options.forEach(function (o) {
     var b = el('button'); b.type = 'button';
     var i = el('span'); i.appendChild(icon(o.icon)); b.appendChild(i);
-    var t = el('span'); t.appendChild(el('strong', null, o.title)); t.appendChild(el('span', null, o.text)); b.appendChild(t);
+    b.appendChild(el('strong', null, o.title));
     b.addEventListener('click', function () { ask(o.q); });
     var li = el('li'); li.appendChild(b); options.appendChild(li);
   });

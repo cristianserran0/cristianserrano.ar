@@ -473,7 +473,7 @@
     text-wrap: balance;
   }
 
-  /* options: stacked cards -- icon, title, a line of what it is */
+  /* options: stacked cards -- icon, then the question */
   .assistant-options {
     display: flex;
     flex-direction: column;
@@ -515,12 +515,6 @@
     font: var(--type-chat);
     letter-spacing: var(--type-chat-tracking);
     font-weight: var(--weight-medium);
-  }
-  .assistant-options strong + span {
-    display: block;
-    font: var(--type-caption);
-    letter-spacing: var(--type-caption-tracking);
-    color: var(--text-tertiary);
   }
 
   /* Fades over the conversation's edges: the panel's own colour, shown
@@ -710,7 +704,6 @@
     }
     & button > span:first-child { width: auto; height: auto; background: none; }
     & strong { font: var(--type-chat); }
-    & strong + span { display: none; }
   }
 }
 
