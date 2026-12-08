@@ -103,7 +103,7 @@
      A first tooltip still waits. */
   @media (hover: hover) {
     :root[data-tooltips-warm] :where(.button[data-has-text="false"], [data-tooltip]):hover::after,
-    [data-shortcut]:hover::before {
+    :root[data-tooltips-warm] [data-shortcut]:hover::before {
       transition: opacity var(--duration-fast) var(--ease-enter),
                   visibility var(--duration-instant) linear;
     }
