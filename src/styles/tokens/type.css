@@ -143,7 +143,10 @@
   --type-meta-small-tracking:  -0.011rem;
   --type-caption:              var(--weight-light) var(--font-size-14)/var(--leading-normal) var(--font-sans);
   --type-caption-tracking:     -0.0025rem;
-  /* the one size under 14px: the agent's line under its input (fine print) */
+  /* the two sizes under 14px: the agent's line under its input (fine
+     print), and a shortcut's keys -- a label of a label, beside 14px text */
+  --type-key:                  var(--weight-medium) var(--font-size-13)/var(--leading-20) var(--font-sans);
+  --type-key-tracking:         0;
   --type-fine:                 var(--weight-regular) var(--font-size-13)/var(--leading-normal) var(--font-sans);
   --type-fine-tracking:        0;
   --type-overline:             var(--weight-bold) var(--font-size-14)/var(--leading-normal) var(--font-sans);

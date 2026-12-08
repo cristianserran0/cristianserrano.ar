@@ -288,6 +288,13 @@
       left: auto;
       translate: 0 -50%;
     }
+    /* and a shortcut's keys with it, at its end (tooltip.css) */
+    .site-actions .button[data-shortcut]::before,
+    .site-actions .button[data-shortcut]:focus-visible::before {
+      top: 50%;
+      right: calc(100% + 2 * var(--tooltip-offset) + var(--space-2));
+      translate: 0 -50%;
+    }
 
   }
 

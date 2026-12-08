@@ -65,6 +65,14 @@
   /* controls */
   --tooltip-max:        15rem;     /* 240px, then it wraps */
   --tooltip-offset:     var(--space-1);   /* 4px below its control */
+  /* a shortcut's keys (components/shortcut.css): 20px tall, 6px each side,
+     8px clear of the action's name; --key-room is the keys' width, which
+     varies (⌘K, Ctrl + K), measured and set on the control by
+     shortcuts in assistant.js so its tooltip leaves room for them */
+  --key-height:         var(--leading-20);
+  --key-pad:            0.375rem;
+  --key-gap:            var(--space-2);
+  --key-room:           0rem;
   --field-pad-block:    0.3125rem; /* 5px: a 20px line in a 32px field with a 1px border */
   --checkbox-size:      1.125rem;  /* 18px box; its 1px margin makes the 20px space it takes */
   --checkbox-radius:    0.375rem;  /* 6px */

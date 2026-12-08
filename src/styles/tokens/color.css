@@ -406,6 +406,9 @@
   /* A tooltip stays dark in both schemes, with white text on it. */
   --bg-tooltip:      light-dark( var(--neutral-950), var(--neutral-700) );
   --text-on-tooltip: var(--white);
+  /* a shortcut's keys: a quiet fill, on a panel and on a tooltip */
+  --fill-key:            var(--fill-subtle);
+  --fill-key-on-tooltip: rgb(from var(--white) r g b / 0.14);
 
   /* STATUS -- a message's icon and tint, an invalid field's edge.
      --status-* is the colour as a SHAPE (3:1), never as text: danger

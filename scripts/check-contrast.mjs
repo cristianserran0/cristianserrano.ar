@@ -57,7 +57,7 @@ const TEXT = [
   ['--text-on-accent', '--bg-action+--state-pressed'],
   // the primary's face deepens to rung 700 at the bottom
   ['--text-on-accent', '--accent-700'], ['--text-on-accent', '--accent-700+--state-hovered'],
-  ['--text-on-tooltip', '--bg-tooltip'],
+  ['--text-on-tooltip', '--bg-tooltip'], ['--text-on-tooltip', '--bg-tooltip+--fill-key-on-tooltip'],   // and a shortcut's keys in it
   // the chosen menu item: its label on its tint, at rest and hovered
   ['--text-selected', '--bg-surface+--fill-selected'], ['--text-selected', '--bg-overlay+--fill-selected'],   // and a picked chip, in a dialog
   ['--text-selected', '--bg-surface+--fill-selected+--state-hovered'],

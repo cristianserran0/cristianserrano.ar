@@ -102,6 +102,7 @@
   --z-side-nav:  110;   /* the vertical menu, over the top bar */
   --z-lift:      1;     /* one step above a sibling inside the same component */
   --z-tooltip:   20;    /* a control's tooltip, above its neighbours and a panel's modal */
+  --z-tooltip-keys: 21; /* a shortcut's keys, on its tooltip */
   --z-modal:     10;    /* a panel's modal, above that panel's content (inside the panel) */
   --z-panel-shadow: 190;   /* both panels' shadows, drawn beneath both panels */
   --z-scrim:     195;      /* phones: the backdrop over the page, under the guide sliding in */

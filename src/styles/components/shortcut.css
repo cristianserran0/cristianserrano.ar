@@ -1,0 +1,24 @@
+/* Shortcut: the keys that do an action, shown beside its name. Never a
+   control itself: not clickable, no tab stop. The keys are the visitor's
+   platform's: ⌘K on a Mac (symbols, one block), Ctrl + K elsewhere
+   (words). Hidden from screen readers; the control says it instead,
+   with aria-keyshortcuts.
+
+     <kbd class="shortcut" aria-hidden="true">⌘K</kbd>
+
+   In a tooltip it is drawn by the control itself, from data-shortcut
+   (tooltip.css), on the tooltip's dark fill. */
+
+@layer components {
+  .shortcut {
+    display: inline-block;
+    height: var(--key-height);
+    padding: 0 var(--key-pad);
+    border-radius: var(--radius-sm);
+    background: var(--fill-key);
+    color: var(--text-secondary);
+    font: var(--type-key);
+    letter-spacing: var(--type-key-tracking);
+    white-space: nowrap;
+  }
+}

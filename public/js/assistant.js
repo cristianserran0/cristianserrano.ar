@@ -710,7 +710,42 @@
   function nameToggle(t, open) {
     t.setAttribute('aria-expanded', String(open));
     t.setAttribute('aria-label', open ? 'Close AI' : 'Ask AI');
+    shortcut(t, open ? KEYS.close : KEYS.ask);
   }
+
+  // ---- shortcuts (components/shortcut.css) ----
+  // ⌘K / Ctrl + K asks: it opens the panel and puts the cursor in the
+  // input (or only the cursor, if it is open). Escape closes it (below).
+  // A control that has one shows its keys in its tooltip, in the
+  // visitor's platform's notation, and names them with aria-keyshortcuts.
+  // Only where there is a pointer that hovers: on touch there are no keys.
+  var mac = /mac|iphone|ipad/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '');
+  var KEYS = {
+    ask:   { show: mac ? '⌘K' : 'Ctrl + K', aria: mac ? 'Meta+K' : 'Control+K' },
+    close: { show: 'Esc', aria: 'Escape' },
+  };
+  var keysShown = window.matchMedia('(hover: hover)').matches;
+  var measure = null;
+  function shortcut(control, keys) {
+    if (!keysShown) return;
+    control.setAttribute('aria-keyshortcuts', keys.aria);
+    if (control.getAttribute('data-shortcut') === keys.show) return;
+    control.setAttribute('data-shortcut', keys.show);
+    // the keys' width, for the room the tooltip leaves (--key-room)
+    if (!measure) {
+      measure = el('kbd', 'shortcut'); measure.setAttribute('aria-hidden', 'true');
+      measure.style.position = 'absolute'; measure.style.visibility = 'hidden';   // CSSOM: CSP-safe
+      document.body.appendChild(measure);
+    }
+    measure.textContent = keys.show;
+    control.style.setProperty('--key-room', measure.getBoundingClientRect().width + 'px');
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key.toLowerCase() !== 'k' || e.shiftKey || e.altKey || !(mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey)) return;
+    e.preventDefault();
+    if (!isOpen()) setOpen(true);
+    input.focus({ preventScroll: true });
+  });
   // Opening and closing is just the attribute: CSS moves the real panels
   // (styles/shell.css). While the page panel's edge moves, its text may
   // rewrap; keepPlace runs on every frame of the movement, so the
@@ -777,6 +812,14 @@
     t.addEventListener('click', function () { setOpen(!isOpen(), t); });
   });
   closeBtn.addEventListener('click', function () { setOpen(false); });
+  shortcut(closeBtn, KEYS.close);
+  // measured again once the font has arrived (before, it is the fallback's width)
+  if (document.fonts) document.fonts.ready.then(function () {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-shortcut]'), function (c) {
+      var show = c.getAttribute('data-shortcut'); c.removeAttribute('data-shortcut');
+      shortcut(c, show === KEYS.close.show ? KEYS.close : KEYS.ask);
+    });
+  });
 
   // ---- More options ----
   var menu = document.getElementById('guide-menu');
