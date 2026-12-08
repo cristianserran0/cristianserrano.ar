@@ -138,6 +138,7 @@
   --border-accent: 2px;                /* link underlines, focus rings */
   --underline-offset: 0.1em;
   --focus-offset:   2px;               /* the focus ring: 2px line, 2px clear of the element */
+  --focus-room:     calc(var(--focus-offset) + var(--border-accent));   /* what the ring needs outside its element: room a scroller must leave, or it clips the ring */
 }
 
 /* Phones: the page gutter halves (32 -> 16 px), so a 390 px screen keeps
