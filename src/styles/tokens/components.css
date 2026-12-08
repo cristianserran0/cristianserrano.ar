@@ -100,6 +100,7 @@
      shape is used; the colour is the rule's gradient. */
   --guide-mark-shape:    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 8Q38.5 25.5 56 32 38.5 38.5 32 56 25.5 38.5 8 32 25.5 25.5 32 8Z' stroke='%23000' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E");
   --guide-options:       17rem;    /* the blank state's option cards */
+  --option-text-offset:  calc((var(--icon-button) - 1lh) / 2);   /* an agent option's first line, centred on its icon (1lh: the line where it is used) */
   --guide-option-min:    10rem;    /* the wide agent's blank state: a card's narrowest in the row */
   --chat-fade:           2.5rem;   /* the gradients over the conversation's top and bottom edges */
   --chat-rest-space:     5.5rem;   /* 88px of breathing room below a long reply (assistant.js reads it) */

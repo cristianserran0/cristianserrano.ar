@@ -493,9 +493,12 @@
     padding: 0;
     list-style-type: none;
   }
+  /* The icon sits at the top, by the first line, however many lines the
+     question takes; the question's first line is centred on the icon's
+     tile (--option-text-offset: half the tile, less half a line). */
   .assistant-options button {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-3);
     width: 100%;
     padding: var(--space-3);
@@ -522,6 +525,7 @@
   .assistant-options svg { width: var(--icon-size); height: var(--icon-size); }
   .assistant-options strong {
     display: block;
+    margin-top: var(--option-text-offset);
     font: var(--type-chat);
     letter-spacing: var(--type-chat-tracking);
   }
@@ -690,6 +694,7 @@
         align-items: flex-start;
         height: 100%;
       }
+      & .assistant-options strong { margin-top: 0; }   /* under the icon, not beside it */
       & ~ .assistant-composer { order: 3; }
       & ~ .assistant-disclaimer { order: 5; }
     }
