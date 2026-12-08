@@ -104,6 +104,7 @@
   --z-tooltip:   20;    /* a control's tooltip, above its neighbours and a panel's modal */
   --z-modal:     10;    /* a panel's modal, above that panel's content (inside the panel) */
   --z-panel-shadow: 190;   /* both panels' shadows, drawn beneath both panels */
+  --z-scrim:     195;      /* phones: the backdrop over the page, under the guide sliding in */
   --z-assistant: 200;      /* the panels: the page (guide open) and the guide, one plane */
   --z-page-modal: 205;     /* a modal of the page panel: over the panel, under the handle beside it */
   --z-resizer:   210;   /* the handle between the panels, over both edges */

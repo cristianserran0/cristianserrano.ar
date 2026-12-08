@@ -118,6 +118,32 @@
     [resizing] body::before,
     [resizing] body::after { transition: none; }
   }
+
+  /* Phones: the guide covers the page instead of sitting beside it. As it
+     slides in, the page goes under the modals' backdrop -- the canvas
+     colour, translucent, and blurred -- fading in with it; closing, the
+     backdrop fades out as the guide slides away. body::after is free
+     here: on wide screens it is the guide's shadow shape (above). */
+  @media (max-width: 760px) {
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-scrim);
+      background: var(--backdrop);
+      backdrop-filter: blur(var(--backdrop-blur));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity var(--duration-panel) var(--ease-exit),
+                  visibility var(--duration-instant) linear var(--duration-panel);
+    }
+    [assistant="open"] body::after {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity var(--duration-panel) var(--ease-enter);
+    }
+  }
 }
 
 /* Moving between pages: a plain page load, softened by a short cross-fade

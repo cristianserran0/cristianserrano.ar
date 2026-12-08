@@ -625,7 +625,8 @@
     letter-spacing: var(--type-caption-tracking);
     color: var(--text-tertiary);
   }
-  /* the list of chats: the open one checked; New chat last, under a line */
+  /* the list of chats: the open one checked; New chat last, under a line,
+     and not there at all while the open chat is new itself */
   .agent-chats ul {
     max-height: var(--chat-list-max);
     overflow-y: auto;
@@ -633,7 +634,7 @@
     padding: 0;
     list-style-type: none;
   }
-  .agent-chats ul:not(:empty) {
+  .agent-chats ul:not(:empty):has(~ [data-chat-new]:not([hidden])) {
     margin-bottom: var(--space-1);
     padding-bottom: var(--space-1);
     border-bottom: var(--border-hairline) solid var(--border-subtle);
@@ -648,6 +649,7 @@
     align-items: center;
     gap: var(--space-2);
   }
+  .guide-menu [data-chat-new][hidden] { display: none; }
   .guide-menu [data-chat-new] svg { width: var(--icon-size); height: var(--icon-size); }
   /* the chosen one: a check in the accent, on the right */
   .guide-menu [aria-current="true"]::after,

@@ -758,10 +758,16 @@
   fitViewport();   // a panel kept open from the last visit
 
   var holding = 0;
+  // The panel's duration in ms. The built stylesheet may write 300ms as
+  // .3s, so the unit is read, not assumed.
+  function panelMs() {
+    var v = getComputedStyle(d).getPropertyValue('--duration-panel').trim();
+    return (parseFloat(v) || 0) * (/ms$/.test(v) ? 1 : /s$/.test(v) ? 1000 : 1);
+  }
   function holdPlace(anchor) {
     cancelAnimationFrame(holding);
     if (!anchor) return;
-    var until = performance.now() + parseFloat(getComputedStyle(d).getPropertyValue('--duration-panel')) + 50;
+    var until = performance.now() + panelMs() + 50;
     (function frame(now) {
       keepPlace(anchor);
       if (now < until) holding = requestAnimationFrame(frame);
@@ -843,7 +849,7 @@
       b.addEventListener('click', function () { chatsMenu.hidePopover(); if (c !== chat) openChat(c); });
       var li = el('li'); li.appendChild(b); chatList.appendChild(li);
     });
-    newChat.disabled = !transcript.length;   // this one is new already
+    newChat.hidden = !transcript.length;     // this one is new already
     var r = titleButton.getBoundingClientRect();
     chatsMenu.style.top = Math.round(r.bottom + 6) + 'px';           // CSSOM: CSP-safe
     chatsMenu.style.left = Math.round(r.left) + 'px';
@@ -888,12 +894,21 @@
     if (target) reveal(target);
   }
   log.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[data-go]');
+    var a = e.target.closest && e.target.closest('a[href]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     var u = new URL(a.href);
-    if (u.pathname.replace(/\/?$/, '/') !== location.pathname.replace(/\/?$/, '/')) return;   // another page: a normal link
+    if (u.origin !== location.origin) return;            // LinkedIn, email: as they are
+    var samePage = u.pathname.replace(/\/?$/, '/') === location.pathname.replace(/\/?$/, '/');
+    if (a.hasAttribute('data-go') && samePage) { e.preventDefault(); goTo(a.getAttribute('href')); return; }
+    // Any other link of this site from the chat, on a phone, where the
+    // panel covers the page: the panel slides away first, then the page
+    // goes. It stays closed there; opened again, the chat is as it was
+    // (it is kept for the visit).
+    if (!phone.matches || !isOpen()) return;
     e.preventDefault();
-    goTo(a.getAttribute('href'));
+    setOpen(false);
+    var wait = panelMs();
+    setTimeout(function () { location.assign(u.pathname + u.search + u.hash); }, wait);
   });
   // Arriving with a section's address the browser could not find (no id):
   // find it by its heading.
