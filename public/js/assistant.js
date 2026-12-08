@@ -248,7 +248,6 @@
   // questions on /stats/.
   var MAX_CHATS = 20;
   function parse(v) { try { return JSON.parse(v); } catch (e) { return null; } }
-  function byNewest(a, b) { return (b.updated || 0) - (a.updated || 0); }
   function blankChat(specimen) {
     return { id: newId() || 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2), kept: false, updated: 0, messages: [], specimen: !!specimen };
   }
@@ -266,7 +265,8 @@
   }
   ['assistant-transcript', 'assistant-chat'].forEach(function (k) { store(local, k, null); });
   ['guide-log', 'guide-chat'].forEach(function (k) { store(session, k, null); });
-  chats = chats.filter(function (c) { return c && c.messages && c.messages.length; }).sort(byNewest);
+  // In the order the visitor left them: newest first, unless rearranged.
+  chats = chats.filter(function (c) { return c && c.messages && c.messages.length; });
   var current = read(session, 'agent-current');
   var chat = chats.filter(function (c) { return c.id === current; })[0] || chats[0] || blankChat();
   var transcript = chat.messages;
@@ -475,8 +475,7 @@
   function persist() {
     chat.messages = transcript;
     chat.updated = Date.now();
-    if (!chat.specimen && transcript.length && chats.indexOf(chat) < 0) chats.unshift(chat);
-    chats.sort(byNewest);
+    if (!chat.specimen && transcript.length && chats.indexOf(chat) < 0) chats.unshift(chat);   // a new chat goes first; the rest keep their places
     chats = chats.slice(0, MAX_CHATS);
     save();
     renderTitle();
@@ -846,14 +845,128 @@
       var b = el('button'); b.type = 'button';
       b.appendChild(el('span', null, titleOf(c)));
       if (c === chat) b.setAttribute('aria-current', 'true');
-      b.addEventListener('click', function () { chatsMenu.hidePopover(); if (c !== chat) openChat(c); });
-      var li = el('li'); li.appendChild(b); chatList.appendChild(li);
+      if (chats.length > 1) b.setAttribute('aria-describedby', 'agent-chats-how');
+      b.addEventListener('click', function (e) {
+        if (dragged) { e.preventDefault(); return; }   // the end of a drag, not a choice
+        chatsMenu.hidePopover(); if (c !== chat) openChat(c);
+      });
+      var li = el('li'); li.chat = c; li.appendChild(b); chatList.appendChild(li);
     });
+    chatStatus.textContent = '';
     newChat.hidden = !transcript.length;     // this one is new already
     var r = titleButton.getBoundingClientRect();
     chatsMenu.style.top = Math.round(r.bottom + 6) + 'px';           // CSSOM: CSP-safe
     chatsMenu.style.left = Math.round(r.left) + 'px';
   });
+  // ---- arranging the chats ----
+  // Dragged with a mouse, or on touch after a moment's hold (a quick swipe
+  // still scrolls the list); with the keyboard, Alt and the arrow keys move
+  // the focused chat, and the arrow keys alone go from chat to chat. New
+  // chat is not in the list: it stays last, under its line. The order is
+  // the visitor's from then on (persist() no longer sorts).
+  var chatStatus = chatsMenu.querySelector('.agent-chats-status');
+  var dragged = false;
+  function ms(name) {
+    var v = getComputedStyle(d).getPropertyValue(name).trim();
+    return (parseFloat(v) || 0) * (/ms$/.test(v) ? 1 : 1000);
+  }
+  // Move an item in the list and the chats, the others gliding to their
+  // new places (FLIP: measured before and after, animated back to zero).
+  function moveItem(li, to) {
+    var items = Array.prototype.slice.call(chatList.children);
+    var from = items.indexOf(li);
+    if (to < 0 || to >= items.length || to === from) return false;
+    var before = items.map(function (n) { return n.getBoundingClientRect().top; });
+    chatList.insertBefore(li, items[to + (to > from ? 1 : 0)] || null);
+    chats.splice(to, 0, chats.splice(from, 1)[0]);
+    var time = ms('--duration-fast');
+    items.forEach(function (n, i) {
+      if (n === li || !time) return;
+      var dy = before[i] - n.getBoundingClientRect().top;
+      if (dy) n.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: time, easing: 'ease' });
+    });
+    return true;
+  }
+  function itemOf(t) { var li = t.closest && t.closest('li'); return li && li.parentNode === chatList ? li : null; }
+
+  chatList.addEventListener('keydown', function (e) {
+    var li = itemOf(e.target);
+    if (!li || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    var items = Array.prototype.slice.call(chatList.children), at = items.indexOf(li);
+    var to = at + (e.key === 'ArrowUp' ? -1 : 1);
+    if (e.altKey) {
+      if (moveItem(li, to)) {
+        li.firstChild.focus();
+        save();
+        chatStatus.textContent = titleOf(li.chat) + ': ' + (to + 1) + ' of ' + items.length;
+      }
+    } else if (items[to]) items[to].firstChild.focus();
+    else if (to >= items.length && !newChat.hidden) newChat.focus();
+  });
+  newChat.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowUp' || !chatList.lastChild) return;
+    e.preventDefault(); chatList.lastChild.firstChild.focus();
+  });
+
+  var drag = null;
+  chatList.addEventListener('pointerdown', function (e) {
+    var li = itemOf(e.target);
+    if (!li || e.button !== 0 || chats.length < 2) return;
+    dragged = false;
+    drag = { li: li, id: e.pointerId, y: e.clientY, touch: e.pointerType !== 'mouse', live: false, hold: 0 };
+    // touch: a hold starts it (a quick move is a scroll); mouse: moving does
+    if (drag.touch) drag.hold = setTimeout(function () { if (drag) start(); }, 350);
+  });
+  function start() {
+    drag.live = true; dragged = true;
+    drag.li.setAttribute('data-dragging', '');
+    chatList.setAttribute('data-arranging', '');
+    try { drag.li.setPointerCapture(drag.id); } catch (err) {}
+  }
+  chatList.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dy = e.clientY - drag.y;
+    if (!drag.live) {
+      if (Math.abs(dy) < 4) return;
+      if (drag.touch) { clearTimeout(drag.hold); drag = null; return; }   // it was a scroll
+      start();
+    }
+    // Its middle past a neighbour's middle: they swap, and the pointer's
+    // start moves by as much, so it stays under the pointer. Layout
+    // positions (offsetTop) ignore the transforms of the gliding ones.
+    var li = drag.li, moved = true;
+    while (moved) {
+      moved = false;
+      var mid = li.offsetTop + dy + li.offsetHeight / 2;
+      var below = li.nextElementSibling, above = li.previousElementSibling;
+      var at = Array.prototype.indexOf.call(chatList.children, li), was = li.offsetTop;
+      if (below && mid > below.offsetTop + below.offsetHeight / 2) moved = moveItem(li, at + 1);
+      else if (above && mid < above.offsetTop + above.offsetHeight / 2) moved = moveItem(li, at - 1);
+      if (moved) { drag.y += li.offsetTop - was; dy = e.clientY - drag.y; }
+    }
+    drag.li.style.translate = '0 ' + dy + 'px';    // CSSOM: CSP-safe
+  });
+  // touch: once a drag has started, the list must not scroll under it
+  chatList.addEventListener('touchmove', function (e) { if (drag && drag.live) e.preventDefault(); }, { passive: false });
+  function drop(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    clearTimeout(drag.hold);
+    var li = drag.li, live = drag.live;
+    drag = null;
+    if (!live) return;
+    var dy = parseFloat(li.style.translate.split(' ')[1]) || 0;
+    li.style.translate = '';
+    li.removeAttribute('data-dragging');
+    chatList.removeAttribute('data-arranging');
+    var time = ms('--duration-fast');
+    if (dy && time) li.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: time, easing: 'ease' });
+    save();
+    setTimeout(function () { dragged = false; }, 0);   // after the click this release makes
+  }
+  chatList.addEventListener('pointerup', drop);
+  chatList.addEventListener('pointercancel', drop);
+
   newChat.addEventListener('click', function () {
     chatsMenu.hidePopover();
     openChat(blankChat());

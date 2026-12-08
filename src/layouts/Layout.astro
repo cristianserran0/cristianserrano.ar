@@ -442,6 +442,9 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
         <div class="guide-menu agent-chats" id="agent-chats" popover>
           <ul data-chat-list></ul>
           <button type="button" data-chat-new><Icon name="add" /><span>New chat</span></button>
+          <!-- for screen readers: how to move a chat, and where it went -->
+          <p id="agent-chats-how" hidden>Alt and the arrow keys move it.</p>
+          <p class="agent-chats-status" role="status"></p>
         </div>
         <div class="assistant-actions">
           <button type="button" class="button" data-type="ghost" data-has-text="false" popovertarget="guide-menu" aria-label="More options">

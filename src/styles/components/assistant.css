@@ -650,6 +650,26 @@
     gap: var(--space-2);
   }
   .guide-menu [data-chat-new][hidden] { display: none; }
+  /* Arranging: the chat being dragged is lifted (the active shadow, and in
+     dark mode a level lighter); the others glide aside (assistant.js). */
+  .agent-chats li { border-radius: var(--radius-md); }
+  .agent-chats li[data-dragging] {
+    position: relative;
+    z-index: var(--z-lift);
+    background: var(--bg-overlay);
+    box-shadow: var(--shadow-active);
+    cursor: grabbing;
+  }
+  .agent-chats li[data-dragging] button { background: var(--state-hovered-tint); cursor: grabbing; }
+  .agent-chats [data-arranging] { user-select: none; }
+  .agent-chats-status {
+    position: absolute;
+    width: var(--visually-hidden);
+    height: var(--visually-hidden);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .guide-menu [data-chat-new] svg { width: var(--icon-size); height: var(--icon-size); }
   /* the chosen one: a check in the accent, on the right */
   .guide-menu [aria-current="true"]::after,
