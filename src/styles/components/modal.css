@@ -72,6 +72,7 @@
   .panel-modal dialog {
     position: static;
     width: 100%;
+    max-width: var(--modal-measure);   /* in a wide panel, no wider than the agent's input */
     margin: 0;
     padding: var(--space-4);
     border: var(--border-hairline) solid var(--border-subtle);

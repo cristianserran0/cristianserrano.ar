@@ -84,6 +84,7 @@
 
   /* the guide's conversation */
   --chat-measure:        37.5rem;  /* 600px: the conversation and the input never get wider */
+  --modal-measure:       var(--chat-measure);   /* a panel's modal, likewise (a piece's card sets its own) */
   --chat-padding-block:  1.125rem; /* 18px */
   --chat-padding-inline: 1.25rem;  /* 20px */
   --chat-bubble-max:     85%;      /* the visitor's own messages */
