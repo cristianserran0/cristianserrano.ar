@@ -143,6 +143,9 @@
   --type-meta-small-tracking:  -0.011rem;
   --type-caption:              var(--weight-light) var(--font-size-14)/var(--leading-normal) var(--font-sans);
   --type-caption-tracking:     -0.0025rem;
+  /* the one size under 14px: the agent's line under its input (fine print) */
+  --type-fine:                 var(--weight-regular) var(--font-size-13)/var(--leading-normal) var(--font-sans);
+  --type-fine-tracking:        0;
   --type-overline:             var(--weight-bold) var(--font-size-14)/var(--leading-normal) var(--font-sans);
   --type-overline-tracking:    0.025rem;
   --type-overline-case:        uppercase;   /* a label is set in capitals; a rule takes it as its text-transform */
@@ -166,8 +169,9 @@
   --weight-strong: var(--weight-semibold);
 }
 
-/* Narrow: the titles come down (nothing is under 14px at any width:
-   captions, labels, code and small interface text are 14px everywhere,
+/* Narrow: the titles come down (nothing is under 14px at any width but
+   the agent's fine print, 13px: captions, labels, code and small
+   interface text are 14px everywhere,
    and the agent's text is 16px, like body text).
    - The titles: display 60 -> 44px (the size at which Home's
      "Hi! I'm Cristian :)" fits one line on a 360px phone), and the steps
@@ -209,4 +213,11 @@
   --type-overline:          var(--weight-380) var(--font-size-14)/var(--leading-normal) var(--font-sans);
   --type-overline-tracking: var(--type-chat-tracking);
   --type-overline-case:     none;
+}
+
+/* EXPERIMENT (data/experiments.ts, "fine-print"): the agent's line under
+   its input at 12px instead of 13. When decided: put the winner in
+   --type-fine above and delete this block. */
+[experiment-fine-print="12"] {
+  --type-fine: var(--weight-regular) var(--font-size-12)/var(--leading-normal) var(--font-sans);
 }

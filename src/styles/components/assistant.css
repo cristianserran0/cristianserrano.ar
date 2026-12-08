@@ -253,8 +253,8 @@
   .assistant-composer div { display: flex; justify-content: flex-end; }
 
   .assistant-disclaimer {
-    font: var(--type-caption);
-    letter-spacing: var(--type-caption-tracking);
+    font: var(--type-fine);
+    letter-spacing: var(--type-fine-tracking);
     color: var(--text-tertiary);
     text-align: center;
     margin-block: var(--space-2) var(--space-3);

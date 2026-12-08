@@ -17,7 +17,12 @@
     // blue, as written on <html>. A choice saved by an earlier version is
     // dropped, so nobody is left on a colour they cannot change back.)
     localStorage.removeItem('temperature'); localStorage.removeItem('accent');
-    if (localStorage.getItem('assistant') === 'open') d.setAttribute('assistant', 'open');
+    // The agent is open unless the visitor closed it: open by default
+    // where it is a panel beside the page (761px and up, assistant.js
+    // `wide`); on phones, where it would cover the page, only if they
+    // left it open.
+    var a = localStorage.getItem('assistant');
+    if (a === 'open' || (a === null && matchMedia('(min-width: 761px)').matches)) d.setAttribute('assistant', 'open');
     localStorage.removeItem('guide-type'); localStorage.removeItem('guide-measure');   // choices the guide no longer offers
     localStorage.removeItem('guide-feedback');   // ratings were kept here before the Worker kept them (WEB-22)
     sessionStorage.removeItem('nav-variant');   // a trial that is over (the diamond stayed)

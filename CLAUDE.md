@@ -115,7 +115,7 @@ session is told to use.
   speak about him and get labels through `aboutCristian()` in `pieces.ts`,
   which swaps a leading "I " for "Cristian ", so keep a label's first
   person to its first word.
-- **The agent is reactive.** It never greets, suggests or pops up on its
+- **The agent is reactive.** It is open by default beside the page (761px and up; closed stays closed, kept in localStorage), but it never speaks first. It never greets, suggests or pops up on its
   own. New agent features go behind an explicit action.
 - Case study page design is his to iterate; do not redesign it unasked.
 - **Review against UX laws.** When reviewing his design work, check it
@@ -161,7 +161,7 @@ numbers over adjectives.
   neutral levels (canvas, surface, raised, overlay, tooltip); a level one
   step lighter failed contrast, so do not nudge them without the check.
 - Variable Inter (`public/fonts/inter/`), weights chosen per size so stems
-  match: 18px→295, 16px→330, 14px→380. Body is 16px everywhere, and so is the agent's text; nothing is under 14px at any width.
+  match: 18px→295, 16px→330, 14px→380. Body is 16px everywhere, and so is the agent's text; nothing is under 14px at any width, except the agent's fine print under its input (13px, `--type-fine`).
 - Page titles are 60px on every page, 44px on phones (where every step
   between 16px body and the title scales down on one curve, and nothing
   is under 14px: `tokens/type.css`, the last rule). Not smaller. (66px is

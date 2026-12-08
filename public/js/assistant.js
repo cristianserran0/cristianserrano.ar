@@ -687,7 +687,7 @@
     var anchor = readingAnchor();
     open ? d.setAttribute('assistant', 'open') : d.removeAttribute('assistant');
     holdPlace(anchor);
-    store(local, 'assistant', open ? 'open' : null);
+    store(local, 'assistant', open ? 'open' : 'closed');   // 'closed' outlasts the default (appearance-init.js)
     toggles.forEach(function (t) { t.setAttribute('aria-expanded', String(open)); });
     fitViewport();
     if (open) {

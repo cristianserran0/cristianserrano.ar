@@ -41,6 +41,11 @@ export const experiments: Experiment[] = [
     { value: 'list', label: 'Input in the middle, a list under it' },
     { value: 'full', label: 'Cards, and snaps to full width' },
   ] },
+  // The agent's fine print under its input: 13px, or 12px (tokens/type.css, "EXPERIMENT").
+  { key: 'fine-print', label: 'Agent fine print', options: [
+    { value: '13', label: '13px' },
+    { value: '12', label: '12px' },
+  ] },
   // The agent's input: flat on the panel, or carved into it with an inner shadow (components/assistant.css, "EXPERIMENT").
   { key: 'composer', label: 'Agent input', options: [
     { value: 'flat', label: 'Flat' },
