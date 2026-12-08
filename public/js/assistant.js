@@ -347,6 +347,13 @@
       });
       li.appendChild(s);
     }
+    if (m.went) {
+      // what the agent did, after what it said: "Went to Skills ›", a link
+      // to go again (and the move itself, the first time: streamAnswer)
+      var w = el('p', 'assistant-step');
+      var wa = el('a', null, 'Went to ' + m.went.name); wa.href = m.went.href; wa.setAttribute('data-go', '');
+      w.appendChild(wa); li.appendChild(w);
+    }
     if (m.rateable) li.appendChild(rating(m));
     log.insertBefore(li, spacer);
     updateEmpty();
@@ -563,8 +570,13 @@
       onDone: function (finalText) {
         li.remove();
         turn = null; busy(false);
-        if (finalText.trim()) say({ from: 'assistant', md: finalText, read: readList, rateable: true, id: id });
+        // A go link in the answer: the agent takes the visitor there, once,
+        // now (never again when the chat is drawn later).
+        var go = /\[([^\]]+)\]\(go:(\/(?!\/)[^)\s]*)\)/.exec(finalText);
+        var went = go ? { name: go[1], href: go[2] } : null;
+        if (finalText.trim()) say({ from: 'assistant', md: finalText, read: readList, rateable: true, id: id, went: went });
         finish();
+        if (went) goTo(went.href);
       },
       onError: function (kind) {
         li.remove();
@@ -842,6 +854,53 @@
     input.focus({ preventScroll: true });
   });
   renderTitle();
+
+  // ---- taking the visitor somewhere: go links (the agent's one action) ----
+  // A place is a page, or a page's section by its heading: /#skills is
+  // the heading "Skills" on Home (slug(), the same in worker/index.js).
+  // Headings have no ids of their own, so the section is found by its
+  // heading's words; a closed "See more" around it is opened. On another
+  // page the browser goes there and this finds the section on arrival.
+  function slug(h) { return h.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function section(hash) {
+    var want = decodeURIComponent(hash.replace(/^#/, ''));
+    if (!want) return null;
+    var byId = document.getElementById(want);
+    var hs = document.querySelectorAll('main :is(h2, h3, h4)');
+    for (var i = 0; i < hs.length; i++) if (slug(hs[i].textContent) === want) return hs[i];
+    return byId;
+  }
+  function reveal(target) {
+    cancelAnimationFrame(holding);   // the move replaces keeping the place (holdPlace)
+    for (var p = target.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+  }
+  function goTo(href) {
+    var u = new URL(href, location.href);
+    if (u.origin !== location.origin) return;
+    // On a phone the panel covers the page: close it, or the move happens
+    // out of sight (and the next page would open with it covering again).
+    if (window.matchMedia('(max-width: 760px)').matches) setOpen(false);
+    var samePage = u.pathname.replace(/\/?$/, '/') === location.pathname.replace(/\/?$/, '/');
+    if (!samePage) { setTimeout(function () { location.assign(u.pathname + u.hash); }, 900); return; }   // a moment to read where
+    var target = u.hash ? section(u.hash) : document.querySelector('main h1');
+    if (target) reveal(target);
+  }
+  log.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-go]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    var u = new URL(a.href);
+    if (u.pathname.replace(/\/?$/, '/') !== location.pathname.replace(/\/?$/, '/')) return;   // another page: a normal link
+    e.preventDefault();
+    goTo(a.getAttribute('href'));
+  });
+  // Arriving with a section's address the browser could not find (no id):
+  // find it by its heading.
+  if (location.hash && !document.getElementById(decodeURIComponent(location.hash.slice(1)))) {
+    var arrived = section(location.hash);
+    if (arrived) requestAnimationFrame(function () { reveal(arrived); });
+  }
 
   // ---- specimens: written answers, streamed as the AI's, for testing ----
   // The buttons on /agent-patterns/ play one in a chat of its own, never

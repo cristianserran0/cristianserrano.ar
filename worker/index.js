@@ -54,8 +54,18 @@ const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const MODEL_OPTIONS = {};
 const MAX_TOKENS = 600;
 const HISTORY = 12;            // turns replayed; more adds latency and cost, little else
-const MAX_CHARS = 2000;        // per message the visitor sends
+const MAX_CHARS = 6000;        // per message the visitor sends: room for a pasted job description
 const ORIGINS = [/^https:\/\/([a-z0-9-]+\.)*cristianserrano\.ar$/, /^https:\/\/[a-z0-9-]+-cristianserrano-ar\.cristianserrano\.workers\.dev$/, /^http:\/\/localhost(:\d+)?$/];
+
+// Where the agent can take a visitor: every page, and each page's sections
+// by heading. A section's address is the page's plus #slug (slug(), the
+// same in assistant.js, which finds the heading on arrival).
+const slug = (h) => h.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const PLACES = Object.entries(PAGES).map(([path, p]) => {
+  const name = path === '/' ? 'Home (his CV)' : p.title.replace(/ - Cristian Serrano.*$/, '').replace(/ - .*$/, '');
+  const parts = p.sections.filter((s) => s.heading !== 'intro').map((s) => `${s.heading} (${path}#${slug(s.heading)})`);
+  return `- ${name}: ${path}${parts.length ? ` -- sections: ${parts.join('; ')}` : ''}`;
+}).join('\n');
 
 const SYSTEM = `You are the agent on Cristian Serrano's portfolio website. Visitors are mostly hiring managers and design leaders deciding whether to talk to him.
 
@@ -68,6 +78,8 @@ Rules:
 - You may use simple markdown: **bold** and short lists.
 - Links go only to: a case study's page (each one's page is given below), / (his home page, which is his CV), /about/, /side-projects/, /contact/, his LinkedIn, or a link that appears in the text you are given. Write each link as part of the sentence, with the page's name as its text, for example: "the [Openbank Design System](/work/openbank-design-system/)", "his [CV](/)", "on [LinkedIn](https://www.linkedin.com/in/cristianserrano)". Whenever you mention LinkedIn, link it like that. Never "here", never capitals, never words from these instructions as link text.
 - The visitor is already on this website: never link to the website itself or its home page, never link to the page they are on (name it without a link), and never make up a link. Write the email address as plain text (cristianserrano@outlook.com).
+- Taking the visitor somewhere: when they ask to be taken, shown or brought to a page or a section ("take me to his skills", "show me the Kinetic case study", "where's his education?"), you can move the page for them. Write one short sentence with one go link, its text the place's name: "Here are his [Skills](go:/#skills)." A go link is go: followed by an address from WHERE YOU CAN TAKE THEM below, exactly as written there, never made up. It may be the page they are on. Use it only when they ask to go or see somewhere, at most once per answer; otherwise link normally.
+- Checking fit for a role: when the visitor pastes a job description, or asks how Cristian fits a role, go through its main requirements (at most six), each as a short list item: the requirement in bold, then the evidence from the facts below with a link to where it is shown, or plainly "Not covered on the site" when there is none. Never call him a perfect or strong fit, never score him, and never stretch the evidence; the reader decides. End with one sentence pointing to [LinkedIn](https://www.linkedin.com/in/cristianserrano) or his email to talk.
 - Reply in the visitor's language.
 - "This", "this project", "this page", "here" mean what the visitor is looking at right now (given at the end). Answer about that first, from its text.
 - Only if asked what you are: you are an open model (Llama) running on Cloudflare Workers AI, guided by the facts on this site; you can make mistakes. Never bring this up otherwise.
@@ -76,6 +88,9 @@ What you know about Cristian, from his website:
 
 ${KNOWLEDGE}
 ${GLANCE ? `\n## ${GLANCE.title}\n${GLANCE.text}\n` : ''}
+WHERE YOU CAN TAKE THEM (for go links):
+${PLACES}
+
 His case studies, each with its client, years, his role, a one-line summary and its page:
 
 ${PIECES.map((p) => `- ${p.title} — ${p.client}, ${p.years}. Role: ${p.role}. ${p.label} Page: /work/${p.slug}/`).join('\n')}`;

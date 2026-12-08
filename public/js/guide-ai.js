@@ -97,9 +97,11 @@
       }
       // what the Worker read for this answer (worker/index.js, x-agent-read)
       if (opts.onRead) {
-        var read = [];
-        try { read = JSON.parse(decodeURIComponent(res.headers.get('x-agent-read') || '%5B%5D')); } catch (e) {}
-        if (!stopped) opts.onRead(Array.isArray(read) ? read : []);
+        // (not named read: that is the reading loop below, and a var of
+        // the same name would replace it -- every answer failed that way)
+        var pages = [];
+        try { pages = JSON.parse(decodeURIComponent(res.headers.get('x-agent-read') || '%5B%5D')); } catch (e) {}
+        if (!stopped) opts.onRead(Array.isArray(pages) ? pages : []);
       }
       // SSE with a persistent line buffer: chunks split mid-line, and a
       // naive split per chunk would silently drop text.
@@ -199,9 +201,15 @@
       if (m.index > at) parent.appendChild(document.createTextNode(text.slice(at, m.index)));
       var node;
       if (m[1] !== undefined) {
-        var href = safeHref(m[2]);
-        if (href) { node = document.createElement('a'); node.href = href; node.textContent = m[1]; }
-        else node = document.createTextNode(m[1]);
+        // go:/path#section -- the agent taking the visitor somewhere
+        // (assistant.js moves the page): a link of this site, any page,
+        // the one they are on included.
+        var go = /^go:(\/(?!\/)[^\s]*)$/.exec(m[2]);
+        var href = go ? go[1] : safeHref(m[2]);
+        if (href) {
+          node = document.createElement('a'); node.href = href; node.textContent = m[1];
+          if (go) node.setAttribute('data-go', '');
+        } else node = document.createTextNode(m[1]);
       } else if (m[3] !== undefined) {   // ***both***
         node = document.createElement('strong'); var em = document.createElement('em'); em.textContent = m[3]; node.appendChild(em);
       } else if (m[4] !== undefined) { node = document.createElement('strong'); node.textContent = m[4]; }
