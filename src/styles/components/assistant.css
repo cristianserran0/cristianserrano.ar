@@ -74,7 +74,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    padding: var(--space-3);   /* the site header's: a control and 12px all round */
   }
   .assistant-actions { display: flex; gap: var(--space-1); }
   /* The title takes the row up to the actions; it is cut short only when
@@ -87,17 +87,17 @@
     letter-spacing: var(--type-chat-tracking);
     font-weight: var(--weight-semibold);
   }
-  /* The title: the open chat's, a button opening the list of chats. Its
-     text stays on the header's 16px edge; the button's padding reaches
-     out past it. With no chats yet it is just the name, no chevron. */
+  /* The title: the open chat's, a button opening the list of chats,
+     12px from the panel's edges like the top bar's drop-down
+     (side-nav.css .menu-trigger), with its padding. With no chats yet it
+     is just the name, no chevron. */
   .assistant-title {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    max-width: calc(100% + var(--space-2));   /* the row, plus the 8px it reaches out at the start */
+    max-width: 100%;
     height: var(--control-sm);
-    margin-inline-start: calc(-1 * var(--space-2));
-    padding-inline: var(--space-2);
+    padding: 0 var(--control-pad-xs) 0 var(--control-pad-sm);
     border: none;
     border-radius: var(--radius-md);
     background: none;
