@@ -25,6 +25,7 @@
   var log = panel.querySelector('.assistant-log');
   var form = panel.querySelector('.assistant-composer');
   var input = form.querySelector('textarea');
+  var PLACEHOLDER = input.placeholder;   // after the first question (updateEmpty)
   var send = form.querySelector('[type="submit"]');
   var feedback = panel.querySelector('[data-feedback]');
 
@@ -126,15 +127,17 @@
   function names(list) { return listed(list.map(function (p) { return p.title; })); }
   function pieceLinks(list) { return list.map(function (p) { return [p.title, p.href]; }); }
 
-  // ---- the questions offered before the first one is asked ----
+  // ---- the topics offered before the first question ----
   // On a case study, two about that piece; anywhere else, three about
-  // Cristian. Each is asked as written, like anything typed.
+  // Cristian -- his positioning, "Design Systems and AI", and leading
+  // teams. A card shows the topic; its question is what gets asked.
   var Q_SPECIAL = 'What’s special about this one?';
   var Q_ROLE = 'What was his role?';
   var Q_NOW = 'What is Cristian doing now?';
-  var Q_SYSTEMS = 'Where has he built design systems?';
-  var Q_LED = 'Where has he led teams?';
-  var STARTERS = [Q_NOW, Q_SYSTEMS, Q_LED];
+  var Q_AI = 'What has Cristian designed with AI?';
+  var Q_SYSTEMS = 'Where has Cristian built design systems?';
+  var Q_LED = 'Where has Cristian led design teams?';
+  var STARTERS = [Q_AI, Q_SYSTEMS, Q_LED];
   // (this site has a design system too, but it is no client's)
   var systems = byCategory(/design system/i).filter(function (p) { return p.slug !== 'this-site'; });
   var led = byCategory(/leadership|operations/i);
@@ -145,6 +148,9 @@
   var NOW = { read: '/',
     text: ['Cristian is Head of Design at JustRelate, in Munich, since December 2024, and is looking for his next role. He built and led the design team, reporting directly to the CEO, envisioned JustRelate as one platform around JR Home, and led the creation of JR Coworker, a multi-level AI assistant from the website, through the platform, and into specific products.'],
     links: [['Read the CV', '/']] };
+  var AI = { read: '/',
+    text: ['At JustRelate, Cristian led the creation of JR Coworker, a multi-level AI assistant that helps users from the website, through the platform, and into specific products. He also designed the agent you are talking to: it answers from this site’s own text, on a free AI model, and shows what it read.'],
+    links: [['Read how this site is made', '/work/this-site/']] };
   var ANSWERS = [
     { match: /\b(site|token|tokens|css|styleguide|code|stack|guide|agent|assistant)\b/i, read: '/work/this-site/',
       text: ['Cristian designed this site as a small product. Colour, type, space and effects live in one token source that every style reads from, and a build check fails on any value set anywhere else.',
@@ -169,16 +175,16 @@
   function blankState() {
     if (room.kind === 'piece') {
       return { title: 'Curious about ' + room.title + '?', options: [
-        { q: Q_SPECIAL, title: Q_SPECIAL, icon: 'sparkle' },
-        { q: Q_ROLE, title: Q_ROLE, icon: 'person' },
+        { q: Q_SPECIAL, title: 'Why it matters', icon: 'sparkle' },
+        { q: Q_ROLE, title: 'His role', icon: 'person' },
       ] };
     }
     return {
       title: 'What would you like to know?',
       options: [
-        { q: Q_NOW, title: Q_NOW, icon: 'person' },
-        { q: Q_SYSTEMS, title: Q_SYSTEMS, icon: 'layers' },
-        { q: Q_LED, title: Q_LED, icon: 'people' },
+        { q: Q_AI, title: 'AI products', icon: 'sparkle' },
+        { q: Q_SYSTEMS, title: 'Design systems', icon: 'layers' },
+        { q: Q_LED, title: 'Leading teams', icon: 'people' },
       ],
     };
   }
@@ -225,6 +231,7 @@
         return { text: ['On ' + room.title + ', Cristian’s role was ' + room.facts.role + '.' + (room.facts.time ? ' Time on it: ' + room.facts.time + '.' : '') + ' It covers ' + room.facts.platforms + '.'] };
     }
     if (t === Q_NOW) return NOW;
+    if (t === Q_AI) return AI;
     if (t === Q_SYSTEMS && systems.length) return { read: '/', text: ['Cristian has built design systems from the ground up at ' + listed(systems.map(client)) + ': ' + names(systems) + '. Each has its own case study.'], links: pieceLinks(systems) };
     if (t === Q_LED && led.length) return { read: '/', text: ['The case studies where Cristian led teams and set up how design works are ' + names(led) + '.'], links: pieceLinks(led) };
     for (var i = 0; i < ANSWERS.length; i++) if (ANSWERS[i].match.test(t)) {
@@ -603,10 +610,13 @@
   });
   // (Also called while the saved conversation is first drawn, before
   // `empty` is looked up just above -- hence the guard.)
+  // Before the first question the input sits under the topics, so it
+  // offers the rest: "Something else…". After that, its own placeholder.
   function updateEmpty() {
     var has = log.children.length > 1;    // the spacer is always there
     if (empty) empty.hidden = has;
     if (clearBtn) clearBtn.disabled = !has;
+    input.placeholder = has ? PLACEHOLDER : 'Something else…';
   }
   updateEmpty();
 
