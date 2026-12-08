@@ -694,6 +694,12 @@
   }
 
   function isOpen() { return d.getAttribute('assistant') === 'open'; }
+  // The header's button says what it will do: "Ask AI" while the panel is
+  // closed, "Close AI" while it is open (its name is its tooltip).
+  function nameToggle(t, open) {
+    t.setAttribute('aria-expanded', String(open));
+    t.setAttribute('aria-label', open ? 'Close AI' : 'Ask AI');
+  }
   // Opening and closing is just the attribute: CSS moves the real panels
   // (styles/shell.css). While the page panel's edge moves, its text may
   // rewrap; keepPlace runs on every frame of the movement, so the
@@ -704,7 +710,7 @@
     open ? d.setAttribute('assistant', 'open') : d.removeAttribute('assistant');
     holdPlace(anchor);
     store(local, 'assistant', open ? 'open' : 'closed');   // 'closed' outlasts the default (appearance-init.js)
-    toggles.forEach(function (t) { t.setAttribute('aria-expanded', String(open)); });
+    toggles.forEach(function (t) { nameToggle(t, open); });
     fitViewport();
     if (open) {
       updateJumpSoon();
@@ -750,7 +756,7 @@
     })(performance.now());
   }
   toggles.forEach(function (t) {
-    t.setAttribute('aria-expanded', String(isOpen()));
+    nameToggle(t, isOpen());
     t.addEventListener('click', function () { setOpen(!isOpen(), t); });
   });
   closeBtn.addEventListener('click', function () { setOpen(false); });
