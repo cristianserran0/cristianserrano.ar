@@ -233,10 +233,3 @@
   --type-overline-tracking: var(--type-chat-tracking);
   --type-overline-case:     none;
 }
-
-/* EXPERIMENT (data/experiments.ts, "fine-print"): the agent's line under
-   its input at 12px instead of 13. When decided: put the winner in
-   --type-fine above and delete this block. */
-[experiment-fine-print="12"] {
-  --type-fine: var(--weight-regular) var(--font-size-12)/var(--leading-normal) var(--font-sans);
-}
