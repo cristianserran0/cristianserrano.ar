@@ -22,6 +22,11 @@
                    0 8px 24px rgb(from var(--shadow-tint) r g b / 0.15);
   --shadow-overlay: 0 2px 6px rgb(from var(--shadow-tint) r g b / 0.12),
                     0 16px 48px rgb(from var(--shadow-tint) r g b / 0.22);
+  /* EXPERIMENT composer: an input carved into its surface -- a shadow
+     inside its top edge, as if the surface casts it (soft, then deeper) */
+  --shadow-carved-soft: inset 0 1px 2px rgb(from var(--shadow-tint) r g b / 0.08);
+  --shadow-carved-deep: inset 0 1px 2px rgb(from var(--shadow-tint) r g b / 0.12),
+                        inset 0 3px 8px rgb(from var(--shadow-tint) r g b / 0.08);
   --backdrop-blur: 3px;   /* how much a modal blurs its panel */
   /* under the guide's star, as drop-shadows so they follow its shape:
      where it touches the surface, and what it casts below */

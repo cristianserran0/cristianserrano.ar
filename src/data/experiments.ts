@@ -41,4 +41,10 @@ export const experiments: Experiment[] = [
     { value: 'list', label: 'Input in the middle, a list under it' },
     { value: 'full', label: 'Cards, and snaps to full width' },
   ] },
+  // The agent's input: flat on the panel, or carved into it with an inner shadow (components/assistant.css, "EXPERIMENT").
+  { key: 'composer', label: 'Agent input', options: [
+    { value: 'flat', label: 'Flat' },
+    { value: 'soft', label: 'Carved, soft' },
+    { value: 'deep', label: 'Carved, deeper' },
+  ] },
 ];

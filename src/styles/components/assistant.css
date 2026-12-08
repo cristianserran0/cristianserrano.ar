@@ -724,3 +724,8 @@
   visibility: hidden;
   transition-property: top, right, bottom, left, border-radius, padding, visibility;
 }
+
+/* EXPERIMENT "composer": the input carved into the panel, an inner
+   shadow under its top edge (tokens/effects.css). Unlayered, to win. */
+[experiment-composer="soft"] .assistant-composer { box-shadow: var(--shadow-carved-soft); }
+[experiment-composer="deep"] .assistant-composer { box-shadow: var(--shadow-carved-deep); }

@@ -163,20 +163,18 @@
   ];
   var FALLBACK = 'Without the AI I only know a few things: Cristian’s work, his CV, how to contact him, and how this site is built. These I can answer:';
 
-  // The blank state: a greeting by the visitor's own clock, and this
-  // room's questions as cards (q is what gets asked). A card is the
+  // The blank state: a question, no greeting (the page has already said
+  // hello), and this room's questions as cards (q is what gets asked). A card is the
   // question alone: a line under it would give the answer away.
   function blankState() {
-    var h = new Date().getHours();
-    var hello = h >= 5 && h < 12 ? 'Good morning!' : h >= 12 && h < 18 ? 'Good afternoon!' : 'Good evening!';
     if (room.kind === 'piece') {
-      return { title: hello + ' Curious about ' + room.title + '?', options: [
+      return { title: 'Curious about ' + room.title + '?', options: [
         { q: Q_SPECIAL, title: Q_SPECIAL, icon: 'sparkle' },
         { q: Q_ROLE, title: Q_ROLE, icon: 'person' },
       ] };
     }
     return {
-      title: hello + ' What would you like to know?',
+      title: 'What would you like to know?',
       options: [
         { q: Q_NOW, title: Q_NOW, icon: 'person' },
         { q: Q_SYSTEMS, title: Q_SYSTEMS, icon: 'layers' },
