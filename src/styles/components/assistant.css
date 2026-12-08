@@ -34,6 +34,14 @@
     transition: transform var(--duration-panel) var(--ease-exit),
                 visibility var(--duration-instant) linear var(--duration-panel);
   }
+  /* Its parts take the text style again, below the container: there a
+     wide agent's --type-chat has the longer line height (tokens/type.css).
+     Parts with a style of their own set it after this. */
+  .assistant > * {
+    font: var(--type-chat);
+    letter-spacing: var(--type-chat-tracking);
+  }
+
   [assistant="open"] .assistant {
     visibility: visible;
     transform: none;

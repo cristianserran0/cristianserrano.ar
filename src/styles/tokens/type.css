@@ -190,6 +190,25 @@
   }
 }
 
+/* Line height follows the column, not the component: long lines need
+   more room to find the next one. Reading text (body, lead, the agent's)
+   is 1.6 in a wide column and 1.5 in a narrow one, about 60 characters
+   at 16px. Each panel decides by its own width -- the page (page-body)
+   and the agent (.assistant) -- so a page squeezed beside a wide agent
+   gets 1.5 and the widened agent gets 1.6. By default the page is wide
+   (1.6, above) and the agent narrow (1.5, above); these flip them. */
+@container page (max-width: 559px) {
+  main, .site-footer {
+    --type-lead: var(--weight-295) var(--font-size-18)/var(--leading-medium) var(--font-sans);
+    --type-body: var(--weight-330) var(--font-size-16)/var(--leading-medium) var(--font-sans);
+  }
+}
+@container agent (min-width: 560px) {
+  .assistant > * {
+    --type-chat: var(--weight-330) var(--font-size-16)/var(--leading-relaxed) var(--font-sans);
+  }
+}
+
 /* Touch screens: a control's label is 16px, the large control's (its
    height, padding and icon are in space.css). */
 @media (pointer: coarse) {
