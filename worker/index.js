@@ -54,7 +54,15 @@ const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const MODEL_OPTIONS = {};
 const MAX_TOKENS = 600;
 const HISTORY = 12;            // turns replayed; more adds latency and cost, little else
-const MAX_CHARS = 6000;        // per message the visitor sends: room for a pasted job description
+const MAX_CHARS = 6000;        // per earlier message in the chat, and a screenshot's text
+// The question being asked: 12,000 characters typed (a long job
+// description pasted as text; assistant.js shows a count and stops at
+// LIMIT, the same number), plus a screenshot's text and its heading.
+const MAX_QUESTION = 12_000 + MAX_CHARS + 100;
+// All the chat's messages together. The model reads about 24,000 tokens;
+// the instructions and the page in view take up to ~8,000, the answer
+// 600. 40,000 characters is ~10,000 tokens: the oldest go first.
+const MAX_CHAT = 40_000;
 const ORIGINS = [/^https:\/\/([a-z0-9-]+\.)*cristianserrano\.ar$/, /^https:\/\/[a-z0-9-]+-cristianserrano-ar\.cristianserrano\.workers\.dev$/, /^http:\/\/localhost(:\d+)?$/];
 
 // Where the agent can take a visitor: every page, and each page's sections
@@ -176,8 +184,11 @@ async function ask(req, env, ctx) {
   try { body = await req.json(); } catch { return json(400, { error: 'body' }); }
   const messages = (Array.isArray(body.messages) ? body.messages : [])
     .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
-    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_CHARS) }))
-    .slice(-HISTORY);
+    .slice(-HISTORY)
+    .map((m, i, all) => ({ role: m.role, content: m.content.slice(0, i === all.length - 1 ? MAX_QUESTION : MAX_CHARS) }));
+  let total = messages.reduce((n, m) => n + m.content.length, 0);
+  while (messages.length > 1 && total > MAX_CHAT) total -= messages.shift().content.length;
+  while (messages.length > 1 && messages[0].role !== 'user') messages.shift();   // start on a question
   if (!messages.length || messages[messages.length - 1].role !== 'user') return json(400, { error: 'body' });
   // The question, with the one before it: a follow-up ("did he do that
   // too?") is searched with what it follows.

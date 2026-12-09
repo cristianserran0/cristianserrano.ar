@@ -561,12 +561,12 @@
   function ask(q) {
     q = q.trim();
     var pasted = shot;
-    if ((!q && !pasted) || turn) return;
+    if ((!q && !pasted) || turn || q.length > LIMIT) return;
     var asked = { from: 'user', text: q ? [q] : [] };
     if (pasted) asked.image = pasted.thumb;
     var question = say(asked);
     pin(question);
-    input.value = ''; send.disabled = true; attach(null);
+    input.value = ''; send.disabled = true; attach(null); counted();
     if (pasted && window.GuideAI) { readShot(asked, pasted, q, question); return; }
     if (!window.GuideAI) {     // the AI's script did not load: answer from what is written here
       setTimeout(function () {
@@ -603,7 +603,7 @@
     shot = s;
     attachment.hidden = !s;
     attachmentImg.src = s ? s.thumb : '';
-    if (!turn) send.disabled = !s && !input.value.trim();
+    if (!turn) send.disabled = !canSend();
   }
   attachment.querySelector('button').addEventListener('click', function () { attach(null); input.focus(); });
   function shrink(file, max, quality) {
@@ -622,11 +622,63 @@
     var img = items.filter(function (i) { return i.kind === 'file' && /^image\//.test(i.type); })[0];
     if (!img || e.clipboardData.getData('text/plain')) return;   // text (with a picture of it, from some apps) pastes as text
     e.preventDefault();
-    var file = img.getAsFile();
-    Promise.all([shrink(file, 1600, 0.85), shrink(file, 400, 0.7)])
-      .then(function (r) { attach({ data: r[0], thumb: r[1] }); })
-      .catch(function () {});
+    take(img.getAsFile());
   });
+  function take(file) {
+    if (!file || !/^image\//.test(file.type)) return;
+    Promise.all([shrink(file, 1600, 0.85), shrink(file, 400, 0.7)])
+      .then(function (r) { attach({ data: r[0], thumb: r[1] }); input.focus(); })
+      .catch(function () {});
+  }
+  // The same, from the button (the file picker; photos on a phone) ...
+  var picker = form.querySelector('[data-attach-file]');
+  form.querySelector('[data-attach]').addEventListener('click', function () { picker.click(); });
+  picker.addEventListener('change', function () { take(picker.files[0]); picker.value = ''; });
+  // ... and dropped anywhere on the panel; the input lights while one is over it.
+  var drags = 0;
+  function carriesImage(e) {
+    return e.dataTransfer && Array.prototype.some.call(e.dataTransfer.items || [], function (i) { return i.kind === 'file' && /^image\//.test(i.type); });
+  }
+  panel.addEventListener('dragenter', function (e) {
+    if (!carriesImage(e)) return;
+    drags++; form.setAttribute('data-dropping', '');
+  });
+  panel.addEventListener('dragover', function (e) {
+    if (!carriesImage(e)) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+  });
+  panel.addEventListener('dragleave', function (e) {
+    if (!carriesImage(e)) return;
+    if (--drags <= 0) { drags = 0; form.removeAttribute('data-dropping'); }
+  });
+  panel.addEventListener('drop', function (e) {
+    drags = 0; form.removeAttribute('data-dropping');
+    if (!carriesImage(e)) return;
+    e.preventDefault();
+    take(e.dataTransfer.files[0]);
+  });
+
+  // ---- how long the question is ----
+  // The Worker takes 12,000 characters of a question (worker/index.js,
+  // MAX_QUESTION), room for a long job description pasted as text. Near
+  // that, the count shows; over it, Send waits and the count says by how
+  // much, rather than the end being cut off unseen.
+  var LIMIT = 12000, SHOW_FROM = 10000;
+  var count = form.querySelector('.assistant-count');
+  var over = false;
+  function counted() {
+    var n = input.value.length;
+    over = n > LIMIT;
+    count.hidden = n < SHOW_FROM;
+    count.toggleAttribute('data-over', over);
+    count.textContent = '';
+    if (over) count.appendChild(setIcon('danger', true));
+    count.appendChild(document.createTextNode(n.toLocaleString('en') + ' / ' + LIMIT.toLocaleString('en')));
+    if (over) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    if (count.hidden) input.removeAttribute('aria-describedby'); else input.setAttribute('aria-describedby', 'agent-count');
+    return over;
+  }
+  function canSend() { return !counted() && (!!input.value.trim() || !!shot); }
   function readShot(asked, pasted, q, question) {
     var li = el('li', 'assistant-pending');
     li.setAttribute('data-from', 'assistant');
@@ -670,6 +722,39 @@
     return { path: here, heading: heading };
   }
 
+  // ---- what it reads with the question: a chip at the top of the input ----
+  // The page, and the section in view ("About · Experience"), kept current
+  // as the visitor scrolls: exactly what lookingAt() sends. Removed, the
+  // question goes without it, for the rest of this chat on this page; a
+  // new chat or another page brings it back. Pages the agent has no index
+  // of (noindex: the styleguide, 404) show none and send none.
+  var context = form.querySelector('.assistant-context');
+  var contextName = context.querySelector('[data-context-name]');
+  // the page's name as the step line says it (worker/index.js, pageName)
+  var pageLabel = { '/': 'Home', '/about/': 'About', '/contact/': 'Contact' }[here] ||
+                  (document.querySelector('[data-menu-current]') || {}).textContent || '';
+  var indexed = !document.querySelector('meta[name="robots"][content*="noindex"]');
+  var leftOut = false;
+  function showContext() {
+    var on = indexed && !leftOut && !!pageLabel.trim();
+    context.hidden = !on;
+    if (!on) return;
+    var h = lookingAt().heading;
+    var name = pageLabel.trim() + (h && h !== 'intro' && h !== pageLabel.trim() ? ' · ' + h : '');
+    if (contextName.textContent !== name) contextName.textContent = name;
+  }
+  function pageContext() { return indexed && !leftOut ? lookingAt() : null; }
+  context.querySelector('.button').addEventListener('click', function () {
+    leftOut = true; showContext(); input.focus();
+  });
+  var contextFrame = 0;
+  function contextSoon() { if (!contextFrame) contextFrame = requestAnimationFrame(function () { contextFrame = 0; showContext(); }); }
+  window.addEventListener('scroll', contextSoon, { passive: true });
+  var pageScroller = document.querySelector('.page');
+  if (pageScroller) pageScroller.addEventListener('scroll', contextSoon, { passive: true });
+  window.addEventListener('resize', contextSoon);
+  contextSoon();   // after the header is known (open / close, below)
+
   // THINKING. The reply slot appears at once with a step line, in the
   // present tense and shimmering while the agent works: "Thinking", then
   // "Reading Home and About" once the Worker says what it read. The first
@@ -693,7 +778,7 @@
       url: '/api/ask',
       text: written ? written.answer : undefined,
       read: written ? written.read : undefined,
-      body: { messages: history(), page: lookingAt(), id: id, chat: tracking() ? chatId() : null, track: tracking() },
+      body: { messages: history(), page: pageContext(), id: id, chat: tracking() ? chatId() : null, track: tracking() },
       onRead: function (list) {
         readList = list;
         if (!body && list.length) step.textContent = 'Reading ' + readNames(list);
@@ -744,7 +829,7 @@
   function busy(on) {
     form.toggleAttribute('data-busy', on);
     send.setAttribute('aria-label', on ? 'Stop' : 'Send');
-    send.disabled = on ? false : !input.value.trim() && !shot;
+    send.disabled = on ? false : !canSend();
   }
 
   transcript.forEach(render);
@@ -781,7 +866,7 @@
   setSpacer(restSpace());
   if (typeof view.top === 'number' && !view.bottom) log.scrollTop = view.top;
   else log.scrollTop = log.scrollHeight;    // otherwise open on the latest
-  if (view.draft) { input.value = view.draft; send.disabled = !view.draft.trim(); }
+  if (view.draft) { input.value = view.draft; send.disabled = !canSend(); }
   window.addEventListener('pagehide', function () {
     store(session, VIEW, JSON.stringify({
       top: log.scrollTop,
@@ -792,7 +877,7 @@
 
 
   // ---- composer ----
-  input.addEventListener('input', function () { if (!turn) send.disabled = !input.value.trim() && !shot; });
+  input.addEventListener('input', function () { if (turn) counted(); else send.disabled = !canSend(); });
   input.addEventListener('keydown', function (e) {
     // Cmd/Ctrl + B and I: bold and italic. A text box shows no styling,
     // so the selection is wrapped in the marks (**bold**, *italic*) and
@@ -998,6 +1083,7 @@
   // Opening a chat: an answer in flight is stopped first (and kept in the
   // chat it belongs to), then the log is redrawn, on its latest message.
   function openChat(c) {
+    if (context) { leftOut = false; showContext(); }   // a chat's own choice: each starts with the page
     if (turn) turn.stop();
     chat = c; transcript = c.messages;
     Array.prototype.slice.call(log.children).forEach(function (n) { if (n !== spacer) n.remove(); });

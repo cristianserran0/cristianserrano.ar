@@ -295,7 +295,50 @@
       letter-spacing: var(--type-meta-small-tracking);
     }
   }
-  .assistant-composer div { display: flex; justify-content: flex-end; }
+  /* the row under the text: Add a screenshot at the start, then the
+     length (near the limit), then Send at the end */
+  .assistant-composer div { display: flex; align-items: center; gap: var(--space-2); }
+  .assistant-composer [type="submit"] { margin-inline-start: auto; }
+  .assistant-count {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0 0 0 auto;
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-tertiary);
+  }
+  .assistant-count[hidden] { display: none; }
+  .assistant-count:not([hidden]) + [type="submit"] { margin-inline-start: 0; }
+  /* over the limit: the number in primary, a danger mark before it (a
+     status colour is a shape, never text) */
+  .assistant-count[data-over] { color: var(--text-primary); }
+  .assistant-count svg { width: var(--icon-size); height: var(--icon-size); color: var(--status-danger); }
+  /* a screenshot dragged over the panel: the input lights as the place to drop it */
+  .assistant-composer[data-dropping] {
+    border-color: var(--mark);
+    background-image: linear-gradient(var(--state-hovered), var(--state-hovered));
+  }
+
+  /* what the agent reads with the question: a chip at the top of the input */
+  .assistant-context { margin: 0 0 var(--space-2); }
+  .assistant-context[hidden] { display: none; }
+  .assistant-context-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    max-width: 100%;
+    padding-inline-start: var(--space-2);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-around-half);
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    color: var(--text-secondary);
+  }
+  .assistant-context-chip > svg { flex: none; width: var(--icon-size); height: var(--icon-size); }
+  .assistant-context-chip [data-context-name] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .assistant-context-chip .button { flex: none; color: var(--text-tertiary); }
 
   .assistant-disclaimer {
     font: var(--type-fine);
@@ -705,7 +748,8 @@
   }
   .agent-chats li[data-dragging] button { background: var(--state-hovered-tint); cursor: grabbing; }
   .agent-chats [data-arranging] { user-select: none; }
-  .agent-chats-status {
+  .agent-chats-status,
+  .assistant-context-label {
     position: absolute;
     width: var(--visually-hidden);
     height: var(--visually-hidden);
