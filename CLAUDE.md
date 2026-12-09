@@ -194,8 +194,8 @@ numbers over adjectives.
 ### Colour and type
 
 - Text roles: a LABEL naming what follows is secondary; the content or
-  decision itself is primary; hints and fine print are tertiary.
-- Dark mode text is white at 95 / 80 / 65% alpha. Dark surfaces are fixed
+  decision itself is primary; hints and captions are tertiary; a placeholder and fine print are quaternary (the quietest, set by the contrast gate at just over 4.5:1 on a field in a dialog).
+- Dark mode text is white at 95 / 80 / 65 / 50% alpha. Dark surfaces are fixed
   neutral levels (canvas, surface, raised, overlay, tooltip); a level one
   step lighter failed contrast, so do not nudge them without the check.
 - Variable Inter (`public/fonts/inter/`), weights chosen per size so stems
@@ -294,7 +294,7 @@ numbers over adjectives.
 Run before every commit:
 
 ```
-npm run check     # tokens + contrast
+npm run check     # tokens + contrast (CONTRAST_WORST=--text-quaternary npm run check:contrast prints one text's lowest ratio on each background)
 npm run build     # tokens again, the assistant's imports, astro build, guide index
 ```
 

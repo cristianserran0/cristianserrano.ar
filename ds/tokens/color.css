@@ -202,7 +202,7 @@
    INK RAMP -- derived, owned by the accent
    The text colours: the accent's hue at a text's depth -- coloured, but
    dark enough for contrast. Lightness and chroma are the live site's
-   three text tones, measured:
+   three text tones, measured, and a fourth set by the contrast gate (600):
      900  #001A61  L 26.1%  C 0.129   titles, headings, nav, footer
      800  #0D3372  L 33.7%  C 0.117   paragraphs, lead, dates, quotes
      700  #0A439B  L 40.7%  C 0.154   eyebrows, highlights, captions
@@ -223,6 +223,7 @@
   --ink-900: oklch(26.1% 0.129 var(--ink-h));
   --ink-800: oklch(33.7% 0.117 var(--ink-h));
   --ink-700: oklch(40.7% 0.154 var(--ink-h));
+  --ink-600: oklch(51.5% 0.13 var(--ink-h));   /* placeholders, fine print (--text-quaternary) */
 }
 
 
@@ -266,10 +267,12 @@
   --text-primary:   light-dark( var(--ink-900), rgb(from var(--white) r g b / 0.95) );
   --text-secondary: light-dark( var(--ink-800), rgb(from var(--white) r g b / 0.80) );
   --text-tertiary:  light-dark( var(--ink-700), rgb(from var(--white) r g b / 0.65) );
-  /* The hint in an empty field, and fine print. Both are tertiary; a
-     quieter step for each is on trial (EXPERIMENT, the end of this file). */
-  --text-placeholder: var(--text-tertiary);
-  --text-fine:        var(--text-tertiary);
+  /* The quietest text: a placeholder, fine print. Set so it still reads
+     at 4.5:1 where it is hardest: in dark, on a field in a dialog or a
+     drop-down (the overlay, the lightest surface, under the input fill);
+     in light, on a field on the panel. The gate checks it on every
+     surface and on a field on each (scripts/check-contrast.mjs). */
+  --text-quaternary: light-dark( var(--ink-600), rgb(from var(--white) r g b / 0.5) );
   /* Hairlines and frames: see-through, like the fills, so one value sits
      right on any depth and on a tint. Half the strength of a control's
      own edge (--border-default, below). */
@@ -464,16 +467,3 @@
    ------------------------------------------------------------ */
 
 } /* @layer tokens */
-
-/* EXPERIMENT (data/experiments.ts, "placeholder" and "fine-print"): a text
-   step quieter than tertiary, for the assistant's placeholder and for its
-   fine print, each switched on its own. Tertiary is 8.7:1 (light) and
-   7.5:1 (dark) on the input. "quieter" is about 6:1 there, "quietest"
-   about 4.7:1, measured at the default accent only: the contrast check
-   has not seen them. When decided: the winner becomes the role above (or
-   the role goes), its pairs go into scripts/check-contrast.mjs, and this
-   block is deleted. */
-[experiment-placeholder="quieter"]  { --text-placeholder: light-dark( oklch(49% 0.13 var(--ink-h)), rgb(from var(--white) r g b / 0.57) ); }
-[experiment-placeholder="quietest"] { --text-placeholder: light-dark( oklch(54% 0.13 var(--ink-h)), rgb(from var(--white) r g b / 0.48) ); }
-[experiment-fine-print="quieter"]   { --text-fine: light-dark( oklch(49% 0.13 var(--ink-h)), rgb(from var(--white) r g b / 0.57) ); }
-[experiment-fine-print="quietest"]  { --text-fine: light-dark( oklch(54% 0.13 var(--ink-h)), rgb(from var(--white) r g b / 0.48) ); }

@@ -69,6 +69,8 @@ const TEXT = [
   // the input fill drops to 3.97:1 (dark, magenta), so code inside a
   // modal or a pop-up would need another colour first.
   ['--link', '--bg-surface+--fill-input'],
+  // the quietest text (a placeholder, fine print): on each depth, and on a field on the panel and in a dialog
+  ...['--bg-surface', '--bg-raised', '--bg-overlay', '--bg-surface+--fill-input', '--bg-overlay+--fill-input'].map(b => ['--text-quaternary', b]),
 ];
 // A message's icon on its tint: a graphic, 3:1. The danger colour is
 // checked as a shape only: as TEXT it does not reach 4.5:1 on the dark
@@ -166,11 +168,15 @@ for (const r of rows)
     if (v < 4.5) fails.push(`  ${r.scheme}/${r.temp}/${r.accent}  ${f.slice(2)} on ${b.slice(2)}` +
                             `  rgb(${r.roles[over(f, b)]}) / rgb(${r.roles[b]})  ${v.toFixed(2)}:1`);
   }
+// CONTRAST_WORST=--text-quaternary prints that text's lowest ratio on each of its backgrounds, per scheme
+const worst = {};
 for (const r of rows)
   for (const [f, b] of TEXT) {
     const v = ratio(rgb(r.roles[over(f, b)]), rgb(r.roles[b])); n++;
+    if (f === process.env.CONTRAST_WORST) { const k = `${r.scheme}  ${f.slice(2)} on ${b.slice(2)}`; if (!(v >= (worst[k] || {}).v)) worst[k] = { v, where: `${r.temp}/${r.accent}` }; }
     if (v < 4.5) fails.push(`  ${r.scheme}/${r.temp}/${r.accent}  ${f.slice(2)} on ${b.slice(2)}  ${v.toFixed(2)}:1`);
   }
+for (const [k, e] of Object.entries(worst)) console.log(`  ${k}: lowest ${e.v.toFixed(2)}:1 (${e.where})`);
 for (const r of rows)
   for (const [f, b] of [...MARKS, ...ICONS]) {
     const v = ratio(rgb(r.roles[over(f, b)]), rgb(r.roles[b])); n++;

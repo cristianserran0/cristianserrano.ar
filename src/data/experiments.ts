@@ -35,15 +35,4 @@ export const experiments: Experiment[] = [
     { value: 'middle', label: 'Middle' },
     { value: 'deep', label: 'Deeper' },
   ] },
-  // A text step quieter than tertiary, for the assistant's placeholder and its fine print (tokens/color.css, the end).
-  { key: 'placeholder', label: 'Assistant placeholder', options: [
-    { value: 'tertiary', label: 'Tertiary, 8.7:1 / 7.5:1 (dark)' },
-    { value: 'quieter', label: 'Quieter, about 6:1' },
-    { value: 'quietest', label: 'Quietest, about 4.7:1' },
-  ] },
-  { key: 'fine-print', label: 'Assistant fine print', options: [
-    { value: 'tertiary', label: 'Tertiary, 9.2:1 / 8.1:1 (dark)' },
-    { value: 'quieter', label: 'Quieter, about 6:1' },
-    { value: 'quietest', label: 'Quietest, about 4.7:1' },
-  ] },
 ];
