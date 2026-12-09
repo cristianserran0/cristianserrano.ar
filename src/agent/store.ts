@@ -233,6 +233,15 @@ export function clearChat() {
   set({ chats: state.chats.filter((c) => c.id !== gone) });
   openChat(blankChat());
 }
+/** The visitor's own order: a chat moved to another place in the list. */
+export function moveChat(from: number, to: number) {
+  if (to < 0 || to >= state.chats.length || to === from) return false;
+  const chats = state.chats.slice();
+  chats.splice(to, 0, chats.splice(from, 1)[0]);
+  set({ chats });
+  save();
+  return true;
+}
 export function toggleKeep() { putChat({ ...state.chat, kept: !state.chat.kept }); }
 
 /** A chat's title is its first question, as asked; "New chat" until then. */

@@ -8,14 +8,13 @@
    Not React's: the panel itself (open, close, its size, the reader's
    place in the page) stays in public/js/assistant.js and is reached
    through window.AgentShell; an answer's markdown and its word fade stay
-   in public/js/guide-ai.js and draw into a node handed to them.
-
-   Not here yet (WEB-30): arranging the chats by dragging and Alt + arrows. */
+   in public/js/guide-ai.js and draw into a node handed to them. */
+import { flushSync } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
 import { icons } from '../data/icons';
 import { blankState, cardsFor, client, plainOf, readNames, here, type Message } from './data';
 import {
-  LIMIT, SHOW_FROM, ask, attach, clearChat, indexed, leaveOut, newChat, openChat, playSpecimen, rate, read, sendFeedback,
+  LIMIT, SHOW_FROM, ask, attach, clearChat, indexed, leaveOut, moveChat, newChat, openChat, playSpecimen, rate, read, sendFeedback,
   session, stop, store, titleOf, toggleKeep, useAgent, type State, type Turn,
 } from './store';
 
@@ -95,6 +94,110 @@ function Header({ state, inert, focusInput }: { state: State; inert: boolean; fo
     return () => { a.removeEventListener('beforetoggle', onA); b.removeEventListener('beforetoggle', onB); };
   }, []);
   const hide = (menu: HTMLElement | null) => { if (menu && menu.matches(':popover-open')) menu.hidePopover(); };
+
+  // ---- arranging the chats ----
+  // Dragged with a mouse, or on touch after a moment's hold (a quick swipe
+  // still scrolls the list); with the keyboard, Alt and the arrow keys move
+  // the focused chat, and the arrow keys alone go from chat to chat. New
+  // chat is not in the list: it stays last, under its line.
+  const list = useRef<HTMLUListElement>(null), fresh = useRef<HTMLButtonElement>(null), dragged = useRef(false);
+  const [status, setStatus] = useState('');
+  const count = useRef(chats.length); count.current = chats.length;
+  useEffect(() => {
+    const L = list.current!;
+    const ms = (name: string) => { const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return (parseFloat(v) || 0) * (/ms$/.test(v) ? 1 : 1000); };
+    const items = () => Array.from(L.children) as HTMLElement[];
+    const itemOf = (t: EventTarget | null) => { const li = (t as Element).closest && (t as Element).closest('li'); return li && li.parentNode === L ? li as HTMLElement : null; };
+    // Move an item, the others gliding to their new places (FLIP: measured
+    // before and after, animated back to zero). The order is the store's:
+    // it is changed there, and drawn at once so the list can be measured.
+    const moveItem = (li: HTMLElement, to: number) => {
+      const all = items(), from = all.indexOf(li);
+      if (to < 0 || to >= all.length || to === from) return false;
+      const before = all.map((n) => n.getBoundingClientRect().top);
+      flushSync(() => { moveChat(from, to); });
+      const time = ms('--duration-fast');
+      all.forEach((n, i) => {
+        if (n === li || !time) return;
+        const dy = before[i] - n.getBoundingClientRect().top;
+        if (dy) n.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: time, easing: 'ease' });
+      });
+      return true;
+    };
+    const key = (e: globalThis.KeyboardEvent) => {
+      const li = itemOf(e.target);
+      if (!li || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+      e.preventDefault();
+      const all = items(), at = all.indexOf(li), to = at + (e.key === 'ArrowUp' ? -1 : 1);
+      if (e.altKey) {
+        if (moveItem(li, to)) {
+          (li.firstChild as HTMLElement).focus();
+          setStatus(li.textContent + ': ' + (to + 1) + ' of ' + all.length);
+        }
+      } else if (all[to]) (all[to].firstChild as HTMLElement).focus();
+      else if (to >= all.length && fresh.current && !fresh.current.hidden) fresh.current.focus();
+    };
+    let drag: { li: HTMLElement; id: number; y: number; touch: boolean; live: boolean; hold: number } | null = null;
+    const start = () => {
+      if (!drag) return;
+      drag.live = true; dragged.current = true;
+      drag.li.setAttribute('data-dragging', '');
+      L.setAttribute('data-arranging', '');
+      try { drag.li.setPointerCapture(drag.id); } catch { /* the pointer is gone */ }
+    };
+    const down = (e: PointerEvent) => {
+      const li = itemOf(e.target);
+      if (!li || e.button !== 0 || count.current < 2) return;
+      dragged.current = false;
+      drag = { li, id: e.pointerId, y: e.clientY, touch: e.pointerType !== 'mouse', live: false, hold: 0 };
+      // touch: a hold starts it (a quick move is a scroll); mouse: moving does
+      if (drag.touch) drag.hold = window.setTimeout(start, 350);
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      let dy = e.clientY - drag.y;
+      if (!drag.live) {
+        if (Math.abs(dy) < 4) return;
+        if (drag.touch) { clearTimeout(drag.hold); drag = null; return; }   // it was a scroll
+        start();
+      }
+      // Its middle past a neighbour's middle: they swap, and the pointer's
+      // start moves by as much, so it stays under the pointer.
+      const li = drag.li;
+      for (let moved = true; moved;) {
+        moved = false;
+        const mid = li.offsetTop + dy + li.offsetHeight / 2;
+        const below = li.nextElementSibling as HTMLElement | null, above = li.previousElementSibling as HTMLElement | null;
+        const at = items().indexOf(li), was = li.offsetTop;
+        if (below && mid > below.offsetTop + below.offsetHeight / 2) moved = moveItem(li, at + 1);
+        else if (above && mid < above.offsetTop + above.offsetHeight / 2) moved = moveItem(li, at - 1);
+        if (moved) { drag.y += li.offsetTop - was; dy = e.clientY - drag.y; }
+      }
+      li.style.translate = '0 ' + dy + 'px';    // CSSOM: CSP-safe
+    };
+    // touch: once a drag has started, the list must not scroll under it
+    const touch = (e: TouchEvent) => { if (drag && drag.live) e.preventDefault(); };
+    const drop = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      clearTimeout(drag.hold);
+      const li = drag.li, live = drag.live;
+      drag = null;
+      if (!live) return;
+      const dy = parseFloat(li.style.translate.split(' ')[1]) || 0;
+      li.style.translate = '';
+      li.removeAttribute('data-dragging');
+      L.removeAttribute('data-arranging');
+      const time = ms('--duration-fast');
+      if (dy && time) li.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: time, easing: 'ease' });
+      setTimeout(() => { dragged.current = false; }, 0);   // after the click this release makes
+    };
+    L.addEventListener('keydown', key); L.addEventListener('pointerdown', down); L.addEventListener('pointermove', move);
+    L.addEventListener('touchmove', touch, { passive: false }); L.addEventListener('pointerup', drop); L.addEventListener('pointercancel', drop);
+    return () => {
+      L.removeEventListener('keydown', key); L.removeEventListener('pointerdown', down); L.removeEventListener('pointermove', move);
+      L.removeEventListener('touchmove', touch); L.removeEventListener('pointerup', drop); L.removeEventListener('pointercancel', drop);
+    };
+  }, []);
   return (
     <header className="assistant-header" inert={inert}>
       {/* No chats yet: no title at all. Then the open chat's, "New chat" while it is empty. */}
@@ -105,21 +208,27 @@ function Header({ state, inert, focusInput }: { state: State; inert: boolean; fo
         </button>
       </h2>
       <div className="guide-menu agent-chats" id="agent-chats" popover="auto" ref={chatsMenu}>
-        <ul data-chat-list>
+        <ul data-chat-list ref={list}>
           {chats.map((c) => (
             <li key={c.id}>
-              <button type="button" aria-current={c.id === chat.id ? 'true' : undefined}
-                onClick={() => { hide(chatsMenu.current); if (c.id !== chat.id) openChat(c); }}>
+              <button type="button" aria-current={c.id === chat.id ? 'true' : undefined} aria-describedby={chats.length > 1 ? 'agent-chats-how' : undefined}
+                onClick={(e) => {
+                  if (dragged.current) { e.preventDefault(); return; }   // the end of a drag, not a choice
+                  hide(chatsMenu.current); if (c.id !== chat.id) openChat(c);
+                }}>
                 <span>{titleOf(c)}</span>
               </button>
             </li>
           ))}
         </ul>
-        <button type="button" data-chat-new hidden={!chat.messages.length}
+        <button type="button" data-chat-new hidden={!chat.messages.length} ref={fresh}
+          onKeyDown={(e) => { const last = list.current && list.current.lastElementChild; if (e.key === 'ArrowUp' && last) { e.preventDefault(); (last.firstChild as HTMLElement).focus(); } }}
           onClick={() => { hide(chatsMenu.current); newChat(); focusInput(); }}>
           <Icon name="add" /><span>New chat</span>
         </button>
-        <p className="agent-chats-status" role="status" />
+        {/* for screen readers: how to move a chat, and where it went */}
+        <p id="agent-chats-how" hidden>Alt and the arrow keys move it.</p>
+        <p className="agent-chats-status" role="status">{status}</p>
       </div>
       <div className="assistant-actions">
         <button type="button" className="button" data-type="ghost" data-has-text="false" popoverTarget="guide-menu" aria-label="More options" ref={more}>
