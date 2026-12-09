@@ -40,4 +40,11 @@ export const experiments: Experiment[] = [
     { value: 'same', label: 'As in light: deep blue, white label' },
     { value: 'light', label: 'Light blue face, dark label' },
   ] },
+  // How tall a suggested prompt's row is in the assistant (tools/experiments.css, the end).
+  { key: 'prompt-rows', label: 'Assistant suggested prompts: row height', options: [
+    { value: '48', label: '48px (now)' },
+    { value: '40', label: '40px' },
+    { value: '36', label: '36px' },
+    { value: '32', label: '32px' },
+  ] },
 ];
