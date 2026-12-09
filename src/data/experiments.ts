@@ -35,4 +35,9 @@ export const experiments: Experiment[] = [
     { value: 'middle', label: 'Middle' },
     { value: 'deep', label: 'Deeper' },
   ] },
+  // The primary button in dark mode (tokens/color.css, the end).
+  { key: 'dark-button', label: 'Primary button (dark mode)', options: [
+    { value: 'same', label: 'As in light: deep blue, white label' },
+    { value: 'light', label: 'Light blue face, dark label' },
+  ] },
 ];

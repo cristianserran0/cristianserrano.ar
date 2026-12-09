@@ -48,7 +48,7 @@
     background-color: var(--bg-action);
     background-image: var(--volume-action);
     box-shadow: var(--shadow-control);
-    color: var(--text-on-accent);
+    color: var(--text-on-action);
     font: var(--type-control);
     letter-spacing: var(--type-ui-tracking);
     font-weight: var(--weight-semibold);
