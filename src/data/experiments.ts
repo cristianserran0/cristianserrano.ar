@@ -32,6 +32,7 @@ export const experiments: Experiment[] = [
   // How deep a field is carved in light mode, the assistant's input among them (tokens/effects.css, "EXPERIMENT").
   { key: 'field', label: 'Field carving (light mode)', options: [
     { value: 'soft', label: 'Soft' },
+    { value: 'middle', label: 'Middle' },
     { value: 'deep', label: 'Deeper' },
   ] },
   // A ghost button's hover, every one on the site (tokens/color.css, "EXPERIMENT").
