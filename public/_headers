@@ -3,7 +3,7 @@
 
 # Security headers on every response. Images only from this site (and
 # data: URIs). Trusted Types: no script may write raw HTML, except through
-# the one named policy, "icons" (assistant.js: the site's own icon
+# the one named policy, "icons" (assistant-shell.js: the site's own icon
 # drawings, from the page's own data). Cross-Origin-Opener-Policy: a page
 # opened from here, or one that opens this site, gets no handle on it.
 /*

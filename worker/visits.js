@@ -80,7 +80,7 @@ export function keepQuestion(env, ctx, row, stream) {
         if (!s.startsWith('data:')) continue;
         const p = s.slice(5).trim();
         if (p === '[DONE]') continue;
-        // delta.content first: {response} is sometimes a number, its space gone (guide-ai.js)
+        // delta.content first: {response} is sometimes a number, its space gone (stream.ts)
         try { const j = JSON.parse(p); const c = j.choices?.[0]?.delta?.content; text += typeof c === 'string' ? c : j.response != null ? String(j.response) : ''; } catch {}
       }
     }

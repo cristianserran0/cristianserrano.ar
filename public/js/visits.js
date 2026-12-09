@@ -5,7 +5,7 @@
 
    Not at all for browsers that ask not to be tracked (Global Privacy
    Control, Do Not Track), nor on the dev server or /stats/ itself.
-   assistant.js reads window.Visits.on to tell the assistant the same.
+   src/assistant/ reads window.Visits.on to tell the assistant the same.
 
    The ?r= tag: a link like cristianserrano.ar/?r=doctolib, from a CV or a
    cover letter, says which application the visit came from. It is sent

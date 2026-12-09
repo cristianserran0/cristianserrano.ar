@@ -69,7 +69,7 @@
   --delay-scrollbar: 1000ms;   /* how long the page's scrollbar stays after the scrolling stops */
   /* every hover and small interactive change in the panels: one timing */
   --duration-interaction: 120ms;
-  --duration-word: 280ms;    /* a revealed word fading in (guide-ai.js: FADE_MS) */
+  --duration-word: 280ms;    /* a revealed word fading in (stream.ts: FADE_MS) */
   --duration-pulse: 1200ms;  /* a loading skeleton's pulse */   /* hover this long before a hint (the resize line) shows */
   --duration-shimmer: 2000ms;  /* the light passing across the assistant's thinking step */
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);

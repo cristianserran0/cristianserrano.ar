@@ -1,6 +1,5 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import react from '@astrojs/react';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -72,14 +71,16 @@ export default defineConfig({
   // with a 301 on Cloudflare; these do the same on the dev server, and
   // leave a small redirect page in the build as a fallback.
   redirects: { '/cv/': '/', '/work/': '/' },
-  // react: compiles the assistant's .tsx (src/assistant/, WEB-24). No page uses a
-  // React component: the assistant's bundle is loaded by a script, on demand.
-  integrations: [react(), sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/stats') && !page.includes('/template') && !page.includes('/assistant-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/stats') && !page.includes('/template') && !page.includes('/assistant-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
   vite: {
     plugins: [freshStyles, reviewAnswers],
     // A small script would be written into the page itself, and the
     // Content-Security-Policy (script-src 'self') blocks inline scripts:
     // scripts are always files.
+    // The assistant's chat is a React app (src/assistant/), loaded by a
+    // script in Layout.astro; no page uses a React component, so Astro's
+    // React integration is not needed, only the JSX compiled.
+    esbuild: { jsx: 'automatic' },
     build: { assetsInlineLimit: (file) => (/\.(m?js|tsx?)$/.test(file) ? false : undefined) },
   },
   build: {

@@ -151,7 +151,7 @@
    named, so nothing slides or morphs -- the panels, the menu and the
    guide are the same on both pages and simply stay, and the content
    fades from one to the other). Browsers without it just load the page.
-   The guide still looks permanent because assistant.js rebuilds it before
+   The guide still looks permanent because its app draws it again before
    the new page's first paint -- same conversation, same scroll. */
 @view-transition { navigation: auto; }
 ::view-transition-group(root),
@@ -162,7 +162,7 @@
 }
 
 /* ---- resizing the guide ----
-   A handle in the gap between the two panels (assistant.js does the
+   A handle in the gap between the two panels (assistant-shell.js does the
    dragging). Hover shows the resize cursor at once and, after
    --delay-hint, a thicker accent line down the gap; dragging or keyboard
    focus shows the line straight away. */

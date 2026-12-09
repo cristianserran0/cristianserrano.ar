@@ -98,7 +98,7 @@
   /* The title: the open chat's, a button opening the list of chats,
      12px from the panel's edges like the top bar's drop-down
      (side-nav.css .menu-trigger), with its padding. With no chats yet
-     there is no title (assistant.js hides its h2). */
+     there is no title (src/assistant/ hides its h2). */
   .assistant-title {
     display: inline-flex;
     align-items: center;
@@ -144,7 +144,7 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    /* assistant.js places the scroll itself (the scroll model); the
+    /* src/assistant/ places the scroll itself (the scroll model); the
        browser's own scroll anchoring would move the view when a finished
        reply replaces the streaming one -- after the visitor took over. */
     overflow-anchor: none;
@@ -393,7 +393,7 @@
      On the message, not on .assistant-md: a scripted answer (the
      greeting, a reply without the model) is plain paragraphs. */
   .assistant-log [data-from="assistant"] { color: var(--text-secondary); }
-  /* ONE RHYTHM for an answer's blocks (guide-ai.js renderMarkdown):
+  /* ONE RHYTHM for an answer's blocks (stream.ts renderMarkdown):
      every block is one gap from the one before -- paragraphs, lists,
      quotes, code, tables, cards. A heading or a rule starts a new part:
      more space before it, and a heading stays close to what it heads.
@@ -513,7 +513,7 @@
   .assistant-md a { color: var(--text-primary); text-decoration-color: var(--mark); }
   .assistant-md a:hover { color: var(--link); }
 
-  /* a newly revealed word fades in; guide-ai.js keeps the fade's place
+  /* a newly revealed word fades in; stream.ts keeps the fade's place
      across re-renders with a negative animation-delay */
   .assistant-md .word { animation: word-in var(--duration-word) var(--ease-standard) both; }
   @keyframes word-in { from { opacity: 0; } }
@@ -531,7 +531,7 @@
 }
 
 /* ---- the scroll model: the question at the top, the reply growing down ----
-   assistant.js sizes the trailing spacer and places the question; see
+   src/assistant/ sizes the trailing spacer and places the question; see
    "the scroll model" there. */
 @layer components {
   .assistant-thread {
@@ -637,7 +637,7 @@
   }
 
   /* Fades over the conversation's edges: the panel's own colour, shown
-     only when there is more to scroll to in that direction (assistant.js
+     only when there is more to scroll to in that direction (src/assistant/
      sets data-above / data-below). Opacity on a pseudo-element, not a
      border colour: smoother and cheaper to paint. */
   .assistant-thread::before,
@@ -753,7 +753,7 @@
   }
   .guide-menu [data-chat-new][hidden] { display: none; }
   /* Arranging: the chat being dragged is lifted (the active shadow, and in
-     dark mode a level lighter); the others glide aside (assistant.js). */
+     dark mode a level lighter); the others glide aside (src/assistant/). */
   .assistant-chats li { border-radius: var(--radius-md); }
   .assistant-chats li[data-dragging] {
     position: relative;

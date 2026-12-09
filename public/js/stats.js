@@ -281,7 +281,7 @@
   }
 
   /* ---- Chats: one card per conversation, newest first ----
-     A chat is one conversation in the panel (its id from assistant.js);
+     A chat is one conversation in the panel (its id from src/assistant/);
      questions from before chats had ids are grouped by visit.
      - Header: when it started, where that visitor came from, and the page
        it was asked on (a link). A 👎 or an unanswered question shows there

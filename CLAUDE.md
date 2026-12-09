@@ -9,8 +9,11 @@ Cristian Serrano's portfolio (he is a product designer; the audience is
 hiring managers). The site itself is a portfolio piece: its design system,
 its code and its AI assistant are part of what is being shown.
 
-- **Astro**, static output (`dist/`). No framework components, no client
-  framework: plain `.astro` pages and small vanilla scripts in `public/js/`.
+- **Astro**, static output (`dist/`). Plain `.astro` pages and small
+  vanilla scripts in `public/js/`. The one exception is the assistant's
+  chat, a React app (`src/assistant/`), bundled into one hashed file that
+  every page loads; no page uses a React component, and Astro's React
+  integration is not installed (the JSX is compiled by Vite).
 - **Cloudflare Worker** (`wrangler.jsonc`, `worker/index.js`) serves the
   static files. Only `/api/*` and `/mcp` run code: `/api/ask` (the assistant),
   `/api/event` and `/api/feedback` (visits), `/api/stats` (read by `/stats/`),
@@ -22,11 +25,11 @@ its code and its AI assistant are part of what is being shown.
   recorded).
 - **The assistant and the site are two things** (WEB-32). In the Worker:
   `site.js` is what the site knows (search, read, list) and nothing about
-  chat; `assistant.js` is the assistant's server side and knows nothing
+  chat; `worker/assistant.js` is the assistant's server side and knows nothing
   of this site; `mcp.js` is an MCP server over any such source;
   `this-site.js` puts them together with this site's rules and model;
   `index.js` is only the routes. Keep it that way: nothing about Cristian
-  in `assistant.js` or `mcp.js`, nothing about chat in `site.js`. The
+  in `worker/assistant.js` or `mcp.js`, nothing about chat in `site.js`. The
   assistant searches in code before one model call; the model is never
   given tools to call (that would double the use of the free allowance).
   `mcp-source.js` is a source that is a remote MCP server, for the
@@ -46,7 +49,7 @@ its code and its AI assistant are part of what is being shown.
   protocol's own names, the stored chats' keys (`agent-chats`,
   `agent-kept`, `agent-current`: renaming them would drop visitors'
   chats), and the `agent` event type in the database. A panel on every page
-  (`public/js/assistant.js`, `guide-ai.js`,
+  (`src/assistant/`, `public/js/assistant-shell.js`,
   `styles/components/assistant.css`). Every question, typed or picked from
   the empty panel's cards, goes to `/api/ask`, which calls Workers AI (free
   plan, rate-limited, never billed). The Worker knows what the visitor is
@@ -58,7 +61,7 @@ its code and its AI assistant are part of what is being shown.
   at-a-glance for recruiters, how the site is made). The Worker searches
   it per question (keyword search, `search()` in `worker/site.js`) and
   adds the best matches. Anything in `knowledge.txt` can reach a visitor,
-  so it holds only what's public. The answers written in `assistant.js`
+  so it holds only what's public. The answers written in `src/assistant/data.ts`
   are only the fallback when the AI cannot answer. There are no tours.
 - Zero paid services. Keep it that way.
 
@@ -71,7 +74,8 @@ its code and its AI assistant are part of what is being shown.
 | `src/data/pieces.ts` | every case study: title, client, label, images, facts. One source for tiles, cards, the guide, structured data |
 | `src/data/positions.ts` | the side projects (its `positions` list fed the earlier Home and is unused) |
 | `src/data/experiments.ts` | options on trial in the Experiments menu (section 3) |
-| `src/assistant/` | EXPERIMENT (WEB-24): the assistant's chat as a React app, used only with "Assistant engine: React" in the Experiments menu (`?experiment=assistant:react`). `assistant.js` still runs the panel itself and hands the chat over through `window.AssistantShell`. Until one engine goes, a change to the assistant's behaviour or words goes in both |
+| `src/assistant/` | the assistant's chat, a React app: `main.tsx` (the entry: takes over the panel and carries across what was typed), `Assistant.tsx` (the components), `store.ts` (the state and the chats), `stream.ts` (streaming, pacing, markdown), `data.ts` (what it says without the AI), `starters.ts` (the blank state's topics, also drawn by `Layout.astro`) |
+| `public/js/assistant-shell.js` | the assistant's panel without the chat: open and close, shortcuts, its width, the reader's place, go links. Runs before the first paint and does not wait for the app; the panel's markup in `Layout.astro` is what shows until the app has loaded, and must look the same as what the app draws (a build of both was compared pixel for pixel: keep it so when either changes) |
 | `src/layouts/Layout.astro` | the shell: side menu / top bar, guide panel, modals, scripts |
 | `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `WorkTiles`, `Icon` |
 | `src/styles/` | `index.css` is the one entry; `tokens/`, `base`, `prose`, `layout`, `shell`, `components/*` |
@@ -93,8 +97,9 @@ underscore keeps them out of the build) until WEB-17.
 2. reviewing alpha → alpha to `beta`
 3. reviewing beta → beta to `master` (Cristian says "main"; the branch is `master`)
 
-**While WEB-24 runs (the React assistant, since 2026-12-09), alpha is not
-merged into beta** unless Cristian says so: the experiment is alpha only.
+**Alpha has been held back from beta since 2026-12-09** (the React
+assistant, WEB-24, then WEB-32). Do not merge alpha into beta until
+Cristian says so.
 
 Never skip a stage. Say which stage you took it to mean. "Ship to beta"
 from local changes means both steps in order: commit and push to `alpha`,

@@ -73,7 +73,7 @@
      after a double-click on it): as wide as 400px, but leaving the page
      its "side" width, so opening the guide keeps the vertical menu where
      the window allows it; never under the guide's minimum. A width the
-     visitor drags to replaces this (assistant.js) and is remembered.
+     visitor drags to replaces this (assistant-shell.js) and is remembered.
      --side-fit is the "side" breakpoint above plus 16px to spare: landing
      exactly ON the breakpoint let a rounding error or a scrollbar tip a
      page under it. Set on :root, so it holds from the page's first moment. */
