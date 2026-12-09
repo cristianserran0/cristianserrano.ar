@@ -5,7 +5,7 @@
    full" is typed into it, on any page. The browser does it all
    (src/assistant/); the Worker is never called. Handed over in the
    #guide-data block (Layout.astro). */
-export type Specimen = { question: string; read: { title: string; path: string }[]; answer: string };
+export type Specimen = { question: string; read: { title: string; path: string }[]; answer: string; suggestions?: string[] };
 
 export const specimens: Record<string, Specimen> = {
   short: {
@@ -20,6 +20,7 @@ export const specimens: Record<string, Specimen> = {
       { title: 'Kinetic Design System', path: '/work/kaia-health-kinetic-design-system/' },
       { title: 'This site', path: '/work/this-site/' },
     ],
+    suggestions: ['What has Cristian designed with AI?', 'Where has Cristian built design systems?', 'Where has Cristian led design teams?'],
     answer: [
       'He starts with an **audit** of what is already shipped, then builds the system in layers, each one usable before the next exists.',
       '',
