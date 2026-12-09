@@ -266,6 +266,10 @@
   --text-primary:   light-dark( var(--ink-900), rgb(from var(--white) r g b / 0.95) );
   --text-secondary: light-dark( var(--ink-800), rgb(from var(--white) r g b / 0.80) );
   --text-tertiary:  light-dark( var(--ink-700), rgb(from var(--white) r g b / 0.65) );
+  /* The hint in an empty field, and fine print. Both are tertiary; a
+     quieter step for each is on trial (EXPERIMENT, the end of this file). */
+  --text-placeholder: var(--text-tertiary);
+  --text-fine:        var(--text-tertiary);
   /* Hairlines and frames: see-through, like the fills, so one value sits
      right on any depth and on a tint. Half the strength of a control's
      own edge (--border-default, below). */
@@ -397,11 +401,12 @@
                                 rgb(from var(--accent-400) r g b / 0.16) );
   --text-selected:  light-dark( var(--accent-700), var(--accent-300) );
   /* On the way to chosen: a menu item or a flat (ghost) button under the
-     pointer takes half the chosen tint, and the whole of it while pressed.
+     pointer takes most of the chosen tint (8% of 10, 12% of 16 in dark),
+     and the whole of it while pressed.
      Hovering reads as "about to be chosen", in the same blue, where the
      grey --state-hovered is for controls that have a face of their own. */
-  --state-hovered-tint: light-dark( rgb(from var(--accent-600) r g b / 0.05),
-                                    rgb(from var(--accent-400) r g b / 0.08) );
+  --state-hovered-tint: light-dark( rgb(from var(--accent-600) r g b / 0.08),
+                                    rgb(from var(--accent-400) r g b / 0.12) );
   --state-pressed-tint: var(--fill-selected);
   /* A tooltip stays dark in both schemes, with white text on it. */
   --bg-tooltip:      light-dark( var(--neutral-950), var(--neutral-700) );
@@ -460,16 +465,15 @@
 
 } /* @layer tokens */
 
-/* EXPERIMENT (data/experiments.ts, "ghost-hover"): a ghost button's hover.
-   Now the accent at 5% (light) / 8% (dark), about 1.09:1 against what's
-   behind. "stronger": 8% / 12%, still under pressed and selected (10% /
-   16%). "neutral": the grey every other button's hover uses (10% / 7%),
-   so hover is grey and only pressed or selected is blue. When decided:
-   put the winner in --state-hovered-tint above and delete this block. */
-[experiment-ghost-hover="stronger"] {
-  --state-hovered-tint: light-dark( rgb(from var(--accent-600) r g b / 0.08),
-                                    rgb(from var(--accent-400) r g b / 0.12) );
-}
-[experiment-ghost-hover="neutral"] {
-  --state-hovered-tint: var(--state-hovered);
-}
+/* EXPERIMENT (data/experiments.ts, "placeholder" and "fine-print"): a text
+   step quieter than tertiary, for the assistant's placeholder and for its
+   fine print, each switched on its own. Tertiary is 8.7:1 (light) and
+   7.5:1 (dark) on the input. "quieter" is about 6:1 there, "quietest"
+   about 4.7:1, measured at the default accent only: the contrast check
+   has not seen them. When decided: the winner becomes the role above (or
+   the role goes), its pairs go into scripts/check-contrast.mjs, and this
+   block is deleted. */
+[experiment-placeholder="quieter"]  { --text-placeholder: light-dark( oklch(49% 0.13 var(--ink-h)), rgb(from var(--white) r g b / 0.57) ); }
+[experiment-placeholder="quietest"] { --text-placeholder: light-dark( oklch(54% 0.13 var(--ink-h)), rgb(from var(--white) r g b / 0.48) ); }
+[experiment-fine-print="quieter"]   { --text-fine: light-dark( oklch(49% 0.13 var(--ink-h)), rgb(from var(--white) r g b / 0.57) ); }
+[experiment-fine-print="quietest"]  { --text-fine: light-dark( oklch(54% 0.13 var(--ink-h)), rgb(from var(--white) r g b / 0.48) ); }

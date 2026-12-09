@@ -35,16 +35,15 @@ export const experiments: Experiment[] = [
     { value: 'middle', label: 'Middle' },
     { value: 'deep', label: 'Deeper' },
   ] },
-  // A ghost button's hover, every one on the site (tokens/color.css, "EXPERIMENT").
-  { key: 'ghost-hover', label: 'Ghost button hover', options: [
-    { value: 'tint', label: 'Blue tint, 5% / 8% (dark)' },
-    { value: 'stronger', label: 'Blue tint, 8% / 12% (dark)' },
-    { value: 'neutral', label: 'Grey, as outlined buttons' },
+  // A text step quieter than tertiary, for the assistant's placeholder and its fine print (tokens/color.css, the end).
+  { key: 'placeholder', label: 'Assistant placeholder', options: [
+    { value: 'tertiary', label: 'Tertiary, 8.7:1 / 7.5:1 (dark)' },
+    { value: 'quieter', label: 'Quieter, about 6:1' },
+    { value: 'quietest', label: 'Quietest, about 4.7:1' },
   ] },
-  // How far the assistant's input text starts from its edge, against the buttons' icons under it (tools/experiments.css, the end).
-  { key: 'input-inset', label: 'Assistant input: text from the left edge', options: [
-    { value: '12', label: '12px (now)' },
-    { value: '14', label: '14px' },
-    { value: '16', label: '16px' },
+  { key: 'fine-print', label: 'Assistant fine print', options: [
+    { value: 'tertiary', label: 'Tertiary, 9.2:1 / 8.1:1 (dark)' },
+    { value: 'quieter', label: 'Quieter, about 6:1' },
+    { value: 'quietest', label: 'Quietest, about 4.7:1' },
   ] },
 ];

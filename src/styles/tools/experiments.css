@@ -50,9 +50,3 @@
     .experiments { top: calc(var(--header-height) - var(--space-2)); }
   }
 }
-
-/* EXPERIMENT input-inset: the assistant's input text starts a little in
-   from the edge its buttons' boxes share, toward their icons (20px in).
-   Unlayered, so it wins over the assistant's own rule. */
-[experiment-input-inset="14"] .assistant-composer textarea { padding-inline-start: var(--space-half); }
-[experiment-input-inset="16"] .assistant-composer textarea { padding-inline-start: var(--space-1); }
