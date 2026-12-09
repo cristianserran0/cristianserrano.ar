@@ -1,6 +1,6 @@
 /* How visitors use the site (WEB-22): what they read, how far, what they
    click, what they ask the assistant and how they rate its answers. Written to
-   D1 (binding DB, migrations/), read on /stats/.
+   D1 (binding DB, migrations/), read on /analytics/.
 
    Private by construction:
    - No cookies, and nothing stored on the visitor's device.
@@ -112,10 +112,10 @@ export async function feedback(req, env, ctx) {
   return noContent();
 }
 
-/* GET /api/stats?days=30: everything /stats/ shows. Only through
+/* GET /api/analytics?days=30: everything /analytics/ shows. Only through
    Cloudflare Access (allowed()); without it, a plain 404, as if there
    were nothing here. */
-export async function stats(req, env) {
+export async function analytics(req, env) {
   if (!(await allowed(req, env)) || !env.DB) return new Response('Not found', { status: 404 });
   const days = Math.min(365, Math.max(1, parseInt(new URL(req.url).searchParams.get('days'), 10) || 30));
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
@@ -163,9 +163,9 @@ export async function stats(req, env) {
    (Cf-Access-Jwt-Assertion). It is checked here against Access's public
    keys, the team's address and the application's audience (ACCESS_TEAM,
    ACCESS_AUD), so a forged header gets nowhere. With neither set, nothing
-   is allowed. STATS_OPEN is set only by `npm run dev:worker`. */
+   is allowed. ANALYTICS_OPEN is set only by `npm run dev:worker`. */
 async function allowed(req, env) {
-  if (env.STATS_OPEN === '1') return true;
+  if (env.ANALYTICS_OPEN === '1') return true;
   if (!env.ACCESS_TEAM || !env.ACCESS_AUD) return false;
   const token = req.headers.get('cf-access-jwt-assertion') || '';
   const [h, p, s] = token.split('.');

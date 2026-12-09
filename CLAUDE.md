@@ -16,7 +16,7 @@ its code and its AI assistant are part of what is being shown.
   integration is not installed (the JSX is compiled by Vite).
 - **Cloudflare Worker** (`wrangler.jsonc`, `worker/index.js`) serves the
   static files. Only `/api/*` and `/mcp` run code: `/api/ask` (the assistant),
-  `/api/event` and `/api/feedback` (visits), `/api/stats` (read by `/stats/`),
+  `/api/event` and `/api/feedback` (visits), `/api/analytics` (read by `/analytics/`),
   `/api/a2a` (the assistant for other agents: Agent2Agent JSON-RPC
   `message/send`, described by `public/.well-known/agent-card.json`; no
   Origin check, rate-limited, not recorded), `/mcp` (the site's text for
@@ -41,7 +41,7 @@ its code and its AI assistant are part of what is being shown.
   answers and ratings, kept in D1 (EU). No cookies: a visit is a daily hash
   of a secret salt, IP and browser. Bots and Do Not Track / GPC are skipped.
   `?r=<tag>` on a link Cristian sends with an application records the tag,
-  then leaves the address. `/stats/` shows it all, for Cristian only, behind
+  then leaves the address. `/analytics/` shows it all, for Cristian only, behind
   Cloudflare Access. Google Analytics and etracker are gone; do not add
   third-party analytics back.
 - **The Assistant** (called the Guide until 2026-11-30, then the Agent
@@ -335,7 +335,7 @@ Passing looks like:
 - Previews do not inherit bindings; the `previews` block in
   `wrangler.jsonc` declares the AI, rate limit and database again for them.
   Previews write to their own database (`cristianserrano-ar-preview`), so
-  testing never counts as a visit; their `/stats/` stays closed.
+  testing never counts as a visit; their `/analytics/` stays closed.
 - **Database:** D1 `cristianserrano-ar` (live) and
   `cristianserrano-ar-preview`, tables in `migrations/`. A new migration
   goes to the live one with `npm run db:migrate`. The preview one is only in
@@ -347,14 +347,17 @@ Passing looks like:
 - **Secret:** `VISIT_SALT` on the live Worker (`wrangler secret put`).
   Changing it splits visits across the change; that's all.
 - **Access:** Zero Trust free plan, team `old-term-d414`, one self-hosted
-  application on `cristianserrano.ar/stats` and `/api/stats`, allowing only
+  application on `cristianserrano.ar/analytics` and `/api/analytics`, allowing only
   Cristian's email (one-time PIN). Its team and audience tag are `vars` in
   `wrangler.jsonc`; the Worker checks Access's token against them as well.
+  (The page was `/stats/` until 2026-12-09. The application also keeps
+  `/stats` and `/api/stats` until the rename is live on `master`; remove
+  those two then.)
   Keep the App Launcher off: its custom-domain option refuses public
   hostnames and blocks saving.
 - `npm run dev` is the site at `localhost:4321`. `npm run dev:worker`
   adds `/api/*` locally with a canned answer and a local database
-  (`npm run db:local` first), no Cloudflare login; there `/stats/` opens
+  (`npm run db:local` first), no Cloudflare login; there `/analytics/` opens
   without Access.
 
 Known issues:

@@ -1,22 +1,22 @@
-/* /stats/ (Activity): reads /api/stats (worker/visits.js) and fills the
-   page (src/pages/stats.astro, styles/components/stats.css). Built with
+/* /analytics/ (Activity): reads /api/analytics (worker/visits.js) and fills the
+   page (src/pages/analytics.astro, styles/components/analytics.css). Built with
    DOM nodes and textContent only: what visitors typed is shown, never run.
 
    The days control asks again without reloading the page and keeps the
    choice in the address (?days=). Lists sort by a click on a column's
    header; the second click turns the order around. */
 (function () {
-  var range = document.querySelector('[data-stats-range]');
+  var range = document.querySelector('[data-analytics-range]');
   var days = parseInt(new URLSearchParams(location.search).get('days'), 10) || 30;
 
-  function slot(name) { return document.querySelector('[data-stats="' + name + '"]'); }
+  function slot(name) { return document.querySelector('[data-analytics="' + name + '"]'); }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
     if (text !== undefined && text !== null) n.textContent = String(text);
     return n;
   }
-  function empty(name, text) { var s = slot(name); s.textContent = ''; s.appendChild(el('p', 'stats-empty', text || 'Nothing yet.')); }
+  function empty(name, text) { var s = slot(name); s.textContent = ''; s.appendChild(el('p', 'analytics-empty', text || 'Nothing yet.')); }
   function when(at) { return at ? at.replace('T', ' ').slice(0, 16) : ''; }
   function day(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
   function lastDays(n) { return 'the last ' + n + ' days'; }
@@ -35,7 +35,7 @@
     if (short) b.setAttribute('data-length', 'short');
     return b;
   }
-  var status = document.querySelector('[data-stats-status]');
+  var status = document.querySelector('[data-analytics-status]');
   function pct(n, of) { return of ? Math.round((n / of) * 100) + '%' : '–'; }
   function stacked(main, sub) {
     var span = el('span');
@@ -71,7 +71,7 @@
           return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dir;
         });
       }
-      var t = el('table', 'stats-table'), head = el('tr');
+      var t = el('table', 'analytics-table'), head = el('tr');
       cols.forEach(function (c, i) {
         var th = el('th');
         th.scope = 'col';
@@ -116,7 +116,7 @@
       }
       // nothing in this range: the list keeps its frame and headers, and says so
       else if (!list.length) {
-        var tr = el('tr'), td = el('td', 'stats-none', say(none || 'Nothing in this range.'));
+        var tr = el('tr'), td = el('td', 'analytics-none', say(none || 'Nothing in this range.'));
         td.colSpan = cols.length; tr.appendChild(td); body.appendChild(tr);
       }
       t.appendChild(body); s.appendChild(t);
@@ -172,10 +172,10 @@
   }
   function chart(daily) {
     lastDaily = daily;
-    var box = document.querySelector('[data-stats-chart]'); box.textContent = '';
+    var box = document.querySelector('[data-analytics-chart]'); box.textContent = '';
     if (daily === null) {
       box.removeAttribute('role'); box.removeAttribute('aria-label');
-      var wait = el('div', 'stats-bars'); wait.appendChild(bone()); box.appendChild(wait);
+      var wait = el('div', 'analytics-bars'); wait.appendChild(bone()); box.appendChild(wait);
       return;
     }
     var counts = {}; daily.forEach(function (d) { counts[d.day] = d.visits; });
@@ -184,12 +184,12 @@
       var d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10);
       var n = counts[d] || 0; list.push([d, n]); most = Math.max(most, n); total += n;
     }
-    var bars = el('div', 'stats-bars');
+    var bars = el('div', 'analytics-bars');
     if (!total) {
       // an empty range keeps the chart's height, with the baseline and a note
       box.setAttribute('role', 'img');
       box.setAttribute('aria-label', say('No visits in ' + lastDays(days) + '.'));
-      bars.appendChild(el('p', 'stats-none', say('No visits in ' + lastDays(days) + '.')));
+      bars.appendChild(el('p', 'analytics-none', say('No visits in ' + lastDays(days) + '.')));
       box.appendChild(bars);
       return;
     }
@@ -199,18 +199,18 @@
     var unit = step(most), top = Math.ceil(most / unit) * unit;
     // the lines behind the bars, their numbers in a column of their own at
     // the left, so no bar covers them (CSSOM positions: the CSP allows them)
-    var scale = el('div', 'stats-scale');
+    var scale = el('div', 'analytics-scale');
     scale.setAttribute('aria-hidden', 'true');
     for (var v = 0; v <= top; v += unit) {
       var at = (v / top) * 100 + '%';
       var tick = el('span', null, v); tick.style.bottom = at; scale.appendChild(tick);
       if (!v) continue;
-      var line = el('span', 'stats-gridline'); line.style.bottom = at; bars.appendChild(line);
+      var line = el('span', 'analytics-gridline'); line.style.bottom = at; bars.appendChild(line);
     }
     box.appendChild(scale);
     list.forEach(function (p) {
       // the tooltip belongs to the bar itself, so it shows just above it
-      var bar = el('span', 'stats-bar');
+      var bar = el('span', 'analytics-bar');
       var fill = el('span');
       fill.setAttribute('data-tooltip', 'top');
       fill.setAttribute('aria-label', day(p[0]) + ': ' + p[1] + (p[1] === 1 ? ' visit' : ' visits'));
@@ -221,7 +221,7 @@
     box.appendChild(bars);
 
     // dates: as many as fit, evenly spread, first and last always
-    var axis = el('div', 'stats-axis');
+    var axis = el('div', 'analytics-axis');
     axis.setAttribute('aria-hidden', 'true');
     var width = bars.getBoundingClientRect().width || 600;
     var fit = Math.max(2, Math.min(list.length, Math.floor(width / 80)));
@@ -238,7 +238,7 @@
     box.appendChild(axis);
   }
   // a new width can fit more or fewer dates
-  var chartBox = document.querySelector('[data-stats-chart]'), chartWidth = 0;
+  var chartBox = document.querySelector('[data-analytics-chart]'), chartWidth = 0;
   if (window.ResizeObserver) new ResizeObserver(function (e) {
     var w = Math.round(e[0].contentRect.width);
     if (Math.abs(w - chartWidth) > 40 && lastDaily) { chartWidth = w; chart(lastDaily); }
@@ -253,7 +253,7 @@
       { label: 'Origin', sort: function (r) { return origin(r.origin); }, value: function (r) {
         var pages = read[r.origin] || [];
         if (!pages.length) return origin(r.origin);
-        var det = el('details', 'stats-more');
+        var det = el('details', 'analytics-more');
         det.appendChild(el('summary', null, origin(r.origin)));
         var ul = el('ul');
         pages.forEach(function (p) { ul.appendChild(el('li', null, p.path + ' · ' + p.visits)); });
@@ -316,10 +316,10 @@
     var s = slot('chats'); s.textContent = '';
     if (questions === null) {
       chatList = null;
-      var wait = el('ol', 'stats-chats');
+      var wait = el('ol', 'analytics-chats');
       for (var k = 0; k < 2; k++) {
-        var card = el('li', 'stats-chat');
-        var head = el('p', 'stats-chat-head'); head.appendChild(bone(true)); card.appendChild(head);
+        var card = el('li', 'analytics-chat');
+        var head = el('p', 'analytics-chat-head'); head.appendChild(bone(true)); card.appendChild(head);
         var lines = el('ol');
         [0, 1].forEach(function () { var li = el('li'); li.appendChild(bone()); lines.appendChild(li); });
         card.appendChild(lines);
@@ -351,16 +351,16 @@
     });
     var list = (chatList || []).filter(function (c) { return chatFilter === 'all' || needsLook(c); });
     if (!list.length) {
-      s.appendChild(el('div', 'stats-chat stats-none', say(chatFilter === 'all'
+      s.appendChild(el('div', 'analytics-chat analytics-none', say(chatFilter === 'all'
         ? 'No questions to the assistant in ' + lastDays(days) + '.'
         : 'Nothing to look at: every answer in ' + lastDays(days) + ' was given, and none was marked unhelpful.')));
       return;
     }
-    var ol = el('ol', 'stats-chats');
+    var ol = el('ol', 'analytics-chats');
     list.slice(0, chatShown).forEach(function (c) { ol.appendChild(chatCard(c)); });
     s.appendChild(ol);
     if (list.length > chatShown) {
-      var more = el('button', 'button stats-more-chats', 'Show more · ' + (list.length - chatShown) + ' left');
+      var more = el('button', 'button analytics-more-chats', 'Show more · ' + (list.length - chatShown) + ' left');
       more.type = 'button';
       more.setAttribute('data-type', 'outlined');
       more.addEventListener('click', function () { chatShown += 10; drawChats(); });
@@ -370,8 +370,8 @@
 
   function chatCard(c) {
     var first = c.qs[0];
-    var item = el('li', 'stats-chat');
-    var head = el('p', 'stats-chat-head');
+    var item = el('li', 'analytics-chat');
+    var head = el('p', 'analytics-chat-head');
     head.appendChild(el('span', null, stamp(first.at)));
     if (first.origin) head.appendChild(el('span', null, 'from ' + origin(first.origin)));
     var on = el('span', null, 'on ');
@@ -379,21 +379,21 @@
     link.href = first.path || '/';
     on.appendChild(link);
     head.appendChild(on);
-    if (c.down) head.appendChild(el('span', 'stats-flag', c.down + ' 👎'));
-    if (c.none) head.appendChild(el('span', 'stats-flag', c.none + ' unanswered'));
+    if (c.down) head.appendChild(el('span', 'analytics-flag', c.down + ' 👎'));
+    if (c.none) head.appendChild(el('span', 'analytics-flag', c.none + ' unanswered'));
     item.appendChild(head);
 
-    var turns = el('ol', 'stats-turns');
+    var turns = el('ol', 'analytics-turns');
     c.qs.forEach(function (q) {
       var li = el('li');
-      li.appendChild(el('p', 'stats-question', q.question));
+      li.appendChild(el('p', 'analytics-question', q.question));
       if (q.answer) {
-        var ans = el('p', 'stats-reply', q.answer);
+        var ans = el('p', 'analytics-reply', q.answer);
         li.appendChild(ans);
         // "Show all" only where the answer runs past its three lines
         requestAnimationFrame(function () {
           if (ans.scrollHeight <= ans.clientHeight + 1) return;
-          var all = el('button', 'stats-show', 'Show all');
+          var all = el('button', 'analytics-show', 'Show all');
           all.type = 'button';
           all.setAttribute('aria-expanded', 'false');
           all.addEventListener('click', function () {
@@ -404,13 +404,13 @@
           ans.after(all);
         });
       } else {
-        li.appendChild(el('p', 'stats-reply stats-flag', 'No answer (' + ({ quota: 'daily limit reached', rate: 'too many questions', model: 'the AI failed' }[q.outcome] || q.outcome) + ')'));
+        li.appendChild(el('p', 'analytics-reply analytics-flag', 'No answer (' + ({ quota: 'daily limit reached', rate: 'too many questions', model: 'the AI failed' }[q.outcome] || q.outcome) + ')'));
       }
       if (q.rating) {
         var reasons = []; try { reasons = JSON.parse(q.reasons || '[]'); } catch (x) {}
-        var rate = el('p', 'stats-rating');
+        var rate = el('p', 'analytics-rating');
         rate.appendChild(el('span', null, q.rating === 'up' ? '👍 Helpful' : '👎 Not helpful'));
-        reasons.forEach(function (r) { rate.appendChild(el('span', 'stats-reason', r)); });
+        reasons.forEach(function (r) { rate.appendChild(el('span', 'analytics-reason', r)); });
         if (q.note) rate.appendChild(el('span', null, '“' + q.note + '”'));
         li.appendChild(rate);
       }
@@ -436,7 +436,7 @@
     var main = document.querySelector('main');
     main.setAttribute('aria-busy', 'true');
     note = null; fill(LOADING);
-    fetch('/api/stats?days=' + days, { credentials: 'same-origin' }).then(function (res) {
+    fetch('/api/analytics?days=' + days, { credentials: 'same-origin' }).then(function (res) {
       if (!res.ok) throw new Error(String(res.status));
       return res.json();
     }).then(function (d) { note = null; fill(d); }).catch(function () {

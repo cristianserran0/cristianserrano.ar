@@ -13,17 +13,17 @@
    - POST /api/ask, /api/image   the assistant, for this site's pages only
    - POST /api/a2a               the assistant, for other agents (A2A)
    - POST /mcp                   the site's text, for other AI tools (MCP)
-   - POST /api/event, /api/feedback; GET /api/stats   visits */
+   - POST /api/event, /api/feedback; GET /api/analytics   visits */
 
 import { guide, server, ORIGINS } from './this-site.js';
 import { json } from './assistant.js';
-import { event, feedback, stats, forget } from './visits.js';
+import { event, feedback, analytics, forget } from './visits.js';
 
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === '/mcp') return server(req, env);
-    if (url.pathname === '/api/stats') return req.method === 'GET' ? stats(req, env) : json(405, { error: 'method' });
+    if (url.pathname === '/api/analytics') return req.method === 'GET' ? analytics(req, env) : json(405, { error: 'method' });
     if (url.pathname === '/api/a2a') return req.method === 'POST' ? guide.a2a(req, env) : json(405, { error: 'method' });
     const route = { '/api/ask': guide.ask, '/api/image': guide.image, '/api/event': event, '/api/feedback': feedback }[url.pathname];
     if (!route) return env.ASSETS.fetch(req);

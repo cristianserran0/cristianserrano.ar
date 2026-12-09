@@ -4,7 +4,7 @@
    never holds a page up. No cookies, nothing stored on the device.
 
    Not at all for browsers that ask not to be tracked (Global Privacy
-   Control, Do Not Track), nor on the dev server or /stats/ itself.
+   Control, Do Not Track), nor on the dev server or /analytics/ itself.
    src/assistant/ reads window.Visits.on to tell the assistant the same.
 
    The ?r= tag: a link like cristianserrano.ar/?r=doctolib, from a CV or a
@@ -12,7 +12,7 @@
    with the first page and then taken out of the address bar. */
 (function () {
   var off = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1'
-    || location.port === '4321' || location.pathname.indexOf('/stats') === 0;
+    || location.port === '4321' || location.pathname.indexOf('/analytics') === 0;
   window.Visits = { on: !off };
   if (off || !navigator.sendBeacon) return;
 

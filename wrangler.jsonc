@@ -8,7 +8,7 @@
 // Static files are served without running any code. Only /api/* runs the
 // Worker (worker/index.js): the assistant's AI answers, on Workers AI's free
 // plan, rate-limited per visitor, and the record of how visitors use the
-// site (WEB-22), kept in D1 and read on /stats/.
+// site (WEB-22), kept in D1 and read on /analytics/.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cristianserrano-ar",
@@ -59,11 +59,11 @@
   // (worker/visits.js, forget()), as /privacy/ promises. Daily, so nothing
   // outstays the promise by more than a day. Free plan.
   "triggers": { "crons": ["0 3 * * *"] },
-  // /stats/ and /api/stats sit behind Cloudflare Access (Zero Trust, free
+  // /analytics/ and /api/analytics sit behind Cloudflare Access (Zero Trust, free
   // plan; the application allows only Cristian's email). The Worker checks
   // Access's token against this team and application too (worker/visits.js).
   // Not secret: both appear in Access's login redirect. Previews leave them
-  // unset, so their /stats/ stays closed.
+  // unset, so their /analytics/ stays closed.
   "vars": {
     "ACCESS_TEAM": "old-term-d414",
     "ACCESS_AUD": "c4d2fe7804eacecd02c45ca9f61febd34b197c8f54f201c8f7176cb04c427fb9"
@@ -72,10 +72,10 @@
   // Cloudflare login. Bindings aren't inherited by an environment, so this
   // one has no AI and no rate limit; MOCK_AI streams a canned answer in the
   // real model's shape instead. Its database is a local file
-  // (npm run db:local first); STATS_OPEN lets /stats/ read it without Access.
+  // (npm run db:local first); ANALYTICS_OPEN lets /analytics/ read it without Access.
   "env": {
     "dev": {
-      "vars": { "MOCK_AI": "1", "STATS_OPEN": "1" },
+      "vars": { "MOCK_AI": "1", "ANALYTICS_OPEN": "1" },
       "d1_databases": [
         { "binding": "DB", "database_name": "cristianserrano-ar-local", "database_id": "local", "migrations_dir": "migrations" }
       ]
