@@ -113,7 +113,7 @@ function answer(q: string): Written {
 }
 
 export const site: Partial<Config> = {
-  placeholder: 'Ask about Cristian’s work or CV',
+  placeholder: 'Ask about Cristian’s work or CV…',
   blank: starters(room.kind === 'piece' ? room.title : undefined),
   icons,
   // his LinkedIn, this site by its full address, and his email
