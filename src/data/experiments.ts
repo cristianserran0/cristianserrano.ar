@@ -3,7 +3,7 @@
 
    To run one, add it here and write its styles against the attribute:
 
-     { key: 'shell', label: 'Page without the agent', options: [
+     { key: 'shell', label: 'Page without the assistant', options: [
        { value: 'panel', label: 'Always a panel' },     // the first is what the site does now
        { value: 'a', label: 'Edge to edge' },
      ] }
@@ -23,8 +23,8 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
-  // What runs the agent (WEB-24): the scripts in public/js/, or the React app in src/agent/. Choosing reloads the page.
-  { key: 'agent', label: 'Agent engine', options: [
+  // What runs the assistant (WEB-24): the scripts in public/js/, or the React app in src/assistant/. Choosing reloads the page.
+  { key: 'assistant', label: 'Assistant engine', options: [
     { value: 'scripts', label: 'Current scripts' },
     { value: 'react', label: 'React' },
   ] },
@@ -34,7 +34,7 @@ export const experiments: Experiment[] = [
     { value: '13-medium', label: 'Medium, 13px, no capitals' },
     { value: '14-regular', label: 'Regular, 14px, no capitals' },
   ] },
-  // How deep a field is carved in light mode, the agent's input among them (tokens/effects.css, "EXPERIMENT").
+  // How deep a field is carved in light mode, the assistant's input among them (tokens/effects.css, "EXPERIMENT").
   { key: 'field', label: 'Field carving (light mode)', options: [
     { value: 'soft', label: 'Soft' },
     { value: 'deep', label: 'Deeper' },

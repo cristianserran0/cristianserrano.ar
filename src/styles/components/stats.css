@@ -1,6 +1,6 @@
 /* /stats/ (Activity): how visitors use the site, for Cristian only
    (WEB-22). Built by public/js/stats.js: totals as cards, visits by day
-   as bars, then lists, then the agent's chats.
+   as bars, then lists, then the assistant's chats.
 
    <div class="segmented" role="group" aria-label="Days">            (segmented.css)
      <button type="button" aria-pressed="true" data-days="30">30 days</button> …

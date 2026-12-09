@@ -1,8 +1,8 @@
-/* The agent's state, in one place (EXPERIMENT "agent", WEB-24).
+/* The assistant's state, in one place (EXPERIMENT "assistant", WEB-24).
 
    The chats, the open one, the answer being written, the screenshot
    waiting to be sent, and whether the page goes with the question. The
-   components (Agent.tsx) draw what is here and call the actions below;
+   components (Assistant.tsx) draw what is here and call the actions below;
    nothing else changes it.
 
    Chats are kept where public/js/assistant.js keeps them -- every chat of
@@ -18,7 +18,7 @@ import { answer, offline, readNames, specimens, type Message, type Specimen } fr
 declare global {
   interface Window {
     GuideAI?: any;
-    AgentShell: any;
+    AssistantShell: any;
     Visits?: { on: boolean };
   }
 }
@@ -65,7 +65,7 @@ function load(): State {
 let state = load();
 const listeners = new Set<() => void>();
 function set(patch: Partial<State>) { state = { ...state, ...patch }; listeners.forEach((l) => l()); }
-export function useAgent(): State {
+export function useAssistant(): State {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => state);
 }
 export const getState = () => state;
@@ -79,7 +79,7 @@ function save() {
 
 /** Replace a chat (by id) with a changed copy. A chat joins the list with
     its first message, at the top; the others keep their places. A
-    specimen (the agent patterns page) is shown, never stored. */
+    specimen (the assistant patterns page) is shown, never stored. */
 function putChat(next: Chat) {
   const listedAlready = state.chats.some((c) => c.id === next.id);
   let chats = listedAlready ? state.chats.map((c) => (c.id === next.id ? next : c))
@@ -111,9 +111,9 @@ function history() {
     return { role: m.from === 'user' ? 'user' : 'assistant', content };
   }).filter((m) => m.content.trim());
 }
-// Pages the agent has no index of (noindex: the styleguide, 404) send none.
+// Pages the assistant has no index of (noindex: the styleguide, 404) send none.
 export const indexed = !document.querySelector('meta[name="robots"][content*="noindex"]');
-function pageContext() { return indexed && !state.leftOut ? window.AgentShell.lookingAt() : null; }
+function pageContext() { return indexed && !state.leftOut ? window.AssistantShell.lookingAt() : null; }
 
 export function ask(text: string) {
   const q = text.trim(), pasted = state.shot;
@@ -128,14 +128,14 @@ export function ask(text: string) {
     return true;
   }
   if (pasted) { readShot(chatId, asked, pasted, q); return true; }
-  // "agent patterns: short" / "agent patterns: full": a specimen, in this chat
-  const test = q.toLowerCase().match(/^agent patterns:\s*(\w+)$/);
+  // "assistant patterns: short" / "assistant patterns: full": a specimen, in this chat
+  const test = q.toLowerCase().match(/^assistant patterns:\s*(\w+)$/);
   streamAnswer(q, test ? specimens[test[1]] : undefined);
   return true;
 }
 
 /** A written answer, streamed as the AI's, in a chat of its own, never
-    stored (the buttons on /agent-patterns/). Nothing goes to the Worker. */
+    stored (the buttons on /assistant-patterns/). Nothing goes to the Worker. */
 export function playSpecimen(s: Specimen) {
   if (!window.GuideAI || state.turn) return;
   openChat(blankChat(true));
@@ -145,7 +145,7 @@ export function playSpecimen(s: Specimen) {
 }
 
 // The reply slot appears at once with a step line, in the present tense
-// while the agent works ("Thinking", then "Reading Home and About" once
+// while the assistant works ("Thinking", then "Reading Home and About" once
 // the Worker says what it read). The first revealed word settles it into
 // the past tense, and the answer grows under it.
 function streamAnswer(q: string, written?: Specimen) {
@@ -170,13 +170,13 @@ function streamAnswer(q: string, written?: Specimen) {
     },
     onDone(finalText: string) {
       end();
-      // A go link in the answer: the agent takes the visitor there, once,
+      // A go link in the answer: the assistant takes the visitor there, once,
       // now (never again when the chat is drawn later).
       const go = /\[([^\]]+)\]\(go:(\/(?!\/)[^)\s]*)\)/.exec(finalText);
       const went = go ? { name: go[1], href: go[2] } : null;
       if (finalText.trim()) sayTo(chatId, { from: 'assistant', md: finalText, read: readList, rateable: true, id, went });
       set({ settled: state.settled + 1 });
-      if (went) window.AgentShell.goTo(went.href);
+      if (went) window.AssistantShell.goTo(went.href);
     },
     onError(kind: string) {
       end();

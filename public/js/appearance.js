@@ -57,7 +57,7 @@
       var key = a.getAttribute('data-experiment'), value = a.getAttribute('data-value'), base = a.hasAttribute('data-base');
       try { base ? sessionStorage.removeItem('experiment:' + key) : sessionStorage.setItem('experiment:' + key, value); } catch (err) {}
       if (base) d.removeAttribute('experiment-' + key); else d.setAttribute('experiment-' + key, value);
-      if (key === 'agent') { location.reload(); return; }   // a different program runs the agent: start it clean
+      if (key === 'assistant') { location.reload(); return; }   // a different program runs the assistant: start it clean
       mark();
     });
   });

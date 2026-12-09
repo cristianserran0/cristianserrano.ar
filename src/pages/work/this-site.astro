@@ -15,7 +15,7 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
 <Layout
   piece="this-site"
   title="This site - Cristian Serrano"
-  description="Case study: cristianserrano.ar designed as a small product -- one token system for colour, type, space and depth, an agent that answers from the site itself on a free AI model, and a way of designing with an AI pair."
+  description="Case study: cristianserrano.ar designed as a small product -- one token system for colour, type, space and depth, an assistant that answers from the site itself on a free AI model, and a way of designing with an AI pair."
   readingTime={true}
 >
 
@@ -29,7 +29,7 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
   <PieceFacts slug="this-site" />
 
   <PieceFigure src={sImg("before-after.png")} phone={sImg("before-after-phone.png")} wide
-    alt="The home page before, a single column of text under a row of links, and after: a side menu, the CV as the home page, and the agent's panel open beside it."
+    alt="The home page before, a single column of text under a row of links, and after: a side menu, the CV as the home page, and the assistant's panel open beside it."
     caption="The home page, before and after." />
 
   <hr>
@@ -90,12 +90,12 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
 
     <article>
       <h3>Moving through the site</h3>
-      <p>A new page cross-fades in 180ms, and the agent's panel stays where it is, with the same conversation. Switching between light and dark cross-fades the whole page over 500ms, because a cut from dark to light is a flash in the face. Jumping to a section scrolls on a slow-out, slow-in curve, taking longer the further it goes, and the menu's marker travels with it.</p>
+      <p>A new page cross-fades in 180ms, and the assistant's panel stays where it is, with the same conversation. Switching between light and dark cross-fades the whole page over 500ms, because a cut from dark to light is a flash in the face. Jumping to a section scrolls on a slow-out, slow-in curve, taking longer the further it goes, and the menu's marker travels with it.</p>
     </article>
 
     <article>
       <h3>Answers that don't jump</h3>
-      <p>The agent's text arrives in uneven bursts, but it's revealed at a steady pace, one word every 60ms, each fading in. Between the two sits a buffer: a word still arriving waits, and half-written bold, a list marker or a link stays hidden until it's complete, so an answer never shows raw syntax or jumps while it streams.</p>
+      <p>The assistant's text arrives in uneven bursts, but it's revealed at a steady pace, one word every 60ms, each fading in. Between the two sits a buffer: a word still arriving waits, and half-written bold, a list marker or a link stays hidden until it's complete, so an answer never shows raw syntax or jumps while it streams.</p>
     </article>
 
     <article>
@@ -104,18 +104,18 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
     </article>
   </section>
 
-  <section id="agent">
-    <h2>The agent</h2>
+  <section id="the-assistant">
+    <h2>The assistant</h2>
 
     <article>
       <h3>Quiet until asked</h3>
-      <p>The panel beside the page is an agent, not a chatbot. It stays quiet until it's asked. It knows which page and section you're reading: the site builds an index of its own text with every deploy, and the agent answers only from it.</p>
+      <p>The panel beside the page is an assistant, not a chatbot. It stays quiet until it's asked. It knows which page and section you're reading: the site builds an index of its own text with every deploy, and the assistant answers only from it.</p>
     </article>
 
     <article>
       <h3>Free, by design</h3>
-      <p>It runs on Cloudflare Workers AI's free plan. I compared four models on the same questions, including attempts to make them go off-topic, and chose the one that stayed accurate and on topic: Llama 3.3 70B. When the day's free allowance runs out, the agent says so and falls back to written answers. It never bills.</p>
-      <PieceFigure src={sImg("agent.png")} phone={sImg("agent-phone.png")} wide
+      <p>It runs on Cloudflare Workers AI's free plan. I compared four models on the same questions, including attempts to make them go off-topic, and chose the one that stayed accurate and on topic: Llama 3.3 70B. When the day's free allowance runs out, the assistant says so and falls back to written answers. It never bills.</p>
+      <PieceFigure src={sImg("assistant.png")} phone={sImg("assistant-phone.png")} wide
         alt="You ask from the page and section you're reading. The Worker adds where you are and the site's index, built with every deploy: 11 pages, 49 sections. Llama 3.3 70B on Workers AI's free plan answers from the site's own text. When the day's free allowance is used up, it says so and answers from written answers instead."
         caption="How a question becomes an answer." />
     </article>
@@ -162,8 +162,8 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
   <section id="next">
     <h2>What's next</h2>
     <ul>
-      <li>Chat history for the agent.</li>
-      <li>Keeping the agent's 👍 / 👎 feedback, so I can read it.</li>
+      <li>Chat history for the assistant.</li>
+      <li>Keeping the assistant's 👍 / 👎 feedback, so I can read it.</li>
     </ul>
   </section>
 

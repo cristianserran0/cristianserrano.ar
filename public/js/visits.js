@@ -1,11 +1,11 @@
 /* How visitors use the site (WEB-22): this page seen, how far it was
-   scrolled, what was clicked, which "See more" was opened, the agent
+   scrolled, what was clicked, which "See more" was opened, the assistant
    opened. Sent to /api/event (worker/visits.js) with sendBeacon, so it
    never holds a page up. No cookies, nothing stored on the device.
 
    Not at all for browsers that ask not to be tracked (Global Privacy
    Control, Do Not Track), nor on the dev server or /stats/ itself.
-   assistant.js reads window.Visits.on to tell the agent the same.
+   assistant.js reads window.Visits.on to tell the assistant the same.
 
    The ?r= tag: a link like cristianserrano.ar/?r=doctolib, from a CV or a
    cover letter, says which application the visit came from. It is sent

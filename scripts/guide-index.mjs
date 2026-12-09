@@ -19,7 +19,7 @@ import path from 'path';
 const DIST = 'dist';
 // Characters per section, a guard against a runaway page, not a budget:
 // it was 3,000, which cut Home's Experience in the middle of Google and
-// left every earlier role unknown to the agent. (The Worker decides how
+// left every earlier role unknown to the assistant. (The Worker decides how
 // much of the index goes into a prompt.)
 const MAX_SECTION = 20000;
 
@@ -95,7 +95,7 @@ const full = [
 ].join('\n');
 fs.writeFileSync(path.join(DIST, 'llms-full.txt'), full.replace(/\]\(\//g, '](' + SITE + '/'));
 
-// The recruiter facts the agent knows (worker/knowledge.txt, "Cristian at a
+// The recruiter facts the assistant knows (worker/knowledge.txt, "Cristian at a
 // glance": role, location, notice period, work permit, employers and
 // clients) are public, so AI search engines get them too: added to the end
 // of /llms.txt and the top of /llms-full.txt. One source, kept in the
@@ -112,7 +112,7 @@ if (glance) {
   fs.writeFileSync(fullPath, [...text.slice(0, 4), glance, '', ...text.slice(4)].join('\n'));
 }
 
-// public/llms.txt is hand-written (the agent reads it too), so its heading
+// public/llms.txt is hand-written (the assistant reads it too), so its heading
 // must say the role src/data/profile.json says; the build stops if not.
 const profile = JSON.parse(fs.readFileSync(new URL('../src/data/profile.json', import.meta.url), 'utf8'));
 const head = fs.readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8').split('\n')[0];

@@ -1,5 +1,5 @@
 /* How visitors use the site (WEB-22): what they read, how far, what they
-   click, what they ask the agent and how they rate its answers. Written to
+   click, what they ask the assistant and how they rate its answers. Written to
    D1 (binding DB, migrations/), read on /stats/.
 
    Private by construction:
@@ -10,7 +10,7 @@
      new, and the address itself is never kept.
    - Browsers that send Global Privacy Control or Do Not Track are not
      recorded at all (public/js/visits.js).
-   - Bots, by their user agent, are not recorded.
+   - Bots, by their user assistant, are not recorded.
 
    Free: D1's free plan refuses writes past its daily allowance; it never
    bills. Recording never slows a page or an answer: it runs after the

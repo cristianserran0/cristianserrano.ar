@@ -53,7 +53,7 @@
   --side-nav-space:    15rem;    /* 240px: the panel the menu has to itself, on the left */
   --side-controls-space: 3.5rem; /* 56px: the strip on the right, one button and its 12px each side, for Guide and Display */
 
-  --answer-lines:      3;        /* an agent's answer on /stats/ shows this many lines until opened */
+  --answer-lines:      3;        /* an assistant's answer on /stats/ shows this many lines until opened */
   --skeleton-short:    40%;      /* a skeleton standing in for a number or a few words */
   --chart-bar-max:     1.5rem;   /* 24px: a bar is never thicker; a short range leaves air between bars */
   --chart-label-center: -50%;    /* a date centred under its bar */
@@ -64,7 +64,7 @@
 
   /* controls */
   --tooltip-max:        15rem;     /* 240px, then it wraps */
-  --attachment-size:    4rem;      /* 64px: a pasted screenshot, in the agent's input */
+  --attachment-size:    4rem;      /* 64px: a pasted screenshot, in the assistant's input */
   --shot-max:           12.5rem;   /* 200px: that screenshot, in the question it went with */
   --tooltip-offset:     var(--space-1);   /* 4px below its control */
   /* a shortcut's keys (components/shortcut.css): 20px tall, 6px each side,
@@ -110,8 +110,8 @@
      shape is used; the colour is the rule's gradient. */
   --guide-mark-shape:    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 8Q38.5 25.5 56 32 38.5 38.5 32 56 25.5 38.5 8 32 25.5 25.5 32 8Z' stroke='%23000' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E");
   --guide-options:       17rem;    /* the blank state's option cards */
-  --option-text-offset:  calc((var(--icon-button) - 1lh) / 2);   /* an agent option's first line, centred on its icon (1lh: the line where it is used) */
-  --guide-option-min:    10rem;    /* the wide agent's blank state: a card's narrowest in the row */
+  --option-text-offset:  calc((var(--icon-button) - 1lh) / 2);   /* an assistant option's first line, centred on its icon (1lh: the line where it is used) */
+  --guide-option-min:    10rem;    /* the wide assistant's blank state: a card's narrowest in the row */
   --chat-fade:           2.5rem;   /* the gradients over the conversation's top and bottom edges */
   --chat-rest-space:     5.5rem;   /* 88px of breathing room below a long reply (assistant.js reads it) */
 }

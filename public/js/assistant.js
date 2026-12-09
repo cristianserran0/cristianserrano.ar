@@ -1,4 +1,4 @@
-/* The agent (assistant panel).
+/* The assistant (assistant panel).
 
    It stays silent until the visitor opens it: nothing is said, stored or
    advanced while the panel is closed.
@@ -19,14 +19,14 @@
   var d = document.documentElement;
   var panel = document.getElementById('assistant');
   if (!panel) return;
-  // EXPERIMENT "agent" (WEB-24): with React chosen, the chat inside the
-  // panel is the React app in src/agent/, which replaces the panel's
+  // EXPERIMENT "assistant" (WEB-24): with React chosen, the chat inside the
+  // panel is the React app in src/assistant/, which replaces the panel's
   // content. This file still runs the panel itself -- open and close, the
   // reader's place, its size, the shortcuts -- and offers that to the app
-  // as window.AgentShell (filled in below). The app may set
+  // as window.AssistantShell (filled in below). The app may set
   // shell.focusInput and shell.escape.
-  var REACT = d.getAttribute('experiment-agent') === 'react';
-  var shell = window.AgentShell = {};
+  var REACT = d.getAttribute('experiment-assistant') === 'react';
+  var shell = window.AssistantShell = {};
   function focusInput() { if (shell.focusInput) shell.focusInput(); else input.focus({ preventScroll: true }); }
   var toggles = Array.prototype.slice.call(document.querySelectorAll('[data-assistant-toggle]'));
   var closeBtn = panel.querySelector('[data-assistant-close]');
@@ -176,14 +176,14 @@
   var AI = { read: '/',
     md: 'Two things: one at work, and the one you are using now.\n\n' +
         '- **JR Coworker**, at JustRelate: a multi-level AI assistant that helps people from the website, through the platform, and into each product.\n' +
-        '- **This agent**: it answers from the site’s own text, on a free AI model, and shows what it read.\n\n' +
-        'How the agent is made is in [This site](/work/this-site/).' };
+        '- **This assistant**: it answers from the site’s own text, on a free AI model, and shows what it read.\n\n' +
+        'How the assistant is made is in [This site](/work/this-site/).' };
   var ANSWERS = [
     { match: /\b(site|token|tokens|css|styleguide|code|stack|guide|agent|assistant)\b/i, read: '/work/this-site/',
       md: 'Cristian designed this site as a **small product**:\n\n' +
           '- **One token source** for colour, type, space, and effects; a build check fails on any value set anywhere else.\n' +
           '- **The markup says what things are**; the styles decide how they look.\n' +
-          '- **This agent** answers from the site’s own text, on a free AI model.\n\n' +
+          '- **This assistant** answers from the site’s own text, on a free AI model.\n\n' +
           'The full story is in [This site](/work/this-site/).' },
     { match: /\b(justrelate|coworker|head of design|current|currently|now)\b/i, read: NOW.read, md: NOW.md },
     { match: /\b(work|project|projects|case|portfolio|design system|design systems|kaia|openbank|google)\b/i, read: '/',
@@ -252,7 +252,7 @@
     return svg;
   }
 
-  // What the agent can say without the AI.
+  // What the assistant can say without the AI.
   function answer(q) {
     var t = q.trim();
     if (room.kind === 'piece') {
@@ -316,7 +316,7 @@
     return n;
   }
 
-  // ---- what the agent did: the step line above an answer ----
+  // ---- what the assistant did: the step line above an answer ----
   // Written answers name a page by its path; the Worker sends names.
   var PAGE_NAMES = { '/': 'Home', '/about/': 'About', '/contact/': 'Contact', '/work/this-site/': 'This site' };
   function readNames(r) {
@@ -384,7 +384,7 @@
       li.appendChild(s);
     }
     if (m.went) {
-      // what the agent did, after what it said: "Went to Skills ›", a link
+      // what the assistant did, after what it said: "Went to Skills ›", a link
       // to go again (and the move itself, the first time: streamAnswer)
       var w = el('p', 'assistant-step');
       var wa = el('a', null, 'Went to ' + m.went.name); wa.href = m.went.href; wa.setAttribute('data-go', '');
@@ -550,7 +550,7 @@
   function chatId() { return chat.id; }
 
   // The open chat goes to the top of the list once it has a question; a
-  // specimen (the agent patterns page) is shown, never stored.
+  // specimen (the assistant patterns page) is shown, never stored.
   function persist() {
     chat.messages = transcript;
     chat.updated = Date.now();
@@ -584,8 +584,8 @@
       }, 350);
       return;
     }
-    // "agent patterns: short" / "agent patterns: full": a specimen, in this chat
-    var test = q.toLowerCase().match(/^agent patterns:\s*(\w+)$/);
+    // "assistant patterns: short" / "assistant patterns: full": a specimen, in this chat
+    var test = q.toLowerCase().match(/^assistant patterns:\s*(\w+)$/);
     if (test && specimens[test[1]]) { streamAnswer(q, specimens[test[1]]); return; }
     streamAnswer(q);
   }
@@ -684,7 +684,7 @@
     if (over) count.appendChild(setIcon('danger', true));
     count.appendChild(document.createTextNode(n.toLocaleString('en') + ' / ' + LIMIT.toLocaleString('en')));
     if (over) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
-    if (count.hidden) input.removeAttribute('aria-describedby'); else input.setAttribute('aria-describedby', 'agent-count');
+    if (count.hidden) input.removeAttribute('aria-describedby'); else input.setAttribute('aria-describedby', 'assistant-count');
     return over;
   }
   function canSend() { return !counted() && (!!input.value.trim() || !!shot); }
@@ -735,7 +735,7 @@
   // The page, and the section in view ("About · Experience"), kept current
   // as the visitor scrolls: exactly what lookingAt() sends. Left out (×),
   // it stays as a dashed chip that puts it back; until then questions go
-  // without it. A new chat or another page starts with it included. Pages the agent has no index
+  // without it. A new chat or another page starts with it included. Pages the assistant has no index
   // of (noindex: the styleguide, 404) show none and send none.
   var context = form.querySelector('.assistant-context');
   var contextChip = context.querySelector('.assistant-context-chip');
@@ -769,7 +769,7 @@
   contextSoon();   // after the header is known (open / close, below)
 
   // THINKING. The reply slot appears at once with a step line, in the
-  // present tense and shimmering while the agent works: "Thinking", then
+  // present tense and shimmering while the assistant works: "Thinking", then
   // "Reading Home and About" once the Worker says what it read. The first
   // revealed word settles it into the past tense ("Read Home and About"),
   // and the answer grows under it, in place -- no second bubble, no
@@ -810,7 +810,7 @@
       onDone: function (finalText) {
         li.remove();
         turn = null; busy(false);
-        // A go link in the answer: the agent takes the visitor there, once,
+        // A go link in the answer: the assistant takes the visitor there, once,
         // now (never again when the chat is drawn later).
         var go = /\[([^\]]+)\]\(go:(\/(?!\/)[^)\s]*)\)/.exec(finalText);
         var went = go ? { name: go[1], href: go[2] } : null;
@@ -1113,7 +1113,7 @@
   // ---- the title: the open chat's, and the list of chats ----
   var titleButton = panel.querySelector('.assistant-title');
   var titleText = titleButton.querySelector('[data-chat-title]');
-  var chatsMenu = document.getElementById('agent-chats');
+  var chatsMenu = document.getElementById('assistant-chats');
   var chatList = chatsMenu.querySelector('[data-chat-list]');
   var newChat = chatsMenu.querySelector('[data-chat-new]');
   // No chats yet: no title at all (the panel is the blank state). Once
@@ -1131,7 +1131,7 @@
       var b = el('button'); b.type = 'button';
       b.appendChild(el('span', null, titleOf(c)));
       if (c === chat) b.setAttribute('aria-current', 'true');
-      if (chats.length > 1) b.setAttribute('aria-describedby', 'agent-chats-how');
+      if (chats.length > 1) b.setAttribute('aria-describedby', 'assistant-chats-how');
       b.addEventListener('click', function (e) {
         if (dragged) { e.preventDefault(); return; }   // the end of a drag, not a choice
         chatsMenu.hidePopover(); if (c !== chat) openChat(c);
@@ -1150,7 +1150,7 @@
   // the focused chat, and the arrow keys alone go from chat to chat. New
   // chat is not in the list: it stays last, under its line. The order is
   // the visitor's from then on (persist() no longer sorts).
-  var chatStatus = chatsMenu.querySelector('.agent-chats-status');
+  var chatStatus = chatsMenu.querySelector('.assistant-chats-status');
   var dragged = false;
   function ms(name) {
     var v = getComputedStyle(d).getPropertyValue(name).trim();
@@ -1260,7 +1260,7 @@
   });
   renderTitle();
 
-  // ---- taking the visitor somewhere: go links (the agent's one action) ----
+  // ---- taking the visitor somewhere: go links (the assistant's one action) ----
   // A place is a page, or a page's section by its heading: /#skills is
   // the heading "Skills" on Home (slug(), the same in worker/index.js).
   // Headings have no ids of their own, so the section is found by its
@@ -1317,13 +1317,13 @@
   }
 
   // ---- specimens: written answers, streamed as the AI's, for testing ----
-  // The buttons on /agent-patterns/ play one in a chat of its own, never
+  // The buttons on /assistant-patterns/ play one in a chat of its own, never
   // stored (ask() plays them too when their phrase is typed). Nothing
   // goes to the Worker.
   var specimens = data.specimens || {};
-  document.querySelectorAll('[data-agent-specimen]').forEach(function (b) {
+  document.querySelectorAll('[data-assistant-specimen]').forEach(function (b) {
     b.addEventListener('click', function () {
-      var s = specimens[b.getAttribute('data-agent-specimen')];
+      var s = specimens[b.getAttribute('data-assistant-specimen')];
       if (REACT) { if (shell.specimen) shell.specimen(s, b); return; }
       if (!s || !window.GuideAI || turn) return;
       setOpen(true, b);

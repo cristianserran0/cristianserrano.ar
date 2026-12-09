@@ -10,7 +10,7 @@
    the label through aboutCristian() below: "I built…" -> "Cristian built…".
 
    Order matters: it is the order the featured pieces are listed in,
-   on Home and when the agent names them. */
+   on Home and when the assistant names them. */
 import type { ImageMetadata } from 'astro';
 import kaiaCover from '../assets/work/work3-cover.png';
 import kaiaActivationHero from '../assets/work/kaia-health-activation/hero.png';
@@ -120,10 +120,10 @@ export const pieces: Piece[] = [
     title: 'This site',
     client: 'cristianserrano.ar',
     years: '2026',
-    label: 'I designed this site as a small product: one token system behind every colour, type and space, and an agent that answers from the site itself on a free AI model.',
+    label: 'I designed this site as a small product: one token system behind every colour, type and space, and an assistant that answers from the site itself on a free AI model.',
     cover: thisSiteHero,
     hero: thisSiteHero,
-    alt: 'This site: the home page, with the agent open beside it',
+    alt: 'This site: the home page, with the assistant open beside it',
     facts: { category: 'Design systems, Front-end, AI', platforms: 'Web', role: 'Design and front-end, with Claude Code as pair', time: '2026' },
     featured: true,
   },

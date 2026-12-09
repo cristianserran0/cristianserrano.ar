@@ -15,7 +15,7 @@
   --shadow-sm: 0 3px 9px  rgb(from var(--shadow-tint) r g b / 0.10);
   --shadow-md: 0 4px 12px rgb(from var(--shadow-tint) r g b / 0.15);
   --shadow-lg: 0 4px 12px rgb(from var(--shadow-tint) r g b / 0.25);
-  /* Something to press that is bigger than a button (the agent's topic
+  /* Something to press that is bigger than a button (the assistant's topic
      cards): resting on its surface, and active -- lifted -- under the
      pointer. Each a few layers, tight at the edge and soft further out,
      never one wide blur. */
@@ -71,7 +71,7 @@
   --duration-interaction: 120ms;
   --duration-word: 280ms;    /* a revealed word fading in (guide-ai.js: FADE_MS) */
   --duration-pulse: 1200ms;  /* a loading skeleton's pulse */   /* hover this long before a hint (the resize line) shows */
-  --duration-shimmer: 2000ms;  /* the light passing across the agent's thinking step */
+  --duration-shimmer: 2000ms;  /* the light passing across the assistant's thinking step */
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   /* Travelling: a jump to another section of the page, and the menu's
      marker going there with it. Slow out, slow in; the time grows with

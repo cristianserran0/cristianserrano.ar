@@ -116,7 +116,7 @@ export const sideProjects: SideProject[] = [
   {
     title: 'This site',
     what: 'cristianserrano.ar',
-    line: 'I designed this site as a small product: one token system behind every colour, type and space, and an agent that answers from the site itself on a free AI model.',
+    line: 'I designed this site as a small product: one token system behind every colour, type and space, and an assistant that answers from the site itself on a free AI model.',
     inverseMark: true,
     pieces: ['this-site'],
   },

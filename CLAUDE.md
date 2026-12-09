@@ -7,34 +7,38 @@ from a long local session; where something was not verified it says so.
 
 Cristian Serrano's portfolio (he is a product designer; the audience is
 hiring managers). The site itself is a portfolio piece: its design system,
-its code and its AI agent are part of what is being shown.
+its code and its AI assistant are part of what is being shown.
 
 - **Astro**, static output (`dist/`). No framework components, no client
   framework: plain `.astro` pages and small vanilla scripts in `public/js/`.
 - **Cloudflare Worker** (`wrangler.jsonc`, `worker/index.js`) serves the
-  static files. Only `/api/*` runs code: `/api/ask` (the agent),
+  static files. Only `/api/*` runs code: `/api/ask` (the assistant),
   `/api/event` and `/api/feedback` (visits), `/api/stats` (read by `/stats/`),
-  `/api/a2a` (the agent for other agents: Agent2Agent JSON-RPC
+  `/api/a2a` (the assistant for other agents: Agent2Agent JSON-RPC
   `message/send`, described by `public/.well-known/agent-card.json`; no
   Origin check, rate-limited, not recorded).
 - **Visits** (WEB-22, `worker/visits.js`, `public/js/visits.js`): page
-  views, scroll depth, clicks, "See more", the agent's questions with their
+  views, scroll depth, clicks, "See more", the assistant's questions with their
   answers and ratings, kept in D1 (EU). No cookies: a visit is a daily hash
   of a secret salt, IP and browser. Bots and Do Not Track / GPC are skipped.
   `?r=<tag>` on a link Cristian sends with an application records the tag,
   then leaves the address. `/stats/` shows it all, for Cristian only, behind
   Cloudflare Access. Google Analytics and etracker are gone; do not add
   third-party analytics back.
-- **The Agent** (called the Guide until 2026-11-30; file names and
-  identifiers still say `guide`): an assistant panel on every page
+- **The Assistant** (called the Guide until 2026-11-30, then the Agent
+  until 2026-12-09; some file names and identifiers still say `guide`).
+  "Agent" is kept free for agents that may come: it stays only in the A2A
+  protocol's own names, the stored chats' keys (`agent-chats`,
+  `agent-kept`, `agent-current`: renaming them would drop visitors'
+  chats), and the `agent` event type in the database. A panel on every page
   (`public/js/assistant.js`, `guide-ai.js`,
   `styles/components/assistant.css`). Every question, typed or picked from
   the empty panel's cards, goes to `/api/ask`, which calls Workers AI (free
   plan, rate-limited, never billed). The Worker knows what the visitor is
   reading from `dist/guide/pages.json`, built by `scripts/guide-index.mjs`
-  after each build. `public/llms.txt` is the agent's summary of
+  after each build. `public/llms.txt` is the assistant's summary of
   Cristian, sent with every question, with the whole page the visitor is
-  on. Beyond that the agent has a knowledge base: every section of every
+  on. Beyond that the assistant has a knowledge base: every section of every
   page plus `worker/knowledge.txt` (what's true but not on the pages: an
   at-a-glance for recruiters, how the site is made). The Worker searches
   it per question (keyword search, `found()` in `worker/index.js`) and
@@ -47,12 +51,12 @@ its code and its AI agent are part of what is being shown.
 
 | Path | What |
 |---|---|
-| `src/pages/` | `index` (Home, which is the CV with "See more"), `about`, `side-projects`, `contact`, `cv` (same content, all open; not in the menu), `work/*` (case studies), `template` (case study template, noindex), `styleguide` (noindex), `agent-patterns` (every block of an agent answer, streamed through the real agent; noindex), `404` |
+| `src/pages/` | `index` (Home, which is the CV with "See more"), `about`, `side-projects`, `contact`, `cv` (same content, all open; not in the menu), `work/*` (case studies), `template` (case study template, noindex), `styleguide` (noindex), `assistant-patterns` (every block of an assistant answer, streamed through the real assistant; noindex), `404` |
 | `src/data/profile.json` | his role and one-line summary, said once: page titles, descriptions, structured data; the build checks `public/llms.txt` agrees |
 | `src/data/pieces.ts` | every case study: title, client, label, images, facts. One source for tiles, cards, the guide, structured data |
 | `src/data/positions.ts` | the side projects (its `positions` list fed the earlier Home and is unused) |
 | `src/data/experiments.ts` | options on trial in the Experiments menu (section 3) |
-| `src/agent/` | EXPERIMENT (WEB-24): the agent's chat as a React app, used only with "Agent engine: React" in the Experiments menu (`?experiment=agent:react`). `assistant.js` still runs the panel itself and hands the chat over through `window.AgentShell`. Until one engine goes, a change to the agent's behaviour or words goes in both |
+| `src/assistant/` | EXPERIMENT (WEB-24): the assistant's chat as a React app, used only with "Assistant engine: React" in the Experiments menu (`?experiment=assistant:react`). `assistant.js` still runs the panel itself and hands the chat over through `window.AssistantShell`. Until one engine goes, a change to the assistant's behaviour or words goes in both |
 | `src/layouts/Layout.astro` | the shell: side menu / top bar, guide panel, modals, scripts |
 | `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `WorkTiles`, `Icon` |
 | `src/styles/` | `index.css` is the one entry; `tokens/`, `base`, `prose`, `layout`, `shell`, `components/*` |
@@ -74,7 +78,7 @@ underscore keeps them out of the build) until WEB-17.
 2. reviewing alpha → alpha to `beta`
 3. reviewing beta → beta to `master` (Cristian says "main"; the branch is `master`)
 
-**While WEB-24 runs (the React agent, since 2026-12-09), alpha is not
+**While WEB-24 runs (the React assistant, since 2026-12-09), alpha is not
 merged into beta** unless Cristian says so: the experiment is alpha only.
 
 Never skip a stage. Say which stage you took it to mean. "Ship to beta"
@@ -122,8 +126,8 @@ session is told to use.
   speak about him and get labels through `aboutCristian()` in `pieces.ts`,
   which swaps a leading "I " for "Cristian ", so keep a label's first
   person to its first word.
-- **The agent is reactive.** It is open by default beside the page (761px and up; closed stays closed, kept in localStorage), but it never speaks first. It never greets, suggests or pops up on its
-  own. New agent features go behind an explicit action.
+- **The assistant is reactive.** It is open by default beside the page (761px and up; closed stays closed, kept in localStorage), but it never speaks first. It never greets, suggests or pops up on its
+  own. New assistant features go behind an explicit action.
 - Case study page design is his to iterate; do not redesign it unasked.
 - **Review against UX laws.** When reviewing his design work, check it
   against Fitts's, Hick's, Jakob's, Proximity, Von Restorff, Miller's,
@@ -168,7 +172,7 @@ numbers over adjectives.
   neutral levels (canvas, surface, raised, overlay, tooltip); a level one
   step lighter failed contrast, so do not nudge them without the check.
 - Variable Inter (`public/fonts/inter/`), weights chosen per size so stems
-  match: 18px→295, 16px→330, 14px→380. Body is 16px everywhere, and so is the agent's text; nothing is under 14px at any width, except the agent's fine print under its input (13px, `--type-fine`).
+  match: 18px→295, 16px→330, 14px→380. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
 - Page titles are 60px on every page, 44px on phones (where every step
   between 16px body and the title scales down on one curve, and nothing
   is under 14px: `tokens/type.css`, the last rule). Not smaller. (66px is
@@ -205,7 +209,7 @@ numbers over adjectives.
 - **Back from a case study** returns to the page it was opened from, scrolled
   where you left it, with the same "See more" open (`public/js/back-position.js`).
   Typed address: Back goes Home.
-- **The Agent button** is always the outermost header button: rightmost in a
+- **The Assistant button** is always the outermost header button: rightmost in a
   bar, on top in the column (`layout.css`).
 - **Review checks** (drafts): a fact still to confirm is a
   `<Check id="…">question?</Check>` (`components/Check.astro`), never a
@@ -346,7 +350,7 @@ left unfinished, file or update one (check for an existing issue first).
 
 Deliberately left out:
 
-- No "Next piece" anywhere, and no tours in the agent.
+- No "Next piece" anywhere, and no tours in the assistant.
 - No "All work" links; no full timeline line through every employer.
 - No lazy-loading of logos.
 - Unused files kept on purpose: `src/assets/logos/fox.jpg`,

@@ -1,4 +1,4 @@
-/* The agent's panel, as React components (EXPERIMENT "agent", WEB-24).
+/* The assistant's panel, as React components (EXPERIMENT "assistant", WEB-24).
 
    The same markup and classes as the panel in Layout.astro, so
    styles/components/assistant.css styles both engines; the markup each
@@ -7,7 +7,7 @@
 
    Not React's: the panel itself (open, close, its size, the reader's
    place in the page) stays in public/js/assistant.js and is reached
-   through window.AgentShell; an answer's markdown and its word fade stay
+   through window.AssistantShell; an answer's markdown and its word fade stay
    in public/js/guide-ai.js and draw into a node handed to them. */
 import { flushSync } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
@@ -15,10 +15,10 @@ import { icons } from '../data/icons';
 import { blankState, cardsFor, client, plainOf, readNames, here, type Message } from './data';
 import {
   LIMIT, SHOW_FROM, ask, attach, clearChat, indexed, leaveOut, moveChat, newChat, openChat, playSpecimen, rate, read, sendFeedback,
-  session, stop, store, titleOf, toggleKeep, useAgent, type State, type Turn,
+  session, stop, store, titleOf, toggleKeep, useAssistant, type State, type Turn,
 } from './store';
 
-const shell = () => window.AgentShell;
+const shell = () => window.AssistantShell;
 const phone = window.matchMedia('(max-width: 760px)');
 const PLACEHOLDER = 'Ask about Cristian’s work or CV';
 
@@ -41,7 +41,7 @@ function Icon({ name, twin = false, filled = false, ...rest }: { name: string; t
   useLayoutEffect(() => { if (ref.current) ref.current.innerHTML = shell().iconHTML(html); }, [html]);
   return <svg ref={ref} className="icon" viewBox="0 0 24 24" aria-hidden="true" data-angular={/^(arrow|chevron)-/.test(name) ? '' : undefined} {...rest} />;
 }
-/** The agent's own four-point star. */
+/** The assistant's own four-point star. */
 function Star() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
@@ -202,16 +202,16 @@ function Header({ state, inert, focusInput }: { state: State; inert: boolean; fo
     <header className="assistant-header" inert={inert}>
       {/* No chats yet: no title at all. Then the open chat's, "New chat" while it is empty. */}
       <h2 hidden={!chats.length}>
-        <button type="button" className="assistant-title" popoverTarget="agent-chats" aria-haspopup="true" ref={title}>
+        <button type="button" className="assistant-title" popoverTarget="assistant-chats" aria-haspopup="true" ref={title}>
           <span data-chat-title>{titleOf(chat)}</span>
           <Icon name="chevron-down" />
         </button>
       </h2>
-      <div className="guide-menu agent-chats" id="agent-chats" popover="auto" ref={chatsMenu}>
+      <div className="guide-menu assistant-chats" id="assistant-chats" popover="auto" ref={chatsMenu}>
         <ul data-chat-list ref={list}>
           {chats.map((c) => (
             <li key={c.id}>
-              <button type="button" aria-current={c.id === chat.id ? 'true' : undefined} aria-describedby={chats.length > 1 ? 'agent-chats-how' : undefined}
+              <button type="button" aria-current={c.id === chat.id ? 'true' : undefined} aria-describedby={chats.length > 1 ? 'assistant-chats-how' : undefined}
                 onClick={(e) => {
                   if (dragged.current) { e.preventDefault(); return; }   // the end of a drag, not a choice
                   hide(chatsMenu.current); if (c.id !== chat.id) openChat(c);
@@ -227,8 +227,8 @@ function Header({ state, inert, focusInput }: { state: State; inert: boolean; fo
           <Icon name="add" /><span>New chat</span>
         </button>
         {/* for screen readers: how to move a chat, and where it went */}
-        <p id="agent-chats-how" hidden>Alt and the arrow keys move it.</p>
-        <p className="agent-chats-status" role="status">{status}</p>
+        <p id="assistant-chats-how" hidden>Alt and the arrow keys move it.</p>
+        <p className="assistant-chats-status" role="status">{status}</p>
       </div>
       <div className="assistant-actions">
         <button type="button" className="button" data-type="ghost" data-has-text="false" popoverTarget="guide-menu" aria-label="More options" ref={more}>
@@ -370,7 +370,7 @@ function MessageItem({ m, onRated }: { m: Message; onRated: (r: Rated) => void }
           {m.suggestions.map((q) => <li key={q}><button type="button" onClick={() => ask(q)}>{q}</button></li>)}
         </ul>
       )}
-      {/* what the agent did, after what it said: a link to go again */}
+      {/* what the assistant did, after what it said: a link to go again */}
       {m.went && <p className="assistant-step"><a href={m.went.href} data-go="">{'Went to ' + m.went.name}</a></p>}
       {m.rateable && <Rating m={m} li={() => li.current} onRated={onRated} />}
     </li>
@@ -492,7 +492,7 @@ function Thread({ state, inert, onRated }: { state: State; inert: boolean; onRat
   useEffect(() => { if (!first.current) scroll.current!.updateJumpSoon(); }, [turn]);   // the view itself never moves
   useEffect(() => { first.current = false; }, []);
 
-  // Links in the chat. A go link on this page: the agent's move again.
+  // Links in the chat. A go link on this page: the assistant's move again.
   // Any other link of this site, on a phone, where the panel covers the
   // page: the panel slides away first, then the page goes.
   const onClick = (e: MouseEvent<HTMLOListElement>) => {
@@ -565,7 +565,7 @@ const carriesImage = (e: DragEvent) => !!e.dataTransfer && Array.from(e.dataTran
 const pageLabel = (({ '/': 'Home', '/about/': 'About', '/contact/': 'Contact' } as Record<string, string>)[here] ||
   (document.querySelector('[data-menu-current]') || { textContent: '' }).textContent || '').trim();
 
-/* What the agent reads with the question: the page, and the section in
+/* What the assistant reads with the question: the page, and the section in
    view, kept current as the visitor scrolls -- exactly what is sent.
    × leaves it out; it stays as a dashed chip that puts it back. */
 function PageChip({ leftOut }: { leftOut: boolean }) {
@@ -682,7 +682,7 @@ function Composer({ state, inert, input }: { state: State; inert: boolean; input
       </figure>
       <textarea rows={2} aria-label="Message" ref={input} value={value}
         placeholder={chat.messages.length || turn ? PLACEHOLDER : 'Something else…'}
-        aria-invalid={over ? true : undefined} aria-describedby={counting ? 'agent-count' : undefined}
+        aria-invalid={over ? true : undefined} aria-describedby={counting ? 'assistant-count' : undefined}
         onChange={(e) => setValue(e.target.value)} onKeyDown={onKeyDown} onPaste={onPaste} />
       <div>
         <button type="button" className="button" data-type="ghost" data-has-text="false" data-tooltip="start" aria-label="Add a screenshot" data-attach onClick={() => picker.current?.click()}>
@@ -690,7 +690,7 @@ function Composer({ state, inert, input }: { state: State; inert: boolean; input
         </button>
         <input type="file" accept="image/png, image/jpeg, image/webp" hidden data-attach-file ref={picker}
           onChange={(e) => { take(e.target.files && e.target.files[0], focus); e.target.value = ''; }} />
-        <p className="assistant-count" id="agent-count" hidden={!counting} data-over={over ? '' : undefined}>
+        <p className="assistant-count" id="assistant-count" hidden={!counting} data-over={over ? '' : undefined}>
           {over && <Icon name="danger" twin />}
           {n.toLocaleString('en') + ' / ' + LIMIT.toLocaleString('en')}
         </p>
@@ -705,8 +705,8 @@ function Composer({ state, inert, input }: { state: State; inert: boolean; input
 }
 
 // ---- the panel's inside ----
-export function Agent() {
-  const state = useAgent();
+export function Assistant() {
+  const state = useAssistant();
   const [rated, setRated] = useState<Rated | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const focusInput = () => input.current?.focus({ preventScroll: true });

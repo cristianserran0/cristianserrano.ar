@@ -67,7 +67,7 @@
       failed = true; stopTicker(); opts.onError(kind);
     }
 
-    // A written answer (the agent patterns page): the same reveal, fed in
+    // A written answer (the assistant patterns page): the same reveal, fed in
     // uneven bursts like the network, so the patterns can be judged
     // streaming without calling the model.
     if (opts.text !== undefined) {
@@ -95,12 +95,12 @@
           fail(j.error || (res.status === 429 ? 'rate' : 'model'));
         });
       }
-      // what the Worker read for this answer (worker/index.js, x-agent-read)
+      // what the Worker read for this answer (worker/index.js, x-assistant-read)
       if (opts.onRead) {
         // (not named read: that is the reading loop below, and a var of
         // the same name would replace it -- every answer failed that way)
         var pages = [];
-        try { pages = JSON.parse(decodeURIComponent(res.headers.get('x-agent-read') || '%5B%5D')); } catch (e) {}
+        try { pages = JSON.parse(decodeURIComponent(res.headers.get('x-assistant-read') || '%5B%5D')); } catch (e) {}
         if (!stopped) opts.onRead(Array.isArray(pages) ? pages : []);
       }
       // SSE with a persistent line buffer: chunks split mid-line, and a
@@ -203,7 +203,7 @@
       if (m.index > at) parent.appendChild(document.createTextNode(text.slice(at, m.index)));
       var node;
       if (m[1] !== undefined) {
-        // go:/path#section -- the agent taking the visitor somewhere
+        // go:/path#section -- the assistant taking the visitor somewhere
         // (assistant.js moves the page): a link of this site, any page,
         // the one they are on included.
         var go = /^go:(\/(?!\/)[^\s]*)$/.exec(m[2]);

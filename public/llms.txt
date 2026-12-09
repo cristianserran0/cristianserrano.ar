@@ -24,7 +24,7 @@ Cristian Serrano is a product design leader who focuses on making the complex si
 - [Onboarding and activation — Kaia Health](/work/kaia-health-activation/): Redesign of the journey from sign-up to first session for the US (employer benefit) and Germany (on prescription), after a first attempt lowered activation; activation then rose clearly (the page's figures are illustrative). Role: Product Designer on the Growth team (2024).
 - [Small Business Advisors — Globant + Google](/work/google-small-business-advisors/): Product design for Google My Business's advisory service connecting small and medium business owners with Google product experts. Role: Product Designer (2020).
 - [Openbank Design System — Globant + Openbank](/work/openbank-design-system/): Led the design and development of Openbank Guidelines, a cross-platform design system for the Santander Group's fully digital bank. Role: Product Designer (2018–2019).
-- [This site](/work/this-site/): cristianserrano.ar designed as a small product — one token system for colour, type, space and depth, enforced by build checks; semantic markup; and an agent that answers from the site's own text on Cloudflare Workers AI's free plan. Role: design and front-end, with Claude Code as pair (2026).
+- [This site](/work/this-site/): cristianserrano.ar designed as a small product — one token system for colour, type, space and depth, enforced by build checks; semantic markup; and an assistant that answers from the site's own text on Cloudflare Workers AI's free plan. Role: design and front-end, with Claude Code as pair (2026).
 
 ## Contact
 

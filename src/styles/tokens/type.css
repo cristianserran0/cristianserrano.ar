@@ -143,7 +143,7 @@
   --type-meta-small-tracking:  -0.011rem;
   --type-caption:              var(--weight-light) var(--font-size-14)/var(--leading-normal) var(--font-sans);
   --type-caption-tracking:     -0.0025rem;
-  /* the two sizes under 14px: the agent's line under its input (fine
+  /* the two sizes under 14px: the assistant's line under its input (fine
      print), and a shortcut's keys -- a label of a label, beside 14px text */
   --type-key:                  var(--weight-medium) var(--font-size-13)/var(--leading-20) var(--font-sans);
   --type-key-tracking:         0;
@@ -156,7 +156,7 @@
   --type-label-tracking:       -0.011rem;
   --type-label-small:          var(--weight-medium) var(--font-size-14)/var(--leading-normal) var(--font-sans);
   --type-label-small-tracking: -0.011rem;
-  --type-chat:                 var(--weight-330) var(--font-size-16)/var(--leading-medium) var(--font-sans);   /* the agent's messages and input: body size */
+  --type-chat:                 var(--weight-330) var(--font-size-16)/var(--leading-medium) var(--font-sans);   /* the assistant's messages and input: body size */
   --type-chat-tracking:        -0.011rem;
 
   /* interface text */
@@ -173,15 +173,15 @@
 }
 
 /* Narrow: the titles come down (nothing is under 14px at any width but
-   the agent's fine print, 13px: captions, labels, code and small
+   the assistant's fine print, 13px: captions, labels, code and small
    interface text are 14px everywhere,
-   and the agent's text is 16px, like body text).
+   and the assistant's text is 16px, like body text).
    - The titles: display 60 -> 44px (the size at which Home's
      "Hi! I'm Cristian :)" fits one line on a 360px phone), and the steps
      between follow the same curve, rounded to whole sizes: title 32 -> 28,
      title-small 24 -> 22, heading 22 -> 20.
    The page follows its own panel's width, like the rest of its layout
-   (entry.css, layout.css, prose.css): a page squeezed by a wide agent
+   (entry.css, layout.css, prose.css): a page squeezed by a wide assistant
    panel on a desktop is as narrow as a phone, and reads like one. */
 @container page (max-width: 500px) {
   main, .site-footer {
@@ -194,19 +194,19 @@
 }
 
 /* Line height follows the column, not the component: long lines need
-   more room to find the next one. Reading text (body, lead, the agent's)
+   more room to find the next one. Reading text (body, lead, the assistant's)
    is 1.6 in a wide column and 1.5 in a narrow one, about 60 characters
    at 16px. Each panel decides by its own width -- the page (page-body)
-   and the agent (.assistant) -- so a page squeezed beside a wide agent
-   gets 1.5 and the widened agent gets 1.6. By default the page is wide
-   (1.6, above) and the agent narrow (1.5, above); these flip them. */
+   and the assistant (.assistant) -- so a page squeezed beside a wide assistant
+   gets 1.5 and the widened assistant gets 1.6. By default the page is wide
+   (1.6, above) and the assistant narrow (1.5, above); these flip them. */
 @container page (max-width: 559px) {
   main, .site-footer {
     --type-lead: var(--weight-295) var(--font-size-18)/var(--leading-medium) var(--font-sans);
     --type-body: var(--weight-330) var(--font-size-16)/var(--leading-medium) var(--font-sans);
   }
 }
-@container agent (min-width: 560px) {
+@container assistant (min-width: 560px) {
   .assistant > * {
     --type-chat: var(--weight-330) var(--font-size-16)/var(--leading-relaxed) var(--font-sans);
   }

@@ -352,7 +352,7 @@
     var list = (chatList || []).filter(function (c) { return chatFilter === 'all' || needsLook(c); });
     if (!list.length) {
       s.appendChild(el('div', 'stats-chat stats-none', say(chatFilter === 'all'
-        ? 'No questions to the agent in ' + lastDays(days) + '.'
+        ? 'No questions to the assistant in ' + lastDays(days) + '.'
         : 'Nothing to look at: every answer in ' + lastDays(days) + ' was given, and none was marked unhelpful.')));
       return;
     }

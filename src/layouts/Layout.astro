@@ -5,7 +5,7 @@ import PieceHeader from '../components/PieceHeader.astro';
 import Icon from '../components/Icon.astro';
 import { icons } from '../data/icons';
 import { piece as getPiece, featured, href, aboutCristian } from '../data/pieces';
-import { specimens } from '../data/agent-specimens';
+import { specimens } from '../data/assistant-specimens';
 import { getImage } from 'astro:assets';
 import ogDefault from '../assets/og/default.png';
 import portraitSource from '../assets/cristian-serrano.jpg';
@@ -77,7 +77,7 @@ const thumbs = Object.fromEntries(await Promise.all(featured.map(async (p) => [p
 const guide = {
   icons: guideIcons,
   room,
-  specimens,   // written answers for testing the agent (data/agent-specimens.ts)
+  specimens,   // written answers for testing the assistant (data/assistant-specimens.ts)
   pieces: featured.map((p) => ({ slug: p.slug, title: p.title, client: p.client, years: p.years, label: aboutCristian(p.label), role: p.facts.role, category: p.facts.category, href: href(p), thumb: thumbs[p.slug] })),
 };
 
@@ -434,17 +434,17 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
              opens the list of chats, with New chat last (assistant.js
              fills it and shows it). -->
         <h2 hidden>
-          <button type="button" class="assistant-title" popovertarget="agent-chats" aria-haspopup="true">
+          <button type="button" class="assistant-title" popovertarget="assistant-chats" aria-haspopup="true">
             <span data-chat-title>New chat</span>
             <Icon name="chevron-down" />
           </button>
         </h2>
-        <div class="guide-menu agent-chats" id="agent-chats" popover>
+        <div class="guide-menu assistant-chats" id="assistant-chats" popover>
           <ul data-chat-list></ul>
           <button type="button" data-chat-new><Icon name="add" /><span>New chat</span></button>
           <!-- for screen readers: how to move a chat, and where it went -->
-          <p id="agent-chats-how" hidden>Alt and the arrow keys move it.</p>
-          <p class="agent-chats-status" role="status"></p>
+          <p id="assistant-chats-how" hidden>Alt and the arrow keys move it.</p>
+          <p class="assistant-chats-status" role="status"></p>
         </div>
         <div class="assistant-actions">
           <button type="button" class="button" data-type="ghost" data-has-text="false" popovertarget="guide-menu" aria-label="More options">
@@ -478,7 +478,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
       </div>
 
       <form class="assistant-composer">
-        <!-- What the agent reads with the question: this page, and the
+        <!-- What the assistant reads with the question: this page, and the
              section in view (assistant.js keeps it current). × leaves it
              out; it stays as a dashed chip that puts it back. -->
         <p class="assistant-context" hidden>
@@ -511,7 +511,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
           </button>
           <input type="file" accept="image/png, image/jpeg, image/webp" hidden data-attach-file />
           <!-- How long the question is, from near the limit (assistant.js LIMIT). -->
-          <p class="assistant-count" id="agent-count" hidden></p>
+          <p class="assistant-count" id="assistant-count" hidden></p>
           <!-- Send; while an answer streams it becomes Stop, in the same place. -->
           <button type="submit" class="button" data-has-text="false" data-tooltip="end" aria-label="Send" disabled>
             <Icon name="arrow-up" data-icon="send" />
@@ -545,19 +545,19 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
     <!-- The handle between the page and the guide: drag (or arrow keys)
          to resize the guide. Wide screens with the guide open only. -->
     <div class="panel-resizer" role="separator" aria-orientation="vertical"
-         aria-label="Resize the agent" aria-controls="assistant" tabindex="0"></div>
+         aria-label="Resize the assistant" aria-controls="assistant" tabindex="0"></div>
 
     <!-- Not deferred: it runs here, before the first paint, so the guide is
          complete when the page appears. The marker after it releases the
          render block set in <head>. -->
     <script is:inline src="/js/guide-ai.js"></script>
     <script is:inline src="/js/assistant.js"></script>
-    {/* EXPERIMENT "agent" (WEB-24): with React chosen, the agent's inside is
-         a React app (src/agent/), downloaded only then. assistant.js keeps
+    {/* EXPERIMENT "assistant" (WEB-24): with React chosen, the assistant's inside is
+         a React app (src/assistant/), downloaded only then. assistant.js keeps
          running the panel itself (open, close, size) and hands over the chat. */}
     <script>
-      if (document.documentElement.getAttribute('experiment-agent') === 'react') {
-        import('../agent/main').then((m) => m.mount());
+      if (document.documentElement.getAttribute('experiment-assistant') === 'react') {
+        import('../assistant/main').then((m) => m.mount());
       }
     </script>
     <span id="guide-ready" hidden></span>

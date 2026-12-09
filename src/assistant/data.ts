@@ -1,10 +1,10 @@
-/* The agent, as a React app (EXPERIMENT "agent", WEB-24).
+/* The assistant, as a React app (EXPERIMENT "assistant", WEB-24).
 
-   This file: what the agent knows without the AI. The room the visitor
+   This file: what the assistant knows without the AI. The room the visitor
    is in and the featured case studies (the #guide-data block Layout.astro
    writes), the topics offered before the first question, and the written
    answers it falls back on when the AI cannot answer. The same facts and
-   words as public/js/assistant.js, which runs the agent while the
+   words as public/js/assistant.js, which runs the assistant while the
    experiment is off: change both together until one of them goes. */
 
 export interface Piece { slug: string; title: string; client: string; years: string; label: string; role: string; category: string; href: string; thumb?: string }
@@ -31,7 +31,7 @@ export interface Message {
 export interface Specimen { question: string; answer: string; read?: unknown }
 
 let data: { room: Room; pieces: Piece[]; specimens?: Record<string, Specimen> } = { room: { kind: 'other' }, pieces: [] };
-try { data = JSON.parse(document.getElementById('guide-data')!.textContent || ''); } catch { /* no data: the agent still answers through the AI */ }
+try { data = JSON.parse(document.getElementById('guide-data')!.textContent || ''); } catch { /* no data: the assistant still answers through the AI */ }
 export const room = data.room;
 export const pieces = data.pieces;
 export const specimens = data.specimens || {};
@@ -90,14 +90,14 @@ const NOW: Written = { read: '/',
 const AI: Written = { read: '/',
   md: 'Two things: one at work, and the one you are using now.\n\n' +
       '- **JR Coworker**, at JustRelate: a multi-level AI assistant that helps people from the website, through the platform, and into each product.\n' +
-      '- **This agent**: it answers from the site’s own text, on a free AI model, and shows what it read.\n\n' +
-      'How the agent is made is in [This site](/work/this-site/).' };
+      '- **This assistant**: it answers from the site’s own text, on a free AI model, and shows what it read.\n\n' +
+      'How the assistant is made is in [This site](/work/this-site/).' };
 const ANSWERS: (Written & { match: RegExp })[] = [
   { match: /\b(site|token|tokens|css|styleguide|code|stack|guide|agent|assistant)\b/i, read: '/work/this-site/',
     md: 'Cristian designed this site as a **small product**:\n\n' +
         '- **One token source** for colour, type, space, and effects; a build check fails on any value set anywhere else.\n' +
         '- **The markup says what things are**; the styles decide how they look.\n' +
-        '- **This agent** answers from the site’s own text, on a free AI model.\n\n' +
+        '- **This assistant** answers from the site’s own text, on a free AI model.\n\n' +
         'The full story is in [This site](/work/this-site/).' },
   { match: /\b(justrelate|coworker|head of design|current|currently|now)\b/i, read: NOW.read, md: NOW.md },
   { match: /\b(work|project|projects|case|portfolio|design system|design systems|kaia|openbank|google)\b/i, read: '/',
@@ -113,7 +113,7 @@ const ANSWERS: (Written & { match: RegExp })[] = [
 ];
 const FALLBACK = 'Without the AI I only know a few things: Cristian’s work, his CV, how to contact him, and how this site is built. These I can answer:';
 
-/** What the agent can say without the AI. */
+/** What the assistant can say without the AI. */
 export function answer(q: string): Written {
   const t = q.trim();
   if (room.kind === 'piece' && room.facts) {
@@ -130,7 +130,7 @@ export function answer(q: string): Written {
   return { md: FALLBACK, suggestions: STARTERS };
 }
 
-/** Errors are sentences, followed by what the agent knows offline. */
+/** Errors are sentences, followed by what the assistant knows offline. */
 export function offline(kind: string, q: string): Message {
   const reset = new Date(); reset.setUTCHours(24, 0, 0, 0);
   const why = ({
@@ -141,7 +141,7 @@ export function offline(kind: string, q: string): Message {
   return { from: 'assistant', offline: true, rateable: true, read: a.read, md: '*' + why + ' Here’s what I know offline.*\n\n' + a.md, see: a.see, cards: a.cards, suggestions: a.suggestions };
 }
 
-// ---- what the agent did: the step line above an answer ----
+// ---- what the assistant did: the step line above an answer ----
 // Written answers name a page by its path; the Worker sends names.
 const PAGE_NAMES: Record<string, string> = { '/': 'Home', '/about/': 'About', '/contact/': 'Contact', '/work/this-site/': 'This site' };
 export function readNames(r: Message['read']) {

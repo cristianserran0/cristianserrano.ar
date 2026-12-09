@@ -72,9 +72,9 @@ export default defineConfig({
   // with a 301 on Cloudflare; these do the same on the dev server, and
   // leave a small redirect page in the build as a fallback.
   redirects: { '/cv/': '/', '/work/': '/' },
-  // react: compiles the agent's .tsx (src/agent/, WEB-24). No page uses a
-  // React component: the agent's bundle is loaded by a script, on demand.
-  integrations: [react(), sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/stats') && !page.includes('/template') && !page.includes('/agent-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
+  // react: compiles the assistant's .tsx (src/assistant/, WEB-24). No page uses a
+  // React component: the assistant's bundle is loaded by a script, on demand.
+  integrations: [react(), sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/stats') && !page.includes('/template') && !page.includes('/assistant-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
   vite: {
     plugins: [freshStyles, reviewAnswers],
     // A small script would be written into the page itself, and the

@@ -2,12 +2,12 @@
    A floating panel beside the page on wide screens; a sheet rising from the
    bottom below the "shell" breakpoint (tokens/space.css).
 
-   In the log, the agent's own messages can carry: a step line ("Thinking",
+   In the log, the assistant's own messages can carry: a step line ("Thinking",
    "Reading Home" while it works; "Read Home" after), the answer's blocks
    (one spacing rhythm), cards for the case studies it links to, links and
    suggestion buttons. The header's title is the open chat's and opens
    the list of chats. Every block can be seen streaming on
-   /agent-patterns/. */
+   /assistant-patterns/. */
 
 @layer components {
   .assistant {
@@ -27,7 +27,7 @@
     letter-spacing: var(--type-chat-tracking);
     overflow: hidden;
     overscroll-behavior: contain;   /* header and composer too: never scroll the page */
-    container: agent / inline-size; /* its own width, for the wide layouts below */
+    container: assistant / inline-size; /* its own width, for the wide layouts below */
     visibility: hidden;
     transform: translateX(calc(100% + var(--frame-gap)));
     /* leaving: accelerate away, then hide (so it drops out of the tab order) */
@@ -35,7 +35,7 @@
                 visibility var(--duration-instant) linear var(--duration-panel);
   }
   /* Its parts take the text style again, below the container: there a
-     wide agent's --type-chat has the longer line height (tokens/type.css).
+     wide assistant's --type-chat has the longer line height (tokens/type.css).
      Parts with a style of their own set it after this. */
   .assistant > * {
     font: var(--type-chat);
@@ -129,7 +129,7 @@
     color: var(--text-tertiary);
     transition: scale var(--duration-fast) var(--ease-standard);
   }
-  .assistant-header:has(.agent-chats:popover-open) .assistant-title svg { scale: 1 -1; }
+  .assistant-header:has(.assistant-chats:popover-open) .assistant-title svg { scale: 1 -1; }
   @media (hover: hover) {
     .assistant-title:hover { background-image: linear-gradient(var(--state-hovered), var(--state-hovered)); }
   }
@@ -185,7 +185,7 @@
   }
   .assistant-log .assistant-step { margin-block: var(--space-1) var(--space-3); }
 
-  /* THINKING: while the agent works, its step line is in the present tense
+  /* THINKING: while the assistant works, its step line is in the present tense
      ("Thinking", "Reading Home") and a light passes across it, left to
      right. With reduced motion the light stands still. */
   .assistant-step[data-working] {
@@ -321,7 +321,7 @@
     background-image: linear-gradient(var(--state-hovered), var(--state-hovered));
   }
 
-  /* what the agent reads with the question: a chip at the top of the input */
+  /* what the assistant reads with the question: a chip at the top of the input */
   .assistant-context { margin: 0 0 var(--space-2); }
   .assistant-context[hidden] { display: none; }
   .assistant-context-chip {
@@ -727,7 +727,7 @@
   }
   /* the list of chats: the open one checked; New chat last, under a line,
      and not there at all while the open chat is new itself */
-  .agent-chats ul {
+  .assistant-chats ul {
     max-height: var(--chat-list-max);
     overflow-y: auto;
     /* it scrolls, so it clips: room for a chat's focus ring inside its
@@ -736,12 +736,12 @@
     padding: var(--focus-room);
     list-style-type: none;
   }
-  .agent-chats ul:not(:empty):has(~ [data-chat-new]:not([hidden])) {
+  .assistant-chats ul:not(:empty):has(~ [data-chat-new]:not([hidden])) {
     margin-bottom: var(--space-1);
     padding-bottom: var(--space-1);
     border-bottom: var(--border-hairline) solid var(--border-subtle);
   }
-  .agent-chats ul span {
+  .assistant-chats ul span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -754,17 +754,17 @@
   .guide-menu [data-chat-new][hidden] { display: none; }
   /* Arranging: the chat being dragged is lifted (the active shadow, and in
      dark mode a level lighter); the others glide aside (assistant.js). */
-  .agent-chats li { border-radius: var(--radius-md); }
-  .agent-chats li[data-dragging] {
+  .assistant-chats li { border-radius: var(--radius-md); }
+  .assistant-chats li[data-dragging] {
     position: relative;
     z-index: var(--z-lift);
     background: var(--bg-overlay);
     box-shadow: var(--shadow-active);
     cursor: grabbing;
   }
-  .agent-chats li[data-dragging] button { background: var(--state-hovered-tint); cursor: grabbing; }
-  .agent-chats [data-arranging] { user-select: none; }
-  .agent-chats-status,
+  .assistant-chats li[data-dragging] button { background: var(--state-hovered-tint); cursor: grabbing; }
+  .assistant-chats [data-arranging] { user-select: none; }
+  .assistant-chats-status,
   .assistant-context-label {
     position: absolute;
     width: var(--visually-hidden);
@@ -789,7 +789,7 @@
   .guide-menu button:active:not(:disabled) { background: var(--state-pressed-tint); }
 }
 
-/* When the agent is wide (640px and up, by its own width) and nothing
+/* When the assistant is wide (640px and up, by its own width) and nothing
    has been asked yet, the blank state takes the shape of a full-page
    assistant: the star, the question and the input together in the
    middle, the options in a row of cards under the input. Once anything
@@ -797,7 +797,7 @@
    state are display: contents meanwhile, so their parts and the input
    can be ordered as one column; nothing in the markup moves. */
 @layer components {
-  @container agent (min-width: 640px) {
+  @container assistant (min-width: 640px) {
     .assistant-thread:has(> .assistant-empty:not([hidden])) {
       display: contents;
       & > .assistant-empty { display: contents; }

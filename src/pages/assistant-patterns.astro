@@ -1,0 +1,31 @@
+---
+/* Assistant patterns: a specimen of everything the assistant's answers can be
+   built from, played through the real assistant -- its renderer, its
+   streaming, its thinking step, its cards -- with a written answer
+   instead of the model's, so nothing is called and nothing is stored.
+   Each button opens the assistant and streams one specimen in a chat of its
+   own (assistant.js, "the assistant patterns page"). The specimens are in
+   src/data/assistant-specimens.ts; typing "assistant patterns: short" or "assistant
+   patterns: full" into the assistant plays them too, on any page.
+
+   Not a real page: hidden from search engines, from the assistant's index
+   (scripts/guide-index.mjs skips noindex pages) and from the sitemap
+   (astro.config.mjs). */
+import Layout from '../layouts/Layout.astro';
+
+
+---
+
+<Layout
+  title="Assistant patterns - Cristian Serrano"
+  description="Every pattern of the assistant's answers, streamed."
+  noindex={true}
+>
+  <header>
+    <h1>Assistant patterns</h1>
+  </header>
+  <p class="buttons">
+    <button type="button" class="button" data-type="outlined" data-assistant-specimen="short"><span>A short answer</span></button>
+    <button type="button" class="button" data-type="outlined" data-assistant-specimen="full"><span>Every block</span></button>
+  </p>
+</Layout>
