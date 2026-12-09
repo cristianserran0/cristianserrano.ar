@@ -459,3 +459,17 @@
    ------------------------------------------------------------ */
 
 } /* @layer tokens */
+
+/* EXPERIMENT (data/experiments.ts, "ghost-hover"): a ghost button's hover.
+   Now the accent at 5% (light) / 8% (dark), about 1.09:1 against what's
+   behind. "stronger": 8% / 12%, still under pressed and selected (10% /
+   16%). "neutral": the grey every other button's hover uses (10% / 7%),
+   so hover is grey and only pressed or selected is blue. When decided:
+   put the winner in --state-hovered-tint above and delete this block. */
+[experiment-ghost-hover="stronger"] {
+  --state-hovered-tint: light-dark( rgb(from var(--accent-600) r g b / 0.08),
+                                    rgb(from var(--accent-400) r g b / 0.12) );
+}
+[experiment-ghost-hover="neutral"] {
+  --state-hovered-tint: var(--state-hovered);
+}

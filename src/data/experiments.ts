@@ -34,4 +34,10 @@ export const experiments: Experiment[] = [
     { value: 'soft', label: 'Soft' },
     { value: 'deep', label: 'Deeper' },
   ] },
+  // A ghost button's hover, every one on the site (tokens/color.css, "EXPERIMENT").
+  { key: 'ghost-hover', label: 'Ghost button hover', options: [
+    { value: 'tint', label: 'Blue tint, 5% / 8% (dark)' },
+    { value: 'stronger', label: 'Blue tint, 8% / 12% (dark)' },
+    { value: 'neutral', label: 'Grey, as outlined buttons' },
+  ] },
 ];
