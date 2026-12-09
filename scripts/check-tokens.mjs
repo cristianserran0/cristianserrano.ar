@@ -18,9 +18,10 @@
 import fs from 'fs';
 import path from 'path';
 
-// The system (ds/) and what the apps add to it (src/styles/). Values
+// The system (ds/), the tools' styles (src/styles/), and the assistant's
+// own stylesheet (src/assistant/). Values
 // live in the system's token files only.
-const STYLES = ['ds', 'src/styles'];
+const STYLES = ['ds', 'src/styles', 'src/assistant'];
 const TOKENS = path.join('ds', 'tokens');
 
 const COLOUR_FN = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;

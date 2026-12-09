@@ -1,7 +1,7 @@
 /* /analytics/ (Activity): how visitors use the site, for Cristian only
    (WEB-22). Built by public/js/analytics.js: totals as cards, visits by day
    as bars, then lists, then the assistant's chats. The cards, the chart,
-   and the lists are the system's (ds/components/stat-card.css,
+   and the lists are the system's (ds/core/components/stat-card.css,
    bar-chart.css, data-table.css); this file is what is the page's.
 
    <div class="segmented" role="group" aria-label="Days">            (segmented.css)
@@ -33,7 +33,9 @@
    A list is framed like a card: a 40px header row and rows of at least
    44px (12px above and below a 20px line), a hairline between rows, the
    hovered row tinted. A header that sorts is a button; the column it
-   sorts by carries aria-sort and an arrow. */
+   sorts by carries aria-sort and an arrow.
+
+   Level: scoped (analytics). One app uses it; it moves to core/ when a second does. */
 
 @layer components {
   /* the days control sits under the title, at the right edge of the

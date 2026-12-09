@@ -7,7 +7,9 @@
 
    data-detail="title": only the image and the title, for a piece listed
    under something that already says where and when (a position). Its
-   title is then an item of that list, not a heading of its own. */
+   title is then an item of that list, not a heading of its own.
+
+   Level: scoped (the pages). One app uses it; it moves to core/ when a second does. */
 
 @layer components {
   .work-tile a {

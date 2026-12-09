@@ -15,7 +15,7 @@ const freshStyles = {
   name: 'fresh-styles',
   apply: 'serve',
   handleHotUpdate({ file }) {
-    if (file.endsWith('.css') && (file.includes('/src/styles/') || file.includes('/ds/')) && path.resolve(file) !== entry) {
+    if (file.endsWith('.css') && (file.includes('/src/styles/') || file.includes('/ds/') || file.includes('/src/assistant/')) && path.resolve(file) !== entry) {
       const now = new Date();
       fs.utimesSync(entry, now, now);
     }

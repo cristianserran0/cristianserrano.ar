@@ -22,7 +22,9 @@
    where. Role and employer form one block the height of the logo; a
    position's dates sit at the right end of its role's line. On
    phones too everything stays in the column beside the logo, the
-   header taller than it (the last rule here). */
+   header taller than it (the last rule here).
+
+   Level: scoped (the pages). One app uses it; it moves to core/ when a second does. */
 
 @layer components {
   /* The heading over a list of entries ("Experience", "Side projects"):

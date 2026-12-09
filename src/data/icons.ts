@@ -135,5 +135,5 @@ export const icons: Record<string, { outline: string; filled?: string }> = {
 };
 
 /* Arrows and chevrons get angular ends -- a pointed head, a flat tail --
-   where everything else keeps the set's round ones (ds/components/icon.css). */
+   where everything else keeps the set's round ones (ds/core/components/icon.css). */
 export const angular = (name: string) => /^(arrow|chevron)-/.test(name);

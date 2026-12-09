@@ -16,7 +16,9 @@
 
    The content comes from the tile's <template> (WorkTiles.astro), put in
    by public/js/piece-card.js. The title in the header; the image leads; then
-   labels in secondary and what they name in primary. */
+   labels in secondary and what they name in primary.
+
+   Level: scoped (the pages). One app uses it; it moves to core/ when a second does. */
 
 @layer components {
   .panel-modal .piece-card { max-width: var(--piece-card-max); }

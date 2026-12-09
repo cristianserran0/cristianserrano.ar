@@ -8,7 +8,7 @@
 
    The card's content is the tile's own <template> (WorkTiles.astro), so
    nothing about a piece is written here. It is a modal of the page
-   panel (ds/components/modal.css): the page goes inert while it is
+   panel (ds/core/components/modal.css): the page goes inert while it is
    open, the guide does not. Escape, the header's close button and a click
    on the backdrop close it, and focus goes back to the tile. */
 (function () {

@@ -1,4 +1,4 @@
-/* The site's navigation (ds/shell/side-nav.css).
+/* The site's navigation (ds/core/shell/side-nav.css).
    What CSS cannot do, on a case study: build the index of the page from
    its section headings -- once for the panel on the left, once for the
    drop-down in the top bar -- mark the section in view in both, and
@@ -115,7 +115,7 @@
     window.addEventListener(type, function () { if (travelling) arrive(); }, { passive: true });
   });
 
-  // one sliding marker per index (ds/components/menu-item.css)
+  // one sliding marker per index (ds/core/components/menu-item.css)
   var markers = Array.prototype.map.call(lists, function (list) {
     var m = document.createElement('li');
     m.className = 'menu-indicator'; m.setAttribute('aria-hidden', 'true'); m.setAttribute('role', 'presentation');

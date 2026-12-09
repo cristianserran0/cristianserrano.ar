@@ -13,7 +13,9 @@
    </div>
 
    The card is a plain link and stays one: without the script, or opened
-   in a new tab, it goes where the summary's button would. */
+   in a new tab, it goes where the summary's button would.
+
+   Level: scoped (the pages). One app uses it; it moves to core/ when a second does. */
 
 @layer components {
   .project-cards {

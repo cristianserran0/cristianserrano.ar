@@ -7,7 +7,9 @@
    The character in the markup is not what shows: it is what a reader
    without the stylesheet gets. Here it is clear, and the box around it
    is the mark. (A character's size and sharpness depend on the font
-   that draws it; a drawn square is the same everywhere.) */
+   that draws it; a drawn square is the same everywhere.)
+
+   Level: scoped (the pages). One app uses it; it moves to core/ when a second does. */
 
 @layer components {
   .end-mark {

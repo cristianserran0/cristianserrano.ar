@@ -1,6 +1,6 @@
 /* Hide the header while scrolling down, show it again on the way up.
    Follows whichever box scrolls: the window in the plain site, or the page
-   panel when the guide is open (see ds/shell/shell.css). */
+   panel when the guide is open (see ds/core/shell/shell.css). */
 document.addEventListener('DOMContentLoaded', function () {
   var header = document.querySelector('.site-header');
   var page = document.querySelector('.page');
