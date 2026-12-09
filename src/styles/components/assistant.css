@@ -759,7 +759,8 @@
    curves are concentric (8px + 4px). Both are the tooltip's dark chip,
    so the icon reads on any picture. When decided: make the winner the
    rule above, and delete this block, the entry, and --attachment-remove
-   if unused. */
+   if unused. Both show the button only while the screenshot is hovered
+   or the button has keyboard focus, and always on touch screens. */
 :is([experiment-remove="corner"], [experiment-remove="inside"]) {
   & .assistant-attachment { position: relative; width: fit-content; }
   & .assistant-attachment .button {
@@ -767,6 +768,15 @@
     padding: 0;
     background-color: var(--bg-tooltip);
     color: var(--text-on-tooltip);
+  }
+  /* shown while the pointer is over the screenshot, or the keyboard is
+     on the button; always on touch screens, which have no hover */
+  @media (hover: hover) {
+    & .assistant-attachment .button {
+      opacity: 0;
+      transition: opacity var(--duration-interaction) var(--ease-standard);
+    }
+    & .assistant-attachment:is(:hover, :focus-within) .button { opacity: 1; }
   }
 }
 [experiment-remove="corner"] .assistant-attachment .button {
