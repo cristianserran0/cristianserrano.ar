@@ -60,4 +60,7 @@
 @import "./tools/styleguide.css";
 @import "./tools/review-check.css";
 @import "./tools/checks.css";
+@import "../../ds/components/stat-card.css";
+@import "../../ds/components/data-table.css";
+@import "../../ds/components/bar-chart.css";
 @import "./analytics.css";

@@ -1,0 +1,82 @@
+/* Data table: rows to compare, in a frame. A column of counts is marked
+   data-number on its header and its cells: it aligns right, in tabular
+   figures. A header that sorts holds a button; the column the table is
+   sorted by carries aria-sort and an arrow. Wider than its place, it
+   scrolls sideways inside whatever holds it (the holder sets overflow).
+
+   <table class="data-table">
+     <thead><tr>
+       <th>Page</th>
+       <th data-number aria-sort="descending"><button type="button">Views <span aria-hidden="true">↓</span></button></th>
+     </tr></thead>
+     <tbody><tr> <td>Home <small>a quieter second line</small></td> <td data-number>120</td> </tr> …</tbody>
+   </table> */
+
+@layer components {
+  .data-table {
+    width: 100%;
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    border-collapse: separate;
+    border-spacing: 0;
+    font: var(--type-ui);
+    letter-spacing: var(--type-ui-tracking);
+    margin-bottom: var(--space-4);   /* 16px, a body paragraph's gap, so the page ends like About */
+  }
+  .data-table :is(th, td) {
+    padding: var(--space-3);
+    text-align: start;
+    vertical-align: top;
+  }
+  .data-table th {
+    height: var(--control-lg);
+    padding-block: 0;
+    vertical-align: middle;
+    border-bottom: var(--border-hairline) solid var(--border-subtle);
+    color: var(--text-secondary);
+    font: var(--type-label-small);
+    letter-spacing: var(--type-label-small-tracking);
+    white-space: nowrap;
+  }
+  .data-table tbody tr + tr td { border-top: var(--border-hairline) solid var(--border-subtle); }
+  @media (hover: hover) {
+    .data-table tbody tr:hover td { background: var(--state-hovered-tint); }
+  }
+  /* the last row's corners follow the frame */
+  .data-table tbody tr:last-child td:first-child { border-end-start-radius: var(--radius-lg); }
+  .data-table tbody tr:last-child td:last-child { border-end-end-radius: var(--radius-lg); }
+
+  /* a header that sorts: the label is the button, the arrow follows it */
+  .data-table th button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: var(--type-label-small);
+    letter-spacing: var(--type-label-small-tracking);
+    cursor: pointer;
+  }
+  .data-table th[aria-sort] { color: var(--text-primary); }
+
+  /* counts line up on the right, so they compare at a glance */
+  .data-table :is(th, td)[data-number] {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table th[data-number] button { flex-direction: row-reverse; }
+  /* a cell's paragraph starts on the row's first line, like its neighbours */
+  .data-table td p {
+    margin: 0;
+    font: var(--type-ui);
+    letter-spacing: var(--type-ui-tracking);
+  }
+  .data-table small {
+    display: block;
+    color: var(--text-tertiary);
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+  }
+}

@@ -71,7 +71,7 @@
           return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dir;
         });
       }
-      var t = el('table', 'analytics-table'), head = el('tr');
+      var t = el('table', 'data-table'), head = el('tr');
       cols.forEach(function (c, i) {
         var th = el('th');
         th.scope = 'col';
@@ -175,7 +175,7 @@
     var box = document.querySelector('[data-analytics-chart]'); box.textContent = '';
     if (daily === null) {
       box.removeAttribute('role'); box.removeAttribute('aria-label');
-      var wait = el('div', 'analytics-bars'); wait.appendChild(bone()); box.appendChild(wait);
+      var wait = el('div', 'bar-chart-bars'); wait.appendChild(bone()); box.appendChild(wait);
       return;
     }
     var counts = {}; daily.forEach(function (d) { counts[d.day] = d.visits; });
@@ -184,7 +184,7 @@
       var d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10);
       var n = counts[d] || 0; list.push([d, n]); most = Math.max(most, n); total += n;
     }
-    var bars = el('div', 'analytics-bars');
+    var bars = el('div', 'bar-chart-bars');
     if (!total) {
       // an empty range keeps the chart's height, with the baseline and a note
       box.setAttribute('role', 'img');
@@ -199,18 +199,18 @@
     var unit = step(most), top = Math.ceil(most / unit) * unit;
     // the lines behind the bars, their numbers in a column of their own at
     // the left, so no bar covers them (CSSOM positions: the CSP allows them)
-    var scale = el('div', 'analytics-scale');
+    var scale = el('div', 'bar-chart-scale');
     scale.setAttribute('aria-hidden', 'true');
     for (var v = 0; v <= top; v += unit) {
       var at = (v / top) * 100 + '%';
       var tick = el('span', null, v); tick.style.bottom = at; scale.appendChild(tick);
       if (!v) continue;
-      var line = el('span', 'analytics-gridline'); line.style.bottom = at; bars.appendChild(line);
+      var line = el('span', 'bar-chart-gridline'); line.style.bottom = at; bars.appendChild(line);
     }
     box.appendChild(scale);
     list.forEach(function (p) {
       // the tooltip belongs to the bar itself, so it shows just above it
-      var bar = el('span', 'analytics-bar');
+      var bar = el('span', 'bar-chart-bar');
       var fill = el('span');
       fill.setAttribute('data-tooltip', 'top');
       fill.setAttribute('aria-label', day(p[0]) + ': ' + p[1] + (p[1] === 1 ? ' visit' : ' visits'));
@@ -221,7 +221,7 @@
     box.appendChild(bars);
 
     // dates: as many as fit, evenly spread, first and last always
-    var axis = el('div', 'analytics-axis');
+    var axis = el('div', 'bar-chart-axis');
     axis.setAttribute('aria-hidden', 'true');
     var width = bars.getBoundingClientRect().width || 600;
     var fit = Math.max(2, Math.min(list.length, Math.floor(width / 80)));

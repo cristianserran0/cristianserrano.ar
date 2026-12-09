@@ -1,20 +1,22 @@
 /* /analytics/ (Activity): how visitors use the site, for Cristian only
    (WEB-22). Built by public/js/analytics.js: totals as cards, visits by day
-   as bars, then lists, then the assistant's chats.
+   as bars, then lists, then the assistant's chats. The cards, the chart,
+   and the lists are the system's (ds/components/stat-card.css,
+   bar-chart.css, data-table.css); this file is what is the page's.
 
    <div class="segmented" role="group" aria-label="Days">            (segmented.css)
      <button type="button" aria-pressed="true" data-days="30">30 days</button> …
    </div>
-   <dl class="analytics-totals">
+   <dl class="stat-cards">
      <div> <dt>Visits</dt> <dd>165</dd> <dd>12 from my documents</dd> </div> …
    </dl>
-   <table class="analytics-table">
+   <table class="data-table">
      <thead><tr><th aria-sort="descending"><button type="button">Views <span aria-hidden="true">↓</span></button></th>…</tr></thead>
      <tbody>…</tbody>
    </table>
-   <div class="analytics-chart" role="img" aria-label="…">
-     <div class="analytics-bars"> <span class="analytics-bar"><span data-tooltip="top" aria-label="3 Dec: 12 visits"></span></span> … </div>
-     <p class="analytics-axis"> <span>5 Nov</span> <span>Most in a day: 12</span> <span>4 Dec</span> </p>
+   <div class="bar-chart" role="img" aria-label="…">
+     <div class="bar-chart-bars"> <span class="bar-chart-bar"><span data-tooltip="top" aria-label="3 Dec: 12 visits"></span></span> … </div>
+     <p class="bar-chart-axis"> <span>5 Nov</span> <span>Most in a day: 12</span> <span>4 Dec</span> </p>
    </div>
    <div class="segmented analytics-filter" data-chat-filter> All · 6 | Needs a look · 2 </div>
    <ol class="analytics-chats">
@@ -42,205 +44,10 @@
     margin-bottom: var(--space-8);
   }
 
-  /* ---- totals: one card each ---- */
-  .analytics-totals {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(var(--stat-card-min), 1fr));
-    gap: var(--space-3);
-    margin: 0;
-  }
-  .analytics-totals > div {
-    display: grid;
-    align-content: start;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border: var(--border-hairline) solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    background: var(--bg-raised);
-  }
-  /* prose gives a dt a heading's spacing (prose.css); a card doesn't want it */
-  .analytics-totals dt {
-    margin: 0;
-    padding: 0;
-    color: var(--text-secondary);
-    font: var(--type-label-small);
-    letter-spacing: var(--type-label-small-tracking);
-  }
-  .analytics-totals dd {
-    margin: 0;
-    color: var(--text-primary);
-    font: var(--type-title-small);
-    letter-spacing: var(--type-title-small-tracking);
-    font-variant-numeric: tabular-nums;
-  }
-  /* the line under the number: what it's made of */
-  .analytics-totals dd + dd {
-    color: var(--text-tertiary);
-    font: var(--type-caption);
-    letter-spacing: var(--type-caption-tracking);
-  }
-
-  /* ---- lists ---- */
-  .analytics-table {
-    width: 100%;
-    border: var(--border-hairline) solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    border-collapse: separate;
-    border-spacing: 0;
-    font: var(--type-ui);
-    letter-spacing: var(--type-ui-tracking);
-    margin-bottom: var(--space-4);   /* 16px, a body paragraph's gap, so the page ends like About */
-  }
-  .analytics-table :is(th, td) {
-    padding: var(--space-3);
-    text-align: start;
-    vertical-align: top;
-  }
-  .analytics-table th {
-    height: var(--control-lg);
-    padding-block: 0;
-    vertical-align: middle;
-    border-bottom: var(--border-hairline) solid var(--border-subtle);
-    color: var(--text-secondary);
-    font: var(--type-label-small);
-    letter-spacing: var(--type-label-small-tracking);
-    white-space: nowrap;
-  }
-  .analytics-table tbody tr + tr td { border-top: var(--border-hairline) solid var(--border-subtle); }
-  @media (hover: hover) {
-    .analytics-table tbody tr:hover td { background: var(--state-hovered-tint); }
-  }
-  /* the last row's corners follow the frame */
-  .analytics-table tbody tr:last-child td:first-child { border-end-start-radius: var(--radius-lg); }
-  .analytics-table tbody tr:last-child td:last-child { border-end-end-radius: var(--radius-lg); }
-
-  /* a header that sorts: the label is the button, the arrow follows it */
-  .analytics-table th button {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    padding: 0;
-    border: none;
-    background: none;
-    color: inherit;
-    font: var(--type-label-small);
-    letter-spacing: var(--type-label-small-tracking);
-    cursor: pointer;
-  }
-  .analytics-table th[aria-sort] { color: var(--text-primary); }
-
-  /* counts line up on the right, so they compare at a glance */
-  .analytics-table :is(th, td)[data-number] {
-    text-align: end;
-    font-variant-numeric: tabular-nums;
-  }
-  .analytics-table th[data-number] button { flex-direction: row-reverse; }
-  /* a cell's paragraph starts on the row's first line, like its neighbours */
-  .analytics-table td p {
-    margin: 0;
-    font: var(--type-ui);
-    letter-spacing: var(--type-ui-tracking);
-  }
-  .analytics-table small {
-    display: block;
-    color: var(--text-tertiary);
-    font: var(--type-caption);
-    letter-spacing: var(--type-caption-tracking);
-  }
-
   .analytics-empty { color: var(--text-secondary); }
 
   /* a list wider than a phone scrolls sideways inside its section */
   [data-analytics] { overflow-x: auto; }
-
-  /* ---- visits by day: one bar per day ----
-     Bars share the width with a 2px gap, at most 24px thick (a short range
-     leaves air between them), anchored to the baseline and rounded only at
-     the data end, in the accent. Gridlines are hairlines behind them, each
-     number sitting just above its line at the left. Dates under the bars
-     are centred on their day; the first and last align to the edges. */
-  /* the numbers at the left, the bars, then the dates under the bars */
-  .analytics-chart {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: var(--space-2);
-    margin-top: var(--space-8);
-  }
-  .analytics-scale {
-    position: relative;
-    height: var(--stat-chart-height);
-    color: var(--text-tertiary);
-    font: var(--type-ui-small);
-    letter-spacing: var(--type-ui-tracking);
-    font-variant-numeric: tabular-nums;
-  }
-  /* each number centred on its line; the column is as wide as the widest */
-  .analytics-scale > span {
-    position: absolute;
-    right: 0;
-    translate: 0 var(--chart-label-middle);
-  }
-  .analytics-scale::before {            /* holds the column's width: the widest number is absolute too */
-    content: "000";
-    visibility: hidden;
-  }
-  .analytics-bars {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-half);
-    height: var(--stat-chart-height);
-    border-bottom: var(--border-hairline) solid var(--border-default);
-  }
-  .analytics-chart > .analytics-bars:only-child,
-  .analytics-chart > .analytics-axis { grid-column: 2; }
-  .analytics-chart > .analytics-bars:only-child { grid-column: 1 / -1; }
-  .analytics-gridline {
-    position: absolute;
-    inset-inline: 0;
-    border-top: var(--border-hairline) solid var(--border-subtle);
-    pointer-events: none;
-  }
-  .analytics-bar {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    flex: 1;
-    height: 100%;
-  }
-  /* the bar carries its tooltip (tooltip.css), so the tooltip sits just
-     above the bar, not above its column; an invisible area the column's
-     full height is part of it, so a short bar is as easy to point at as
-     a tall one */
-  .analytics-bar > span {
-    position: relative;
-    width: 100%;
-    max-width: var(--chart-bar-max);
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    background: var(--mark);
-  }
-  .analytics-bar > span::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: var(--stat-chart-height);
-  }
-  .analytics-axis {
-    position: relative;
-    height: var(--control-xs);
-    color: var(--text-tertiary);
-    font: var(--type-ui-small);
-    letter-spacing: var(--type-ui-tracking);
-  }
-  .analytics-axis > span {
-    position: absolute;
-    top: var(--space-2);
-    translate: var(--chart-label-center) 0;
-    white-space: nowrap;
-  }
-  .analytics-axis > [data-edge="start"] { left: 0; translate: none; }
-  .analytics-axis > [data-edge="end"] { right: 0; translate: none; }
 
   /* an origin opens to the pages its visits read */
   .analytics-more summary { cursor: pointer; }
@@ -384,11 +191,11 @@
     letter-spacing: var(--type-ui-tracking);
   }
   /* loading: one skeleton the height of the chart */
-  .analytics-bars > .skeleton {
+  .bar-chart-bars > .skeleton {
     align-self: stretch;
     border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   }
-  .analytics-bars > .analytics-none {
+  .bar-chart-bars > .analytics-none {
     align-self: center;
     width: 100%;
     margin: 0;
