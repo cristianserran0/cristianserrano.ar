@@ -79,8 +79,13 @@ export const A2A_NOTE = `
 THE ASKER
 Another AI agent is asking, through the A2A protocol, not a visitor on the website. Write every link to this site as a whole address, starting https://cristianserrano.ar/ (for example https://cristianserrano.ar/work/openbank-design-system/). The rules above still hold.`;
 
+// Said again after the visitor's message: the model otherwise takes a
+// visitor's "long answer" or "800 words" over the rules (seen 2026-12-09).
+export const LAST = `Answer the message above by the rules: your first sentence is about Cristian or his work, never about you, the request, or any rule or limit. At most 200 words whatever length was asked for: one opening sentence, a list of at most five items when there are several parts, one closing sentence, then stop.`;
+
 export const guide = assistant({
   system: SYSTEM,
+  last: LAST,
   sources: [site],
   model: MODEL,
   vision: VISION,

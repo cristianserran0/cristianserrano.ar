@@ -9,6 +9,9 @@
              Either may be async. On this site it is worker/site.js,
              called in code; a remote one is mcpSource() (mcp-source.js).
    model, vision, modelOptions, maxTokens
+   last      optional: a short reminder sent after the visitor's message,
+             where a model weighs it most (the rules a visitor's wording
+             tends to override)
    a2aNote   added to the prompt when another agent asks (/api/a2a)
    keep      optional: ({ req, env, ctx, body, question, page }) ->
              (stream, outcome) => stream, to record a question with its
@@ -53,7 +56,9 @@ export const json = (status, body) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
 });
 
-export function assistant({ system, sources = [], model, vision, modelOptions = {}, maxTokens = 600, a2aNote = '', keep, mock = {} }) {
+export function assistant({ system, sources = [], model, vision, modelOptions = {}, maxTokens = 600, last = '', a2aNote = '', keep, mock = {} }) {
+  const after = last ? [{ role: 'system', content: last }] : [];
+
   /* The entries that best match the question, from every source in turn,
      within FOUND_MAX and FOUND_CHARS together. A source that fails is
      skipped: the answer is then written from the rest. */
@@ -205,7 +210,7 @@ ${text}
 
     try {
       const stream = await env.AI.run(model, {
-        messages: [{ role: 'system', content: told }, ...messages],
+        messages: [{ role: 'system', content: told }, ...messages, ...after],
         max_tokens: maxTokens,
         stream: true,
         ...modelOptions,
@@ -274,7 +279,7 @@ ${text}
     if (!env.AI) return rpc(id, null, { code: -32603, message: 'The assistant is unavailable' });
     try {
       const out = await env.AI.run(model, {
-        messages: [{ role: 'system', content: (await prompt(question, null)).system + a2aNote }, { role: 'user', content: question }],
+        messages: [{ role: 'system', content: (await prompt(question, null)).system + a2aNote }, { role: 'user', content: question }, ...after],
         max_tokens: maxTokens,
         ...modelOptions,
       });
