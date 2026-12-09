@@ -1,0 +1,179 @@
+/* An MCP server over a source (WEB-34): the Model Context Protocol, over
+   HTTP, written by hand like the A2A endpoint -- no SDK, no state.
+
+   mcp({ source, origin, origins, info, instructions }) gives a handler for
+   one address (this site: /mcp). `source` is anything with search(),
+   read() and list() (worker/site.js). Another AI tool -- Claude, ChatGPT,
+   Cursor -- connects to the address and gets three read-only tools:
+
+   search_site   the sections that best match a query
+   read_page     one page, whole
+   list_pages    every page with its sections, and the case studies
+
+   Nothing here calls a model, so it spends none of the AI allowance; what
+   it returns is the site's public text, the same a visitor reads.
+
+   Two revisions of the protocol are spoken, told apart by how the client
+   opens (as the 2026-07-28 revision says to):
+   - 2026-07-28: no handshake. Every request carries its version in
+     params._meta; "server/discover" says what the server offers; every
+     result has a resultType.
+   - 2025-11-25 and earlier: the client sends "initialize" first, then
+     "notifications/initialized", then its requests. Still what most
+     clients speak.
+   Either way one POST is one JSON-RPC message, answered with one JSON
+   object. No sessions, no streams: GET and DELETE are refused (405).
+
+   Who may call: anything without an Origin header (servers, apps,
+   command-line clients). A browser page is let in only from `origins`;
+   the protocol asks servers to check Origin, though nothing here is
+   private. Rate-limited per caller (env.RECORDS). Not recorded as a
+   visit. */
+
+const MODERN = '2026-07-28';
+const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+const V = 'io.modelcontextprotocol/protocolVersion';
+const TTL = 3_600_000;   // a client may keep the list of tools for an hour: it changes only with a deploy
+
+export function mcp({ source, origin, origins = [], info, instructions }) {
+  const abs = (path) => (path ? origin + path : null);
+
+  const TOOLS = [
+    {
+      name: 'search_site',
+      title: 'Search the site',
+      description: 'Search the public text of the site and get back the sections that best match, with the address of the page each is from. Keyword search: use the words you expect on the page (for example "design system team size" or "notice period").',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'What to look for.' },
+          limit: { type: 'integer', minimum: 1, maximum: 8, description: 'How many sections at most. Default 4.' },
+          exclude_path: { type: 'string', description: 'A page to leave out, by its path (for example "/about/").' },
+        },
+        required: ['query'],
+      },
+      annotations: { readOnlyHint: true },
+      run({ query, limit, exclude_path }) {
+        if (typeof query !== 'string' || !query.trim()) return fail('query: a non-empty string is needed');
+        const max = Number.isInteger(limit) ? Math.min(8, Math.max(1, limit)) : 4;
+        const results = source.search(query.slice(0, 2000), { except: typeof exclude_path === 'string' ? exclude_path : '', max, chars: 14_000 })
+          .map((e) => ({ title: e.title, path: e.path, page: e.page || null, url: abs(e.path), text: e.text }));
+        return done(
+          results.length ? results.map((r) => `## ${r.title}${r.url ? `\n${r.url}` : ''}\n\n${r.text}`).join('\n\n---\n\n') : 'Nothing on the site matches that.',
+          { results });
+      },
+    },
+    {
+      name: 'read_page',
+      title: 'Read a page',
+      description: 'The whole text of one page of the site, by its path (for example "/" for the CV, or "/work/openbank-design-system/"). list_pages gives the paths.',
+      inputSchema: {
+        type: 'object',
+        properties: { path: { type: 'string', description: 'The page\'s path, starting and ending with "/".' } },
+        required: ['path'],
+      },
+      annotations: { readOnlyHint: true },
+      run({ path }) {
+        if (typeof path !== 'string') return fail('path: a string is needed');
+        // a whole address, or a path without its slashes, is still that page
+        let p = path.trim().replace(origin, '').replace(/[#?].*$/, '');
+        if (!p.startsWith('/')) p = '/' + p;
+        if (!p.endsWith('/')) p += '/';
+        const page = source.read(p);
+        if (!page) return fail(`No page at "${path}". list_pages gives the paths.`);
+        const out = { path: page.path, url: abs(page.path), title: page.title, name: page.name, sections: page.sections };
+        return done(
+          `# ${page.title}\n${out.url}\n\n` + page.sections.map((s) => (s.heading === 'intro' ? s.text : `## ${s.heading}\n${s.text}`)).join('\n\n'),
+          out);
+      },
+    },
+    {
+      name: 'list_pages',
+      title: 'List the pages',
+      description: 'Every page of the site with its sections, and the case studies with their client, years, role and a one-line summary.',
+      inputSchema: { type: 'object', additionalProperties: false },
+      annotations: { readOnlyHint: true },
+      run() {
+        const l = source.list();
+        const pages = l.pages.map((p) => ({ ...p, url: abs(p.path), sections: p.sections.map((s) => ({ ...s, url: abs(s.path) })) }));
+        const caseStudies = l.caseStudies.map((c) => ({ ...c, url: abs(c.path) }));
+        return done(
+          '# Pages\n' + pages.map((p) => `- ${p.name}: ${p.url}${p.sections.length ? `\n  sections: ${p.sections.map((s) => s.heading).join('; ')}` : ''}`).join('\n') +
+          '\n\n# Case studies\n' + caseStudies.map((c) => `- ${c.title} (${c.client}, ${c.years}). Role: ${c.role}. ${c.summary} ${c.url}`).join('\n'),
+          { pages, caseStudies });
+      },
+    },
+  ];
+  const listed = TOOLS.map(({ run, ...tool }) => tool);
+
+  return async function handle(req, env) {
+    if (req.method !== 'POST') return new Response(null, { status: 405, headers: { allow: 'POST' } });
+    const from = req.headers.get('origin');
+    if (from && !origins.some((re) => re.test(from))) return reply(403, null, { code: -32600, message: 'Origin not allowed' });
+    if (env.RECORDS) {
+      const { success } = await env.RECORDS.limit({ key: 'mcp:' + (req.headers.get('cf-connecting-ip') || 'unknown') });
+      if (!success) return reply(429, null, { code: -32000, message: 'Rate limited: try again in a minute' });
+    }
+
+    let body;
+    try { body = await req.json(); } catch { return reply(400, null, { code: -32700, message: 'Parse error' }); }
+    // one message a POST: no batches
+    if (!body || Array.isArray(body) || body.jsonrpc !== '2.0') return reply(400, null, { code: -32600, message: 'Invalid Request: one JSON-RPC 2.0 message' });
+    const id = typeof body.id === 'string' || typeof body.id === 'number' ? body.id : null;
+    // a notification, or a response: accepted, nothing to say
+    if (id === null || typeof body.method !== 'string') return new Response(null, { status: 202 });
+
+    const params = body.params && typeof body.params === 'object' ? body.params : {};
+    const meta = params._meta && typeof params._meta === 'object' ? params._meta : {};
+    const header = req.headers.get('mcp-protocol-version');
+    const modern = typeof meta[V] === 'string';
+    const version = modern ? meta[V] : header;
+
+    if (modern) {
+      const supported = { supported: [MODERN, ...LEGACY], requested: version };
+      if (version !== MODERN) return reply(400, id, { code: -32022, message: 'Unsupported protocol version', data: supported });
+      if (header && header !== version) return reply(400, id, { code: -32020, message: 'MCP-Protocol-Version does not match the request' });
+      const named = req.headers.get('mcp-method');
+      if (named && named !== body.method) return reply(400, id, { code: -32020, message: 'Mcp-Method does not match the request' });
+    } else if (header && !LEGACY.includes(header) && body.method !== 'initialize') {
+      return reply(400, id, { code: -32022, message: 'Unsupported protocol version', data: { supported: [MODERN, ...LEGACY], requested: header } });
+    }
+    // Results of the current revision say what they are, and who sent them.
+    const result = (r, cached) => reply(200, id, null, modern
+      ? { resultType: 'complete', ...r, ...(cached ? { ttlMs: TTL, cacheScope: 'public' } : {}), _meta: { 'io.modelcontextprotocol/serverInfo': info } }
+      : r);
+
+    switch (body.method) {
+      case 'server/discover':
+        return result({ supportedVersions: [MODERN, ...LEGACY], capabilities: { tools: {} }, instructions }, true);
+      case 'initialize': {
+        const asked = typeof params.protocolVersion === 'string' ? params.protocolVersion : '';
+        return reply(200, id, null, { protocolVersion: LEGACY.includes(asked) ? asked : LEGACY[0], capabilities: { tools: {} }, serverInfo: info, instructions });
+      }
+      case 'ping':
+        return reply(200, id, null, {});
+      case 'tools/list':
+        return result({ tools: listed }, true);
+      case 'tools/call': {
+        const tool = TOOLS.find((t) => t.name === params.name);
+        if (!tool) return reply(modern ? 400 : 200, id, { code: -32602, message: `Unknown tool: ${String(params.name).slice(0, 100)}` });
+        const args = params.arguments && typeof params.arguments === 'object' ? params.arguments : {};
+        return result(tool.run(args));
+      }
+      default:
+        return reply(modern ? 404 : 200, id, { code: -32601, message: 'Method not found' });
+    }
+  };
+}
+
+// A tool's answer: text for the model to read, and the same as data.
+const done = (text, structuredContent) => ({ content: [{ type: 'text', text }], structuredContent, isError: false });
+// A tool that could not do what was asked says so in its result, so the
+// model reads why and can try again.
+const fail = (text) => ({ content: [{ type: 'text', text }], isError: true });
+
+function reply(status, id, error, result) {
+  return new Response(JSON.stringify(error ? { jsonrpc: '2.0', id, error } : { jsonrpc: '2.0', id, result }), {
+    status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}

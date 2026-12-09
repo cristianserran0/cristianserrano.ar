@@ -47,7 +47,8 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - The light background has a faint top-to-bottom fade, like a lit surface.
 
 ## This site: engineering, accessibility, security, performance
-- A static site built with Astro: no framework running in the browser, only small plain-JavaScript scripts. Hosted on Cloudflare; the only server code is the assistant's endpoint. No paid services at all.
+- A static site built with Astro: no framework running in the browser, only small plain-JavaScript scripts. Hosted on Cloudflare; the only server code is the assistant's endpoint and the two ways other AI tools reach the site. No paid services at all.
+- Other AI tools can use the site too. An MCP server at https://cristianserrano.ar/mcp lets a tool such as Claude, ChatGPT or Cursor search the site and read its pages (it only reads; everything it returns is public). Another agent can ask the assistant itself through the A2A protocol, described at https://cristianserrano.ar/.well-known/agent-card.json.
 - A strict security policy: no inline styles or scripts are allowed on any page.
 - Accessibility: contrast is checked on every build; dialogs move focus in and give it back when they close; Escape closes them; decorative logos are hidden from screen readers; the reading order in the code is the order a screen reader reads.
 - The site publishes llms.txt and llms-full.txt, so AI tools can read it as text.

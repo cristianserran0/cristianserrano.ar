@@ -1,0 +1,276 @@
+/* The assistant's server side, knowing nothing of the site it is on
+   (WEB-35). worker/index.js makes one with assistant({ ... }), giving it:
+
+   system    the rules and standing facts, as the system prompt's start
+   sources   where its knowledge comes from: one or more objects with
+               search(question, { except, max, chars }) -> entries
+                 [{ path, page, title, text }]  (path and page may be null)
+               read(path) -> { path, title, name, sections: [{ heading, text }] } | null
+             Either may be async. On this site it is worker/site.js,
+             called in code; a remote one is mcpSource() (mcp-source.js).
+   model, vision, modelOptions, maxTokens
+   a2aNote   added to the prompt when another agent asks (/api/a2a)
+   keep      optional: ({ req, env, ctx, body, question, page }) ->
+             (stream, outcome) => stream, to record a question with its
+             answer. Without it nothing is recorded.
+   mock      { answer(question), shot, a2a }: canned replies for local
+             development (MOCK_AI=1)
+
+   and gets back { ask, image, a2a }: handlers for a POST each.
+
+   The search is done HERE, in code, before one call to the model. The
+   model is never given tools to call: that would take two calls a
+   question, and twice the free allowance.
+
+   What it expects of the environment: env.AI (Workers AI), env.LIMITER (a
+   rate limit, optional), env.MOCK_AI.
+
+   Free and bounded by design:
+   - Workers AI on the free plan: a daily allowance of "neurons"; when it
+     runs out the model refuses (it never bills), and the assistant says so
+     in a sentence and falls back to its written answers.
+   - A per-caller rate limit.
+   - Short answers (maxTokens) and a short history window.
+   The browser never talks to the model: the AI binding is server-side only. */
+
+const HISTORY = 12;            // turns replayed; more adds latency and cost, little else
+const MAX_CHARS = 6000;        // per earlier message in the chat, and a screenshot's text
+// The question being asked: 12,000 characters typed (a long job
+// description pasted as text; the input shows a count and stops at its
+// LIMIT, the same number), plus a screenshot's text and its heading.
+const MAX_QUESTION = 12_000 + MAX_CHARS + 100;
+// All the chat's messages together. The model reads about 24,000 tokens;
+// the instructions and the page in view take up to ~8,000, the answer
+// 600. 40,000 characters is ~10,000 tokens: the oldest go first.
+const MAX_CHAT = 40_000;
+const FOUND_MAX = 4;           // entries added per question, over all sources
+const FOUND_CHARS = 7000;      // and no more text than this
+const MAX_IMAGE = 2_000_000;   // characters of data URL: a 1600px JPEG is well under
+const READ_SHOT = 'Transcribe all the text in this screenshot, in reading order, as plain text. Keep headings and list items on lines of their own. If it has little or no text, describe what it shows in one or two sentences instead. Write nothing else: no introduction, no comments.';
+
+export const json = (status, body) => new Response(JSON.stringify(body), {
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+});
+
+export function assistant({ system, sources = [], model, vision, modelOptions = {}, maxTokens = 600, a2aNote = '', keep, mock = {} }) {
+  /* The entries that best match the question, from every source in turn,
+     within FOUND_MAX and FOUND_CHARS together. A source that fails is
+     skipped: the answer is then written from the rest. */
+  async function found(question, page) {
+    const except = page && typeof page.path === 'string' ? page.path : '';
+    const picked = [];
+    let chars = 0;
+    for (const source of sources) {
+      if (picked.length >= FOUND_MAX) break;
+      let entries = [];
+      try { entries = (await source.search(question, { except, max: FOUND_MAX - picked.length, chars: FOUND_CHARS - chars })) || []; }
+      catch (err) { console.error('assistant: a source failed to search', err); }
+      for (const e of entries) {
+        if (picked.length >= FOUND_MAX || chars + e.text.length > FOUND_CHARS) continue;
+        picked.push(e); chars += e.text.length;
+      }
+    }
+    if (!picked.length) return { text: '', picked };
+    return { picked, text: `
+
+MORE FROM THE KNOWLEDGE BASE (picked for this question; true, though not on the page they're on. Pages are given with their address, so you may link to them)
+${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
+  }
+
+  /* The page the visitor is on, from the first source that has it. The
+     browser sends only { path, heading }; a path no source knows is
+     ignored, so no text from the browser ever reaches the model. */
+  async function pageAt(page) {
+    if (!page || typeof page.path !== 'string') return null;
+    for (const source of sources) {
+      try { const p = await source.read(page.path.slice(0, 200)); if (p && p.sections && p.sections.length) return p; }
+      catch (err) { console.error('assistant: a source failed to read', err); }
+    }
+    return null;
+  }
+
+  /* What the visitor is looking at: the whole page they're on, every
+     section, with the one in view named. (One section alone left the
+     assistant blind to the rest of the page it was asked about.) */
+  function looking(page, p) {
+    if (!p) return '';
+    const heading = typeof page.heading === 'string' ? page.heading.slice(0, 200) : '';
+    const section = p.sections.find((s) => s.heading === heading) || p.sections[0];
+    const where = section.heading === 'intro' ? 'the top of the page' : `the section "${section.heading}"`;
+    const text = p.sections
+      .map((s) => (s.heading === 'intro' ? s.text : `## ${s.heading}\n${s.text}`))
+      .join('\n\n');
+    return `
+
+WHAT THE VISITOR IS LOOKING AT NOW
+They are on the page "${p.title}" (${page.path}), reading ${where}. Don't link to this page: they are on it. The whole page says:
+"""
+${text}
+"""`;
+  }
+
+  /* The pages an answer was written from, by their short names, at most
+     three: the page the visitor is on first. Entries that are not pages
+     are not named. */
+  function readList(p, picked) {
+    const pages = [];
+    if (p) pages.push({ title: p.name, path: p.path });
+    for (const e of picked) if (e.path && e.page && !pages.some((x) => x.path === e.path)) pages.push({ title: e.page, path: e.path });
+    return pages.slice(0, 3);
+  }
+
+  /** Everything the model is told for one question: for tests, and for
+      the two handlers below. */
+  async function prompt(question, page) {
+    const more = await found(question, page);
+    const p = await pageAt(page);
+    return { system: system + more.text + looking(page, p), read: readList(p, more.picked) };
+  }
+
+  const limited = async (req, env, prefix = '') => {
+    if (!env.LIMITER) return false;
+    const { success } = await env.LIMITER.limit({ key: prefix + (req.headers.get('cf-connecting-ip') || 'unknown') });
+    return !success;
+  };
+  // The free plan's daily allowance is used up: a normal state, not a fault.
+  const isQuota = (err) => /4006|daily free allocation|neurons/i.test(String(err && err.message));
+
+  /* POST: { messages, page: { path, heading }, id, chat, track } -> the
+     answer as server-sent events, with what was read in a header. */
+  async function ask(req, env, ctx) {
+    if (await limited(req, env)) return json(429, { error: 'rate' });
+
+    let body;
+    try { body = await req.json(); } catch { return json(400, { error: 'body' }); }
+    const messages = (Array.isArray(body.messages) ? body.messages : [])
+      .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+      .slice(-HISTORY)
+      .map((m, i, all) => ({ role: m.role, content: m.content.slice(0, i === all.length - 1 ? MAX_QUESTION : MAX_CHARS) }));
+    let total = messages.reduce((n, m) => n + m.content.length, 0);
+    while (messages.length > 1 && total > MAX_CHAT) total -= messages.shift().content.length;
+    while (messages.length > 1 && messages[0].role !== 'user') messages.shift();   // start on a question
+    if (!messages.length || messages[messages.length - 1].role !== 'user') return json(400, { error: 'body' });
+    // The question, with the one before it: a follow-up ("did he do that
+    // too?") is searched with what it follows.
+    const asked = messages.filter((m) => m.role === 'user').slice(-2).map((m) => m.content).join(' ');
+    // What it read goes with the answer, for the step line above it: the
+    // page they're on, then the other pages the search picked.
+    const { system: told, read } = await prompt(asked, body.page);
+
+    const question = messages[messages.length - 1].content;
+    const kept = keep ? await keep({ req, env, ctx, body, question }) : (stream) => stream;
+
+    if (env.MOCK_AI === '1') return sse(kept(mockStream(mock.answer ? mock.answer(question) : 'A mock answer.'), 'answered'), read);
+    if (!env.AI) { kept(null, 'model'); return json(503, { error: 'model' }); }
+
+    try {
+      const stream = await env.AI.run(model, {
+        messages: [{ role: 'system', content: told }, ...messages],
+        max_tokens: maxTokens,
+        stream: true,
+        ...modelOptions,
+      });
+      return sse(kept(stream, 'answered'), read);
+    } catch (err) {
+      const quota = isQuota(err);
+      console.error('assistant: model call failed', err);   // Workers Logs (observability)
+      kept(null, quota ? 'quota' : 'model');
+      return json(quota ? 429 : 502, { error: quota ? 'quota' : 'model' });
+    }
+  }
+
+  /* A screenshot pasted into the assistant's input: a vision model reads
+     its text once, and that text is what goes on, with the question, to
+     the model that answers. The picture is neither stored nor recorded;
+     it only passes through here. Same allowance and limit as a question. */
+  async function image(req, env) {
+    if (await limited(req, env)) return json(429, { error: 'rate' });
+    let body;
+    try { body = await req.json(); } catch { return json(400, { error: 'body' }); }
+    const data = typeof body.image === 'string' ? body.image : '';
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length > MAX_IMAGE) return json(400, { error: 'image' });
+    if (env.MOCK_AI === '1') return json(200, { text: mock.shot || 'A mock screenshot.' });
+    if (!env.AI) return json(503, { error: 'model' });
+    try {
+      const out = await env.AI.run(vision, {
+        messages: [{ role: 'user', content: [{ type: 'text', text: READ_SHOT }, { type: 'image_url', image_url: { url: data } }] }],
+        max_tokens: 1500,
+      });
+      const text = String((out && (out.response ?? out.choices?.[0]?.message?.content)) || '').trim().slice(0, MAX_CHARS);
+      return json(200, { text });
+    } catch (e) {
+      console.log('image read failed', e && e.message);
+      return json(502, { error: 'model' });
+    }
+  }
+
+  /* The assistant for other agents (Agent2Agent protocol, JSON-RPC 2.0,
+     method "message/send", answered whole, no streaming). Another agent
+     -- a recruiter's assistant, say -- asks in text and gets the same
+     answer a visitor would, from the same facts and rules, without a page
+     in view. No Origin check (its callers are servers, not pages), so the
+     per-caller rate limit is what holds it; the daily AI allowance is the
+     ceiling, and refusing past it never bills. Questions asked here are
+     not recorded. */
+  async function a2a(req, env) {
+    const rpc = (id, result, error) => json(200, error ? { jsonrpc: '2.0', id, error } : { jsonrpc: '2.0', id, result });
+    let body;
+    try { body = await req.json(); } catch { return rpc(null, null, { code: -32700, message: 'Parse error' }); }
+    const id = body && (typeof body.id === 'string' || typeof body.id === 'number') ? body.id : null;
+    if (!body || body.jsonrpc !== '2.0' || typeof body.method !== 'string') return rpc(id, null, { code: -32600, message: 'Invalid Request' });
+    if (body.method !== 'message/send') return rpc(id, null, { code: -32601, message: 'Method not found' });
+    const msg = body.params && body.params.message;
+    const question = msg && Array.isArray(msg.parts)
+      ? msg.parts.filter((p) => p && p.kind === 'text' && typeof p.text === 'string').map((p) => p.text).join('\n').trim().slice(0, MAX_CHARS)
+      : '';
+    if (!question) return rpc(id, null, { code: -32602, message: 'Invalid params: a message with a text part' });
+    if (await limited(req, env, 'a2a:')) return rpc(id, null, { code: -32000, message: 'Rate limited: try again in a minute' });
+    const reply = (text) => rpc(id, {
+      kind: 'message', role: 'agent', messageId: crypto.randomUUID(),
+      contextId: typeof msg.contextId === 'string' ? msg.contextId.slice(0, 100) : undefined,
+      parts: [{ kind: 'text', text }],
+    });
+    if (env.MOCK_AI === '1') return reply(mock.a2a || 'A mock answer.');
+    if (!env.AI) return rpc(id, null, { code: -32603, message: 'The assistant is unavailable' });
+    try {
+      const out = await env.AI.run(model, {
+        messages: [{ role: 'system', content: (await prompt(question, null)).system + a2aNote }, { role: 'user', content: question }],
+        max_tokens: maxTokens,
+        ...modelOptions,
+      });
+      return reply(String((out && out.response) || '').trim() || "I don't know.");
+    } catch (err) {
+      console.error('a2a: model call failed', err);
+      return rpc(id, null, { code: -32603, message: isQuota(err) ? 'Daily allowance used up: try again tomorrow' : 'The assistant is unavailable' });
+    }
+  }
+
+  return { ask, image, a2a, prompt };
+}
+
+function sse(stream, read = []) {
+  return new Response(stream, {
+    headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache', connection: 'keep-alive',
+      'x-assistant-read': encodeURIComponent(JSON.stringify(read)) },
+  });
+}
+
+/* Local development without a Cloudflare login (MOCK_AI=1): the same SSE
+   shape as Workers AI, in uneven bursts, so the reveal can be judged
+   without spending anything. */
+function mockStream(text) {
+  const enc = new TextEncoder();
+  return new ReadableStream({
+    async start(ctrl) {
+      let i = 0;
+      while (i < text.length) {
+        const n = 1 + Math.floor(Math.random() * 18);
+        ctrl.enqueue(enc.encode(`data: ${JSON.stringify({ response: text.slice(i, i + n) })}\n\n`));
+        i += n;
+        await new Promise((r) => setTimeout(r, Math.random() < 0.2 ? 400 : 30));
+      }
+      ctrl.enqueue(enc.encode('data: [DONE]\n\n'));
+      ctrl.close();
+    },
+  });
+}

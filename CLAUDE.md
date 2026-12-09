@@ -12,11 +12,25 @@ its code and its AI assistant are part of what is being shown.
 - **Astro**, static output (`dist/`). No framework components, no client
   framework: plain `.astro` pages and small vanilla scripts in `public/js/`.
 - **Cloudflare Worker** (`wrangler.jsonc`, `worker/index.js`) serves the
-  static files. Only `/api/*` runs code: `/api/ask` (the assistant),
+  static files. Only `/api/*` and `/mcp` run code: `/api/ask` (the assistant),
   `/api/event` and `/api/feedback` (visits), `/api/stats` (read by `/stats/`),
   `/api/a2a` (the assistant for other agents: Agent2Agent JSON-RPC
   `message/send`, described by `public/.well-known/agent-card.json`; no
-  Origin check, rate-limited, not recorded).
+  Origin check, rate-limited, not recorded), `/mcp` (the site's text for
+  other AI tools: a Model Context Protocol server with three read-only
+  tools, `search_site`, `read_page`, `list_pages`; it calls no model; not
+  recorded).
+- **The assistant and the site are two things** (WEB-32). In the Worker:
+  `site.js` is what the site knows (search, read, list) and nothing about
+  chat; `assistant.js` is the assistant's server side and knows nothing
+  of this site; `mcp.js` is an MCP server over any such source;
+  `this-site.js` puts them together with this site's rules and model;
+  `index.js` is only the routes. Keep it that way: nothing about Cristian
+  in `assistant.js` or `mcp.js`, nothing about chat in `site.js`. The
+  assistant searches in code before one model call; the model is never
+  given tools to call (that would double the use of the free allowance).
+  `mcp-source.js` is a source that is a remote MCP server, for the
+  assistant on another tool; this site does not use it.
 - **Visits** (WEB-22, `worker/visits.js`, `public/js/visits.js`): page
   views, scroll depth, clicks, "See more", the assistant's questions with their
   answers and ratings, kept in D1 (EU). No cookies: a visit is a daily hash
@@ -27,7 +41,8 @@ its code and its AI assistant are part of what is being shown.
   third-party analytics back.
 - **The Assistant** (called the Guide until 2026-11-30, then the Agent
   until 2026-12-09; some file names and identifiers still say `guide`).
-  "Agent" is kept free for agents that may come: it stays only in the A2A
+  In documentation and reference text, "AI assistant" is fine where it
+  reads better. "Agent" is kept free for agents that may come: it stays only in the A2A
   protocol's own names, the stored chats' keys (`agent-chats`,
   `agent-kept`, `agent-current`: renaming them would drop visitors'
   chats), and the `agent` event type in the database. A panel on every page
@@ -41,7 +56,7 @@ its code and its AI assistant are part of what is being shown.
   on. Beyond that the assistant has a knowledge base: every section of every
   page plus `worker/knowledge.txt` (what's true but not on the pages: an
   at-a-glance for recruiters, how the site is made). The Worker searches
-  it per question (keyword search, `found()` in `worker/index.js`) and
+  it per question (keyword search, `search()` in `worker/site.js`) and
   adds the best matches. Anything in `knowledge.txt` can reach a visitor,
   so it holds only what's public. The answers written in `assistant.js`
   are only the fallback when the AI cannot answer. There are no tours.
@@ -60,7 +75,7 @@ its code and its AI assistant are part of what is being shown.
 | `src/layouts/Layout.astro` | the shell: side menu / top bar, guide panel, modals, scripts |
 | `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `WorkTiles`, `Icon` |
 | `src/styles/` | `index.css` is the one entry; `tokens/`, `base`, `prose`, `layout`, `shell`, `components/*` |
-| `scripts/` | `check-tokens`, `check-contrast`, `snapshot`, `guide-index`, `logo` |
+| `scripts/` | `check-tokens`, `check-contrast`, `snapshot`, `guide-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 
 The CV's text is written in `src/components/CvExperience.astro` and
@@ -333,7 +348,7 @@ Known issues:
   error". Pushing again fixed it.
 - Workers AI retires models. If the guide stops answering, check the
   Worker's logs and the model list, then change `MODEL` in
-  `worker/index.js` (the comment there records how the current one was chosen).
+  `worker/this-site.js` (the comment there records how the current one was chosen).
 - The repo was renamed to `cristianserran0/cristianserrano.ar`; a local
   clone may still be in a folder with the old name. GitHub Pages is retired.
 
