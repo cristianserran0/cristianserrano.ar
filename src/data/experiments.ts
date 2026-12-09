@@ -40,4 +40,10 @@ export const experiments: Experiment[] = [
     { value: 'stronger', label: 'Blue tint, 8% / 12% (dark)' },
     { value: 'neutral', label: 'Grey, as outlined buttons' },
   ] },
+  // How far the assistant's input text starts from its edge, against the buttons' icons under it (tools/experiments.css, the end).
+  { key: 'input-inset', label: 'Assistant input: text from the left edge', options: [
+    { value: '12', label: '12px (now)' },
+    { value: '14', label: '14px' },
+    { value: '16', label: '16px' },
+  ] },
 ];
