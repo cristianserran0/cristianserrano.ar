@@ -82,7 +82,7 @@ its code and its AI assistant are part of what is being shown.
 | `src/layouts/Layout.astro` | the shell: side menu / top bar, guide panel, modals, scripts |
 | `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `WorkTiles`, `Icon` |
 | `src/styles/` | `index.css` is the one entry; `tokens/`, `base`, `prose`, `layout`, `shell`, `components/*` |
-| `scripts/` | `check-tokens`, `check-contrast`, `check-assistant` (the app imports nothing from the site), `snapshot`, `guide-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
+| `scripts/` | `check-tokens`, `check-contrast`, `check-assistant` (the app imports nothing from the site, and every token its styles read is defined; `--tokens` lists them: the ones it shares with the site and its own), `snapshot`, `guide-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 
 The CV's text is written in `src/components/CvExperience.astro` and
@@ -279,6 +279,7 @@ numbers over adjectives.
 - Pseudo-elements are not allowed inside `:is()`; such a rule silently
   matches nothing.
 - An undefined `var()` passes the token check. Grep after removing a token.
+  (`check:assistant` catches it for the assistant's stylesheet only.)
 - `scripts/guide-index.mjs` strips `<template>` content. Anything rendered
   twice in the markup would otherwise be indexed twice.
 - Hand-written contrast parsers gave false passes twice; the check now
