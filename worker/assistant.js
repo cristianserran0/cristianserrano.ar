@@ -109,7 +109,7 @@ ${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
       return part && squash(s.text).includes(part) ? `"${part}" (in ${name(s)})` : name(s);
     }).filter(Boolean))];
     const about = pointed.length
-      ? ` They pointed at ${pointed.length < 3 ? pointed.join(' and ') : pointed.slice(0, -1).join(', ') + ', and ' + pointed[pointed.length - 1]}: take their question to be about that, unless it says otherwise.`
+      ? ` They pointed at ${pointed.length < 3 ? pointed.join(' and ') : pointed.slice(0, -1).join(', ') + ', and ' + pointed[pointed.length - 1]}. When their question says "this", "it", or "here", it means that: answer about that part specifically, from what the page says there, not about the page as a whole.`
       : '';
     const text = p.sections
       .map((s) => (s.heading === 'intro' ? s.text : `## ${s.heading}\n${s.text}`))
