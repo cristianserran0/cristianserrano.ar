@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import react from '@astrojs/react';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -71,8 +72,16 @@ export default defineConfig({
   // with a 301 on Cloudflare; these do the same on the dev server, and
   // leave a small redirect page in the build as a fallback.
   redirects: { '/cv/': '/', '/work/': '/' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/stats') && !page.includes('/template') && !page.includes('/agent-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
-  vite: { plugins: [freshStyles, reviewAnswers] },
+  // react: compiles the agent's .tsx (src/agent/, WEB-24). No page uses a
+  // React component: the agent's bundle is loaded by a script, on demand.
+  integrations: [react(), sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/stats') && !page.includes('/template') && !page.includes('/agent-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
+  vite: {
+    plugins: [freshStyles, reviewAnswers],
+    // A small script would be written into the page itself, and the
+    // Content-Security-Policy (script-src 'self') blocks inline scripts:
+    // scripts are always files.
+    build: { assetsInlineLimit: (file) => (/\.(m?js|tsx?)$/.test(file) ? false : undefined) },
+  },
   build: {
     // Always emit CSS as files. Inlined <style> would be blocked by the
     // Content-Security-Policy in public/_headers (style-src 'self').

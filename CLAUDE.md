@@ -52,6 +52,7 @@ its code and its AI agent are part of what is being shown.
 | `src/data/pieces.ts` | every case study: title, client, label, images, facts. One source for tiles, cards, the guide, structured data |
 | `src/data/positions.ts` | the side projects (its `positions` list fed the earlier Home and is unused) |
 | `src/data/experiments.ts` | options on trial in the Experiments menu (section 3) |
+| `src/agent/` | EXPERIMENT (WEB-24): the agent's chat as a React app, used only with "Agent engine: React" in the Experiments menu (`?experiment=agent:react`). `assistant.js` still runs the panel itself and hands the chat over through `window.AgentShell`. Until one engine goes, a change to the agent's behaviour or words goes in both |
 | `src/layouts/Layout.astro` | the shell: side menu / top bar, guide panel, modals, scripts |
 | `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `WorkTiles`, `Icon` |
 | `src/styles/` | `index.css` is the one entry; `tokens/`, `base`, `prose`, `layout`, `shell`, `components/*` |
@@ -72,6 +73,9 @@ underscore keeps them out of the build) until WEB-17.
 1. local changes → commit and push to `alpha`
 2. reviewing alpha → alpha to `beta`
 3. reviewing beta → beta to `master` (Cristian says "main"; the branch is `master`)
+
+**While WEB-24 runs (the React agent, since 2026-12-09), alpha is not
+merged into beta** unless Cristian says so: the experiment is alpha only.
 
 Never skip a stage. Say which stage you took it to mean. "Ship to beta"
 from local changes means both steps in order: commit and push to `alpha`,

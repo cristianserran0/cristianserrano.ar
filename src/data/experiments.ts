@@ -23,6 +23,11 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
+  // What runs the agent (WEB-24): the scripts in public/js/, or the React app in src/agent/. Choosing reloads the page.
+  { key: 'agent', label: 'Agent engine', options: [
+    { value: 'scripts', label: 'Current scripts' },
+    { value: 'react', label: 'React' },
+  ] },
   // The small label over or beside something: a fact's name, the client and years on a card (tokens/type.css, "EXPERIMENT").
   { key: 'labels', label: 'Small labels', options: [
     { value: 'caps', label: 'Bold capitals, 13px' },

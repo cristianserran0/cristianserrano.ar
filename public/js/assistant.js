@@ -19,6 +19,15 @@
   var d = document.documentElement;
   var panel = document.getElementById('assistant');
   if (!panel) return;
+  // EXPERIMENT "agent" (WEB-24): with React chosen, the chat inside the
+  // panel is the React app in src/agent/, which replaces the panel's
+  // content. This file still runs the panel itself -- open and close, the
+  // reader's place, its size, the shortcuts -- and offers that to the app
+  // as window.AgentShell (filled in below). The app may set
+  // shell.focusInput and shell.escape.
+  var REACT = d.getAttribute('experiment-agent') === 'react';
+  var shell = window.AgentShell = {};
+  function focusInput() { if (shell.focusInput) shell.focusInput(); else input.focus({ preventScroll: true }); }
   var toggles = Array.prototype.slice.call(document.querySelectorAll('[data-assistant-toggle]'));
   var closeBtn = panel.querySelector('[data-assistant-close]');
   var clearBtn = panel.querySelector('[data-assistant-clear]');
@@ -872,6 +881,7 @@
   else log.scrollTop = log.scrollHeight;    // otherwise open on the latest
   if (view.draft) { input.value = view.draft; send.disabled = !canSend(); }
   window.addEventListener('pagehide', function () {
+    if (REACT) return;   // the app keeps its own
     store(session, VIEW, JSON.stringify({
       top: log.scrollTop,
       bottom: log.scrollTop + log.clientHeight >= log.scrollHeight - 2,
@@ -976,7 +986,7 @@
     if (e.key.toLowerCase() !== 'k' || e.shiftKey || e.altKey || !(mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey)) return;
     e.preventDefault();
     if (!isOpen()) setOpen(true);
-    input.focus({ preventScroll: true });
+    focusInput();
   });
   // Opening and closing is just the attribute: CSS moves the real panels
   // (styles/shell.css). While the page panel's edge moves, its text may
@@ -994,7 +1004,7 @@
       updateJumpSoon();
       // On touch screens focusing the box would pop up the keyboard
       // and shove everything again; there it waits for a tap.
-      if (!touch.matches) input.focus({ preventScroll: true });
+      if (!touch.matches) focusInput();
     } else if (panel.contains(document.activeElement)) {
       var back = from || toggles.filter(function (t) { return t.offsetParent; })[0];
       if (back) back.focus({ preventScroll: true });
@@ -1314,6 +1324,7 @@
   document.querySelectorAll('[data-agent-specimen]').forEach(function (b) {
     b.addEventListener('click', function () {
       var s = specimens[b.getAttribute('data-agent-specimen')];
+      if (REACT) { if (shell.specimen) shell.specimen(s, b); return; }
       if (!s || !window.GuideAI || turn) return;
       setOpen(true, b);
       openChat(blankChat(true));
@@ -1334,9 +1345,14 @@
   }
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (shell.escape && shell.escape()) return;   // the app's own innermost layer
     if (modal.isOpen()) modal.close();        // the innermost layer closes first
     else if (isOpen()) setOpen(false);
   });
+
+  shell.setOpen = setOpen; shell.isOpen = isOpen; shell.panelMs = panelMs; shell.goTo = goTo;
+  shell.lookingAt = lookingAt; shell.iconHTML = function (s) { return iconPolicy.createHTML(s); };
+  shell.closeKeys = function (control) { shortcut(control, KEYS.close); };
 
   // ---- resizing the guide (styles/shell.css, "resizing the guide") ----
   // Drag the handle between the panels, or focus it and use the arrow keys
