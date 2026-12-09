@@ -33,7 +33,9 @@ its code and its AI assistant are part of what is being shown.
   assistant searches in code before one model call; the model is never
   given tools to call (that would double the use of the free allowance).
   `mcp-source.js` is a source that is a remote MCP server, for the
-  assistant on another tool; this site does not use it.
+  assistant on another tool; this site does not use it. The same line
+  runs through the browser: `src/assistant/` is the app and takes this
+  site as configuration from `src/data/assistant-site.ts`.
 - **Visits** (WEB-22, `worker/visits.js`, `public/js/visits.js`): page
   views, scroll depth, clicks, "See more", the assistant's questions with their
   answers and ratings, kept in D1 (EU). No cookies: a visit is a daily hash
@@ -61,7 +63,7 @@ its code and its AI assistant are part of what is being shown.
   at-a-glance for recruiters, how the site is made). The Worker searches
   it per question (keyword search, `search()` in `worker/site.js`) and
   adds the best matches. Anything in `knowledge.txt` can reach a visitor,
-  so it holds only what's public. The answers written in `src/assistant/data.ts`
+  so it holds only what's public. The answers written in `src/data/assistant-site.ts`
   are only the fallback when the AI cannot answer. There are no tours.
 - Zero paid services. Keep it that way.
 
@@ -74,12 +76,13 @@ its code and its AI assistant are part of what is being shown.
 | `src/data/pieces.ts` | every case study: title, client, label, images, facts. One source for tiles, cards, the guide, structured data |
 | `src/data/positions.ts` | the side projects (its `positions` list fed the earlier Home and is unused) |
 | `src/data/experiments.ts` | options on trial in the Experiments menu (section 3) |
-| `src/assistant/` | the assistant's chat, a React app: `main.tsx` (the entry: takes over the panel and carries across what was typed), `Assistant.tsx` (the components), `store.ts` (the state and the chats), `stream.ts` (streaming, pacing, markdown), `data.ts` (what it says without the AI), `starters.ts` (the blank state's topics, also drawn by `Layout.astro`) |
+| `src/assistant/` | the assistant's chat, a React app that knows nothing of this site: `main.tsx` (the entry: takes over the panel and carries across what was typed), `Assistant.tsx` (the components), `store.ts` (the state and the chats), `stream.ts` (streaming, pacing, markdown), `data.ts` (messages, cards, the offline sentence), `config.ts` (what a site gives it). It imports nothing from outside its folder; the build fails if it does (`check:assistant`) |
+| `src/data/assistant-site.ts` | this site's side of the app, the one file: the blank state's topics (also drawn by `Layout.astro`), the written answers, the cards, the icons, the links an answer may carry. The Worker's counterpart is `worker/this-site.js` |
 | `public/js/assistant-shell.js` | the assistant's panel without the chat: open and close, shortcuts, its width, the reader's place, go links. Runs before the first paint and does not wait for the app; the panel's markup in `Layout.astro` is what shows until the app has loaded, and must look the same as what the app draws (a build of both was compared pixel for pixel: keep it so when either changes) |
 | `src/layouts/Layout.astro` | the shell: side menu / top bar, guide panel, modals, scripts |
 | `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `WorkTiles`, `Icon` |
 | `src/styles/` | `index.css` is the one entry; `tokens/`, `base`, `prose`, `layout`, `shell`, `components/*` |
-| `scripts/` | `check-tokens`, `check-contrast`, `snapshot`, `guide-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
+| `scripts/` | `check-tokens`, `check-contrast`, `check-assistant` (the app imports nothing from the site), `snapshot`, `guide-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 
 The CV's text is written in `src/components/CvExperience.astro` and
@@ -287,7 +290,7 @@ Run before every commit:
 
 ```
 npm run check     # tokens + contrast
-npm run build     # tokens again, astro build, guide index
+npm run build     # tokens again, the assistant's imports, astro build, guide index
 ```
 
 Passing looks like:

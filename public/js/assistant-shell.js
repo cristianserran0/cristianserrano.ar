@@ -298,11 +298,14 @@
   // here so it is there from the start; the app keeps it current. Pages
   // kept out of search engines are not in the assistant's index either,
   // and have no chip.
+  // The app asks here for both: shell.indexed, shell.pageLabel.
   (function () {
     var chip = panel.querySelector('.assistant-context'), name = chip && chip.querySelector('[data-context-name]');
     var label = ({ '/': 'Home', '/about/': 'About', '/contact/': 'Contact' }[here] ||
       (document.querySelector('[data-menu-current]') || { textContent: '' }).textContent || '').trim();
-    if (!name || !label || document.querySelector('meta[name="robots"][content*="noindex"]')) return;
+    shell.indexed = !document.querySelector('meta[name="robots"][content*="noindex"]');
+    shell.pageLabel = shell.indexed ? label : '';
+    if (!name || !shell.pageLabel) return;
     var h = lookingAt().heading;
     name.textContent = label + (h && h !== 'intro' && h !== label ? ' \u00b7 ' + h : '');
     chip.hidden = false;

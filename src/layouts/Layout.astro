@@ -6,7 +6,7 @@ import Icon from '../components/Icon.astro';
 import { icons } from '../data/icons';
 import { piece as getPiece, featured, href, aboutCristian } from '../data/pieces';
 import { specimens } from '../data/assistant-specimens';
-import { starters } from '../assistant/starters';
+import { starters } from '../data/assistant-site';
 import { getImage } from 'astro:assets';
 import ogDefault from '../assets/og/default.png';
 import portraitSource from '../assets/cristian-serrano.jpg';
@@ -247,7 +247,8 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          is parsed and after assistant-shell.js at the end of <body>. */}
     <script>
       import { mount } from '../assistant/main';
-      mount();
+      import { site } from '../data/assistant-site';
+      mount(site);
     </script>
     {import.meta.env.DEV && <script defer is:inline src="/js/review.js"></script>}
   </head>
@@ -475,7 +476,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
       <div class="assistant-thread">
         <!-- The blank state: until the first question, a question and the
-             topics that fit the page (src/assistant/starters.ts). Drawn here
+             topics that fit the page (src/data/assistant-site.ts). Drawn here
              so it is there before the app has loaded; the app draws the same
              markup when it takes over, and assistant-shell.js remembers a
              topic picked in the meantime (data-q). -->
