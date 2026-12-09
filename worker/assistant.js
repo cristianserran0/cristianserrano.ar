@@ -46,6 +46,7 @@ const MAX_CHAT = 40_000;
 const FOUND_MAX = 4;           // entries added per question, over all sources
 const FOUND_CHARS = 7000;      // and no more text than this
 const MAX_IMAGE = 2_000_000;   // characters of data URL: a 1600px JPEG is well under
+const POINTED_CHARS = 4000;   // what the picked parts may add to the instructions, together
 const READ_SHOT = 'Transcribe all the text in this screenshot, in reading order, as plain text. Keep headings and list items on lines of their own. If it has little or no text, describe what it shows in one or two sentences instead. Write nothing else: no introduction, no comments.';
 
 export const json = (status, body) => new Response(JSON.stringify(body), {
@@ -99,28 +100,53 @@ ${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
     const name = (s) => (s.heading === 'intro' ? 'the top of the page' : `the section "${s.heading}"`);
     const where = name(section);
     // The parts they pointed at (the picker): { heading, part } names only,
-    // each looked up in this page's own text. A part the text does not
-    // have falls back to its section; a section it does not have is dropped.
+    // each looked up in this page's own text, and given again on its own
+    // after the page so the model answers about it. A part the text does
+    // not have falls back to its section; a section it does not have is
+    // dropped. A part under a heading is its "### " block; any other (a
+    // figure's caption) is its line, with the image's line before it.
     const squash = (t) => String(t).replace(/\s+/g, ' ').trim();
-    const pointed = [...new Set((Array.isArray(page.picks) ? page.picks.slice(0, 5) : []).map((k) => {
+    const partText = (s, part) => {
+      const lines = s.text.split('\n');
+      const at = lines.findIndex((l) => /^#{3,}\s/.test(l) && squash(l.replace(/^#+\s*/, '')) === part);
+      if (at !== -1) {
+        const end = lines.findIndex((l, i) => i > at && /^#{2,}\s/.test(l));
+        return lines.slice(at + 1, end === -1 ? undefined : end).join('\n').trim();
+      }
+      const line = lines.findIndex((l) => squash(l).includes(part));
+      if (line === -1) return null;
+      return (line > 0 && /^\[image:/.test(lines[line - 1].trim()) ? lines[line - 1] + '\n' : '') + lines[line];
+    };
+    const seen = new Set();
+    const pointed = (Array.isArray(page.picks) ? page.picks.slice(0, 5) : []).map((k) => {
       const s = k && typeof k.heading === 'string' && p.sections.find((x) => x.heading === k.heading.slice(0, 200));
       if (!s) return null;
       const part = typeof k.part === 'string' ? squash(k.part).slice(0, 300) : '';
-      return part && squash(s.text).includes(part) ? `"${part}" (in ${name(s)})` : name(s);
-    }).filter(Boolean))];
-    const about = pointed.length
-      ? ` They pointed at ${pointed.length < 3 ? pointed.join(' and ') : pointed.slice(0, -1).join(', ') + ', and ' + pointed[pointed.length - 1]}. When their question says "this", "it", or "here", it means that: answer about that part specifically, from what the page says there, not about the page as a whole.`
-      : '';
+      const own = part ? partText(s, part) : null;
+      const label = own === null ? name(s) : `"${part}" (in ${name(s)})`;
+      if (seen.has(label)) return null;
+      seen.add(label);
+      return { label, text: own === null ? s.text : own };
+    }).filter(Boolean);
+    const each = pointed.length ? Math.floor(POINTED_CHARS / pointed.length) : 0;
+    const about = pointed.length ? `
+
+WHAT THEY POINTED AT
+Before asking, they pointed at ${pointed.length > 1 ? 'these parts' : 'this part'} of the page. When their question says "this", "it", or "here", it means ${pointed.length > 1 ? 'these' : 'this'}: answer about ${pointed.length > 1 ? 'them' : 'it'} specifically, not about the page as a whole.${pointed.map((k) => `
+${k.label}:
+"""
+${k.text.length > each ? k.text.slice(0, each) + '…' : k.text}
+"""`).join('')}` : '';
     const text = p.sections
       .map((s) => (s.heading === 'intro' ? s.text : `## ${s.heading}\n${s.text}`))
       .join('\n\n');
     return `
 
 WHAT THE VISITOR IS LOOKING AT NOW
-They are on the page "${p.title}" (${page.path}), reading ${where}.${about} Don't link to this page: they are on it. The whole page says:
+They are on the page "${p.title}" (${page.path}), reading ${where}. Don't link to this page: they are on it. The whole page says:
 """
 ${text}
-"""`;
+"""${about}`;
   }
 
   /* The pages an answer was written from, by their short names, at most
