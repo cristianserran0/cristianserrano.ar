@@ -65,7 +65,6 @@
   /* controls */
   --tooltip-max:        15rem;     /* 240px, then it wraps */
   --attachment-size:    4rem;      /* 64px: a pasted screenshot, in the agent's input */
-  --attachment-remove:  1.5rem;    /* 24px: the round Remove on a screenshot's corner (EXPERIMENT "remove") */
   --shot-max:           12.5rem;   /* 200px: that screenshot, in the question it went with */
   --tooltip-offset:     var(--space-1);   /* 4px below its control */
   /* a shortcut's keys (components/shortcut.css): 20px tall, 6px each side,

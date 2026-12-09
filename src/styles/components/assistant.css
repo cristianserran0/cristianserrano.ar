@@ -248,11 +248,13 @@
     letter-spacing: var(--type-chat-tracking);
   }
   .assistant-composer textarea::placeholder { color: var(--text-tertiary); }
-  /* a pasted screenshot, above the text, with its remove button beside it */
+  /* a pasted screenshot, above the text. Remove is the system's xs
+     squircle, 4px in from the top and right, in the tooltip's dark fill
+     so its icon reads on any picture; the thumbnail's corner is 12px
+     (the button's 8px + 4px) so the two curves are concentric. */
   .assistant-attachment {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-1);
+    position: relative;
+    width: fit-content;
     margin: 0 0 var(--space-2);
   }
   .assistant-attachment[hidden] { display: none; }
@@ -264,7 +266,26 @@
     object-fit: cover;
     object-position: top left;   /* a screenshot's start: where its text begins */
   }
-  .assistant-attachment img { width: var(--attachment-size); height: var(--attachment-size); }
+  .assistant-attachment img { width: var(--attachment-size); height: var(--attachment-size); border-radius: var(--radius-around-1); }
+  .assistant-attachment .button[data-type] {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+    width: var(--control-xs);
+    height: var(--control-xs);
+    padding: 0;
+    background-color: var(--bg-tooltip);
+    color: var(--text-on-tooltip);
+  }
+  /* shown while the pointer is over the screenshot, or the keyboard is
+     on the button; always on touch screens, which have no hover */
+  @media (hover: hover) {
+    .assistant-attachment .button[data-type] {
+      opacity: 0;
+      transition: opacity var(--duration-interaction) var(--ease-standard);
+    }
+    .assistant-attachment:is(:hover, :focus-within) .button[data-type] { opacity: 1; }
+  }
   .assistant-log [data-from="user"] .assistant-shot { max-width: var(--shot-max); max-height: var(--shot-max); margin-bottom: var(--space-2); }
   /* iOS zooms the whole page into an input whose text is under 16 px; on
      touch screens the guide's input is 16 px, whatever the guide's style. */
@@ -751,50 +772,3 @@
   }
 }
 
-/* EXPERIMENT (data/experiments.ts, "remove"): where a pasted screenshot's
-   Remove sits. Now beside the thumbnail. "corner": a 24px circle centred
-   on the thumbnail's top-right corner, ringed 2px in the input's colour to
-   cut it from the picture. "inside": the system's 28px squircle, 4px in
-   from the top and right, the thumbnail's corner rounded 12px so the two
-   curves are concentric (8px + 4px). Both are the tooltip's dark chip,
-   so the icon reads on any picture. When decided: make the winner the
-   rule above, and delete this block, the entry, and --attachment-remove
-   if unused. Both show the button only while the screenshot is hovered
-   or the button has keyboard focus, and always on touch screens. */
-:is([experiment-remove="corner"], [experiment-remove="inside"]) {
-  & .assistant-attachment { position: relative; width: fit-content; }
-  & .assistant-attachment .button {
-    position: absolute;
-    padding: 0;
-    background-color: var(--bg-tooltip);
-    color: var(--text-on-tooltip);
-  }
-  /* shown while the pointer is over the screenshot, or the keyboard is
-     on the button; always on touch screens, which have no hover */
-  @media (hover: hover) {
-    & .assistant-attachment .button {
-      opacity: 0;
-      transition: opacity var(--duration-interaction) var(--ease-standard);
-    }
-    & .assistant-attachment:is(:hover, :focus-within) .button { opacity: 1; }
-  }
-}
-[experiment-remove="corner"] .assistant-attachment .button {
-  top: calc(-1 * var(--attachment-remove) / 2);
-  right: calc(-1 * var(--attachment-remove) / 2);
-  width: var(--attachment-remove);
-  height: var(--attachment-remove);
-  border-radius: var(--radius-full);
-  /* the ring is the input's own colour: its fill over the panel's, two
-     shadows stacked (a border takes one colour only) */
-  box-shadow: 0 0 0 var(--border-accent) var(--fill-input), 0 0 0 var(--border-accent) var(--bg-surface);
-}
-[experiment-remove="inside"] {
-  & .assistant-attachment img { border-radius: var(--radius-around-1); }
-  & .assistant-attachment .button {
-    top: var(--space-1);
-    right: var(--space-1);
-    width: var(--control-xs);
-    height: var(--control-xs);
-  }
-}
