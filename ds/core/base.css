@@ -89,4 +89,12 @@
   /* An emoji leading or trailing a line of text. */
   .emoji-start { margin-right: var(--space-2); }
   .emoji-end   { margin-left:  var(--space-2); }
+
+  /* Every placeholder, in any field: the quietest text. Firefox draws a
+     placeholder at about half strength unless told otherwise, which would
+     take it under 4.5:1. */
+  ::placeholder {
+    color: var(--text-quaternary);
+    opacity: 1;
+  }
 }

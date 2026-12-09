@@ -43,7 +43,6 @@
     letter-spacing: var(--type-ui-tracking);
     resize: none;
   }
-  .field::placeholder { color: var(--text-tertiary); }
 
   .field[data-background="opaque"]      { background-color: var(--bg-surface); }
   .field[data-background="transparent"] { background-color: transparent; box-shadow: none; }   /* no surface of its own to carve */
