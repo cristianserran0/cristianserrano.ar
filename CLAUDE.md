@@ -65,6 +65,12 @@ its code and its AI assistant are part of what is being shown.
   adds the best matches. Anything in `knowledge.txt` can reach a visitor,
   so it holds only what's public. The answers written in `src/data/assistant-site.ts`
   are only the fallback when the AI cannot answer. There are no tours.
+- **The context picker** (WEB-39): the page the visitor is on always goes
+  with a question and has no chip. The target button beside the paperclip
+  lets them point at parts of it (a section, an article under a heading, a
+  figure with a caption; Shift picks several, five at most); each is a chip
+  in the input. Only names are sent; the Worker finds them in its own text.
+  761px and up. The picking itself is in `assistant-shell.js`.
 - Zero paid services. Keep it that way.
 
 ### Map

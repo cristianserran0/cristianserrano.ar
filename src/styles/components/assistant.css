@@ -321,8 +321,8 @@
     background-image: linear-gradient(var(--state-hovered), var(--state-hovered));
   }
 
-  /* what the assistant reads with the question: a chip at the top of the input */
-  .assistant-context { margin: 0 0 var(--space-2); }
+  /* the parts of the page picked to go with the question: chips at the top of the input */
+  .assistant-context { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0 0 var(--space-2); }
   .assistant-context[hidden] { display: none; }
   .assistant-context-chip {
     display: inline-flex;
@@ -338,23 +338,17 @@
   }
   .assistant-context-chip > svg { flex: none; width: var(--icon-size); height: var(--icon-size); }
   .assistant-context-chip[hidden] { display: none; }
-  /* left out: the same chip, dashed and quieter, a button that puts it back */
-  [data-context-add] {
-    height: calc(var(--control-xs) + 2 * var(--border-hairline));
-    padding-inline-end: var(--space-2);
-    border-style: dashed;
-    border-color: var(--border-default);
-    background: none;
-    color: var(--text-tertiary);
-    cursor: pointer;
-    transition: background-color var(--duration-interaction) var(--ease-standard), color var(--duration-interaction) var(--ease-standard);
-  }
-  @media (hover: hover) {
-    [data-context-add]:hover { background-color: var(--state-hovered); color: var(--text-secondary); }
-  }
-  [data-context-add]:active { background-color: var(--state-pressed); }
   .assistant-context-chip [data-context-name] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .assistant-context-chip .button { flex: none; color: var(--text-tertiary); }
+  /* Picking (the target button, assistant-shell.js): the page's parts can
+     be pressed, and the one pointed at is outlined as a focused control
+     is. Not on phones, where the panel covers the page. */
+  :root[picking] main :is(header, section, article, figure) { cursor: crosshair; user-select: none; }   /* Shift + click picks several: it must not select text */
+  [data-pick-over] { outline: var(--border-accent) solid var(--mark); outline-offset: var(--focus-offset); }
+  [data-pick][hidden] { display: none; }
+  @media (max-width: 760px) {
+    [data-pick] { display: none; }
+  }
 
   .assistant-disclaimer {
     font: var(--type-fine);

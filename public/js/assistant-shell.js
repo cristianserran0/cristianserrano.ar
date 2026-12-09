@@ -294,22 +294,102 @@
     if (isOpen()) setOpen(false);
   });
 
-  // The chip in the input that names the page sent with a question: named
-  // here so it is there from the start; the app keeps it current. Pages
-  // kept out of search engines are not in the assistant's index either,
-  // and have no chip.
-  // The app asks here for both: shell.indexed, shell.pageLabel.
-  (function () {
-    var chip = panel.querySelector('.assistant-context'), name = chip && chip.querySelector('[data-context-name]');
-    var label = ({ '/': 'Home', '/about/': 'About', '/contact/': 'Contact' }[here] ||
-      (document.querySelector('[data-menu-current]') || { textContent: '' }).textContent || '').trim();
-    shell.indexed = !document.querySelector('meta[name="robots"][content*="noindex"]');
-    shell.pageLabel = shell.indexed ? label : '';
-    if (!name || !shell.pageLabel) return;
-    var h = lookingAt().heading;
-    name.textContent = label + (h && h !== 'intro' && h !== label ? ' \u00b7 ' + h : '');
-    chip.hidden = false;
-  })();
+  // Pages kept out of search engines are not in the assistant's index:
+  // nothing of them is sent with a question, and nothing in them can be
+  // picked (the target button is hidden there).
+  shell.indexed = !document.querySelector('meta[name="robots"][content*="noindex"]');
+  (function () { var b = panel.querySelector('[data-pick]'); if (b && !shell.indexed) b.hidden = true; })();
+
+  // ---- picking a part of the page (the target button in the input) ----
+  // The visitor points at a part of the page to ask about it. What can be
+  // picked is what the assistant's index knows: the top of the page, a
+  // section (its h2), and inside one an article under its heading or a
+  // figure with a caption. Only names are sent ({ heading, part }); the
+  // Worker finds them in its own text of the page (worker/assistant.js).
+  // While picking, <html picking> (assistant.css) and the part pointed at
+  // carries data-pick-over. A click or Enter picks (with Shift, picks
+  // and goes on); Escape, the button again, or a click anywhere else
+  // ends it.
+  var PICKABLE = 'main > header, main section, main article, main figure';
+  function textOf(el) { return el ? el.textContent.trim().replace(/\s+/g, ' ') : ''; }
+  function partOf(el) {
+    var named = el.matches('figure') ? el.querySelector('figcaption') : el.querySelector('h3, h4');
+    return textOf(named);
+  }
+  function pickable(node) {
+    var el = node && node.closest ? node.closest(PICKABLE) : null;
+    while (el) {
+      var whole = el.matches('main > header') || !!el.querySelector('h2') || (el.matches('section') && !el.parentElement.closest('section'));
+      if (whole || (!el.matches('section') && partOf(el))) return el;   // a section inside another is not a part of its own
+      el = el.parentElement && el.parentElement.closest(PICKABLE);
+    }
+    return null;
+  }
+  function naming(el) {   // (not "describe": the resizer below has one)
+    var heads = Array.prototype.slice.call(document.querySelectorAll('main h2'));
+    var own = heads.filter(function (h) { return el.contains(h); })[0];
+    var before = heads.filter(function (h) { return h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING; }).pop();
+    var heading = own ? textOf(own) : before ? textOf(before) : 'intro';
+    var part = own || el.matches('main > header, section') ? '' : partOf(el).slice(0, 300);
+    return { heading: heading, part: part, label: part || (heading !== 'intro' ? heading : textOf(document.querySelector('main h1'))) };
+  }
+  var picking = null;
+  function pointAt(el) {
+    var was = document.querySelector('[data-pick-over]');
+    if (was === el) return;
+    if (was) was.removeAttribute('data-pick-over');
+    if (el) el.setAttribute('data-pick-over', '');
+  }
+  function endPick(el, how) {
+    if (!picking) return;
+    var p = picking; picking = null;
+    d.removeAttribute('picking'); pointAt(null);
+    document.removeEventListener('pointermove', p.move, true);
+    document.removeEventListener('focusin', p.move, true);
+    document.removeEventListener('click', p.click, true);
+    document.removeEventListener('keydown', p.key, true);
+    p.tabbed.forEach(function (t) { t.removeAttribute('tabindex'); });
+    p.done(el ? naming(el) : null, how);
+  }
+  // done(found, how): found is { heading, part, label } or null; how is
+  // "escape" when the visitor pressed it, and "more" when they picked
+  // with Shift held: that part is taken and the picking goes on, so
+  // several can be picked in one go. byKeyboard: the button was
+  // pressed with a key, so the first part in view takes the focus.
+  shell.pick = function (done, byKeyboard) {
+    if (picking) { endPick(null); return; }
+    var parts = Array.prototype.filter.call(document.querySelectorAll(PICKABLE), function (el) { return pickable(el) === el; });
+    picking = {
+      done: done,
+      // every part can take the focus while picking, so Tab moves through them
+      tabbed: parts.filter(function (el) { return !el.hasAttribute('tabindex'); }),
+      move: function (e) { pointAt(pickable(e.target)); },
+      click: function (e) {
+        if (e.target.closest && e.target.closest('[data-pick]')) return;   // the button itself ends it
+        var el = pickable(e.target);
+        if (el) { e.preventDefault(); e.stopPropagation(); }
+        if (el && e.shiftKey) picking.done(naming(el), 'more'); else endPick(el);
+      },
+      key: function (e) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endPick(null, 'escape'); return; }
+        if ((e.key === 'Enter' || e.key === ' ') && parts.indexOf(e.target) !== -1) {
+          e.preventDefault(); e.stopPropagation();
+          if (e.shiftKey) picking.done(naming(e.target), 'more'); else endPick(e.target);
+        }
+      },
+    };
+    picking.tabbed.forEach(function (el) { el.setAttribute('tabindex', '0'); });
+    d.setAttribute('picking', '');
+    document.addEventListener('pointermove', picking.move, true);
+    document.addEventListener('focusin', picking.move, true);
+    document.addEventListener('click', picking.click, true);
+    document.addEventListener('keydown', picking.key, true);
+    if (byKeyboard) {
+      var top = (panelScrolls() ? page.getBoundingClientRect().top : 0) + (header ? header.offsetHeight : 0);
+      var first = parts.filter(function (el) { return el.getBoundingClientRect().bottom > top + 40; })[0] || parts[0];
+      if (first) first.focus({ preventScroll: true });
+    }
+  };
 
   shell.setOpen = setOpen; shell.isOpen = isOpen; shell.panelMs = panelMs; shell.goTo = goTo;
   shell.lookingAt = lookingAt; shell.iconHTML = function (s) { return iconPolicy.createHTML(s); };

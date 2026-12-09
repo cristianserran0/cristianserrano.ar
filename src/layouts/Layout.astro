@@ -503,25 +503,10 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
       </div>
 
       <form class="assistant-composer">
-        <!-- What the assistant reads with the question: this page, and the
-             section in view (assistant-shell.js names it at first; the app
-             keeps it current). × leaves it out; it stays as a dashed chip
-             that puts it back. -->
-        <p class="assistant-context" hidden>
-          <span class="assistant-context-chip">
-            <Icon name="page" />
-            <span class="assistant-context-label">Sent with your question: </span>
-            <span data-context-name></span>
-            <button type="button" class="button" data-type="ghost" data-size="xs" data-has-text="false" data-tooltip="start" aria-label="Leave this page out">
-              <Icon name="close" />
-            </button>
-          </span>
-          <button type="button" class="assistant-context-chip" data-context-add hidden>
-            <Icon name="add" />
-            <span class="assistant-context-label">Include </span>
-            <span data-context-name></span>
-          </button>
-        </p>
+        <!-- The parts of the page the visitor pointed at (the target button
+             below), each a chip with its ×. The page itself always goes
+             with a question and has no chip. Filled by the app. -->
+        <p class="assistant-context" hidden></p>
         <!-- A screenshot pasted into the box (⌘V / Ctrl + V), until it is sent or removed. -->
         <figure class="assistant-attachment" hidden>
           <img alt="Pasted screenshot" />
@@ -536,6 +521,10 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
             <Icon name="paperclip" />
           </button>
           <input type="file" accept="image/png, image/jpeg, image/webp" hidden data-attach-file />
+          <!-- Point at a part of the page, to ask about it (assistant-shell.js, "picking"). -->
+          <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="start" aria-label="Pick from the page" aria-pressed="false" data-pick>
+            <Icon name="target" twin />
+          </button>
           <!-- How long the question is, from near the limit (src/assistant/ LIMIT). -->
           <p class="assistant-count" id="assistant-count" hidden></p>
           <!-- Send; while an answer streams it becomes Stop, in the same place. -->

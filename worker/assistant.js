@@ -78,7 +78,7 @@ ${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
   }
 
   /* The page the visitor is on, from the first source that has it. The
-     browser sends only { path, heading }; a path no source knows is
+     browser sends only names ({ path, heading, picks }); a path no source knows is
      ignored, so no text from the browser ever reaches the model. */
   async function pageAt(page) {
     if (!page || typeof page.path !== 'string') return null;
@@ -96,14 +96,28 @@ ${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
     if (!p) return '';
     const heading = typeof page.heading === 'string' ? page.heading.slice(0, 200) : '';
     const section = p.sections.find((s) => s.heading === heading) || p.sections[0];
-    const where = section.heading === 'intro' ? 'the top of the page' : `the section "${section.heading}"`;
+    const name = (s) => (s.heading === 'intro' ? 'the top of the page' : `the section "${s.heading}"`);
+    const where = name(section);
+    // The parts they pointed at (the picker): { heading, part } names only,
+    // each looked up in this page's own text. A part the text does not
+    // have falls back to its section; a section it does not have is dropped.
+    const squash = (t) => String(t).replace(/\s+/g, ' ').trim();
+    const pointed = [...new Set((Array.isArray(page.picks) ? page.picks.slice(0, 5) : []).map((k) => {
+      const s = k && typeof k.heading === 'string' && p.sections.find((x) => x.heading === k.heading.slice(0, 200));
+      if (!s) return null;
+      const part = typeof k.part === 'string' ? squash(k.part).slice(0, 300) : '';
+      return part && squash(s.text).includes(part) ? `"${part}" (in ${name(s)})` : name(s);
+    }).filter(Boolean))];
+    const about = pointed.length
+      ? ` They pointed at ${pointed.length < 3 ? pointed.join(' and ') : pointed.slice(0, -1).join(', ') + ', and ' + pointed[pointed.length - 1]}: take their question to be about that, unless it says otherwise.`
+      : '';
     const text = p.sections
       .map((s) => (s.heading === 'intro' ? s.text : `## ${s.heading}\n${s.text}`))
       .join('\n\n');
     return `
 
 WHAT THE VISITOR IS LOOKING AT NOW
-They are on the page "${p.title}" (${page.path}), reading ${where}. Don't link to this page: they are on it. The whole page says:
+They are on the page "${p.title}" (${page.path}), reading ${where}.${about} Don't link to this page: they are on it. The whole page says:
 """
 ${text}
 """`;
