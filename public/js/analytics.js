@@ -1,5 +1,5 @@
 /* /analytics/ (Activity): reads /api/analytics (worker/visits.js) and fills the
-   page (src/pages/analytics.astro, styles/components/analytics.css). Built with
+   page (src/pages/analytics.astro, src/styles/analytics.css). Built with
    DOM nodes and textContent only: what visitors typed is shown, never run.
 
    The days control asks again without reloading the page and keeps the

@@ -1,6 +1,6 @@
 /* The top bar's pages, when they do not all fit: the ones that overflow
    leave the row and are listed behind the "more" button at its end
-   (styles/components/side-nav.css). The row keeps the first page and the
+   (ds/shell/side-nav.css). The row keeps the first page and the
    page you are on for as long as it can; the rest go from the end. The
    controls on the right are never touched. On phones the whole menu is
    one drop-down and this does nothing; without script every page stays

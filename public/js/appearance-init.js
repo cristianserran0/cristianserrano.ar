@@ -4,7 +4,7 @@
 (function () {
   var d = document.documentElement;
   // Until the page has loaded, nothing in the shell may animate
-  // (styles/shell.css, [loading]): a style or a width that settles a frame
+  // (ds/shell/shell.css, [loading]): a style or a width that settles a frame
   // late must not play as a move. Taken off once the page stands still.
   d.setAttribute('loading', '');
   window.addEventListener('load', function () {

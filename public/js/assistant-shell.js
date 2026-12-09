@@ -150,7 +150,7 @@
     focusInput();
   });
   // Opening and closing is just the attribute: CSS moves the real panels
-  // (styles/shell.css). While the page panel's edge moves, its text may
+  // (ds/shell/shell.css). While the page panel's edge moves, its text may
   // rewrap; keepPlace runs on every frame of the movement, so the
   // paragraph being read stays where it is the whole way, not only at the end.
   function setOpen(open, from) {
@@ -395,7 +395,7 @@
   shell.lookingAt = lookingAt; shell.iconHTML = function (s) { return iconPolicy.createHTML(s); };
   shell.closeKeys = function (control) { shortcut(control, KEYS.close); };
 
-  // ---- resizing the panel (styles/shell.css, "resizing the guide") ----
+  // ---- resizing the panel (ds/shell/shell.css, "resizing the guide") ----
   // Drag the handle between the panels, or focus it and use the arrow keys
   // (Shift for bigger steps, Home/End for the limits); double-click resets.
   // The width is a custom property on <html>, set through the CSSOM (which

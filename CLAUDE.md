@@ -52,7 +52,7 @@ its code and its AI assistant are part of what is being shown.
   `agent-kept`, `agent-current`: renaming them would drop visitors'
   chats), and the `agent` event type in the database. A panel on every page
   (`src/assistant/`, `public/js/assistant-shell.js`,
-  `styles/components/assistant.css`). Every question, typed or picked from
+  `src/styles/assistant.css`). Every question, typed or picked from
   the empty panel's cards, goes to `/api/ask`, which calls Workers AI (free
   plan, rate-limited, never billed). The Worker knows what the visitor is
   reading from `dist/guide/pages.json`, built by `scripts/guide-index.mjs`
@@ -87,7 +87,8 @@ its code and its AI assistant are part of what is being shown.
 | `public/js/assistant-shell.js` | the assistant's panel without the chat: open and close, shortcuts, its width, the reader's place, go links. Runs before the first paint and does not wait for the app; the panel's markup in `Layout.astro` is what shows until the app has loaded, and must look the same as what the app draws (a build of both was compared pixel for pixel: keep it so when either changes) |
 | `src/layouts/Layout.astro` | the shell: side menu / top bar, guide panel, modals, scripts |
 | `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `WorkTiles`, `Icon` |
-| `src/styles/` | `index.css` is the one entry; `tokens/`, `base`, `prose`, `layout`, `shell`, `components/*` |
+| `ds/` | the design system (WEB-42), on its way to its own repo: `tokens/` (every value), `base`, `prose`, `components/` (the general ones), `shell/` (the page's layout, the app shell, the navigation), `portfolio/` (entry, work tile, cards, end mark; the folder's name is not settled). It reads nothing from the apps |
+| `src/styles/` | `index.css`, the one entry, which imports the system's files and the apps' in the order the cascade needs (do not reorder); `assistant.css` and `analytics.css` (each app's own); `tools/` (experiments, checks, review checks, the styleguide's frames) |
 | `scripts/` | `check-tokens`, `check-contrast`, `check-assistant` (the app imports nothing from the site, and every token its styles read is defined; `--tokens` lists them: the ones it shares with the site and its own), `snapshot`, `guide-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 
@@ -105,10 +106,6 @@ underscore keeps them out of the build) until WEB-17.
 1. local changes → commit and push to `alpha`
 2. reviewing alpha → alpha to `beta`
 3. reviewing beta → beta to `master` (Cristian says "main"; the branch is `master`)
-
-**Alpha has been held back from beta since 2026-12-09** (the React
-assistant, WEB-24, then WEB-32). Do not merge alpha into beta until
-Cristian says so.
 
 Never skip a stage. Say which stage you took it to mean. "Ship to beta"
 from local changes means both steps in order: commit and push to `alpha`,
@@ -177,7 +174,7 @@ numbers over adjectives.
 
 - **HTML says what things are, CSS decides how they look.** A class may
   only name what something IS (`.entry`, `.work-tile`), never a look.
-- **Every value lives in `src/styles/tokens/`.** Outside it, rules use
+- **Every value lives in `ds/tokens/`.** Outside it, rules use
   `var()` only: no colours, lengths, durations, easings, z-indexes, and no
   custom properties declared. Type only through `--type-*` text styles
   (plus `--weight-*`). No `<style>` blocks, no `style=""` (the CSP would

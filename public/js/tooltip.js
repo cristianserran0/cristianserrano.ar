@@ -1,4 +1,4 @@
-/* Tooltips are drawn by CSS (styles/components/tooltip.css): a control's
+/* Tooltips are drawn by CSS (ds/components/tooltip.css): a control's
    aria-label, shown on hover and on keyboard focus. The one thing CSS
    cannot do is close one with Escape while the pointer or the focus is
    still on the control (WCAG 1.4.13). Escape marks that control; the mark

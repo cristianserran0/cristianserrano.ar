@@ -221,7 +221,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
     <!-- The upright Inter file, asked for at once rather than after the
          styles are read, so it is usually in place for the first paint
-         (see styles/tokens/type.css). -->
+         (see ds/tokens/type.css). -->
     <link rel="preload" href="/fonts/inter/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" href="/favicon.png" sizes="16x16 32x32">
     <script type="application/json" id="guide-data" set:html={JSON.stringify(guide)} />
@@ -537,7 +537,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
       <p class="assistant-disclaimer">AI can make mistakes. Check what matters.</p>
 
       <!-- Feedback on an answer. A modal of THIS panel only: its backdrop
-           covers the guide, never the page. See styles/components/modal.css. -->
+           covers the guide, never the page. See ds/components/modal.css. -->
       <div class="panel-modal" data-feedback hidden>
         <dialog open aria-modal="true" aria-labelledby="feedback-title">
           <form>

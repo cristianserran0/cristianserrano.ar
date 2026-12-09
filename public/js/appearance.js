@@ -1,6 +1,6 @@
 /* The mode button in the header: one button that goes round
    System -> Dark -> Light -> System. Its icon is the mode you are in
-   (styles/components/appearance.css picks it from <html scheme>).
+   (ds/components/appearance.css picks it from <html scheme>).
 
    "System" removes the attribute, so :root's `color-scheme: light dark`
    follows the OS natively and live -- no matchMedia listener needed, and

@@ -25,18 +25,18 @@ if (breaks.length) {
 console.log(`\u2713 the assistant imports nothing from the site (${files.length} files)`);
 
 // ---- the tokens the assistant's styles read ----
-// Its stylesheet (src/styles/components/assistant.css) reads the site's
+// Its stylesheet (src/styles/assistant.css) reads the site's
 // tokens directly. This is the list a site owes it: every token it reads
 // must be defined (the token check cannot see an undefined var()), and
 // the list is split into the assistant's own (read by no other
 // stylesheet) and the ones it shares with the site's system.
 //   node scripts/check-assistant.mjs --tokens     prints the list
-const styles = resolve('src/styles');
-const css = readdirSync(styles, { recursive: true }).filter((f) => f.endsWith('.css'));
-const read = (f) => readFileSync(join(styles, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const read = (f) => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const used = (text) => new Set([...text.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]));
-const mine = 'components' + sep + 'assistant.css';
-const tokens = css.filter((f) => f.startsWith('tokens' + sep));
+const sheetsIn = (dir) => readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.css')).map((f) => join(dir, f));
+const mine = join('src', 'styles', 'assistant.css');
+const tokens = sheetsIn(join('ds', 'tokens'));
+const css = [...sheetsIn('ds'), ...sheetsIn(join('src', 'styles'))];
 const defined = new Set(tokens.flatMap((f) => [...read(f).matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1])));
 const reads = [...used(read(mine))].sort();
 const elsewhere = new Set(css.filter((f) => f !== mine && !tokens.includes(f)).flatMap((f) => [...used(read(f))]));
