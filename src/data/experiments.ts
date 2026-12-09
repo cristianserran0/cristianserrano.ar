@@ -34,4 +34,10 @@ export const experiments: Experiment[] = [
     { value: 'soft', label: 'Soft' },
     { value: 'deep', label: 'Deeper' },
   ] },
+  // Where a pasted screenshot's Remove sits in the agent's input (components/assistant.css, "EXPERIMENT").
+  { key: 'remove', label: 'Screenshot remove button', options: [
+    { value: 'beside', label: 'Beside the thumbnail' },
+    { value: 'corner', label: 'Circle on the corner' },
+    { value: 'inside', label: 'Squircle inside, 4px in' },
+  ] },
 ];

@@ -750,3 +750,41 @@
     }
   }
 }
+
+/* EXPERIMENT (data/experiments.ts, "remove"): where a pasted screenshot's
+   Remove sits. Now beside the thumbnail. "corner": a 24px circle centred
+   on the thumbnail's top-right corner, ringed 2px in the input's colour to
+   cut it from the picture. "inside": the system's 28px squircle, 4px in
+   from the top and right, the thumbnail's corner rounded 12px so the two
+   curves are concentric (8px + 4px). Both are the tooltip's dark chip,
+   so the icon reads on any picture. When decided: make the winner the
+   rule above, and delete this block, the entry, and --attachment-remove
+   if unused. */
+:is([experiment-remove="corner"], [experiment-remove="inside"]) {
+  & .assistant-attachment { position: relative; width: fit-content; }
+  & .assistant-attachment .button {
+    position: absolute;
+    padding: 0;
+    background-color: var(--bg-tooltip);
+    color: var(--text-on-tooltip);
+  }
+}
+[experiment-remove="corner"] .assistant-attachment .button {
+  top: calc(-1 * var(--attachment-remove) / 2);
+  right: calc(-1 * var(--attachment-remove) / 2);
+  width: var(--attachment-remove);
+  height: var(--attachment-remove);
+  border-radius: var(--radius-full);
+  /* the ring is the input's own colour: its fill over the panel's, two
+     shadows stacked (a border takes one colour only) */
+  box-shadow: 0 0 0 var(--border-accent) var(--fill-input), 0 0 0 var(--border-accent) var(--bg-surface);
+}
+[experiment-remove="inside"] {
+  & .assistant-attachment img { border-radius: var(--radius-around-1); }
+  & .assistant-attachment .button {
+    top: var(--space-1);
+    right: var(--space-1);
+    width: var(--control-xs);
+    height: var(--control-xs);
+  }
+}
