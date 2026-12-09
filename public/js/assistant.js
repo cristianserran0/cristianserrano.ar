@@ -296,7 +296,8 @@
   // A chat's title is its first question, as asked; "New chat" until then.
   function titleOf(c) {
     var q = c.messages.filter(function (m) { return m.from === 'user'; })[0];
-    return q && q.text && q.text[0] ? q.text[0].replace(/\s+/g, ' ').trim() : 'New chat';
+    if (q && q.text && q.text[0]) return q.text[0].replace(/\s+/g, ' ').trim();
+    return q && q.image ? 'Screenshot' : 'New chat';
   }
 
   function el(tag, cls, text) {
@@ -350,6 +351,7 @@
       var cards = m.cards === false ? null : cardsFor(m.md + (m.see || []).map(function (h) { return ' [](' + h + ')'; }).join(''));
       if (cards) li.appendChild(cards);
     }
+    if (m.image) { var shotImg = el('img', 'assistant-shot'); shotImg.src = m.image; shotImg.alt = 'Pasted screenshot'; li.appendChild(shotImg); }
     (m.text || []).forEach(function (t) {
       // What the visitor wrote keeps its shape: its line breaks (the
       // stylesheet keeps them), and **bold**, *italic* and `code` are
@@ -515,10 +517,14 @@
   var turn = null;   // the answer streaming right now: { stop, li, scrolled }
   function ask(q) {
     q = q.trim();
-    if (!q || turn) return;
-    var question = say({ from: 'user', text: [q] });
+    var pasted = shot;
+    if ((!q && !pasted) || turn) return;
+    var asked = { from: 'user', text: q ? [q] : [] };
+    if (pasted) asked.image = pasted.thumb;
+    var question = say(asked);
     pin(question);
-    input.value = ''; send.disabled = true;
+    input.value = ''; send.disabled = true; attach(null);
+    if (pasted && window.GuideAI) { readShot(asked, pasted, q, question); return; }
     if (!window.GuideAI) {     // the AI's script did not load: answer from what is written here
       setTimeout(function () {
         var a = answer(q); a.rateable = true; say(a);
@@ -534,8 +540,77 @@
 
   function history() {
     return transcript.filter(function (m) { return !m.offline; }).slice(-12).map(function (m) {
-      return { role: m.from === 'user' ? 'user' : 'assistant', content: m.md !== undefined ? m.md : (m.text || []).join('\n\n') };
+      var content = m.md !== undefined ? m.md : (m.text || []).join('\n\n');
+      // a screenshot goes as its text, read once (readShot)
+      if (m.shotText) content = (content ? content + '\n\n' : '') + 'Text of the screenshot I pasted:\n' + m.shotText;
+      return { role: m.from === 'user' ? 'user' : 'assistant', content: content };
+    }).filter(function (m) { return m.content.trim(); });
+  }
+
+  // ---- screenshots: pasted into the box (⌘V / Ctrl + V) ----
+  // Shrunk in the browser (at most 1600px, JPEG), shown as a thumbnail
+  // above the text until sent or removed. On sending, the Worker has a
+  // vision model read its text (/api/image) once; that text goes with
+  // the question, to the AI and in the chat's history. The picture
+  // itself is never stored: only a small thumbnail, in the chat, here.
+  var shot = null;
+  var attachment = form.querySelector('.assistant-attachment');
+  var attachmentImg = attachment.querySelector('img');
+  function attach(s) {
+    shot = s;
+    attachment.hidden = !s;
+    attachmentImg.src = s ? s.thumb : '';
+    if (!turn) send.disabled = !s && !input.value.trim();
+  }
+  attachment.querySelector('button').addEventListener('click', function () { attach(null); input.focus(); });
+  function shrink(file, max, quality) {
+    return createImageBitmap(file).then(function (bmp) {
+      var k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      var g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);   // a transparent screenshot reads as on white
+      g.drawImage(bmp, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', quality);
     });
+  }
+  input.addEventListener('paste', function (e) {
+    var items = e.clipboardData ? Array.prototype.slice.call(e.clipboardData.items) : [];
+    var img = items.filter(function (i) { return i.kind === 'file' && /^image\//.test(i.type); })[0];
+    if (!img || e.clipboardData.getData('text/plain')) return;   // text (with a picture of it, from some apps) pastes as text
+    e.preventDefault();
+    var file = img.getAsFile();
+    Promise.all([shrink(file, 1600, 0.85), shrink(file, 400, 0.7)])
+      .then(function (r) { attach({ data: r[0], thumb: r[1] }); })
+      .catch(function () {});
+  });
+  function readShot(asked, pasted, q, question) {
+    var li = el('li', 'assistant-pending');
+    li.setAttribute('data-from', 'assistant');
+    var step = el('p', 'assistant-step', 'Reading the screenshot');
+    step.setAttribute('data-working', '');
+    li.appendChild(step);
+    log.insertBefore(li, spacer);
+    var controller = new AbortController();
+    turn = { li: li, stop: function () { controller.abort(); } };
+    busy(true);
+    fetch('/api/image', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ image: pasted.data }), signal: controller.signal,
+    }).then(function (res) { return res.ok ? res.json() : Promise.reject(res.status); })
+      .then(function (j) {
+        li.remove(); turn = null; busy(false);
+        asked.shotText = String(j.text || '').trim();
+        persist();
+        if (!asked.shotText) throw 'empty';
+        streamAnswer(q || 'Here is a screenshot.');
+      })
+      .catch(function (err) {
+        li.remove(); turn = null; busy(false);
+        if (err && err.name === 'AbortError') return;
+        say({ from: 'assistant', offline: true, text: ['I couldn’t read the screenshot just now. You can paste its text instead.'] });
+        requestAnimationFrame(function () { settle(question); });
+      });
   }
   // What the visitor is looking at, for the AI: this page, and the section
   // heading (an h2 in <main>) at the top of the reading area right now.
@@ -626,7 +701,7 @@
   function busy(on) {
     form.toggleAttribute('data-busy', on);
     send.setAttribute('aria-label', on ? 'Stop' : 'Send');
-    send.disabled = on ? false : !input.value.trim();
+    send.disabled = on ? false : !input.value.trim() && !shot;
   }
 
   transcript.forEach(render);
@@ -674,7 +749,7 @@
 
 
   // ---- composer ----
-  input.addEventListener('input', function () { if (!turn) send.disabled = !input.value.trim(); });
+  input.addEventListener('input', function () { if (!turn) send.disabled = !input.value.trim() && !shot; });
   input.addEventListener('keydown', function (e) {
     // Cmd/Ctrl + B and I: bold and italic. A text box shows no styling,
     // so the selection is wrapped in the marks (**bold**, *italic*) and

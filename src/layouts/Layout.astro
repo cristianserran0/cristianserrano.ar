@@ -478,6 +478,13 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
       </div>
 
       <form class="assistant-composer">
+        <!-- A screenshot pasted into the box (⌘V / Ctrl + V), until it is sent or removed. -->
+        <figure class="assistant-attachment" hidden>
+          <img alt="Pasted screenshot" />
+          <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="start" aria-label="Remove screenshot">
+            <Icon name="close" />
+          </button>
+        </figure>
         <textarea rows="2" aria-label="Message" placeholder="Ask about Cristian’s work or CV"></textarea>
         <div>
           <!-- Send; while an answer streams it becomes Stop, in the same place. -->

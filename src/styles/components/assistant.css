@@ -248,6 +248,24 @@
     letter-spacing: var(--type-chat-tracking);
   }
   .assistant-composer textarea::placeholder { color: var(--text-tertiary); }
+  /* a pasted screenshot, above the text, with its remove button beside it */
+  .assistant-attachment {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1);
+    margin: 0 0 var(--space-2);
+  }
+  .assistant-attachment[hidden] { display: none; }
+  .assistant-attachment img,
+  .assistant-log [data-from="user"] .assistant-shot {
+    display: block;
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    object-position: top left;   /* a screenshot's start: where its text begins */
+  }
+  .assistant-attachment img { width: var(--attachment-size); height: var(--attachment-size); }
+  .assistant-log [data-from="user"] .assistant-shot { max-width: var(--shot-max); max-height: var(--shot-max); margin-bottom: var(--space-2); }
   /* iOS zooms the whole page into an input whose text is under 16 px; on
      touch screens the guide's input is 16 px, whatever the guide's style. */
   @media (pointer: coarse) {

@@ -111,7 +111,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/api/stats') return req.method === 'GET' ? stats(req, env) : json(405, { error: 'method' });
     if (url.pathname === '/api/a2a') return req.method === 'POST' ? a2a(req, env) : json(405, { error: 'method' });
-    const route = { '/api/ask': ask, '/api/event': event, '/api/feedback': feedback }[url.pathname];
+    const route = { '/api/ask': ask, '/api/image': image, '/api/event': event, '/api/feedback': feedback }[url.pathname];
     if (!route) return env.ASSETS.fetch(req);
     if (req.method !== 'POST') return json(405, { error: 'method' });
     // Only this site may call these, so nobody else spends the allowance
@@ -132,6 +132,38 @@ export default {
     ctx.waitUntil(forget(env));
   },
 };
+
+// A screenshot pasted into the agent's input (assistant.js): a vision
+// model reads its text once, and that text is what goes on, with the
+// question, to the model that answers. The picture is neither stored nor
+// recorded; it only passes through here. Same allowance and limit as a
+// question.
+const VISION = '@cf/meta/llama-4-scout-17b-16e-instruct';
+const MAX_IMAGE = 2_000_000;   // characters of data URL: a 1600px JPEG is well under
+const READ_SHOT = 'Transcribe all the text in this screenshot, in reading order, as plain text. Keep headings and list items on lines of their own. If it has little or no text, describe what it shows in one or two sentences instead. Write nothing else: no introduction, no comments.';
+async function image(req, env) {
+  if (env.LIMITER) {
+    const { success } = await env.LIMITER.limit({ key: req.headers.get('cf-connecting-ip') || 'unknown' });
+    if (!success) return json(429, { error: 'rate' });
+  }
+  let body;
+  try { body = await req.json(); } catch { return json(400, { error: 'body' }); }
+  const data = typeof body.image === 'string' ? body.image : '';
+  if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length > MAX_IMAGE) return json(400, { error: 'image' });
+  if (env.MOCK_AI === '1') return json(200, { text: 'Senior Product Designer\nWe are looking for a designer with design systems experience.' });
+  if (!env.AI) return json(503, { error: 'model' });
+  try {
+    const out = await env.AI.run(VISION, {
+      messages: [{ role: 'user', content: [{ type: 'text', text: READ_SHOT }, { type: 'image_url', image_url: { url: data } }] }],
+      max_tokens: 1500,
+    });
+    const text = String((out && (out.response ?? out.choices?.[0]?.message?.content)) || '').trim().slice(0, MAX_CHARS);
+    return json(200, { text });
+  } catch (e) {
+    console.log('image read failed', e && e.message);
+    return json(502, { error: 'model' });
+  }
+}
 
 async function ask(req, env, ctx) {
   if (env.LIMITER) {
