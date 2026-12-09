@@ -69,7 +69,7 @@ const room = current
   : { kind: 'other' };
 /* The icons the guide's script draws itself (its options, the rating
    thumbs), handed over as data with the rest. */
-const guideIcons = Object.fromEntries(['about', 'arrow-right', 'layers', 'people', 'like', 'dislike'].map((n) => [n, icons[n]]));
+const guideIcons = Object.fromEntries(['about', 'arrow-right', 'layers', 'people', 'like', 'dislike', 'copy', 'success'].map((n) => [n, icons[n]]));
 /* Each case study's opening image, small, for the cards under an answer
    that links to it (assistant.js). 96px: a 48px thumbnail at 2x. */
 const thumbs = Object.fromEntries(await Promise.all(featured.map(async (p) => [p.slug,

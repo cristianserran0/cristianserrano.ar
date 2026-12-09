@@ -381,7 +381,7 @@
       var wa = el('a', null, 'Went to ' + m.went.name); wa.href = m.went.href; wa.setAttribute('data-go', '');
       w.appendChild(wa); li.appendChild(w);
     }
-    if (m.rateable) li.appendChild(rating(m));
+    if (m.rateable) li.appendChild(rating(m, li));
     log.insertBefore(li, spacer);
     updateEmpty();
     return li;
@@ -399,9 +399,52 @@
   // ---- rating an answer ----
   var SVG = 'http://www.w3.org/2000/svg';
   function thumb(way) { return setIcon(way === 'down' ? 'dislike' : 'like', true); }
-  function rating(m) {
-    var g = el('div', 'assistant-rating');
+  // Under an answer: Copy, then the rating. Copy puts the answer on the
+  // clipboard as it reads -- formatted (bold, lists, links made absolute)
+  // for apps that take it, plain text for the rest -- and says "Copied"
+  // for a moment.
+  function plainOf(m) {
+    if (m.md === undefined) return (m.text || []).join('\n\n');
+    return m.md
+      .replace(/\[([^\]]*)\]\((?:go:)?([^)\s]+)\)/g, function (all, t, u) { return t + ' (' + new URL(u, location.origin).href + ')'; })
+      .replace(/\*\*([^*]+)\*\*|\*([^*\n]+)\*/g, '$1$2')
+      .replace(/^(\s*)[*•]\s+/gm, '$1- ')
+      .trim();
+  }
+  function copyButton(m, li) {
+    var b = el('button', 'button'); b.type = 'button';
+    b.setAttribute('data-type', 'ghost'); b.setAttribute('data-size', 'xs');
+    b.setAttribute('data-has-text', 'false'); b.setAttribute('data-tooltip', 'start');
+    b.setAttribute('aria-label', 'Copy');
+    b.appendChild(setIcon('copy', true));
+    var back = 0;
+    b.addEventListener('click', function () {
+      var parts = Array.prototype.filter.call(li.children, function (n) { return n.matches('.assistant-md, p:not(.assistant-step), .assistant-links'); });
+      var box = el('div');
+      parts.forEach(function (n) { box.appendChild(n.cloneNode(true)); });
+      box.querySelectorAll('a[href]').forEach(function (a) { a.setAttribute('href', a.href); });   // absolute, to work anywhere
+      var plain = plainOf(m);
+      var done = function () {
+        b.setAttribute('aria-label', 'Copied');
+        b.replaceChild(setIcon('success'), b.firstChild);
+        clearTimeout(back);
+        back = setTimeout(function () { b.setAttribute('aria-label', 'Copy'); b.replaceChild(setIcon('copy', true), b.firstChild); }, 1500);
+      };
+      var rich = window.ClipboardItem && navigator.clipboard.write
+        ? navigator.clipboard.write([new ClipboardItem({
+            'text/plain': new Blob([plain], { type: 'text/plain' }),
+            'text/html': new Blob([box.innerHTML], { type: 'text/html' }) })])
+        : Promise.reject();
+      rich.catch(function () { return navigator.clipboard.writeText(plain); }).then(done, function () {});
+    });
+    return b;
+  }
+  function rating(m, li) {
+    var row = el('div', 'assistant-rating');
+    if (li) row.appendChild(copyButton(m, li));
+    var g = el('div');
     g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Rate this answer');
+    row.appendChild(g);
     [['up', 'Helpful'], ['down', 'Not helpful']].forEach(function (r) {
       var b = el('button', 'button'); b.type = 'button';
       b.setAttribute('data-type', 'ghost'); b.setAttribute('data-size', 'xs');
@@ -409,11 +452,11 @@
       b.setAttribute('data-rate', r[0]); b.setAttribute('aria-label', r[1]);
       b.setAttribute('aria-pressed', String(m.rating === r[0]));
       b.appendChild(thumb(r[0]));
-      b.addEventListener('click', function () { rate(m, r[0], g, b); });
+      b.addEventListener('click', function () { rate(m, r[0], row, b); });
       g.appendChild(b);
     });
-    if (m.rated) g.appendChild(el('span', null, 'Thanks for the feedback'));
-    return g;
+    if (m.rated) row.appendChild(el('span', null, 'Thanks for the feedback'));
+    return row;
   }
 
   var REASONS = {
