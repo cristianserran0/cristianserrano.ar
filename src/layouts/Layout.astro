@@ -479,7 +479,8 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
       <form class="assistant-composer">
         <!-- What the agent reads with the question: this page, and the
-             section in view (assistant.js keeps it current). Removable. -->
+             section in view (assistant.js keeps it current). × leaves it
+             out; it stays as a dashed chip that puts it back. -->
         <p class="assistant-context" hidden>
           <span class="assistant-context-chip">
             <Icon name="page" />
@@ -489,6 +490,11 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
               <Icon name="close" />
             </button>
           </span>
+          <button type="button" class="assistant-context-chip" data-context-add hidden>
+            <Icon name="add" />
+            <span class="assistant-context-label">Include </span>
+            <span data-context-name></span>
+          </button>
         </p>
         <!-- A screenshot pasted into the box (⌘V / Ctrl + V), until it is sent or removed. -->
         <figure class="assistant-attachment" hidden>

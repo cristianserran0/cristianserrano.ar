@@ -724,29 +724,33 @@
 
   // ---- what it reads with the question: a chip at the top of the input ----
   // The page, and the section in view ("About · Experience"), kept current
-  // as the visitor scrolls: exactly what lookingAt() sends. Removed, the
-  // question goes without it, for the rest of this chat on this page; a
-  // new chat or another page brings it back. Pages the agent has no index
+  // as the visitor scrolls: exactly what lookingAt() sends. Left out (×),
+  // it stays as a dashed chip that puts it back; until then questions go
+  // without it. A new chat or another page starts with it included. Pages the agent has no index
   // of (noindex: the styleguide, 404) show none and send none.
   var context = form.querySelector('.assistant-context');
-  var contextName = context.querySelector('[data-context-name]');
+  var contextChip = context.querySelector('.assistant-context-chip');
+  var contextAdd = context.querySelector('[data-context-add]');
+  var contextNames = context.querySelectorAll('[data-context-name]');
   // the page's name as the step line says it (worker/index.js, pageName)
   var pageLabel = { '/': 'Home', '/about/': 'About', '/contact/': 'Contact' }[here] ||
                   (document.querySelector('[data-menu-current]') || {}).textContent || '';
   var indexed = !document.querySelector('meta[name="robots"][content*="noindex"]');
   var leftOut = false;
   function showContext() {
-    var on = indexed && !leftOut && !!pageLabel.trim();
+    var on = indexed && !!pageLabel.trim();
     context.hidden = !on;
     if (!on) return;
+    var refocus = context.contains(document.activeElement);
+    contextChip.hidden = leftOut; contextAdd.hidden = !leftOut;
+    if (refocus) (leftOut ? contextAdd : contextChip.querySelector('.button')).focus();   // keep the keyboard where it was
     var h = lookingAt().heading;
     var name = pageLabel.trim() + (h && h !== 'intro' && h !== pageLabel.trim() ? ' · ' + h : '');
-    if (contextName.textContent !== name) contextName.textContent = name;
+    contextNames.forEach(function (n) { if (n.textContent !== name) n.textContent = name; });
   }
   function pageContext() { return indexed && !leftOut ? lookingAt() : null; }
-  context.querySelector('.button').addEventListener('click', function () {
-    leftOut = true; showContext(); input.focus();
-  });
+  contextChip.querySelector('.button').addEventListener('click', function () { leftOut = true; showContext(); });
+  contextAdd.addEventListener('click', function () { leftOut = false; showContext(); });
   var contextFrame = 0;
   function contextSoon() { if (!contextFrame) contextFrame = requestAnimationFrame(function () { contextFrame = 0; showContext(); }); }
   window.addEventListener('scroll', contextSoon, { passive: true });

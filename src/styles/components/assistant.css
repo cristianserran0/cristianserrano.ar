@@ -337,6 +337,22 @@
     color: var(--text-secondary);
   }
   .assistant-context-chip > svg { flex: none; width: var(--icon-size); height: var(--icon-size); }
+  .assistant-context-chip[hidden] { display: none; }
+  /* left out: the same chip, dashed and quieter, a button that puts it back */
+  [data-context-add] {
+    height: calc(var(--control-xs) + 2 * var(--border-hairline));
+    padding-inline-end: var(--space-2);
+    border-style: dashed;
+    border-color: var(--border-default);
+    background: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    transition: background-color var(--duration-interaction) var(--ease-standard), color var(--duration-interaction) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    [data-context-add]:hover { background-color: var(--state-hovered); color: var(--text-secondary); }
+  }
+  [data-context-add]:active { background-color: var(--state-pressed); }
   .assistant-context-chip [data-context-name] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .assistant-context-chip .button { flex: none; color: var(--text-tertiary); }
 
