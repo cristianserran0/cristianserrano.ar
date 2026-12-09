@@ -50,10 +50,3 @@
     .experiments { top: calc(var(--header-height) - var(--space-2)); }
   }
 }
-
-/* EXPERIMENT prompt-rows: how tall a suggested prompt's row is, by its
-   padding above and below one 24px line (12px now). Unlayered, so it wins
-   over the assistant's own rule. */
-[experiment-prompt-rows="40"] .assistant-suggestions button { padding-block: var(--space-2); }
-[experiment-prompt-rows="36"] .assistant-suggestions button { padding-block: calc(var(--space-1) + var(--space-half)); }
-[experiment-prompt-rows="32"] .assistant-suggestions button { padding-block: var(--space-1); }

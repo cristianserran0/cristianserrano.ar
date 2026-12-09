@@ -219,20 +219,3 @@
 }
 
 } /* @layer tokens */
-
-/* EXPERIMENT (data/experiments.ts, "labels"): the small label over or
-   beside something -- a fact's name, the client and years on a piece's
-   card. Now bold capitals at 14px. Here without capitals: medium at
-   13px, or regular at 14px (the weight 14px text has). When decided: put
-   the winner in the three --type-overline tokens above and delete this
-   block. */
-[experiment-labels="13-medium"] {
-  --type-overline:          var(--weight-medium) var(--font-size-13)/var(--leading-normal) var(--font-sans);
-  --type-overline-tracking: var(--type-caption-tracking);
-  --type-overline-case:     none;
-}
-[experiment-labels="14-regular"] {
-  --type-overline:          var(--weight-380) var(--font-size-14)/var(--leading-normal) var(--font-sans);
-  --type-overline-tracking: var(--type-chat-tracking);
-  --type-overline-case:     none;
-}

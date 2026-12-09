@@ -23,28 +23,9 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
-  // The small label over or beside something: a fact's name, the client and years on a card (tokens/type.css, "EXPERIMENT").
-  { key: 'labels', label: 'Small labels', options: [
-    { value: 'caps', label: 'Bold capitals, 13px' },
-    { value: '13-medium', label: 'Medium, 13px, no capitals' },
-    { value: '14-regular', label: 'Regular, 14px, no capitals' },
-  ] },
-  // How deep a field is carved in light mode, the assistant's input among them (tokens/effects.css, "EXPERIMENT").
-  { key: 'field', label: 'Field carving (light mode)', options: [
-    { value: 'soft', label: 'Soft' },
-    { value: 'middle', label: 'Middle' },
-    { value: 'deep', label: 'Deeper' },
-  ] },
   // The primary button in dark mode (tokens/color.css, the end).
   { key: 'dark-button', label: 'Primary button (dark mode)', options: [
     { value: 'same', label: 'As in light: deep blue, white label' },
     { value: 'light', label: 'Light blue face, dark label' },
-  ] },
-  // How tall a suggested prompt's row is in the assistant (tools/experiments.css, the end).
-  { key: 'prompt-rows', label: 'Assistant suggested prompts: row height', options: [
-    { value: '48', label: '48px (now)' },
-    { value: '40', label: '40px' },
-    { value: '36', label: '36px' },
-    { value: '32', label: '32px' },
   ] },
 ];
