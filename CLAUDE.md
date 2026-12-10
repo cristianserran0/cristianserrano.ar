@@ -77,7 +77,7 @@ its code and its AI assistant are part of what is being shown.
   lets them point at parts of it (a section, an article under a heading, a
   figure with a caption; Shift picks several, five at most); each is a chip
   in the input. Only names are sent; the Worker finds them in its own text.
-  761px and up. The picking itself is in `assistant-shell.js`.
+  664px and up. The picking itself is in `assistant-shell.js`.
 - Zero paid services. Keep it that way.
 
 ### Map
@@ -160,7 +160,7 @@ session is told to use.
   speak about him and get labels through `aboutCristian()` in `pieces.ts`,
   which swaps a leading "I " for "Cristian ", so keep a label's first
   person to its first word.
-- **The assistant is reactive.** It is open by default beside the page (761px and up; closed stays closed, kept in localStorage), but it never speaks first. It never greets, suggests or pops up on its
+- **The assistant is reactive.** It is open by default beside the page (664px and up, where both panels fit at their 320px minimums: 8 + 320 + 8 + 320 + 8; closed stays closed, kept in localStorage), but it never speaks first. It never greets, suggests or pops up on its
   own. New assistant features go behind an explicit action.
 - Case study page design is his to iterate; do not redesign it unasked.
 - **Review against UX laws.** When reviewing his design work, check it

@@ -18,9 +18,9 @@
    Plain JavaScript, because both the Worker and the browser read it. */
 
 export const Q = {
-  ai: 'What has Cristian designed with AI?',
-  systems: 'Where has Cristian built design systems?',
-  led: 'Where has Cristian led design teams?',
+  ai: 'What’s Cristian’s experience with AI?',
+  systems: 'What’s Cristian’s experience with design systems?',
+  led: 'What’s Cristian’s experience leading teams?',
   now: 'What is Cristian doing now?',
   special: 'What’s special about this one?',
   role: 'What was his role?',
@@ -48,7 +48,7 @@ const general = {
     'He also lists **AI and conversational patterns** among his UX skills. How the assistant is made is in [This site](/work/this-site/).') },
 
   [Q.systems]: { read: [HOME, KINETIC, OPENBANK], md: lines(
-    'Cristian has built three design systems from the ground up.',
+    'Cristian has built design systems from the ground up at **Kaia Health** and for **Openbank**, and rebuilt this site as one.',
     '',
     '| System | For | Years |',
     '|---|---|---|',
@@ -61,7 +61,7 @@ const general = {
     '- [This site](/work/this-site/): one source for every value, enforced by a build check.') },
 
   [Q.led]: { read: [HOME, KINETIC], md: lines(
-    'Cristian has led teams at **JustRelate** and **Kaia Health**, and for **Openbank** through Globant.',
+    'Cristian has built and led design teams at **JustRelate** and **Kaia Health**, and led a design system team for **Openbank** through Globant.',
     '',
     '- **JustRelate**, Head of Design since December 2024: he built and led the design team, up to **8 designers** at its peak (11 people over his tenure), reporting directly to the CEO.',
     '- **Kaia Health**, 2021–2024: he led the Kinetic Design System with a senior designer and four developers, then moved into a lead role over three product designers, a brand designer, and a marketing designer, looking after rituals, tools, and hiring.',

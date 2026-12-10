@@ -16,7 +16,9 @@
      narrow   max-width: 500px     phones
      content  736px                the content column (--content-max)
      wide     1200px               full-bleed images stop bleeding
-     shell    760px                below it the guide floats over the page
+     shell    663px                below it the assistant covers the page. From 664px the two
+                                   panels fit side by side at their minimums: 8 + 320 + 8 + 320 + 8
+                                   (the frame's gap, --panel-min, --assistant-min). Change them together.
      side     1100px               the page panel is wide enough for the menu's panel on
                                    the left (240) and the controls' strip on the right
                                    (72), leaving a content area of 788px: wide figures
@@ -80,7 +82,7 @@
   --side-fit: 1116px;
   --assistant-width: clamp(var(--assistant-min), 100vw - var(--side-fit) - 3 * var(--frame-gap), 25rem);
   --assistant-min:   20rem;           /* 320px: the narrowest phones, which the guide already fits */
-  --panel-min:       22.5rem;         /* 360px: the page behind always stays usable */
+  --panel-min:       20rem;           /* 320px, as the assistant's: beside it the page is the phone's page */
   /* The width actually used: the chosen one, held between the guide's
      minimum and what leaves the page its minimum -- so a width saved on a
      big screen can never overshoot a small one. */

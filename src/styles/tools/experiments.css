@@ -46,7 +46,7 @@
     }
   }
   /* phones: the height said outright, as the page menu's (side-nav.css) */
-  @media (max-width: 760px) {
+  @media (max-width: 663px) {
     .experiments { top: calc(var(--header-height) - var(--space-2)); }
   }
 }

@@ -176,7 +176,7 @@
      it. While open there, the panel is sized and placed to exactly that
      visible part, so the input sits right above the keyboard and nothing
      shows below it. Inline sizes are CSSOM, which the CSP allows. */
-  var phone = window.matchMedia('(max-width: 760px)');
+  var phone = window.matchMedia('(max-width: 663px)');
   var vv = window.visualViewport;
   function fitViewport() {
     if (!vv || !phone.matches || !isOpen()) {

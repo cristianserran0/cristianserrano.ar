@@ -20,7 +20,7 @@ export const specimens: Record<string, Specimen> = {
       { title: 'Kinetic Design System', path: '/work/kaia-health-kinetic-design-system/' },
       { title: 'This site', path: '/work/this-site/' },
     ],
-    suggestions: ['What has Cristian designed with AI?', 'Where has Cristian built design systems?', 'Where has Cristian led design teams?'],
+    suggestions: ['What’s Cristian’s experience with AI?', 'What’s Cristian’s experience with design systems?', 'What’s Cristian’s experience leading teams?'],
     answer: [
       'He starts with an **audit** of what is already shipped, then builds the system in layers, each one usable before the next exists.',
       '',
