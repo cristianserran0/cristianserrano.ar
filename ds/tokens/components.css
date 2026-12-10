@@ -41,6 +41,7 @@
   --icon-pop:           0.8;      /* a filled icon starts at this size and grows to full as it appears */
   --icon-filled-stroke: 1;
   --icon-stroke-24:     2;        /* a 24-unit icon's stroke: at 16px, 2 units is 1.33px, near the 1.4px of the site's own two drawings */      /* a filled icon's outline: just enough to round its corners */
+  --icon-stroke-24-bold: 3;     /* a line icon's heavier drawing, shown while its control is on: 2px at 16px. It grows from the middle of the line, into the padding every icon leaves inside its 24-unit box */
   --header-fade:        3rem;     /* 48px: how far the top bar's colour fades out below it */
   /* The shape of every such fade (under the top bar, over the two ends of
      the guide's conversation), as a mask: not a straight line from solid

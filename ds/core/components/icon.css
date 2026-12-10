@@ -11,10 +11,15 @@
    - An icon may hold two drawings (.icon-outline, .icon-filled). The
      filled one shows while its control is chosen or on: the menu's
      current item, a pressed or open button, the drop-down's button.
+     An icon that is only lines (the picker's crosshair) is not filled:
+     its second drawing is the same lines with a heavier stroke.
      Going from one to the other is a short fade with a small pop. */
 
 @layer components {
   .icon [stroke-width] { stroke-width: var(--icon-stroke-24); }
+  /* a line drawing has no body to fill: its "filled" drawing is the same
+     lines, heavier (data-bold), growing from the middle of each line */
+  .icon [data-bold] { stroke-width: var(--icon-stroke-24-bold); }
   .icon[data-angular] * {
     stroke-linejoin: miter;
     stroke-linecap: butt;

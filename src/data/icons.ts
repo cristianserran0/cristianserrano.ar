@@ -118,7 +118,7 @@ export const icons: Record<string, { outline: string; filled?: string }> = {
   },
   "target": {
     "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M2.75 12H7.5\"/><path d=\"M16.5 12H21.25\"/><path d=\"M12 2.75V7.5\"/><path d=\"M12 16.5V21.25\"/></g>",
-    "filled": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"2.25\"><circle cx=\"12\" cy=\"12\" r=\"6.625\"/><path d=\"M3.125 12H7.5\"/><path d=\"M16.5 12H20.875\"/><path d=\"M12 3.125V7.5\"/><path d=\"M12 16.5V20.875\"/></g>"
+    "filled": "<g data-bold fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"2.25\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M2.75 12H7.5\"/><path d=\"M16.5 12H21.25\"/><path d=\"M12 2.75V7.5\"/><path d=\"M12 16.5V21.25\"/></g>"
   },
   "paperclip": {
     "outline": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\" d=\"M7.9175 17.8068L15.8084 10.2535C16.7558 9.34668 16.7558 7.87637 15.8084 6.96951C14.861 6.06265 13.325 6.06265 12.3776 6.96951L4.54387 14.4681C2.74382 16.1911 2.74382 18.9847 4.54387 20.7077C6.34391 22.4308 9.26237 22.4308 11.0624 20.7077L19.0105 13.0997C21.6632 10.5605 21.6632 6.44362 19.0105 3.90441C16.3578 1.3652 12.0569 1.3652 9.40419 3.90441L3 10.0346\"/>",
