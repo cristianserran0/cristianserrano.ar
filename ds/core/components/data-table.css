@@ -71,10 +71,13 @@
    Whoever draws it says where it stands, on the frame (CSS cannot know):
      data-scrolls   it is wider than the frame: the pin is offered
      data-hold      it scrolls and the pin is on: the first column is held
-     data-scrolled  columns have passed under the start edge: a line
-                    after the held column
-     data-more      columns are cut at the end edge (nothing is drawn for
-                    it here: a cut column says so itself)
+     data-scrolled  columns have passed under the start edge
+     data-more      columns are cut at the end edge
+   WHERE COLUMNS ARE CUT there is no line: the frame's own surface lies
+   over them, thinning out on the curve the panels use over scrolled
+   content (--table-cover-size), at the end edge and after the held
+   column (or at the frame's start, when nothing is held). A row's
+   highlight is drawn over that, so a cut column fades into the row.
      data-live      set once it has been measured: from then on changes
                     fade (not before, or they would fade in on arrival) */
 
@@ -276,10 +279,27 @@
     z-index: var(--z-lift);
     background-color: var(--table-fill);
   }
-  /* once columns have passed under the held one: a line down its edge */
-  .data-table-frame[data-hold] :is(th, td):first-child { box-shadow: var(--border-hairline) 0 0 transparent; }
-  .data-table-frame[data-live][data-hold] :is(th, td):first-child { transition: box-shadow var(--duration-fast) var(--ease-standard); }
-  .data-table-frame[data-hold][data-scrolled] :is(th, td):first-child { box-shadow: var(--border-hairline) 0 0 var(--border-subtle); }
+  /* where columns are cut: the frame's surface over them, thinning out */
+  .data-table-frame::before,
+  .data-table-frame::after,
+  .data-table-frame[data-hold] :is(th, td):first-child::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: var(--table-cover-size);
+    background: var(--table-fill);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .data-table-frame[data-live]::before,
+  .data-table-frame[data-live]::after,
+  .data-table-frame[data-live][data-hold] :is(th, td):first-child::after { transition: opacity var(--duration-fast) var(--ease-standard); }
+  .data-table-frame::before { inset-inline-start: 0; z-index: var(--z-lift); -webkit-mask-image: var(--fade-right); mask-image: var(--fade-right); }
+  .data-table-frame::after { inset-inline-end: 0; z-index: var(--z-lift); -webkit-mask-image: var(--fade-left); mask-image: var(--fade-left); }
+  .data-table-frame[data-hold] :is(th, td):first-child::after { inset-inline-start: 100%; -webkit-mask-image: var(--fade-right); mask-image: var(--fade-right); }
+  .data-table-frame[data-scrolled]:not([data-hold])::before,
+  .data-table-frame[data-scrolled][data-hold] :is(th, td):first-child::after,
+  .data-table-frame[data-more]::after { opacity: 1; }
 
   /* the pin: offered only where the table scrolls */
   .data-table-frame th:first-child { position: relative; }

@@ -23,19 +23,4 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
-  // WEB-53: the texture of a table in an answer (styles: the end of src/assistant/assistant.css)
-  { key: 'table-look', label: 'Table in an answer', options: [
-    { value: 'framed', label: 'Framed' },
-    { value: 'lines', label: 'Lines only' },
-  ] },
-  { key: 'table-edge', label: 'Table: where columns are cut', options: [
-    { value: 'line', label: 'A line after the held column' },
-    { value: 'shade', label: 'Shades at both edges' },
-    { value: 'fade', label: 'Fades out' },
-    { value: 'cover', label: 'Gradient over the content, no line' },
-  ] },
-  { key: 'table-width', label: 'Table: on a wide panel', options: [
-    { value: 'grow', label: 'Grows past the text' },
-    { value: 'column', label: 'Stays in the text\'s column' },
-  ] },
 ];

@@ -127,10 +127,6 @@
   --pin-needle-in:       1 0.3;    /* pressed in, only this much of the needle's length shows: the rest is behind what it holds */
   /* (on trial, WEB-53: shades and a fade where columns are cut) */
   --table-cover-size:    var(--chat-fade);   /* 40px: the surface's gradient over a table's cut columns, as over the conversation's edges */
-  --table-shade-size:    var(--space-3);   /* 12px */
-  --table-shade-start:   linear-gradient(90deg, rgb(from var(--shadow-tint) r g b / 0.16), transparent);
-  --table-shade-end:     linear-gradient(270deg, rgb(from var(--shadow-tint) r g b / 0.16), transparent);
-  --table-fade-end:      linear-gradient(270deg, transparent, var(--black) 3rem);   /* a mask: the last 48px fade out */
   --guide-mark:          4rem;     /* the star in the blank state */
   /* Its shape, as a mask: a four-point star with soft tips. Only the
      shape is used; the colour is the rule's gradient. */
