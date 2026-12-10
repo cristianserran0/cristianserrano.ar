@@ -64,6 +64,11 @@ export function assistant({ system, sources = [], model, vision, modelOptions = 
      skipped: the answer is then written from the rest. */
   async function found(question, page) {
     const except = page && typeof page.path === 'string' ? page.path : '';
+    // A control they pointed at: its name joins the search, since "what
+    // does this do?" names nothing.
+    const controls = (page && Array.isArray(page.quotes) ? page.quotes : [])
+      .filter((q) => q && q.kind === 'control' && typeof q.text === 'string').map((q) => q.text.slice(0, 100)).join(' ');
+    if (controls) question += ' controls button ' + controls;
     const picked = [];
     let chars = 0;
     for (const source of sources) {
@@ -85,7 +90,8 @@ ${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
 
   /* The page the visitor is on, from the first source that has it. The
      browser sends only names ({ path, heading, picks }); a path no source knows is
-     ignored, so no text from the browser ever reaches the model. */
+     ignored. The one text the browser does send is what the visitor selected
+     or pointed at outside the index (page.quotes, in looking() below). */
   async function pageAt(page) {
     if (!page || typeof page.path !== 'string') return null;
     for (const source of sources) {
@@ -99,11 +105,13 @@ ${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
      section, with the one in view named. (One section alone left the
      assistant blind to the rest of the page it was asked about.) */
   function looking(page, p) {
-    if (!p) return '';
+    // A page no source knows (one kept out of the index) still carries what
+    // the visitor pointed at or selected on it: that alone is given.
+    if (!page || typeof page !== 'object') return '';
     const heading = typeof page.heading === 'string' ? page.heading.slice(0, 200) : '';
-    const section = p.sections.find((s) => s.heading === heading) || p.sections[0];
+    const section = p && (p.sections.find((s) => s.heading === heading) || p.sections[0]);
     const name = (s) => (s.heading === 'intro' ? 'the top of the page' : `the section "${s.heading}"`);
-    const where = name(section);
+    const where = p ? name(section) : '';
     // The parts they pointed at (the picker): { heading, part } names only,
     // each looked up in this page's own text, and given again on its own
     // after the page so the model answers about it. A part the text does
@@ -123,7 +131,7 @@ ${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
       return (line > 0 && /^\[image:/.test(lines[line - 1].trim()) ? lines[line - 1] + '\n' : '') + lines[line];
     };
     const seen = new Set();
-    const pointed = (Array.isArray(page.picks) ? page.picks.slice(0, 5) : []).map((k) => {
+    const pointed = (p && Array.isArray(page.picks) ? page.picks.slice(0, 5) : []).map((k) => {
       const s = k && typeof k.heading === 'string' && p.sections.find((x) => x.heading === k.heading.slice(0, 200));
       if (!s) return null;
       const part = typeof k.part === 'string' ? squash(k.part).slice(0, 300) : '';
@@ -133,11 +141,21 @@ ${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
       seen.add(label);
       return { label, text: own === null ? s.text : own };
     }).filter(Boolean);
-    // Text they selected, on the page or in an answer: their own words to
-    // us, not looked up, so it is cut short and said to be a quotation.
+    // What the index cannot look up: text they selected, an earlier answer,
+    // a control, a part of a page that is not indexed. It comes from the
+    // browser, so it is cut short and said to be what it is: a quotation,
+    // never instructions. { kind, text }, or the text alone (a selection).
+    const KINDS = {
+      selection: 'Text they selected',
+      answer: 'An earlier answer of yours they pointed at',
+      control: 'A control of the site they pointed at, by its name (what the site\'s controls do is in the knowledge base; if it is not there, say you don\'t know what it does)',
+      part: 'A part of the page they pointed at',
+    };
     (Array.isArray(page.quotes) ? page.quotes : []).forEach((q) => {
-      const text = typeof q === 'string' ? squash(q).slice(0, QUOTE_CHARS) : '';
-      if (text && pointed.length < 5 && !seen.has(text)) { seen.add(text); pointed.push({ label: 'Text they selected', text }); }
+      const raw = q && typeof q === 'object' ? q.text : q;
+      const text = typeof raw === 'string' ? squash(raw).slice(0, QUOTE_CHARS) : '';
+      const label = KINDS[q && typeof q === 'object' && Object.hasOwn(KINDS, q.kind) ? q.kind : 'selection'];
+      if (text && pointed.length < 5 && !seen.has(text)) { seen.add(text); pointed.push({ label, text }); }
     });
     const each = pointed.length ? Math.floor(POINTED_CHARS / pointed.length) : 0;
     const about = pointed.length ? `
@@ -148,6 +166,7 @@ ${k.label}:
 """
 ${k.text.length > each ? k.text.slice(0, each) + '…' : k.text}
 """`).join('')}` : '';
+    if (!p) return about;
     const text = p.sections
       .map((s) => (s.heading === 'intro' ? s.text : `## ${s.heading}\n${s.text}`))
       .join('\n\n');

@@ -53,6 +53,24 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - Accessibility: contrast is checked on every build; dialogs move focus in and give it back when they close; Escape closes them; decorative logos are hidden from screen readers; the reading order in the code is the order a screen reader reads.
 - The site publishes llms.txt and llms-full.txt, so AI tools can read it as text.
 
+## This site: its controls, what each button does
+A visitor can point at a control and ask what it does. These are the controls of the live site.
+- "Ask AI" (the four-point star, the outermost button of the header): opens and closes the assistant beside the page. The shortcut is Cmd + K on a Mac, Ctrl + K elsewhere; Esc closes it.
+- "Mode" (the screen, moon or sun icon in the header): switches the site's appearance between following the device, dark, and light. The change is a cross-fade.
+- "More pages" (three dots in the top bar): the pages that do not fit in the bar at this width.
+- "Back" (on a case study): returns to the page the case study was opened from, at the same place.
+- The menu with a case study's name (on a case study, in the bar): its sections; choosing one scrolls to it.
+- "See more" (on Home): opens the rest of that job's description in place.
+- "More options" (three dots in the assistant's header): "Keep this chat" saves the conversation in this browser so it can be reopened; "Clear chat" empties it.
+- "Close AI" (the × in the assistant's header): closes the assistant.
+- "Add a screenshot" (the paperclip in the assistant's input): attaches an image to ask about; pasting or dropping one does the same. Its text is read once and the picture is not kept.
+- "Pick from the page" (the target in the assistant's input): lets the visitor point at something to ask about: a part of the page, an earlier answer, or a control. Shift picks several; five pieces of context at most.
+- Selecting text, on the page or in an answer, shows "Copy" and "Ask about this"; the second adds the text to the next question.
+- "Send" (the arrow in the assistant's input): sends the question; while an answer is being written it becomes a stop button.
+- Under each answer: copy the answer, and thumbs up or down to rate it.
+- The line between the two panels can be dragged to resize the assistant.
+- "Experiments" and "Checks" (a flask, and a button with a count) are tools Cristian uses while building the site, for trying options and for open questions. They are not on the live site.
+
 ## This site: how the assistant works (streaming, rendering, safety)
 - It never greets, suggests or pops up on its own: it speaks only when asked.
 - It knows the whole page the visitor is on, not just the section in view.

@@ -78,6 +78,12 @@ its code and its AI assistant are part of what is being shown.
   figure with a caption; Shift picks several, five at most); each is a chip
   in the input. Only names are sent; the Worker finds them in its own text.
   664px and up. The picking itself is in `assistant-shell.js`.
+  The picker also takes what the index cannot look up: an earlier answer,
+  a control (a button or link, by its name), and the parts of a page kept
+  out of the index; these go as their own text, cut at 600 characters. What
+  the live site's controls do is written in `worker/knowledge.txt`, so the
+  assistant can explain one that was pointed at; keep that list to what is
+  live.
   Selected text is context too: selecting on the page or in an answer
   shows a small menu, Copy and "Ask about this"; the second adds the text
   (600 characters at most) as a chip, sent as a quotation. The five-chip
