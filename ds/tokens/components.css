@@ -116,10 +116,12 @@
   /* a data table in a frame narrower than its columns (data-table.css) */
   --table-fill:          var(--bg-surface);   /* what the frame stands on: a column held in place covers the ones passing under it */
   --dataset-search-width: 15rem;   /* 240px: the field that filters a dataset's rows */
+  --table-hang:          calc(var(--space-3) + var(--border-hairline));   /* 13px: a cell's padding and the frame's line. A frame set out by this much puts its first column's text on the line of the text around it */
   --table-cell-min:      6rem;     /* 96px: a column is never squeezed narrower; past that the table scrolls */
   --table-cell-max:      20rem;    /* 320px: about 40 characters, then a cell's text wraps */
   --table-max:           60rem;    /* 960px: a table in an answer grows past the text's width up to this */
   --pin-tilt:            38deg;    /* a pin that is not pressed in leans this far */
+  --pin-needle-in:       1 0.3;    /* pressed in, only this much of the needle's length shows: the rest is behind what it holds */
   /* (on trial, WEB-53: shades and a fade where columns are cut) */
   --table-shade-size:    var(--space-3);   /* 12px */
   --table-shade-start:   linear-gradient(90deg, rgb(from var(--shadow-tint) r g b / 0.16), transparent);

@@ -41,13 +41,17 @@
 
    THE HEADER. A header that sorts is a button that hugs its word: on
    hover it gets a tinted backing; sorted, it is primary and an arrow
-   follows the word (up or down). Its padding hangs outside the cell's
-   text edge, so the word lines up with the cells under it.
+   follows the word (up or down). The arrow's place is always kept, in
+   every sorting header (<span aria-hidden="true"> with the icon, unseen
+   without aria-sort), so sorting never moves the columns. Its padding
+   hangs outside the cell's text edge, so the word lines up with the
+   cells under it.
 
    THE FIRST COLUMN, PINNED. Where the table scrolls sideways its first
    column can stay in view. A pin button after its header says so and
    turns it off (shown while the header is hovered or focused, and always
-   while it is on):
+   while it is on; off, the pin leans with its whole needle showing; on,
+   it stands upright with most of the needle behind what it holds):
      <button class="data-table-pin" type="button" aria-pressed="true" aria-label="Keep the first column in view"><svg class="icon">…</svg></button>
 
    Whoever draws it says where it stands, on the frame (CSS cannot know):
@@ -122,9 +126,9 @@
   }
   .data-table th button:not(.data-table-pin):not(:disabled):active { background-color: var(--state-pressed-tint); }
   .data-table th button:not(.data-table-pin):disabled { cursor: default; }
-  /* what arrives fades in: the arrow of a column just sorted */
-  @keyframes data-table-appear { from { opacity: 0; } }
-  .data-table th button:not(.data-table-pin) > span[aria-hidden] { animation: data-table-appear var(--duration-fast) var(--ease-standard); }
+  /* the arrow's place is always kept; the arrow shows once sorted */
+  .data-table th button:not(.data-table-pin) > span[aria-hidden] { transition: opacity var(--duration-fast) var(--ease-standard); }
+  .data-table th:not([aria-sort]) button:not(.data-table-pin) > span[aria-hidden] { opacity: 0; }
 
   /* counts line up on the right, so they compare at a glance */
   .data-table :is(th, td)[data-number] {
@@ -257,4 +261,10 @@
     transition: rotate var(--duration-fast) var(--ease-standard);
   }
   .data-table-pin[aria-pressed="true"] .icon > * { rotate: none; }
+  .data-table-pin .icon [data-needle] {
+    transform-box: fill-box;
+    transform-origin: top;
+    transition: scale var(--duration-fast) var(--ease-standard);
+  }
+  .data-table-pin[aria-pressed="true"] .icon [data-needle] { scale: var(--pin-needle-in); }
 }
