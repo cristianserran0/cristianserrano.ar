@@ -241,3 +241,13 @@ export function written(question, path) {
   const md = found.md.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (all, text, href) => (href.startsWith('/') && slash(href) === here ? text : all));
   return { md, read: found.read, suggestions: found.suggestions };
 }
+
+/** Every written answer, as specimens for /assistant-patterns/: the
+    question, where it is asked, and the answer as the visitor gets it. */
+export function all() {
+  const one = (where, question, path) => { const a = written(question, path); return { where, question, answer: a.md, read: a.read, suggestions: a.suggestions }; };
+  return [
+    ...Object.keys(general).map((q) => one('Any page', q, '/about/')),
+    ...Object.values(pieces).flatMap((p) => [one(p.page.title, Q.special, p.page.path), one(p.page.title, Q.role, p.page.path)]),
+  ];
+}

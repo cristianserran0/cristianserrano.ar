@@ -31,10 +31,13 @@ interface Props {
      on a page that is not a piece (the case study template). A piece
      has it anyway. */
   sections?: boolean;
+  /* Written answers this page plays through the assistant, beside the
+     standing ones (the assistant patterns page). */
+  moreSpecimens?: Record<string, unknown>;
 }
 
 const pathname = Astro.url.pathname;
-const { title, description, readingTime = false, noindex = false, brief = false, sharePortrait = false, piece, sections = false } = Astro.props;
+const { title, description, readingTime = false, noindex = false, brief = false, sharePortrait = false, piece, sections = false, moreSpecimens = {} } = Astro.props;
 const current = piece ? getPiece(piece) : undefined;
 /* The menu lists this page's sections (side-nav.js fills it in), under
    the page's own name: a piece's title, or the page title's first part. */
@@ -80,7 +83,7 @@ const blank = starters(room.kind === 'piece' ? (room as { title: string }).title
 const guide = {
   icons: guideIcons,
   room,
-  specimens,   // written answers for testing the assistant (data/assistant-specimens.ts)
+  specimens: { ...specimens, ...moreSpecimens },   // written answers for testing the assistant (data/assistant-specimens.ts), and a page's own
   pieces: featured.map((p) => ({ slug: p.slug, title: p.title, client: p.client, years: p.years, label: aboutCristian(p.label), role: p.facts.role, category: p.facts.category, href: href(p), thumb: thumbs[p.slug] })),
 };
 
