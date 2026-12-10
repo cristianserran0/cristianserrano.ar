@@ -105,12 +105,15 @@
   }
   .menu:has(.menu-indicator) .menu-item[aria-current] { background-color: transparent; }
 
+  /* A group's name is set as a label (the overline: bold capitals), so
+     it is not read as one more item, and each group after the first
+     stands apart from the one before by more than the items do. */
   .menu-label {
-    margin: var(--space-3) 0 var(--space-1);
+    margin: var(--space-4) 0 var(--space-1);
     padding-inline: var(--control-pad-sm);
     color: var(--text-secondary);
-    font: var(--type-ui-small);
-    letter-spacing: var(--type-ui-tracking);
-    font-weight: var(--weight-medium);
+    font: var(--type-overline);
+    letter-spacing: var(--type-overline-tracking);
+    text-transform: var(--type-overline-case);
   }
 }
