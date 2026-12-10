@@ -483,14 +483,15 @@
 
 } /* @layer tokens */
 
-/* EXPERIMENT (data/experiments.ts, "dark-button"): the primary button
-   and a checked box in dark mode. Now a light face (rung 300) with a dark
-   label. "600": the accent itself, as in light, with a white label, under
-   the same shade toward the bottom (white on it is 6:1 or more in every
-   accent; the contrast check has not seen this option). When decided:
-   the winner goes into --bg-action and --text-on-action above, and this
-   block is deleted. */
-[experiment-dark-button="600"] {
-  --bg-action:      var(--accent-600);
-  --text-on-action: var(--white);
+/* EXPERIMENT (data/experiments.ts, "button-volume"): where the primary
+   button's volume sits. Now the face is the accent (rung 600) for the top
+   35% and a shade deepens it below. "lit": the accent is the deepest
+   point, at the bottom, and the face is lit above it (10% white over the
+   top 35%, fading out by the bottom), so nothing on the button is darker
+   than rung 600. White on the lit top is 6.0:1 for blue and 4.9:1 or more in the
+   other accents measured, by their hex values; the contrast check has not seen this option. When decided: the
+   winner goes into --volume-action above, with its pairs in
+   scripts/check-contrast.mjs, and this block is deleted. */
+[experiment-button-volume="lit"] {
+  --volume-action: linear-gradient(to bottom, rgb(from var(--white) r g b / 0.10) 35%, rgb(from var(--white) r g b / 0));
 }

@@ -23,9 +23,9 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
-  // The primary button and a checked box in dark mode (tokens/color.css, the end).
-  { key: 'dark-button', label: 'Primary button (dark mode)', options: [
-    { value: '300', label: 'Light blue face, dark label (now)' },
-    { value: '600', label: 'Step 600 with its volume, white label' },
+  // Where the primary button's volume sits (tokens/color.css, the end).
+  { key: 'button-volume', label: 'Primary button volume', options: [
+    { value: 'shade', label: 'Step 600 on top, deeper below (now)' },
+    { value: 'lit', label: 'Lit on top, step 600 at the bottom' },
   ] },
 ];
