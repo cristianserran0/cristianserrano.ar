@@ -173,6 +173,12 @@ session is told to use.
   person to its first word.
 - **The assistant is reactive.** It is open by default beside the page (664px and up, where both panels fit at their 320px minimums: 8 + 320 + 8 + 320 + 8; closed stays closed, kept in localStorage), but it never speaks first. It never greets, suggests or pops up on its
   own. New assistant features go behind an explicit action.
+- **Before building or changing an assistant answer pattern** (a block
+  an answer can hold: a table, cards, a chart, a question back), read
+  the rule at the top of Linear WEB-55. In short: a block is a design
+  system component, drawn from data alone, in its own block of the
+  stream, with its behaviour where two apps can use it; the assistant
+  imports nothing from an app.
 - Case study page design is his to iterate; do not redesign it unasked.
 - **Review against UX laws.** When reviewing his design work, check it
   against Fitts's, Hick's, Jakob's, Proximity, Von Restorff, Miller's,
