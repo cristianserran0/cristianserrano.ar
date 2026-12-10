@@ -23,10 +23,4 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
-  // The fade over the conversation's bottom edge (tools/experiments.css, the end).
-  { key: 'bottom-fade', label: 'Fade above the chat input', options: [
-    { value: 'fade', label: 'Fade (now)' },
-    { value: 'none', label: 'No fade: cut above the input' },
-    { value: 'under', label: 'No fade: text runs behind the input’s corners' },
-  ] },
 ];
