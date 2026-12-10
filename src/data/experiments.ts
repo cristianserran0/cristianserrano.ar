@@ -23,9 +23,4 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
-  // Where the primary button's volume sits (tokens/color.css, the end).
-  { key: 'button-volume', label: 'Primary button volume', options: [
-    { value: 'shade', label: 'Step 600 on top, deeper below (now)' },
-    { value: 'lit', label: 'Lit on top, step 600 at the bottom' },
-  ] },
 ];
