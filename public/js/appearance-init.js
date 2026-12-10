@@ -19,10 +19,12 @@
     localStorage.removeItem('temperature'); localStorage.removeItem('accent');
     // The assistant is open unless the visitor closed it: open by default
     // where it is a panel beside the page (761px and up, assistant-shell.js
-    // `wide`); on phones, where it would cover the page, only if they
-    // left it open.
+    // `wide`).
     var a = localStorage.getItem('assistant');
-    if (a === 'open' || (a === null && matchMedia('(min-width: 761px)').matches)) d.setAttribute('assistant', 'open');
+    // Under 761px the panel covers the page, so a page never loads with it
+    // open there, even if it was left open: the visitor lands in the
+    // portfolio and opens it from the button.
+    if (matchMedia('(min-width: 761px)').matches && a !== 'closed') d.setAttribute('assistant', 'open');
     localStorage.removeItem('guide-type'); localStorage.removeItem('guide-measure');   // choices the guide no longer offers
     localStorage.removeItem('assistant-full');   // the assistant's full-width snap, a trial that is over
     localStorage.removeItem('guide-feedback');   // ratings were kept here before the Worker kept them (WEB-22)
