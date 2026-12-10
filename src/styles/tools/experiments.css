@@ -50,3 +50,12 @@
     .experiments { top: calc(var(--header-height) - var(--space-2)); }
   }
 }
+
+/* EXPERIMENT target-cross: the context picker's icon without the cross
+   at its centre (the icon's last two strokes). The pressed, filled
+   version keeps its cross: it is one shape. */
+[experiment-target-cross="none"] [data-pick] .icon-outline path:nth-child(n+6) { display: none; }
+
+/* EXPERIMENT fine-print: the assistant's fine print one step stronger
+   than a placeholder. */
+[experiment-fine-print="tertiary"] .assistant-disclaimer { color: var(--text-tertiary); }

@@ -484,3 +484,40 @@
                                 linear-gradient(to bottom, var(--accent-300) 35%, var(--accent-400)) );
   --text-on-action: light-dark( var(--white), var(--neutral-1000) );
 }
+
+/* EXPERIMENT (data/experiments.ts, "deep-blue"): the blue ramp's dark
+   steps, 700 to 950. Now every step holds hue 265, and from 700 down the
+   green channel drops out (700 is #0911d7), which a screen shows as
+   violet. Here the hue bends toward cyan as the steps darken, each at
+   the same lightness and the same share of what sRGB can show at its
+   hue. That share is much smaller away from 265, so these are calmer
+   navies (700's chroma goes from 0.27 to 0.18, or 0.15). Blue only. The
+   contrast check has not seen them. When decided: the winner goes into
+   the blue block above, the other accents get the same treatment if
+   they need it, and this block is deleted. */
+[experiment-deep-blue="262"][accent="blue"] {
+  --accent-700: #043da9;  --accent-800: #05307b;  --accent-900: #042356;  --accent-950: #031533;
+}
+[experiment-deep-blue="259"][accent="blue"] {
+  --accent-700: #054499;  --accent-800: #06356f;  --accent-900: #05264e;  --accent-950: #04162f;
+}
+
+/* EXPERIMENT (data/experiments.ts, "selected-blue"): in light mode, the
+   chosen item's label and a link under the pointer. Now rung 700; here
+   rung 600, the accent itself (7.1:1 on white and 6.1:1 on the selected
+   tint for blue; other accents unmeasured). A hovered link then has the
+   colour of a resting one. When decided: the winner goes into
+   --text-selected and --link-hover above, and this block is deleted. */
+[experiment-selected-blue="600"] {
+  --text-selected: light-dark( var(--accent-600), var(--accent-300) );
+  --link-hover:    light-dark( var(--accent-600), var(--accent-300) );
+}
+
+/* EXPERIMENT (data/experiments.ts, "button-face"): the primary button's
+   face. Now it deepens from rung 600 to 700 toward the bottom; here it
+   is rung 600 all the way down. Light mode, and dark mode unless the
+   "dark-button" experiment is on. When decided: the winner goes into
+   --volume-action above, and this block is deleted. */
+[experiment-button-face="flat"]:not([experiment-dark-button="light"]) {
+  --volume-action: linear-gradient(to bottom, var(--accent-600), var(--accent-600));
+}
