@@ -56,3 +56,22 @@
    means removing .assistant-thread::after and data-below
    (src/assistant/assistant.css, Assistant.tsx); then this rule goes. */
 [experiment-bottom-fade="none"] .assistant-thread::after { display: none; }
+
+/* "under": no fade, and the conversation runs on behind the input's top
+   corners, so text meets the input's rounded border instead of a straight
+   cut above it. The conversation reaches down by the input's corner
+   radius; the input is drawn over it, opaque (its see-through fill on the
+   panel's colour); the conversation's own bottom padding and the jump
+   arrow move up by the same amount. Known while on trial: the script
+   measures "more below" from the conversation's edge, which is now behind
+   the input, so the jump arrow and data-below come 20px late. If this
+   wins, Assistant.tsx measures from the input's top instead. */
+[experiment-bottom-fade="under"] .assistant-thread::after { display: none; }
+[experiment-bottom-fade="under"] .assistant-thread { margin-bottom: calc(var(--radius-around-3) * -1); }
+[experiment-bottom-fade="under"] .assistant-log { padding-bottom: calc(var(--chat-padding-block) + var(--radius-around-3)); }
+[experiment-bottom-fade="under"] .assistant-jump { bottom: calc(var(--space-3) + var(--radius-around-3)); }
+[experiment-bottom-fade="under"] .assistant-composer {
+  position: relative;
+  z-index: var(--z-lift);
+  background: linear-gradient(var(--fill-input), var(--fill-input)), var(--bg-surface);
+}
