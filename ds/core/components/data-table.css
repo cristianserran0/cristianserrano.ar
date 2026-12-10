@@ -48,6 +48,11 @@
    A column of sentences (td data-long) is never narrower than
    --table-cell-long.
 
+   A ROW STILL TO COME, while the table is being filled (the table carries
+   aria-busy="true"): a row of skeletons where the next row will be,
+   <tr data-skeleton aria-hidden="true"> <td><div><span class="skeleton">&nbsp;</span></div></td> … </tr>
+   It is not a row to read, so it takes no highlight.
+
    THE HEADER. A header that sorts is a button that hugs its word, the
    same 4px from the frame's top, the header's line, and (first column)
    the frame's side: on hover it gets a tinted backing; sorted, it is primary and an arrow
@@ -128,6 +133,7 @@
   @media (hover: hover) {
     .data-table tbody tr:hover::after { opacity: 1; }
   }
+  .data-table tbody tr[data-skeleton]::after { content: none; }
   /* the last row's corners follow the frame */
   .data-table tbody tr:last-child td:first-child { border-end-start-radius: var(--radius-lg); }
   .data-table tbody tr:last-child td:last-child { border-end-end-radius: var(--radius-lg); }
