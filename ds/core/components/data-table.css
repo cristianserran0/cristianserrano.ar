@@ -39,11 +39,14 @@
    </div>
    <tr class="data-table-none"><td colspan="…">No rows match</td></tr>
 
-   CELLS. Text; a number (data-number, above); a mark, for yes or no:
-   <div data-mark="yes|no" role="img" aria-label="Yes"><svg class="icon">…</svg></div>
-   (a tick in the text's colour, a cross quieter: told apart by shape, not
-   by colour); nothing: <div data-empty>—</div>, quieter still. A column
-   of sentences (td data-long) is never narrower than --table-cell-long.
+   CELLS. Text. An amount (data-number, above): something to compare by
+   how much; a number that only names something (a year, a code) is text.
+   A mark, for yes, no, or in between, with a note after it if there is one:
+   <div data-mark="yes|partly|no"><span role="img" aria-label="Partly"><svg class="icon">…</svg></span> <span>Only in EU</span></div>
+   (a tick in the text's colour, a wave quieter, a cross quieter still:
+   told apart by shape, not by colour). Nothing: <div data-empty>—</div>.
+   A column of sentences (td data-long) is never narrower than
+   --table-cell-long.
 
    THE HEADER. A header that sorts is a button that hugs its word, the
    same 4px from the frame's top, the header's line, and (first column)
@@ -52,7 +55,9 @@
    every sorting header, beside the button (the <span aria-hidden="true">
    with the icon is in the button from the start and joins it with
    aria-sort), so sorting never moves the columns and an unsorted
-   header's backing is no wider than its word. Its padding
+   header's backing is no wider than its word. In a column of amounts
+   the arrow and its room come before the word, so the word ends on the
+   numbers' edge. Its padding
    hangs outside the cell's text edge, so the word lines up with the
    cells under it.
 
@@ -138,8 +143,9 @@
     transition: background-color var(--duration-interaction) var(--ease-standard), color var(--duration-interaction) var(--ease-standard);
   }
   .data-table th:not([aria-sort]) button:not(.data-table-pin) { margin-inline-end: calc(var(--icon-size) + var(--space-1) - var(--space-2)); }
-  .data-table th[data-number] button:not(.data-table-pin) { margin-inline-start: auto; }
-  .data-table th[data-number]:not([aria-sort]) button:not(.data-table-pin) { margin-inline-start: auto; }
+  /* a column of amounts is the other way round: its word ends on the
+     numbers' edge, and the arrow, with its room, comes before the word */
+  .data-table th[data-number]:not([aria-sort]) button:not(.data-table-pin) { margin-inline: calc(var(--icon-size) + var(--space-1) - var(--space-2)) calc(-1 * var(--space-2)); }
   @media (hover: hover) {
     .data-table th button:not(.data-table-pin):not(:disabled):hover { background-color: var(--state-hovered-tint); color: var(--text-primary); }
   }
@@ -201,12 +207,14 @@
   /* a column of sentences keeps a reading width */
   .data-table-frame td[data-long] { min-width: var(--table-cell-long); }
 
-  /* a mark and an empty cell */
-  .data-table [data-mark] .icon { display: block; width: var(--icon-size); height: var(--icon-size); }
+  /* a mark (with a note after it, if any) and an empty cell */
+  .data-table [data-mark] { display: flex; align-items: center; gap: var(--space-2); }
+  .data-table [data-mark] > [role="img"] { display: flex; flex: none; }
+  .data-table [data-mark] .icon { width: var(--icon-size); height: var(--icon-size); }
   .data-table [data-mark="yes"] { color: var(--text-primary); }
+  .data-table [data-mark="partly"] { color: var(--text-secondary); }
   .data-table [data-mark="no"],
   .data-table [data-empty] { color: var(--text-tertiary); }
-  .data-table [data-number] [data-mark] .icon { margin-inline-start: auto; }
 
   /* what a row is, then what is said about it */
   .data-table-frame td { vertical-align: middle; color: var(--text-secondary); }
