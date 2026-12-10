@@ -18,8 +18,15 @@
    wraps at --table-cell-max.
 
    <div class="data-table-frame">
+     <div class="data-table-tools"> <input class="data-table-search" type="search" placeholder="Filter" aria-label="Filter rows"> </div>   (optional)
      <div class="data-table-scroll" tabindex="0"> <table class="data-table">…</table> </div>
    </div>
+
+   The tools are a row above the header: a field with no box of its own
+   that keeps the rows holding what is typed. With nothing left, one row
+   says so: <tr class="data-table-none"><td colspan="…">No rows match</td></tr>.
+   A header that sorts may carry its arrow before it is sorted (so the
+   column does not widen): the arrow shows only with aria-sort.
 
    Whoever draws it says where it stands, on the frame (CSS cannot know):
      data-hold      it scrolls and its first column is narrow enough to
@@ -77,6 +84,14 @@
     cursor: pointer;
   }
   .data-table th[aria-sort] { color: var(--text-primary); }
+  /* the whole header cell is the target, not only its word */
+  .data-table th button {
+    width: 100%;
+    min-height: var(--control-lg);
+  }
+  .data-table th button:disabled { cursor: default; }
+  .data-table th button > span[aria-hidden] { transition: opacity var(--duration-fast) var(--ease-standard); }
+  .data-table th:not([aria-sort]) button > span[aria-hidden] { opacity: 0; }
 
   /* counts line up on the right, so they compare at a glance */
   .data-table :is(th, td)[data-number] {
@@ -126,6 +141,26 @@
     min-width: var(--table-cell-min);
     max-width: var(--table-cell-max);
   }
+  /* the tools: a row of the frame's own, above the header */
+  .data-table-tools {
+    display: flex;
+    border-bottom: var(--border-hairline) solid var(--border-subtle);
+  }
+  .data-table-search {
+    flex: 1;
+    min-width: 0;
+    height: var(--control-lg);
+    padding: 0 var(--space-3);
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: var(--type-ui);
+    letter-spacing: var(--type-ui-tracking);
+  }
+  .data-table-search::placeholder { color: var(--text-quaternary); }
+  .data-table-search:focus-visible { outline-offset: calc(-1 * var(--border-accent)); }
+  .data-table-none td { color: var(--text-tertiary); }
   /* the first column, held in place: it covers what passes under it */
   .data-table-frame[data-hold] :is(th, td):first-child {
     position: sticky;
