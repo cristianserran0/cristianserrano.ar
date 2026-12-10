@@ -39,17 +39,20 @@
    </div>
    <tr class="data-table-none"><td colspan="…">No rows match</td></tr>
 
-   THE HEADER. A header that sorts is a button that hugs its word: on
-   hover it gets a tinted backing; sorted, it is primary and an arrow
+   THE HEADER. A header that sorts is a button that hugs its word, the
+   same 4px from the frame's top, the header's line, and (first column)
+   the frame's side: on hover it gets a tinted backing; sorted, it is primary and an arrow
    follows the word (up or down). The arrow's place is always kept, in
-   every sorting header (<span aria-hidden="true"> with the icon, unseen
-   without aria-sort), so sorting never moves the columns. Its padding
+   every sorting header, beside the button (the <span aria-hidden="true">
+   with the icon is in the button from the start and joins it with
+   aria-sort), so sorting never moves the columns and an unsorted
+   header's backing is no wider than its word. Its padding
    hangs outside the cell's text edge, so the word lines up with the
    cells under it.
 
    THE FIRST COLUMN, PINNED. Where the table scrolls sideways its first
-   column can stay in view. A pin button after its header says so and
-   turns it off (shown while the header is hovered or focused, and always
+   column can stay in view. A pin button at the end of its header says so
+   and turns it off (shown while the header is hovered or focused, and always
    while it is on; off, the pin leans with its whole needle showing; on,
    it stands upright with most of the needle behind what it holds):
      <button class="data-table-pin" type="button" aria-pressed="true" aria-label="Keep the first column in view"><svg class="icon">…</svg></button>
@@ -112,23 +115,34 @@
     cursor: pointer;
   }
   .data-table th[aria-sort] { color: var(--text-primary); }
-  /* it hugs its word; the padding hangs outside the text's edge */
+  /* The button hugs its word, 32px tall: in the frame's 40px header that
+     is 4px from the top and from the header's line, and, hung 8px into the
+     cell's 12px padding, 4px from the frame's side in the first column.
+     THE ARROW'S ROOM is always kept, beside the button and not in it:
+     unsorted, the button is its word alone and a margin holds the room;
+     sorted, the arrow takes that room and the button grows around it. So
+     sorting never moves a column, and an unsorted header's backing is no
+     wider than its word. */
   .data-table th button:not(.data-table-pin) {
     width: fit-content;
+    min-height: var(--control-sm);
     padding: var(--space-1) var(--space-2);
     margin-inline: calc(-1 * var(--space-2));
     border-radius: var(--radius-md);
     transition: background-color var(--duration-interaction) var(--ease-standard), color var(--duration-interaction) var(--ease-standard);
   }
+  .data-table th:not([aria-sort]) button:not(.data-table-pin) { margin-inline-end: calc(var(--icon-size) + var(--space-1) - var(--space-2)); }
   .data-table th[data-number] button:not(.data-table-pin) { margin-inline-start: auto; }
+  .data-table th[data-number]:not([aria-sort]) button:not(.data-table-pin) { margin-inline-start: auto; }
   @media (hover: hover) {
     .data-table th button:not(.data-table-pin):not(:disabled):hover { background-color: var(--state-hovered-tint); color: var(--text-primary); }
   }
   .data-table th button:not(.data-table-pin):not(:disabled):active { background-color: var(--state-pressed-tint); }
   .data-table th button:not(.data-table-pin):disabled { cursor: default; }
-  /* the arrow's place is always kept; the arrow shows once sorted */
-  .data-table th button:not(.data-table-pin) > span[aria-hidden] { transition: opacity var(--duration-fast) var(--ease-standard); }
-  .data-table th:not([aria-sort]) button:not(.data-table-pin) > span[aria-hidden] { opacity: 0; }
+  /* the arrow is in the button only once sorted, and fades in */
+  @keyframes data-table-appear { from { opacity: 0; } }
+  .data-table th button:not(.data-table-pin) > span[aria-hidden] { animation: data-table-appear var(--duration-fast) var(--ease-standard); }
+  .data-table th:not([aria-sort]) button:not(.data-table-pin) > span[aria-hidden] { display: none; }
 
   /* counts line up on the right, so they compare at a glance */
   .data-table :is(th, td)[data-number] {
@@ -230,10 +244,18 @@
   .data-table-frame[data-hold][data-scrolled] :is(th, td):first-child { box-shadow: var(--border-hairline) 0 0 var(--border-subtle); }
 
   /* the pin: offered only where the table scrolls */
+  .data-table-frame th:first-child { position: relative; }
+  /* (the header's 1px line is added to its 40px, so the button is 4px from the top and 4px from the line) */
+  .data-table-frame th { height: calc(var(--control-lg) + var(--border-hairline)); }
+  .data-table-frame[data-scrolls] th:first-child { padding-inline-end: calc(var(--icon-size) + 5 * var(--space-1)); }
   .data-table-pin {
     display: none;
-    vertical-align: middle;
-    margin-inline-start: var(--space-3);
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--space-2);
+    z-index: var(--z-lift);
+    height: fit-content;
+    margin-block: auto;
     padding: var(--space-1);
     border: none;
     border-radius: var(--radius-md);
