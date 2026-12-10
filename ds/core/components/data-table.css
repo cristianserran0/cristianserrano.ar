@@ -18,15 +18,26 @@
    wraps at --table-cell-max.
 
    <div class="data-table-frame">
-     <div class="data-table-tools"> <input class="data-table-search" type="search" placeholder="Filter" aria-label="Filter rows"> </div>   (optional)
      <div class="data-table-scroll" tabindex="0"> <table class="data-table">…</table> </div>
    </div>
 
-   The tools are a row above the header: a field with no box of its own
-   that keeps the rows holding what is typed. With nothing left, one row
-   says so: <tr class="data-table-none"><td colspan="…">No rows match</td></tr>.
+   In the frame the first column is what a row is (heavier, primary) and
+   the rest is about it (secondary); cells sit in the middle of their row.
    A header that sorts may carry its arrow before it is sorted (so the
-   column does not widen): the arrow shows only with aria-sort.
+   column does not widen): the arrow, an icon, shows only with aria-sort.
+
+   THE DATASET: the table with its tools above it. The table is its own
+   component; the dataset adds the toolbar, as wide as the frame. The
+   search is the system's field with the search icon in it; it keeps the
+   rows that hold what is typed. With nothing left, one row says so.
+
+   <div class="dataset">
+     <div class="dataset-tools">
+       <label class="dataset-search"> <svg class="icon">…</svg> <input class="field" type="search" placeholder="Filter" aria-label="Filter rows"> </label>
+     </div>
+     <div class="data-table-frame">…</div>
+   </div>
+   <tr class="data-table-none"><td colspan="…">No rows match</td></tr>
 
    Whoever draws it says where it stands, on the frame (CSS cannot know):
      data-hold      it scrolls and its first column is narrow enough to
@@ -141,26 +152,40 @@
     min-width: var(--table-cell-min);
     max-width: var(--table-cell-max);
   }
-  /* the tools: a row of the frame's own, above the header */
-  .data-table-tools {
+  /* what a row is, then what is said about it */
+  .data-table-frame td { vertical-align: middle; color: var(--text-secondary); }
+  .data-table-frame td:first-child { color: var(--text-primary); font-weight: var(--weight-medium); }
+  .data-table-frame .data-table-none td { color: var(--text-tertiary); font-weight: var(--weight-regular); }
+  .data-table th button .icon { display: block; width: var(--icon-size); height: var(--icon-size); }
+
+  /* ---- the dataset: tools above the table ---- */
+  .dataset {
     display: flex;
-    border-bottom: var(--border-hairline) solid var(--border-subtle);
+    flex-direction: column;
+    gap: var(--space-4);
   }
-  .data-table-search {
-    flex: 1;
-    min-width: 0;
-    height: var(--control-lg);
-    padding: 0 var(--space-3);
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    color: var(--text-primary);
-    font: var(--type-ui);
-    letter-spacing: var(--type-ui-tracking);
+  .dataset-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
-  .data-table-search::placeholder { color: var(--text-quaternary); }
-  .data-table-search:focus-visible { outline-offset: calc(-1 * var(--border-accent)); }
-  .data-table-none td { color: var(--text-tertiary); }
+  .dataset-search {
+    position: relative;
+    display: block;
+    width: var(--dataset-search-width);
+    max-width: 100%;
+    color: var(--text-secondary);
+  }
+  .dataset-search .icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--space-2);
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-block: auto;
+    pointer-events: none;
+  }
+  .dataset-search .field { padding-inline-start: calc(2 * var(--space-2) + var(--icon-size)); }
   /* the first column, held in place: it covers what passes under it */
   .data-table-frame[data-hold] :is(th, td):first-child {
     position: sticky;

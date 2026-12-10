@@ -115,6 +115,7 @@
   --pick-tint:           inset 0 0 0 100vmax var(--state-hovered-tint), 0 0 0 var(--pick-offset) var(--state-hovered-tint);
   /* a data table in a frame narrower than its columns (data-table.css) */
   --table-fill:          var(--bg-surface);   /* what the frame stands on: a column held in place covers the ones passing under it */
+  --dataset-search-width: 15rem;   /* 240px: the field that filters a dataset's rows */
   --table-cell-min:      6rem;     /* 96px: a column is never squeezed narrower; past that the table scrolls */
   --table-cell-max:      20rem;    /* 320px: about 40 characters, then a cell's text wraps */
   --table-max:           60rem;    /* 960px: a table in an answer grows past the text's width up to this */
