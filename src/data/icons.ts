@@ -13,7 +13,8 @@
    diamond (the site's mark), the four-point star (the guide's), and the
    icons of context taken to the assistant: "text-ask" (lines of text with
    the small star: selected text), "answer" (a speech bubble: an earlier
-   answer), and "control" (a pointer: a button or link). */
+   answer), and "control" (a pointer: a button or link); and "pin" (a pushpin: a
+   table's first column kept in view). */
 export const icons: Record<string, { outline: string; filled?: string }> = {
   "home": {
     "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\"><path d=\"M7.88403 3.86687L5.88403 5.10813C3.98695 6.28551 3.0384 6.87421 2.5192 7.82274C2 8.77128 2 9.91549 2 12.2039V13.725C2 17.6258 2 19.5763 3.17157 20.7881C4.34315 22 6.22876 22 10 22H14C17.7712 22 19.6569 22 20.8284 20.7881C22 19.5763 22 17.6258 22 13.725V12.2039C22 9.91549 22 8.77128 21.4808 7.82274C20.9616 6.87421 20.0131 6.28551 18.116 5.10812L16.116 3.86687C14.1106 2.62229 13.1079 2 12 2C10.8921 2 9.88939 2.62229 7.88403 3.86687Z\"/><path d=\"M12 15L12 18\"/></g>",
@@ -54,6 +55,9 @@ export const icons: Record<string, { outline: string; filled?: string }> = {
   "arrow-right": {
     "outline": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"M4 12H20M14 18L20 12L14 6\"/>",
     "filled": "<path fill=\"currentColor\" d=\"M4 11.25C3.58579 11.25 3.25 11.5858 3.25 12C3.25 12.4142 3.58579 12.75 4 12.75H13.25V18C13.25 18.3034 13.4327 18.5768 13.713 18.6929C13.9932 18.809 14.3158 18.7449 14.5303 18.5304L20.5303 12.5304C20.671 12.3897 20.75 12.1989 20.75 12C20.75 11.8011 20.671 11.6103 20.5303 11.4697L14.5303 5.46969C14.3158 5.25519 13.9932 5.19103 13.713 5.30711C13.4327 5.4232 13.25 5.69668 13.25 6.00002V11.25H4Z\"/>"
+  },
+  "pin": {
+    "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M8.5 3.5h7M10 3.5v5l-3 3.5h10l-3-3.5v-5M12 12v8.5\"/></g>"
   },
   "search": {
     "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"11.5\" cy=\"11.5\" r=\"9.5\"/><path stroke-linecap=\"round\" d=\"M18.5 18.5L22 22\"/></g>"

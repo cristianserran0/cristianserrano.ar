@@ -28,14 +28,10 @@ export const experiments: Experiment[] = [
     { value: 'framed', label: 'Framed' },
     { value: 'lines', label: 'Lines only' },
   ] },
-  { key: 'table-hold', label: 'Table: first column', options: [
-    { value: 'held', label: 'Held in place' },
-    { value: 'free', label: 'Scrolls with the rest' },
-  ] },
   { key: 'table-edge', label: 'Table: where columns are cut', options: [
-    { value: 'shade', label: 'A shade' },
+    { value: 'line', label: 'A line after the held column' },
+    { value: 'shade', label: 'Shades at both edges' },
     { value: 'fade', label: 'Fades out' },
-    { value: 'none', label: 'Nothing' },
   ] },
   { key: 'table-width', label: 'Table: on a wide panel', options: [
     { value: 'grow', label: 'Grows past the text' },

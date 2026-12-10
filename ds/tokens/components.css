@@ -119,8 +119,9 @@
   --table-cell-min:      6rem;     /* 96px: a column is never squeezed narrower; past that the table scrolls */
   --table-cell-max:      20rem;    /* 320px: about 40 characters, then a cell's text wraps */
   --table-max:           60rem;    /* 960px: a table in an answer grows past the text's width up to this */
-  --table-hold-share:    0.4;      /* the first column is held in place only while it takes no more of the frame than this */
-  --table-shade-size:    var(--space-3);   /* 12px: the shade where columns are cut */
+  --pin-tilt:            38deg;    /* a pin that is not pressed in leans this far */
+  /* (on trial, WEB-53: shades and a fade where columns are cut) */
+  --table-shade-size:    var(--space-3);   /* 12px */
   --table-shade-start:   linear-gradient(90deg, rgb(from var(--shadow-tint) r g b / 0.16), transparent);
   --table-shade-end:     linear-gradient(270deg, rgb(from var(--shadow-tint) r g b / 0.16), transparent);
   --table-fade-end:      linear-gradient(270deg, transparent, var(--black) 3rem);   /* a mask: the last 48px fade out */
