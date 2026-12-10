@@ -23,4 +23,10 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
+  // A field's fill in light mode (tokens/color.css, the end).
+  { key: 'input-fill', label: 'Field fill (light mode)', options: [
+    { value: '3', label: '3% (now)' },
+    { value: '2.5', label: '2.5%' },
+    { value: '2', label: '2%' },
+  ] },
 ];

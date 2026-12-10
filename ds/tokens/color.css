@@ -482,3 +482,12 @@
    ------------------------------------------------------------ */
 
 } /* @layer tokens */
+
+/* EXPERIMENT (data/experiments.ts, "input-fill"): how dark a field's
+   fill is in light mode. Now 3% of the darkest neutral; here 2.5% and 2%.
+   Dark mode keeps its 5% white. It reaches everything that reads
+   --fill-input: the assistant's input, fields, and unchecked boxes. When
+   decided: the winner goes into --fill-input above, and this block is
+   deleted. */
+[experiment-input-fill="2.5"] { --fill-input: light-dark( rgb(from var(--neutral-900) r g b / 0.025), rgb(from var(--white) r g b / 0.05) ); }
+[experiment-input-fill="2"]   { --fill-input: light-dark( rgb(from var(--neutral-900) r g b / 0.02),  rgb(from var(--white) r g b / 0.05) ); }
