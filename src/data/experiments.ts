@@ -39,9 +39,4 @@ export const experiments: Experiment[] = [
     { value: '700', label: 'Step 700 (now)' },
     { value: '600', label: 'Step 600, the accent itself' },
   ] },
-  // The primary button's face (tokens/color.css, the end).
-  { key: 'button-face', label: 'Primary button face', options: [
-    { value: 'deepens', label: 'Deepens toward the bottom (now)' },
-    { value: 'flat', label: 'One blue all the way down' },
-  ] },
 ];

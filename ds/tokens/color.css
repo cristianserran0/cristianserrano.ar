@@ -387,13 +387,17 @@
      above like the canvas: its face holds its colour for the top third,
      then deepens toward the bottom; it has a hairline edge and casts a
      short shadow (--shadow-control, tokens/effects.css).
-       --volume-action   the primary's face: the accent, to one step deeper
-                         (deeper only, so white text never loses contrast)
+       --volume-action   the primary's face: a shade over the accent that
+                         grows to 18% black at the bottom. The accent's
+                         own blue, about 6 points of lightness deeper in
+                         every accent, and not the ramp's next step, whose
+                         hue reads as violet in blue (deeper only, so
+                         white text never loses contrast)
        --volume-surface  the outlined button's face: a see-through shade
                          over whatever it sits on -- darker toward the
                          bottom in light; in dark, lighter at the top
        --border-on-fill  the edge of a filled button: a darkening line */
-  --volume-action:  linear-gradient(to bottom, var(--accent-600) 35%, var(--accent-700));
+  --volume-action:  linear-gradient(to bottom, rgb(from var(--black) r g b / 0) 35%, rgb(from var(--black) r g b / 0.18));
   --text-on-action: var(--text-on-accent);   /* the primary button's label and icon */
   --volume-surface: linear-gradient(to bottom,
                       light-dark( rgb(from var(--neutral-900) r g b / 0.03), rgb(from var(--white) r g b / 0.09) ) 35%,
@@ -470,18 +474,16 @@
 } /* @layer tokens */
 
 /* EXPERIMENT (data/experiments.ts, "dark-button"): the primary button in
-   dark mode. Now the same face as in light (rung 600 to 700, white label:
-   6:1 or more in every accent). "light": a light face, rung 300 to 400,
+   dark mode. Now the same face as in light (rung 600, white label:
+   6:1 or more in every accent). "light": a light face, rung 300 under the same shade,
    with the darkest neutral as its label (5.4:1 or more on 400, 8:1 or
    more on 300, in every accent, worked out from the ramps' hex values;
    the contrast check has not seen it). White on rung 500 was ruled out:
    under 4.5:1 for green, emerald, and sky. When decided: the winner goes
-   into --bg-action, --volume-action, and --text-on-action above, its
+   into --bg-action and --text-on-action above, its
    pairs into scripts/check-contrast.mjs, and this block is deleted. */
 [experiment-dark-button="light"] {
   --bg-action:      light-dark( var(--accent-600), var(--accent-300) );
-  --volume-action:  light-dark( linear-gradient(to bottom, var(--accent-600) 35%, var(--accent-700)),
-                                linear-gradient(to bottom, var(--accent-300) 35%, var(--accent-400)) );
   --text-on-action: light-dark( var(--white), var(--neutral-1000) );
 }
 
@@ -511,13 +513,4 @@
 [experiment-selected-blue="600"] {
   --text-selected: light-dark( var(--accent-600), var(--accent-300) );
   --link-hover:    light-dark( var(--accent-600), var(--accent-300) );
-}
-
-/* EXPERIMENT (data/experiments.ts, "button-face"): the primary button's
-   face. Now it deepens from rung 600 to 700 toward the bottom; here it
-   is rung 600 all the way down. Light mode, and dark mode unless the
-   "dark-button" experiment is on. When decided: the winner goes into
-   --volume-action above, and this block is deleted. */
-[experiment-button-face="flat"]:not([experiment-dark-button="light"]) {
-  --volume-action: linear-gradient(to bottom, var(--accent-600), var(--accent-600));
 }
