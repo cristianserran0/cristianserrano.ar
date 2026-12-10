@@ -80,8 +80,9 @@ its code and its AI assistant are part of what is being shown.
   664px and up. The picking itself is in `assistant-shell.js`.
   Selected text is context too: selecting on the page or in an answer
   shows a small menu, Copy and "Ask about this"; the second adds the text
-  (600 characters at most) as a chip, sent as a quotation and cleared once
-  its question is asked. The five-chip limit covers both kinds.
+  (600 characters at most) as a chip, sent as a quotation. The five-chip
+  limit covers both kinds. Once a question is asked its chips move onto
+  the sent message, as a screenshot does, and the input starts clean.
 - Zero paid services. Keep it that way.
 
 ### Map
