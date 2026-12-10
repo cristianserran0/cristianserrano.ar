@@ -48,10 +48,22 @@
    A column of sentences (td data-long) is never narrower than
    --table-cell-long.
 
-   A ROW STILL TO COME, while the table is being filled (the table carries
-   aria-busy="true"): a row of skeletons where the next row will be,
-   <tr data-skeleton aria-hidden="true"> <td><div><span class="skeleton">&nbsp;</span></div></td> … </tr>
-   It is not a row to read, so it takes no highlight.
+   ROWS STILL BEING WRITTEN, while the table is being filled (the table
+   carries aria-busy="true"). Whoever fills it says how far each cell has
+   got; nothing here knows. Two kinds of row, neither one to read yet, so
+   neither takes the highlight:
+     <tr data-skeleton aria-hidden="true">  the next row, nothing of it known
+     <tr data-filling>                      the row being written
+   In them, inside a cell's box (td > div):
+     <div data-unseen>                 the cell is not reached: its content
+                                       (if known) is there unseen, for size
+     <span data-unseen>words</span>    the words of a cell not written yet
+     <span data-wait aria-hidden="true"><span class="skeleton">&nbsp;</span></span>
+                                       the skeleton over a cell not reached;
+                                       data-wait="in" as its row appears,
+                                       "out" as the cell's content comes in
+     data-arriving                     on a mark coming in under a skeleton
+   Each animation's place is set by whoever draws (animation-delay).
 
    THE HEADER. A header that sorts is a button that hugs its word, the
    same 4px from the frame's top, the header's line, and (first column)
@@ -133,7 +145,24 @@
   @media (hover: hover) {
     .data-table tbody tr:hover::after { opacity: 1; }
   }
-  .data-table tbody tr[data-skeleton]::after { content: none; }
+  .data-table tbody tr:is([data-skeleton], [data-filling])::after { content: none; }
+  /* rows still being written */
+  .data-table td > div { position: relative; }
+  .data-table [data-unseen] { visibility: hidden; }
+  .data-table [data-wait] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    visibility: visible;
+    pointer-events: none;
+  }
+  .data-table td[data-number] [data-wait] { justify-content: flex-end; }
+  .data-table [data-wait="in"],
+  .data-table [data-arriving] { animation: data-table-appear var(--duration-word) var(--ease-standard) both; }
+  .data-table [data-wait="out"] { animation: data-table-leave var(--duration-word) var(--ease-standard) both; }
+  @keyframes data-table-leave { to { opacity: 0; } }
   /* the last row's corners follow the frame */
   .data-table tbody tr:last-child td:first-child { border-end-start-radius: var(--radius-lg); }
   .data-table tbody tr:last-child td:last-child { border-end-end-radius: var(--radius-lg); }
