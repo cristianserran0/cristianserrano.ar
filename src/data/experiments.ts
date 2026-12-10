@@ -44,14 +44,4 @@ export const experiments: Experiment[] = [
     { value: 'deepens', label: 'Deepens toward the bottom (now)' },
     { value: 'flat', label: 'One blue all the way down' },
   ] },
-  // The context picker's icon (tools/experiments.css, the end).
-  { key: 'target-cross', label: 'Context picker icon', options: [
-    { value: 'cross', label: 'With the centre cross (now)' },
-    { value: 'none', label: 'Without it' },
-  ] },
-  // The assistant's fine print (tools/experiments.css, the end).
-  { key: 'fine-print', label: 'Assistant fine print', options: [
-    { value: 'quaternary', label: 'Quaternary, as a placeholder (now)' },
-    { value: 'tertiary', label: 'Tertiary, one step stronger' },
-  ] },
 ];
