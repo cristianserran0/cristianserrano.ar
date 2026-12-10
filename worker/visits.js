@@ -59,7 +59,8 @@ export async function event(req, env, ctx) {
   return noContent();
 }
 
-/* /api/ask: the question goes in with its outcome; when there is an
+/* /api/ask: the question goes in with its outcome (answered, written:
+   an answer written ahead, with no model call, quota, rate, model); when there is an
    answer, the stream is split in two, one half to the visitor, the other
    read to the end here and saved with the question. */
 export function keepQuestion(env, ctx, row, stream) {

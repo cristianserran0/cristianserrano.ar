@@ -1,0 +1,243 @@
+/* The assistant's written answers to the questions it offers: the topics
+   on the blank panel (on every page), the two on each case study, and
+   "What is Cristian doing now?".
+
+   A suggested question is asked far more often than any other, and its
+   answer never changes between visitors, so it is written once here and
+   costs none of the free AI allowance. The Worker sends it down the same
+   stream as the AI's (worker/this-site.js, `quick`), recorded like any
+   answer with the outcome "written"; the browser uses the same text when
+   the Worker can't be reached (assistant-site.ts). Anything typed in the
+   visitor's own words still goes to the model.
+
+   Written to the rules the model is given (worker/this-site.js, SYSTEM):
+   third person, only what the pages say, clients are not employers, links
+   only to the site's pages and his LinkedIn. When a page's text changes,
+   its answers here change with it: nothing checks that they agree.
+
+   Plain JavaScript, because both the Worker and the browser read it. */
+
+export const Q = {
+  ai: 'What has Cristian designed with AI?',
+  systems: 'Where has Cristian built design systems?',
+  led: 'Where has Cristian led design teams?',
+  now: 'What is Cristian doing now?',
+  special: 'What’s special about this one?',
+  role: 'What was his role?',
+};
+
+const HOME = { title: 'Home', path: '/' };
+const KINETIC = { title: 'Kinetic Design System', path: '/work/kaia-health-kinetic-design-system/' };
+const ACTIVATION = { title: 'Onboarding and activation', path: '/work/kaia-health-activation/' };
+const OPENBANK = { title: 'Openbank Design System', path: '/work/openbank-design-system/' };
+const SBA = { title: 'Google Small Business Advisors', path: '/work/google-small-business-advisors/' };
+const SITE = { title: 'This site', path: '/work/this-site/' };
+const VIRTSTART = { title: 'Virtstart', path: '/work/focusfreak-virtstart/' };
+
+const lines = (...l) => l.join('\n');
+
+// ---- asked from any page ----
+const general = {
+  [Q.ai]: { read: [HOME, SITE], md: lines(
+    'Cristian has designed AI at work and on his own: **JR Coworker** at JustRelate, and the assistant you are using now.',
+    '',
+    '- **JR Coworker**, at JustRelate: he led its creation and development. It is a multi-level AI assistant that helps people through the whole experience: from the website, through the platform, and into specific products.',
+    '- **This site’s assistant**: it stays quiet until asked, knows the page and section you are reading, and answers from the site’s own text. It runs on a free plan and never bills.',
+    '- **Designing with an AI pair**: he rebuilt this site with Claude Code as his pair for the code, the checks, and the tests, while he directed the design and made the calls.',
+    '',
+    'He also lists **AI and conversational patterns** among his UX skills. How the assistant is made is in [This site](/work/this-site/).') },
+
+  [Q.systems]: { read: [HOME, KINETIC, OPENBANK], md: lines(
+    'Cristian has built three design systems from the ground up.',
+    '',
+    '| System | For | Years |',
+    '|---|---|---|',
+    '| Kinetic | Kaia Health | 2021–2023 |',
+    '| Openbank Guidelines | Openbank | 2018–2019 |',
+    '| This site’s tokens | His portfolio | 2026 |',
+    '',
+    '- [Kinetic Design System](/work/kaia-health-kinetic-design-system/): teams kept shipping at the same pace after two rounds of layoffs.',
+    '- [Openbank Design System](/work/openbank-design-system/), through Globant: from a proof of concept on buttons to a system the bank bought.',
+    '- [This site](/work/this-site/): one source for every value, enforced by a build check.') },
+
+  [Q.led]: { read: [HOME, KINETIC], md: lines(
+    'Cristian has led teams at **JustRelate** and **Kaia Health**, and for **Openbank** through Globant.',
+    '',
+    '- **JustRelate**, Head of Design since December 2024: he built and led the design team, up to **8 designers** at its peak (11 people over his tenure), reporting directly to the CEO.',
+    '- **Kaia Health**, 2021–2024: he led the Kinetic Design System with a senior designer and four developers, then moved into a lead role over three product designers, a brand designer, and a marketing designer, looking after rituals, tools, and hiring.',
+    '- **Openbank**, through Globant, 2018–2019: he led a team of developers, designers, and analysts building the Openbank Guidelines design system.',
+    '',
+    'The Kaia Health part is told in [Kinetic Design System](/work/kaia-health-kinetic-design-system/); the rest is in his [CV](/).') },
+
+  [Q.now]: { read: [HOME], md: lines(
+    'Cristian is **Head of Design at JustRelate**, in Munich, since December 2024, and is **looking for his next role**.',
+    '',
+    'At JustRelate he:',
+    '',
+    '- **Built and led the design team**, up to 8 designers at its peak, reporting directly to the CEO.',
+    '- **Envisioned JustRelate as one platform** around JR Home, to unify the whole product offering: 8+ products from 5 companies.',
+    '- **Led JR Coworker**, a multi-level AI assistant, from the website through the platform into specific products.',
+    '',
+    'He can start soon: his notice period is **two weeks**, and his German work permit is valid until late 2028. The quickest way to reach him is [LinkedIn](https://www.linkedin.com/in/cristianserrano).') },
+};
+
+// ---- asked on a case study: what is special about it, and his role ----
+const pieces = {
+  [KINETIC.path]: { page: KINETIC,
+    special: lines(
+      'Kinetic gave value while it was still being built, and that is what kept Kaia’s teams at their pace through two rounds of layoffs.',
+      '',
+      '- **Foundations first**: instead of finishing the system and migrating everything at once, colour and type moved first, so the product looked close to the new one right away.',
+      '- **One source of truth**: semantic tokens synced from Figma to a GitHub repository, and from there to iOS, Android, and web.',
+      '- **The first component paid for the rest**: buttons took about six months, most of it spent on the pipeline, the libraries, and the workflow every later component reused.',
+      '',
+      'What came of it:',
+      '',
+      '- **100%** of foundations and semantic tokens shared by design and code, in light and dark themes',
+      '- **The 20%** of components that covered 80% of the product’s needs',
+      '- **About 60%** more productive teams, by Kaia’s estimate from Jira tickets and burndown charts'),
+    role: lines(
+      'Cristian started the Kinetic Design System and led it.',
+      '',
+      '- **Role**: Product Designer, Design System Manager, and Design Operations Lead',
+      '- **Team**: a senior designer and four developers, two on iOS and two on Android',
+      '- **Reporting to**: Glenn Garriock, Chief Design Officer',
+      '- **Time on it**: 2 years, on web, iOS, and Android',
+      '',
+      'He was responsible for the system’s direction, its libraries and documentation, and design quality across the product. Alongside it he ran Design Operations, and later led three product designers, a brand designer, and a marketing designer.',
+      '',
+      '> “Cristian’s expertise in design systems and strategic thinking has been instrumental in advancing our product development efforts.”',
+      '>',
+      '> Glenn Garriock, Chief Design Officer at Kaia Health') },
+
+  [ACTIVATION.path]: { page: ACTIVATION,
+    special: lines(
+      'It is the story of a first attempt that made things worse, and of what taking it apart taught him.',
+      '',
+      '1. **The problem**: about 98% of members finished onboarding, but 40% never did a first activity, which is when most of Kaia’s contracts are paid.',
+      '2. **A first attempt**: four screens added after onboarding. Activation went down by about 20%, and the change was rolled back.',
+      '3. **What it really was**: “I don’t have time” meant people didn’t see enough value in the therapy. A value problem, not a time problem.',
+      '4. **Zooming out**: he redesigned the whole way in, from landing page to first session, in both markets, so the value shows at every step.',
+      '',
+      '**Activation rose by 25%**, with one journey that works in every market. The figures in this case study are illustrative, not Kaia’s actual numbers.'),
+    role: lines(
+      'Cristian was the **designer on Kaia’s Growth team**.',
+      '',
+      '- **Role**: Product Designer, Growth',
+      '- **Scope**: everything between the website and the therapy: landing pages, eligibility, sign-up, download, log-in, and onboarding',
+      '- **Markets**: the US, where Kaia is an employee benefit, and Germany, where it is prescribed',
+      '- **Platforms**: iOS, Android, and web',
+      '',
+      'For the second iteration he partnered with Kaia’s brand and marketing designers, so the websites were part of the journey too.',
+      '',
+      'He names his own lesson from the first attempt: he had a feeling it wasn’t the right approach, but didn’t zoom out enough or make the case for it well.') },
+
+  [SBA.path]: { page: SBA,
+    special: lines(
+      'Cristian was the only designer assigned to it full time, and the job grew from UX and UI into shaping the product itself, value proposition included.',
+      '',
+      '- **Two problems**: merchants had to visit a different help desk for each Google service, and small business owners assumed Google’s services were only for large brands.',
+      '- **Four things designed**: the landing page, the booking tool, the merchant panel, and a management tool for team leaders and admins.',
+      '- **A finding that changed the flow**: testing showed that picking a date and time was the critical step, so it moved to the start and stayed public, with the rest behind sign-in.',
+      '',
+      'It launched as an MVP in the second quarter of 2020, with a second iteration in the third.'),
+    role: lines(
+      'Cristian worked with Google through Globant, as the **only designer assigned full time**.',
+      '',
+      '- **Role**: Product Designer',
+      '- **Team**: 12 people across 4 time zones, from Globant and from Google',
+      '- **Time on it**: 8 months, on web',
+      '',
+      'Beyond the design itself, he:',
+      '',
+      '- Ran a 90-minute service blueprint workshop with the whole team, to clear assumptions early',
+      '- Laid out the first roadmap, with features prioritized by user',
+      '- Wrote the first content drafts for the landing page and the tools, and made the case for a UX writer from Google, who joined later',
+      '- Produced some of the animations') },
+
+  [OPENBANK.path]: { page: OPENBANK,
+    special: lines(
+      'It began as Cristian’s own initiative, with a proof of concept, and ended as a system the bank bought.',
+      '',
+      '1. **A proof of concept**: an audit of the buttons already in production showed how far they had drifted. The fix started with documentation that everyone could read, not only designers.',
+      '2. **Buy-in**: engineers and designers backed it first, then the account’s management, and he got a team to build it.',
+      '3. **Ambassadors**: designers rotated into the team and back to their own, taking the system with them.',
+      '',
+      'What came of it:',
+      '',
+      '- Openbank’s design team grew **from a couple of designers to tens** in a matter of months',
+      '- It paved the way into Germany, the Netherlands, Portugal, and Argentina',
+      '- The bank **bought the system** and took ownership of it'),
+    role: lines(
+      'Cristian led the design system, working with Openbank through Globant.',
+      '',
+      '- **Role**: Product Designer and Design System Lead',
+      '- **Team**: 15 people, among them a project manager, two business analysts, three tech leads, and six developers for Android, iOS, and web',
+      '- **Time on it**: 1 year and 7 months, on web, iOS, and Android',
+      '',
+      'Early on he owned the whole process of taking an element into the system: discovery, ideation, validation, execution, documentation, and publishing. Once the process was polished he handed audits, library work, and documentation to other designers, and kept ideation and validation.',
+      '',
+      'It later led him to start a Design System Initiative inside Globant and to mentor other senior designers.') },
+
+  [SITE.path]: { page: SITE,
+    special: lines(
+      'It is the piece you are looking at: everything it describes is running on this page.',
+      '',
+      '- **One source for every value**: every colour, text style, space, shadow, and duration lives in one folder of tokens, and a build check fails if a value is typed anywhere else.',
+      '- **Checked by a browser, not by eye**: every text colour is measured against every surface across 48 appearances, on every build.',
+      '- **An assistant that stays quiet until asked**: it knows the page and section you are reading, and answers from the site’s own text on a free plan that never bills.',
+      '- **Designed with an AI pair**: Cristian directed the design and made the calls; Claude Code was his pair for the code, the checks, and the tests.'),
+    role: lines(
+      'Cristian did the **design and the front-end**, with Claude Code as his pair.',
+      '',
+      '- **His part**: he directed the design and made the calls',
+      '- **Claude Code’s part**: the code, the checks, and the tests',
+      '- **Year**: 2026, on web',
+      '',
+      'How he works lives in one file that Claude reads at the start of every session, the brief he would give a new teammate:',
+      '',
+      '1. Push back like a senior.',
+      '2. Give an opinion first.',
+      '3. Report measurements, and leave the feel to him.',
+      '4. Check in a browser before saying something works.') },
+
+  [VIRTSTART.path]: { page: VIRTSTART,
+    special: lines(
+      'Virtstart was Cristian’s **first product design project**: a virtual assistant platform by the startup FocusFreak, which he worked on from the service’s conception.',
+      '',
+      '- **What he designed**: the usability, the user flows, the mockups, and the prototypes from low to high fidelity, plus the landing page and the web app’s interface.',
+      '- **Where it led**: he ended up leading the rest of the project, supervising the web app’s development, the MVP, and beta testing with real users.',
+      '',
+      'The full case study is still in progress.'),
+    role: lines(
+      'Cristian was the **Product Designer**, working with FocusFreak as a freelancer.',
+      '',
+      '- **Time on it**: 12 months, 2013 to 2014, on web',
+      '- **From the start**: he worked with the client since the service’s conception',
+      '- **By the end**: he was leading the project, supervising development, the MVP, and beta testing with real users',
+      '',
+      '> “He has a clear understanding of the client’s needs and knows how to communicate clearly.”',
+      '>',
+      '> Hugo Barrera, the engineer he worked with at FocusFreak') },
+};
+
+const same = (a, b) => a.trim().replace(/[’‘]/g, "'").toLowerCase() === b.replace(/[’‘]/g, "'").toLowerCase();
+const slash = (p) => String(p || '').replace(/\/?$/, '/');
+
+/** The written answer to a suggested question asked on `path`, or null:
+    { md, read: [{ title, path }], suggestions }. A link to the page the
+    visitor is on becomes its plain name. */
+export function written(question, path) {
+  const here = slash(path);
+  let found = null;
+  const piece = pieces[here];
+  if (piece && same(question, Q.special)) found = { md: piece.special, read: [piece.page], suggestions: [Q.role, Q.now] };
+  else if (piece && same(question, Q.role)) found = { md: piece.role, read: [piece.page], suggestions: [Q.special, Q.now] };
+  else {
+    const q = Object.keys(general).find((k) => same(question, k));
+    if (q) found = { ...general[q], suggestions: [Q.ai, Q.systems, Q.led, Q.now].filter((s) => s !== q) };
+  }
+  if (!found) return null;
+  const md = found.md.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (all, text, href) => (href.startsWith('/') && slash(href) === here ? text : all));
+  return { md, read: found.read, suggestions: found.suggestions };
+}

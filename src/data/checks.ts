@@ -9,4 +9,7 @@
 export interface Question { id: string; question: string; }
 
 export const questions: Question[] = [
+  { id: 'written-answers-label', question: 'The suggested questions now get answers written ahead, shown exactly like the AI’s (same “Read …” line, same pace, thumbs). Should a visitor be told an answer was written ahead, or is this fine as it is?' },
+  { id: 'written-answers-followups', question: 'Under a written answer there are now two or three follow-up questions (each also written ahead, so free). The AI’s own answers have none. Keep the follow-ups?' },
+  { id: 'written-answers-text', question: 'I wrote the 16 answers from the pages’ text (src/data/assistant-answers.js). Have you read them and are the facts and emphasis right? (Team of 15 at Openbank and 12 on Small Business Advisors are my counts of the lists on those pages.)' },
 ];

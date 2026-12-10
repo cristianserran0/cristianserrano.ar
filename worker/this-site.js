@@ -8,6 +8,7 @@
 import * as site from './site.js';
 import { assistant } from './assistant.js';
 import { mcp } from './mcp.js';
+import { written } from '../src/data/assistant-answers.js';
 import { keepQuestion, questionId, chatId, visitOf, isBot } from './visits.js';
 
 // Chosen on alpha (2026-10-18) from four models, same six questions, this
@@ -85,6 +86,14 @@ export const guide = assistant({
   model: MODEL,
   vision: VISION,
   a2aNote: A2A_NOTE,
+  // The questions the panel offers have their answers written ahead
+  // (src/data/assistant-answers.js): no model call, none of the allowance.
+  // Not when the visitor pointed at parts of the page: that goes to the model.
+  quick: ({ question, page }) => {
+    if (page && Array.isArray(page.picks) && page.picks.length) return null;
+    const a = written(question, page && page.path);
+    return a && { text: a.md, read: a.read, suggestions: a.suggestions };
+  },
   // The question is kept with its answer (worker/visits.js), under the id
   // the browser made for it, so a later thumbs up or down finds it.
   keep: async ({ req, env, ctx, body, question }) => {

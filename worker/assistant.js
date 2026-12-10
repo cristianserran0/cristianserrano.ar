@@ -13,6 +13,10 @@
    keep      optional: ({ req, env, ctx, body, question, page }) ->
              (stream, outcome) => stream, to record a question with its
              answer. Without it nothing is recorded.
+   quick     optional: ({ question, page }) -> { text, read, suggestions }
+             | null. An answer written ahead for this exact question:
+             sent down the same stream, recorded with the outcome
+             "written", and the model is not called.
    mock      { answer(question), shot, a2a }: canned replies for local
              development (MOCK_AI=1)
 
@@ -53,7 +57,7 @@ export const json = (status, body) => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
 });
 
-export function assistant({ system, sources = [], model, vision, modelOptions = {}, maxTokens = 600, a2aNote = '', keep, mock = {} }) {
+export function assistant({ system, sources = [], model, vision, modelOptions = {}, maxTokens = 600, a2aNote = '', keep, quick, mock = {} }) {
   /* The entries that best match the question, from every source in turn,
      within FOUND_MAX and FOUND_CHARS together. A source that fails is
      skipped: the answer is then written from the rest. */
@@ -190,6 +194,13 @@ ${text}
     while (messages.length > 1 && total > MAX_CHAT) total -= messages.shift().content.length;
     while (messages.length > 1 && messages[0].role !== 'user') messages.shift();   // start on a question
     if (!messages.length || messages[messages.length - 1].role !== 'user') return json(400, { error: 'body' });
+    const question = messages[messages.length - 1].content;
+    const kept = keep ? await keep({ req, env, ctx, body, question }) : (stream) => stream;
+
+    // An answer written ahead for this question: no search, no model.
+    const ready = quick ? quick({ question, page: body.page }) : null;
+    if (ready) return sse(kept(textStream(ready.text, true), 'written'), ready.read, ready.suggestions);
+
     // The question, with the one before it: a follow-up ("did he do that
     // too?") is searched with what it follows.
     const asked = messages.filter((m) => m.role === 'user').slice(-2).map((m) => m.content).join(' ');
@@ -197,10 +208,7 @@ ${text}
     // page they're on, then the other pages the search picked.
     const { system: told, read } = await prompt(asked, body.page);
 
-    const question = messages[messages.length - 1].content;
-    const kept = keep ? await keep({ req, env, ctx, body, question }) : (stream) => stream;
-
-    if (env.MOCK_AI === '1') return sse(kept(mockStream(mock.answer ? mock.answer(question) : 'A mock answer.'), 'answered'), read);
+    if (env.MOCK_AI === '1') return sse(kept(textStream(mock.answer ? mock.answer(question) : 'A mock answer.'), 'answered'), read);
     if (!env.AI) { kept(null, 'model'); return json(503, { error: 'model' }); }
 
     try {
@@ -288,26 +296,30 @@ ${text}
   return { ask, image, a2a, prompt };
 }
 
-function sse(stream, read = []) {
+// `follow`: questions to offer under the answer (written answers only).
+function sse(stream, read = [], follow = []) {
   return new Response(stream, {
     headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache', connection: 'keep-alive',
-      'x-assistant-read': encodeURIComponent(JSON.stringify(read)) },
+      'x-assistant-read': encodeURIComponent(JSON.stringify(read)),
+      'x-assistant-suggestions': encodeURIComponent(JSON.stringify(follow || [])) },
   });
 }
 
 /* Local development without a Cloudflare login (MOCK_AI=1): the same SSE
    shape as Workers AI, in uneven bursts, so the reveal can be judged
    without spending anything. */
-function mockStream(text) {
+// `quick`: a written answer, sent in a second or so (the browser paces
+// what it shows); otherwise in the uneven bursts of the real model.
+function textStream(text, quick = false) {
   const enc = new TextEncoder();
   return new ReadableStream({
     async start(ctrl) {
       let i = 0;
       while (i < text.length) {
-        const n = 1 + Math.floor(Math.random() * 18);
+        const n = quick ? 24 + Math.floor(Math.random() * 24) : 1 + Math.floor(Math.random() * 18);
         ctrl.enqueue(enc.encode(`data: ${JSON.stringify({ response: text.slice(i, i + n) })}\n\n`));
         i += n;
-        await new Promise((r) => setTimeout(r, Math.random() < 0.2 ? 400 : 30));
+        await new Promise((r) => setTimeout(r, quick ? 20 : Math.random() < 0.2 ? 400 : 30));
       }
       ctrl.enqueue(enc.encode('data: [DONE]\n\n'));
       ctrl.close();

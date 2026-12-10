@@ -53,8 +53,15 @@ its code and its AI assistant are part of what is being shown.
   chats), and the `agent` event type in the database. A panel on every page
   (`src/assistant/`, `public/js/assistant-shell.js`,
   `src/assistant/assistant.css`). Every question, typed or picked from
-  the empty panel's cards, goes to `/api/ask`, which calls Workers AI (free
-  plan, rate-limited, never billed). The Worker knows what the visitor is
+  the empty panel's cards, goes to `/api/ask`. The questions the panel
+  itself offers (the cards, the two on each case study, and the follow-ups
+  under an answer) have their answers written ahead in
+  `src/data/assistant-answers.js`: the Worker sends those down the same
+  stream, recorded with the outcome `written`, and calls no model. When a
+  page's text changes, its answers there change with it by hand. Anything
+  else calls Workers AI (free plan, rate-limited, never billed). Preview
+  deploys spend the same daily allowance as the live site: test the model
+  with three or four questions, not twenty. The Worker knows what the visitor is
   reading from `dist/guide/pages.json`, built by `scripts/guide-index.mjs`
   after each build. `public/llms.txt` is the assistant's summary of
   Cristian, sent with every question, with the whole page the visitor is
@@ -63,7 +70,7 @@ its code and its AI assistant are part of what is being shown.
   at-a-glance for recruiters, how the site is made). The Worker searches
   it per question (keyword search, `search()` in `worker/site.js`) and
   adds the best matches. Anything in `knowledge.txt` can reach a visitor,
-  so it holds only what's public. The answers written in `src/data/assistant-site.ts`
+  so it holds only what's public. The other answers written in `src/data/assistant-site.ts`
   are only the fallback when the AI cannot answer. There are no tours.
 - **The context picker** (WEB-39): the page the visitor is on always goes
   with a question and has no chip. The target button beside the paperclip
