@@ -113,6 +113,16 @@
   --pick-offset:         var(--space-1);
   --pick-radius:         var(--radius-md);
   --pick-tint:           inset 0 0 0 100vmax var(--state-hovered-tint), 0 0 0 var(--pick-offset) var(--state-hovered-tint);
+  /* a data table in a frame narrower than its columns (data-table.css) */
+  --table-fill:          var(--bg-surface);   /* what the frame stands on: a column held in place covers the ones passing under it */
+  --table-cell-min:      6rem;     /* 96px: a column is never squeezed narrower; past that the table scrolls */
+  --table-cell-max:      20rem;    /* 320px: about 40 characters, then a cell's text wraps */
+  --table-max:           60rem;    /* 960px: a table in an answer grows past the text's width up to this */
+  --table-hold-share:    0.4;      /* the first column is held in place only while it takes no more of the frame than this */
+  --table-shade-size:    var(--space-3);   /* 12px: the shade where columns are cut */
+  --table-shade-start:   linear-gradient(90deg, rgb(from var(--shadow-tint) r g b / 0.16), transparent);
+  --table-shade-end:     linear-gradient(270deg, rgb(from var(--shadow-tint) r g b / 0.16), transparent);
+  --table-fade-end:      linear-gradient(270deg, transparent, var(--black) 3rem);   /* a mask: the last 48px fade out */
   --guide-mark:          4rem;     /* the star in the blank state */
   /* Its shape, as a mask: a four-point star with soft tips. Only the
      shape is used; the colour is the rule's gradient. */
