@@ -570,6 +570,18 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          keys). The marker after it releases the render block set in <head>.
          The chat inside the panel is the React app loaded in <head>
          (src/assistant/), which takes over when it arrives. -->
+    <!-- The selection's menu: on selected text of the page or of an answer,
+         Copy it, or take it to the assistant as context ("Ask about this":
+         a chip in its input). Placed at the selection by assistant-shell.js
+         ("the selection's menu"); 664px and up. -->
+    <div class="selection-menu" role="toolbar" aria-label="Selected text" data-selection-menu>
+      <button type="button" class="button" data-type="ghost" data-size="sm" data-selection-copy>
+        <Icon name="copy" /><span>Copy</span>
+      </button>
+      <button type="button" class="button" data-type="ghost" data-size="sm" data-selection-ask>
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 2.25Q9.5 6.5 13.75 8 9.5 9.5 8 13.75 6.5 9.5 2.25 8 6.5 6.5 8 2.25Z" /></svg><span>Ask about this</span>
+      </button>
+    </div>
     <script is:inline src="/js/assistant-shell.js"></script>
     <span id="guide-ready" hidden></span>
   </body>

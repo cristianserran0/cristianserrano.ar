@@ -50,6 +50,7 @@ const MAX_CHAT = 40_000;
 const FOUND_MAX = 4;           // entries added per question, over all sources
 const FOUND_CHARS = 7000;      // and no more text than this
 const MAX_IMAGE = 2_000_000;   // characters of data URL: a 1600px JPEG is well under
+const QUOTE_CHARS = 601;      // one selected passage (the browser cuts at 600 and adds an ellipsis)
 const POINTED_CHARS = 4000;   // what the picked parts may add to the instructions, together
 const READ_SHOT = 'Transcribe all the text in this screenshot, in reading order, as plain text. Keep headings and list items on lines of their own. If it has little or no text, describe what it shows in one or two sentences instead. Write nothing else: no introduction, no comments.';
 
@@ -132,6 +133,12 @@ ${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
       seen.add(label);
       return { label, text: own === null ? s.text : own };
     }).filter(Boolean);
+    // Text they selected, on the page or in an answer: their own words to
+    // us, not looked up, so it is cut short and said to be a quotation.
+    (Array.isArray(page.quotes) ? page.quotes : []).forEach((q) => {
+      const text = typeof q === 'string' ? squash(q).slice(0, QUOTE_CHARS) : '';
+      if (text && pointed.length < 5 && !seen.has(text)) { seen.add(text); pointed.push({ label: 'Text they selected', text }); }
+    });
     const each = pointed.length ? Math.floor(POINTED_CHARS / pointed.length) : 0;
     const about = pointed.length ? `
 

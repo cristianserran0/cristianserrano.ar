@@ -90,7 +90,7 @@ export const guide = assistant({
   // (src/data/assistant-answers.js): no model call, none of the allowance.
   // Not when the visitor pointed at parts of the page: that goes to the model.
   quick: ({ question, page }) => {
-    if (page && Array.isArray(page.picks) && page.picks.length) return null;
+    if (page && ['picks', 'quotes'].some((k) => Array.isArray(page[k]) && page[k].length)) return null;
     const a = written(question, page && page.path);
     return a && { text: a.md, read: a.read, suggestions: a.suggestions };
   },

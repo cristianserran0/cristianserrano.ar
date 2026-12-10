@@ -78,6 +78,10 @@ its code and its AI assistant are part of what is being shown.
   figure with a caption; Shift picks several, five at most); each is a chip
   in the input. Only names are sent; the Worker finds them in its own text.
   664px and up. The picking itself is in `assistant-shell.js`.
+  Selected text is context too: selecting on the page or in an answer
+  shows a small menu, Copy and "Ask about this"; the second adds the text
+  (600 characters at most) as a chip, sent as a quotation and cleared once
+  its question is asked. The five-chip limit covers both kinds.
 - Zero paid services. Keep it that way.
 
 ### Map

@@ -391,6 +391,76 @@
     }
   };
 
+  // ---- the selection's menu ----
+  // Selected text of the page, or of an answer, gets a small menu at its
+  // start: Copy, and "Ask about this", which hands the text to the app
+  // (shell.onQuote, set when it mounts) to go with the next question as a
+  // chip. It shows when the selecting ends, never while dragging, and not
+  // on phones, which have their own menu for selected text.
+  var menu = document.querySelector('[data-selection-menu]');
+  if (menu) (function () {
+    var QUOTE = 600;   // characters of a selection that go along (the Worker cuts there too)
+    var copy = menu.querySelector('[data-selection-copy]'), askIt = menu.querySelector('[data-selection-ask]');
+    var copyLabel = copy.querySelector('span'), askLabel = askIt.querySelector('span');
+    var said = { copy: copyLabel.textContent, ask: askLabel.textContent }, text = '';
+    var inside = function (node) {
+      var el = node && (node.nodeType === 1 ? node : node.parentElement);
+      return el && el.closest ? el.closest('main, #assistant .assistant-md') : null;
+    };
+    var hide = function () { menu.removeAttribute('data-open'); };
+    var show = function () {
+      var sel = window.getSelection();
+      if (phone.matches || picking || !sel || sel.isCollapsed || !sel.rangeCount) return hide();
+      var where = inside(sel.anchorNode);
+      if (!where || where !== inside(sel.focusNode)) return hide();
+      text = sel.toString().replace(/\s+/g, ' ').trim();
+      if (text.length < 2) return hide();
+      var rects = sel.getRangeAt(0).getClientRects(), first = rects[0], last = rects[rects.length - 1];
+      if (!first) return hide();
+      copyLabel.textContent = said.copy;
+      // no room for another piece of context: the button says so
+      var room = !shell.canQuote || shell.canQuote();
+      askIt.hidden = !shell.onQuote;
+      askIt.setAttribute('aria-disabled', room ? 'false' : 'true');
+      askLabel.textContent = room ? said.ask : shell.quoteFull || said.ask;
+      // above the selection's first line, from its start; under its last
+      // line when there is no room above; always inside the window
+      var gap = rootPx('--space-2'), w = menu.offsetWidth, h = menu.offsetHeight;
+      var top = first.top - h - gap;
+      if (top < gap) top = last.bottom + gap;
+      menu.style.top = Math.max(gap, Math.min(top, window.innerHeight - h - gap)) + 'px';   // CSSOM: CSP-safe
+      menu.style.left = Math.max(gap, Math.min(first.left, window.innerWidth - w - gap)) + 'px';
+      menu.setAttribute('data-open', '');
+    };
+    var soon = function () { setTimeout(show, 0); };   // after the browser has settled the selection
+    document.addEventListener('pointerup', function (e) { if (!menu.contains(e.target)) soon(); });
+    document.addEventListener('keyup', function (e) { if (e.shiftKey || e.key === 'Shift') soon(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    document.addEventListener('selectionchange', function () {
+      var sel = window.getSelection();
+      if (!sel || sel.isCollapsed) hide();
+    });
+    document.addEventListener('scroll', hide, true);
+    window.addEventListener('resize', hide);
+    // pressing the menu must not drop the selection it is about
+    menu.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+    copy.addEventListener('click', function () {
+      if (!navigator.clipboard) return hide();
+      navigator.clipboard.writeText(window.getSelection().toString()).then(function () {
+        copyLabel.textContent = 'Copied';
+        setTimeout(hide, 900);
+      }, hide);
+    });
+    askIt.addEventListener('click', function () {
+      if (askIt.getAttribute('aria-disabled') === 'true' || !shell.onQuote) return;
+      var quote = text.length > QUOTE ? text.slice(0, QUOTE) + '…' : text;
+      hide();
+      window.getSelection().removeAllRanges();
+      if (!isOpen()) setOpen(true);
+      shell.onQuote(quote);
+    });
+  })();
+
   shell.setOpen = setOpen; shell.isOpen = isOpen; shell.panelMs = panelMs; shell.goTo = goTo;
   shell.lookingAt = lookingAt; shell.iconHTML = function (s) { return iconPolicy.createHTML(s); };
   shell.closeKeys = function (control) { shortcut(control, KEYS.close); };
