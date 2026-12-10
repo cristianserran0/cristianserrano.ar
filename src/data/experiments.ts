@@ -23,12 +23,4 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
-  // The part pointed at while picking context (the target button). Cristian
-  // asked for rounder corners and a faint blue over it, 2026-12-10.
-  { key: 'pick', label: 'Picking: the part pointed at', options: [
-    { value: 'line-tint', label: 'Line and tint' },
-    { value: 'hairline', label: 'Hairline and tint' },
-    { value: 'tint', label: 'Tint only' },
-    { value: 'before', label: 'As before: square line' },
-  ] },
 ];

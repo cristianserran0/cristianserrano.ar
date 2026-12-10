@@ -50,9 +50,3 @@
     .experiments { top: calc(var(--header-height) - var(--space-2)); }
   }
 }
-
-/* Picking: the part pointed at (assistant.css, [data-pick-over]). Unlayered. */
-[experiment-pick="hairline"] [data-pick-over] { outline-width: var(--border-hairline); }
-[experiment-pick="tint"] [data-pick-over] { outline-color: transparent; }
-[experiment-pick="before"] [data-pick-over] { outline-offset: var(--focus-offset); box-shadow: none; }
-[experiment-pick="before"]:root[picking] :is(main :is(header, section, article, figure), .assistant-log li) { border-radius: 0; }
