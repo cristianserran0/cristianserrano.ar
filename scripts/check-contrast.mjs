@@ -43,7 +43,7 @@ const BG = ['--bg-surface', '--bg-raised', '--bg-overlay',
             '--bg-surface+--state-hovered', '--bg-overlay+--state-hovered',
             '--bg-surface+--state-pressed', '--bg-overlay+--state-pressed',
             // a menu item or a flat button under the pointer, and pressed
-            '--bg-surface+--state-hovered-tint', '--bg-overlay+--state-hovered-tint',
+            '--bg-surface+--state-hovered-tint', '--bg-overlay+--state-hovered-tint', '--bg-surface+--state-hovered-quiet',
             '--bg-surface+--state-pressed-tint', '--bg-overlay+--state-pressed-tint',
             '--bg-surface+--fill-information', '--bg-overlay+--fill-information',
             '--bg-surface+--fill-success', '--bg-overlay+--fill-success',

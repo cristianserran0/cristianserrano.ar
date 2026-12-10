@@ -106,7 +106,8 @@
   }
   .data-table tbody tr + tr td { border-top: var(--border-hairline) solid var(--border-subtle); }
   @media (hover: hover) {
-    .data-table tbody tr:hover td { background: var(--state-hovered-tint); }
+    /* a row is not a control: it shows where the eye is, in a quiet neutral (the blue is for what can be chosen) */
+    .data-table tbody tr:hover td { background: var(--state-hovered-quiet); }
   }
   /* the last row's corners follow the frame */
   .data-table tbody tr:last-child td:first-child { border-end-start-radius: var(--radius-lg); }
@@ -182,6 +183,8 @@
     border-radius: var(--radius-lg);
     background: var(--table-fill);
     overflow: hidden;
+    /* what is lifted inside (the held column) stays inside: it does not rise over anything laid over the frame from outside */
+    isolation: isolate;
   }
   .data-table-scroll {
     overflow-x: auto;
@@ -259,7 +262,7 @@
   }
   @media (hover: hover) {
     .data-table-frame[data-hold] tbody tr:hover td:first-child {
-      background-image: linear-gradient(var(--state-hovered-tint), var(--state-hovered-tint));
+      background-image: linear-gradient(var(--state-hovered-quiet), var(--state-hovered-quiet));
     }
   }
   /* once columns have passed under the held one: a line down its edge */

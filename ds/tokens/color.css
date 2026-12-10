@@ -431,6 +431,11 @@
   --state-hovered-tint: light-dark( rgb(from var(--accent-600) r g b / 0.08),
                                     rgb(from var(--accent-400) r g b / 0.12) );
   --state-pressed-tint: var(--fill-selected);
+  /* Under the pointer but not a control: a table's row. It only shows
+     where the eye is, in a neutral far quieter than a control's hover;
+     the blue is kept for what can be chosen. */
+  --state-hovered-quiet: light-dark( rgb(from var(--neutral-900) r g b / 0.04),
+                                     rgb(from var(--white) r g b / 0.04) );
   /* A tooltip stays dark in both schemes, with white text on it. */
   --bg-tooltip:      light-dark( var(--neutral-950), var(--neutral-700) );
   --text-on-tooltip: var(--white);
