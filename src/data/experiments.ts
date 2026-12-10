@@ -23,4 +23,9 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
+  // WEB-53: a table's row while it is being written (src/assistant/stream.ts, "table-row"; no styles)
+  { key: 'table-row', label: 'Table: a row being written', options: [
+    { value: 'whole', label: 'Lands whole, after a skeleton row' },
+    { value: 'fill', label: 'Fills cell by cell, skeletons for the rest' },
+  ] },
 ];
