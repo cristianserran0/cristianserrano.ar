@@ -105,9 +105,25 @@
     white-space: nowrap;
   }
   .data-table tbody tr + tr td { border-top: var(--border-hairline) solid var(--border-subtle); }
+  /* A row under the pointer. A row is not a control: it shows where the
+     eye is, in a quiet neutral (the blue is for what can be chosen). The
+     highlight is laid OVER the whole row, not under each cell: over the
+     held column and over anything that covers the cut columns at the
+     frame's edges, so the row is one even band from edge to edge and
+     what is cut fades into it. */
+  .data-table tbody tr { position: relative; }
+  .data-table tbody tr::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-over);
+    background: var(--state-hovered-quiet);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
   @media (hover: hover) {
-    /* a row is not a control: it shows where the eye is, in a quiet neutral (the blue is for what can be chosen) */
-    .data-table tbody tr:hover td { background: var(--state-hovered-quiet); }
+    .data-table tbody tr:hover::after { opacity: 1; }
   }
   /* the last row's corners follow the frame */
   .data-table tbody tr:last-child td:first-child { border-end-start-radius: var(--radius-lg); }
@@ -259,11 +275,6 @@
     inset-inline-start: 0;
     z-index: var(--z-lift);
     background-color: var(--table-fill);
-  }
-  @media (hover: hover) {
-    .data-table-frame[data-hold] tbody tr:hover td:first-child {
-      background-image: linear-gradient(var(--state-hovered-quiet), var(--state-hovered-quiet));
-    }
   }
   /* once columns have passed under the held one: a line down its edge */
   .data-table-frame[data-hold] :is(th, td):first-child { box-shadow: var(--border-hairline) 0 0 transparent; }
