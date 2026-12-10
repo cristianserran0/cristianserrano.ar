@@ -23,11 +23,6 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
-  // The primary button in dark mode (tokens/color.css, the end).
-  { key: 'dark-button', label: 'Primary button (dark mode)', options: [
-    { value: 'same', label: 'As in light: deep blue, white label' },
-    { value: 'light', label: 'Light blue face, dark label' },
-  ] },
   // The blue ramp's dark steps, which read as violet (tokens/color.css, the end).
   { key: 'deep-blue', label: 'Dark blues (steps 700 to 950)', options: [
     { value: '265', label: 'Hue 265 throughout (now)' },

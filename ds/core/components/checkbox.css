@@ -74,7 +74,7 @@
     content: "";
     width: var(--checkbox-mark-size);
     height: var(--checkbox-mark-size);
-    background: var(--text-on-accent);
+    background: var(--text-on-action);
     mask: var(--checkbox-mark) center / contain no-repeat;
   }
   .checkbox input:is(:indeterminate, [aria-checked="mixed"])::before { mask-image: var(--checkbox-mark-mixed); }

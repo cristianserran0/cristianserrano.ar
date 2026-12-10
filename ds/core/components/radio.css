@@ -24,6 +24,6 @@
     width: var(--radio-dot-size);
     height: var(--radio-dot-size);
     border-radius: var(--radius-full);
-    background: var(--text-on-accent);
+    background: var(--text-on-action);
   }
 }

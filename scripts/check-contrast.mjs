@@ -53,10 +53,11 @@ const BG = ['--bg-surface', '--bg-raised', '--bg-overlay',
 // button's label on its fill in each state, a tooltip, the danger colour
 // as text, inline code (accent text on the subtle fill).
 const TEXT = [
-  ['--text-on-accent', '--bg-action'], ['--text-on-accent', '--bg-action+--state-hovered'],
-  ['--text-on-accent', '--bg-action+--state-pressed'],
-  // the primary's face deepens to rung 700 at the bottom
-  ['--text-on-accent', '--accent-700'], ['--text-on-accent', '--accent-700+--state-hovered'],
+  ['--text-on-action', '--bg-action'], ['--text-on-action', '--bg-action+--state-hovered'],
+  ['--text-on-action', '--bg-action+--state-pressed'],
+  // the primary's face deepens under a shade toward the bottom
+  ['--text-on-action', '--bg-action+--volume-shade'], ['--text-on-action', '--bg-action+--volume-shade+--state-hovered'],
+  ['--text-on-action', '--bg-action+--volume-shade+--state-pressed'],
   ['--text-on-tooltip', '--bg-tooltip'], ['--text-on-tooltip', '--bg-tooltip+--fill-key-on-tooltip'],   // and a shortcut's keys in it
   // the chosen menu item: its label on its tint, at rest and hovered
   ['--text-selected', '--bg-surface+--fill-selected'], ['--text-selected', '--bg-overlay+--fill-selected'],   // and a picked chip, in a dialog

@@ -33,6 +33,6 @@
   }
   .switch input:checked::before {
     translate: var(--switch-travel) 0;
-    background: var(--text-on-accent);
+    background: var(--text-on-action);
   }
 }

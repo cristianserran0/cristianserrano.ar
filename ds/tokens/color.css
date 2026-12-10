@@ -371,9 +371,13 @@
        --fill-input      the see-through fill of a field or a track
        --state-hovered   drawn OVER whatever fill a control has, so one
        --state-pressed   pair works on a blue button and on a bare one
-       --bg-action       the primary button: the accent at the step that
-                         carries white text at 4.5:1 in every hue (rung
-                         600, the same step as --link in light) */
+       --bg-action       the primary button, and a checked box: in light,
+                         the accent at the step that carries white text
+                         at 4.5:1 in every hue (rung 600, the same step
+                         as --link); in dark, a light face (rung 300)
+                         with the darkest neutral on it (--text-on-action).
+                         White on rung 500 was ruled out in dark: under
+                         4.5:1 for green, emerald, and sky */
   --border-default: light-dark( rgb(from var(--neutral-900) r g b / 0.20),
                                 rgb(from var(--white) r g b / 0.12) );
   --fill-input:     light-dark( rgb(from var(--neutral-900) r g b / 0.03),
@@ -382,7 +386,7 @@
                                 rgb(from var(--white) r g b / 0.07) );
   --state-pressed:  light-dark( rgb(from var(--neutral-900) r g b / 0.20),
                                 rgb(from var(--white) r g b / 0.12) );
-  --bg-action:      var(--accent-600);
+  --bg-action:      light-dark( var(--accent-600), var(--accent-300) );
   /* VOLUME -- a primary or an outlined button is a solid thing, lit from
      above like the canvas: its face holds its colour for the top third,
      then deepens toward the bottom; it has a hairline edge and casts a
@@ -397,8 +401,10 @@
                          over whatever it sits on -- darker toward the
                          bottom in light; in dark, lighter at the top
        --border-on-fill  the edge of a filled button: a darkening line */
-  --volume-action:  linear-gradient(to bottom, rgb(from var(--black) r g b / 0) 35%, rgb(from var(--black) r g b / 0.18));
-  --text-on-action: var(--text-on-accent);   /* the primary button's label and icon */
+  --volume-shade:   rgb(from var(--black) r g b / 0.18);
+  --volume-action:  linear-gradient(to bottom, rgb(from var(--black) r g b / 0) 35%, var(--volume-shade));
+  /* the primary button's label and icon, and a checked box's mark */
+  --text-on-action: light-dark( var(--white), var(--neutral-1000) );
   --volume-surface: linear-gradient(to bottom,
                       light-dark( rgb(from var(--neutral-900) r g b / 0.03), rgb(from var(--white) r g b / 0.09) ) 35%,
                       light-dark( rgb(from var(--neutral-900) r g b / 0.08), rgb(from var(--white) r g b / 0.03) ));
@@ -472,20 +478,6 @@
    ------------------------------------------------------------ */
 
 } /* @layer tokens */
-
-/* EXPERIMENT (data/experiments.ts, "dark-button"): the primary button in
-   dark mode. Now the same face as in light (rung 600, white label:
-   6:1 or more in every accent). "light": a light face, rung 300 under the same shade,
-   with the darkest neutral as its label (5.4:1 or more on 400, 8:1 or
-   more on 300, in every accent, worked out from the ramps' hex values;
-   the contrast check has not seen it). White on rung 500 was ruled out:
-   under 4.5:1 for green, emerald, and sky. When decided: the winner goes
-   into --bg-action and --text-on-action above, its
-   pairs into scripts/check-contrast.mjs, and this block is deleted. */
-[experiment-dark-button="light"] {
-  --bg-action:      light-dark( var(--accent-600), var(--accent-300) );
-  --text-on-action: light-dark( var(--white), var(--neutral-1000) );
-}
 
 /* EXPERIMENT (data/experiments.ts, "deep-blue"): the blue ramp's dark
    steps, 700 to 950. Now every step holds hue 265, and from 700 down the
