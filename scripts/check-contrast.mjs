@@ -53,6 +53,7 @@ const BG = ['--bg-surface', '--bg-raised', '--bg-overlay',
 // button's label on its fill in each state, a tooltip, the danger colour
 // as text, inline code (accent text on the subtle fill).
 const TEXT = [
+  ['--selection-text', '--selection-bg'],
   ['--text-on-action', '--bg-action'], ['--text-on-action', '--bg-action+--state-hovered'],
   ['--text-on-action', '--bg-action+--state-pressed'],
   // the primary's face deepens under a shade toward the bottom

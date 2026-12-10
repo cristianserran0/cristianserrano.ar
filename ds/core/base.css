@@ -20,7 +20,9 @@
   :is(h1, h2, h3, h4) { text-wrap: balance; }
   :is(p, li, dd, figcaption) { text-wrap: pretty; }
 
-  ::selection { background: var(--selection-bg); }
+  /* Selected text takes one colour, so whatever was selected (a link, a
+     caption, a placeholder) reads on the pink. */
+  ::selection { background: var(--selection-bg); color: var(--selection-text); }
 
   a {
     color: var(--text-primary);
