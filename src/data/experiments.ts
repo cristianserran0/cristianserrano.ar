@@ -3,7 +3,7 @@
 
    To run one, add it here and write its styles against the attribute:
 
-     { key: 'shell', label: 'Page without the agent', options: [
+     { key: 'shell', label: 'Page without the assistant', options: [
        { value: 'panel', label: 'Always a panel' },     // the first is what the site does now
        { value: 'a', label: 'Edge to edge' },
      ] }
@@ -23,15 +23,4 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
-  // The small label over or beside something: a fact's name, the client and years on a card (tokens/type.css, "EXPERIMENT").
-  { key: 'labels', label: 'Small labels', options: [
-    { value: 'caps', label: 'Bold capitals, 13px' },
-    { value: '13-medium', label: 'Medium, 13px, no capitals' },
-    { value: '14-regular', label: 'Regular, 14px, no capitals' },
-  ] },
-  // How a modal is closed: a button beside its main action, or a header with a close button at the top right (components/modal.css, "EXPERIMENT").
-  { key: 'modal', label: 'Closing a modal', options: [
-    { value: 'action', label: 'Button beside the main action' },
-    { value: 'header', label: 'Header with a close button' },
-  ] },
 ];

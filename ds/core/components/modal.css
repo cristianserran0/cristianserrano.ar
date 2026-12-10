@@ -1,0 +1,113 @@
+/* A modal that belongs to one panel.
+
+   <div class="panel-modal" hidden>
+     <dialog open>
+       <header class="modal-header">  <h3>Title</h3>  <button class="button" data-type="ghost" …>close</button>  </header>
+       …
+     </dialog>
+   </div>
+
+   Every modal has the header every panel has: its title at the left and
+   a close button at the top right, the 32px row of controls 12px from
+   the dialog's top and right edges (the dialog's own padding is 16px, so
+   the row is pulled out by 4px). The main action stands alone at the
+   bottom; closing is the header's.
+
+   The wrapper is the backdrop: the canvas colour (the deepest level) over
+   the panel, which it also blurs a little. It fills its panel and nothing
+   else, so a modal in the guide never covers the page, and one on the page
+   would never cover the guide. While it is open, the script makes the rest
+   of THAT panel inert, so focus and clicks stay in the modal; the other
+   panel keeps working.
+
+   The dialog itself sits one level up from its panel: --bg-raised with
+   --shadow-overlay. One level, not the highest: a drop-down that opens
+   on a dialog (--bg-overlay) is then a step lighter than it in dark
+   mode, and does not merge with it. (Not the browser's showModal(): that puts the dialog in
+   the top layer, over the whole window.) */
+
+@layer components {
+  .panel-modal {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: grid;
+    place-items: center;
+    padding: var(--space-4);
+    background: var(--backdrop);
+    backdrop-filter: blur(var(--backdrop-blur));
+    /* It fades in and out. `display` is in the transition so the fade
+       out can finish before the modal is gone; where a browser cannot
+       do that, it closes at once. */
+    transition: opacity var(--duration-panel) var(--ease-enter),
+                display var(--duration-panel) allow-discrete;
+  }
+  .panel-modal[hidden] {
+    display: none;
+    opacity: 0;
+    transition-timing-function: var(--ease-exit);
+    pointer-events: none;   /* while it fades out, clicks go to the page again */
+  }
+
+  /* The page's modal. The page is the scroller, so its modal cannot sit
+     inside it: it is a sibling, fixed, with the page's own edges and
+     corners -- the window while the page is alone (and on a phone), the
+     floating panel's while the guide is open (the same values as
+     shell.css gives the page). The script makes the page inert meanwhile. */
+  .page-modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-page-modal);
+    align-items: safe center;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+  @media (min-width: 761px) {
+    [assistant="open"] .page-modal {
+      inset: var(--frame-gap);
+      right: calc(var(--assistant-size) + 2 * var(--frame-gap));
+      border-radius: var(--radius-panel);
+    }
+  }
+  @starting-style { .panel-modal { opacity: 0; } }
+
+  .panel-modal dialog {
+    position: static;
+    width: 100%;
+    max-width: var(--modal-measure);   /* in a wide panel, no wider than the assistant's input */
+    margin: 0;
+    padding: var(--space-4);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-around-4);
+    background: var(--bg-raised);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: var(--control-sm);
+    margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) var(--space-3) 0;
+  }
+  .modal-header :is(h2, h3) { margin: 0; }
+
+  .panel-modal h3 {
+    font: var(--type-chat);
+    letter-spacing: var(--type-chat-tracking);
+    font-weight: var(--weight-semibold);
+  }
+  /* its field is a .field, its actions are .buttons */
+
+  .panel-modal form > div:last-child {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  /* reasons: chips (chip.css) */
+  .feedback-reasons { margin-bottom: var(--space-3); }
+}

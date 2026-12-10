@@ -1,0 +1,26 @@
+/* Skeleton: where content will be, while it loads. It takes the place
+   and the line height of the text it stands in for, so nothing moves when
+   the content arrives.
+
+   <span class="skeleton" aria-hidden="true">&nbsp;</span>
+   <span class="skeleton" data-length="short" aria-hidden="true">&nbsp;</span>
+
+     data-length  full (default) | short
+
+   The region being loaded carries aria-busy="true", so a screen reader
+   waits for the content instead of reading the placeholders. It pulses
+   slowly, at the pace of the assistant's thinking dots. */
+
+@layer components {
+  .skeleton {
+    display: inline-block;
+    width: 100%;
+    border-radius: var(--radius-sm);
+    background: var(--fill-strong);
+    color: transparent;
+    user-select: none;
+    animation: skeleton var(--duration-pulse) var(--ease-in-out) infinite;
+  }
+  .skeleton[data-length="short"] { width: var(--skeleton-short); }
+  @keyframes skeleton { 50% { opacity: 0.4; } }
+}

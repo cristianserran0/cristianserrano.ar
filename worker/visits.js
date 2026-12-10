@@ -1,6 +1,6 @@
 /* How visitors use the site (WEB-22): what they read, how far, what they
-   click, what they ask the agent and how they rate its answers. Written to
-   D1 (binding DB, migrations/), read on /stats/.
+   click, what they ask the assistant and how they rate its answers. Written to
+   D1 (binding DB, migrations/), read on /analytics/.
 
    Private by construction:
    - No cookies, and nothing stored on the visitor's device.
@@ -10,7 +10,7 @@
      new, and the address itself is never kept.
    - Browsers that send Global Privacy Control or Do Not Track are not
      recorded at all (public/js/visits.js).
-   - Bots, by their user agent, are not recorded.
+   - Bots, by their user assistant, are not recorded.
 
    Free: D1's free plan refuses writes past its daily allowance; it never
    bills. Recording never slows a page or an answer: it runs after the
@@ -80,7 +80,8 @@ export function keepQuestion(env, ctx, row, stream) {
         if (!s.startsWith('data:')) continue;
         const p = s.slice(5).trim();
         if (p === '[DONE]') continue;
-        try { const j = JSON.parse(p); text += j.response || (j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content) || ''; } catch {}
+        // delta.content first: {response} is sometimes a number, its space gone (stream.ts)
+        try { const j = JSON.parse(p); const c = j.choices?.[0]?.delta?.content; text += typeof c === 'string' ? c : j.response != null ? String(j.response) : ''; } catch {}
       }
     }
     await saveQuestion(env, { ...row, answer: text });
@@ -111,10 +112,10 @@ export async function feedback(req, env, ctx) {
   return noContent();
 }
 
-/* GET /api/stats?days=30: everything /stats/ shows. Only through
+/* GET /api/analytics?days=30: everything /analytics/ shows. Only through
    Cloudflare Access (allowed()); without it, a plain 404, as if there
    were nothing here. */
-export async function stats(req, env) {
+export async function analytics(req, env) {
   if (!(await allowed(req, env)) || !env.DB) return new Response('Not found', { status: 404 });
   const days = Math.min(365, Math.max(1, parseInt(new URL(req.url).searchParams.get('days'), 10) || 30));
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
@@ -162,9 +163,9 @@ export async function stats(req, env) {
    (Cf-Access-Jwt-Assertion). It is checked here against Access's public
    keys, the team's address and the application's audience (ACCESS_TEAM,
    ACCESS_AUD), so a forged header gets nowhere. With neither set, nothing
-   is allowed. STATS_OPEN is set only by `npm run dev:worker`. */
+   is allowed. ANALYTICS_OPEN is set only by `npm run dev:worker`. */
 async function allowed(req, env) {
-  if (env.STATS_OPEN === '1') return true;
+  if (env.ANALYTICS_OPEN === '1') return true;
   if (!env.ACCESS_TEAM || !env.ACCESS_AUD) return false;
   const token = req.headers.get('cf-access-jwt-assertion') || '';
   const [h, p, s] = token.split('.');
@@ -186,11 +187,11 @@ function bytes(b64url) {
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 }
 
-/* Records older than twelve months are deleted, as /privacy/ says. Run
-   once a month by the Worker's cron trigger (index.js, wrangler.jsonc). */
+/* Records older than three months are deleted, as /privacy/ says. Run
+   every day by the Worker's cron trigger (index.js, wrangler.jsonc). */
 export async function forget(env) {
   if (!env.DB) return;
-  const before = new Date(Date.now() - 365 * 864e5).toISOString();
+  const before = new Date(Date.now() - 90 * 864e5).toISOString();   // three months, as /privacy/ says
   await env.DB.batch([
     env.DB.prepare('DELETE FROM events WHERE at < ?').bind(before),
     env.DB.prepare('DELETE FROM questions WHERE at < ?').bind(before),

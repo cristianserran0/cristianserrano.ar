@@ -1,6 +1,6 @@
 ---
 /* The side projects as cards, each opening its summary
-   (styles/components/project-card.css). From src/data/positions.ts. */
+   (ds/scoped/project-card.css). From src/data/positions.ts. */
 import Logo from './Logo.astro';
 import PieceImage from './PieceImage.astro';
 import { href } from '../data/pieces';
@@ -20,12 +20,9 @@ import { sideProjects, piecesOf } from '../data/positions';
           </span>
           <span><h3>{p.title}</h3><span>{p.what}</span></span>
         </a>
-        <template data-piece-card>
+        <template data-piece-card data-title={p.title}>
           {study && <figure><PieceImage src={study.hero} alt="" /></figure>}
-          <hgroup>
-            <h2 id="piece-card-title">{p.title}</h2>
-            <p>{p.what}</p>
-          </hgroup>
+          <p class="piece-card-meta">{p.what}</p>
           <p>{p.line}</p>
           {study && (
             <dl class="facts">
@@ -34,7 +31,6 @@ import { sideProjects, piecesOf } from '../data/positions';
             </dl>
           )}
           <div>
-            <button type="button" class="button" data-type="outlined" data-piece-close><span>Close</span></button>
             <a class="button" href={to}><span>{study ? 'Read the full case study' : 'Open the app'}</span></a>
           </div>
         </template>

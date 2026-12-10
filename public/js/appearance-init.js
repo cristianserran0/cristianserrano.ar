@@ -4,7 +4,7 @@
 (function () {
   var d = document.documentElement;
   // Until the page has loaded, nothing in the shell may animate
-  // (styles/shell.css, [loading]): a style or a width that settles a frame
+  // (ds/core/shell/shell.css, [loading]): a style or a width that settles a frame
   // late must not play as a move. Taken off once the page stands still.
   d.setAttribute('loading', '');
   window.addEventListener('load', function () {
@@ -17,8 +17,14 @@
     // blue, as written on <html>. A choice saved by an earlier version is
     // dropped, so nobody is left on a colour they cannot change back.)
     localStorage.removeItem('temperature'); localStorage.removeItem('accent');
-    if (localStorage.getItem('assistant') === 'open') d.setAttribute('assistant', 'open');
+    // The assistant is open unless the visitor closed it: open by default
+    // where it is a panel beside the page (761px and up, assistant-shell.js
+    // `wide`); on phones, where it would cover the page, only if they
+    // left it open.
+    var a = localStorage.getItem('assistant');
+    if (a === 'open' || (a === null && matchMedia('(min-width: 761px)').matches)) d.setAttribute('assistant', 'open');
     localStorage.removeItem('guide-type'); localStorage.removeItem('guide-measure');   // choices the guide no longer offers
+    localStorage.removeItem('assistant-full');   // the assistant's full-width snap, a trial that is over
     localStorage.removeItem('guide-feedback');   // ratings were kept here before the Worker kept them (WEB-22)
     sessionStorage.removeItem('nav-variant');   // a trial that is over (the diamond stayed)
     sessionStorage.removeItem('shell-variant');   // likewise (edge to edge, content stays)

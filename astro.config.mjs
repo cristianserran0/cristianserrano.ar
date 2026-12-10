@@ -15,7 +15,7 @@ const freshStyles = {
   name: 'fresh-styles',
   apply: 'serve',
   handleHotUpdate({ file }) {
-    if (file.endsWith('.css') && file.includes('/src/styles/') && path.resolve(file) !== entry) {
+    if (file.endsWith('.css') && (file.includes('/src/styles/') || file.includes('/ds/') || file.includes('/src/assistant/')) && path.resolve(file) !== entry) {
       const now = new Date();
       fs.utimesSync(entry, now, now);
     }
@@ -71,8 +71,18 @@ export default defineConfig({
   // with a 301 on Cloudflare; these do the same on the dev server, and
   // leave a small redirect page in the build as a fallback.
   redirects: { '/cv/': '/', '/work/': '/' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/stats') && !page.includes('/template') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
-  vite: { plugins: [freshStyles, reviewAnswers] },
+  integrations: [sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/analytics') && !page.includes('/template') && !page.includes('/assistant-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
+  vite: {
+    plugins: [freshStyles, reviewAnswers],
+    // A small script would be written into the page itself, and the
+    // Content-Security-Policy (script-src 'self') blocks inline scripts:
+    // scripts are always files.
+    // The assistant's chat is a React app (src/assistant/), loaded by a
+    // script in Layout.astro; no page uses a React component, so Astro's
+    // React integration is not needed, only the JSX compiled.
+    esbuild: { jsx: 'automatic' },
+    build: { assetsInlineLimit: (file) => (/\.(m?js|tsx?)$/.test(file) ? false : undefined) },
+  },
   build: {
     // Always emit CSS as files. Inlined <style> would be blocked by the
     // Content-Security-Policy in public/_headers (style-src 'self').

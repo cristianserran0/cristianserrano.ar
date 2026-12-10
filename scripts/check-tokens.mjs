@@ -1,4 +1,4 @@
-/* Token gate: every value lives in src/styles/tokens/, and nowhere else.
+/* Token gate: every value lives in ds/tokens/, and nowhere else.
  *
  * Outside tokens/, a stylesheet may only reference values, never state them:
  *   - no colour literals            (#hex, rgb(), oklch(), named colours ...)
@@ -18,8 +18,11 @@
 import fs from 'fs';
 import path from 'path';
 
-const STYLES = 'src/styles';
-const TOKENS = path.join(STYLES, 'tokens');
+// The system (ds/), the tools' styles (src/styles/), and the assistant's
+// own stylesheet (src/assistant/). Values
+// live in the system's token files only.
+const STYLES = ['ds', 'src/styles', 'src/assistant'];
+const TOKENS = path.join('ds', 'tokens');
 
 const COLOUR_FN = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
 const HEX = /#[0-9a-f]{3,8}\b/i;
@@ -101,7 +104,7 @@ const walk = (d, ext) => fs.readdirSync(d, { withFileTypes: true }).flatMap(f =>
   return f.isDirectory() ? walk(p, ext) : ext.includes(path.extname(p)) ? [p] : [];
 });
 
-const sheets = walk(STYLES, ['.css']).filter(f => !f.startsWith(TOKENS + path.sep));
+const sheets = STYLES.flatMap(d => walk(d, ['.css'])).filter(f => !f.startsWith(TOKENS + path.sep));
 const tokenFiles = walk(TOKENS, ['.css']);
 if (!sheets.length || !tokenFiles.length) {
   console.error(`SELF-TEST FAILED: found ${sheets.length} stylesheets and ${tokenFiles.length} token files`);

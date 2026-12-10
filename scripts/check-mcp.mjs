@@ -1,0 +1,53 @@
+/* The site's MCP server, checked against the protocol (WEB-34): every case
+   of worker/mcp.js, over HTTP, against a running Worker.
+
+     node scripts/check-mcp.mjs http://localhost:8787/mcp     (npm run dev:worker)
+     node scripts/check-mcp.mjs https://cristianserrano.ar/mcp
+
+   Prints ok or FAIL for each case and exits 1 if any failed. */
+let failed = 0;
+const U = process.argv[2];
+if (!U) { console.error("usage: node scripts/check-mcp.mjs <address of /mcp>"); process.exit(2); }
+const post = async (body, headers = {}) => { const r = await fetch(U, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) }); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {} return { s: r.status, j, t }; };
+const M = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientCapabilities': {} };
+const H = (m, n) => ({ 'mcp-protocol-version': '2026-07-28', 'mcp-method': m, ...(n ? { 'mcp-name': n } : {}) });
+const ok = (name, cond, extra = "") => { if (!cond) failed++; console.log((cond ? "ok   " : "FAIL ") + name + (extra ? "  " + extra : "")); };
+let r;
+r = await fetch(U); ok('GET is 405', r.status === 405);
+r = await post({ jsonrpc: '2.0', id: 1, method: 'server/discover', params: { _meta: M } }, H('server/discover'));
+ok('discover', r.s === 200 && r.j.result.resultType === 'complete' && r.j.result.supportedVersions[0] === '2026-07-28' && r.j.result.capabilities.tools && r.j.result.ttlMs > 0 && r.j.result.cacheScope === 'public' && r.j.result._meta['io.modelcontextprotocol/serverInfo'].name, JSON.stringify(r.j.result.supportedVersions));
+r = await post({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: { _meta: M } }, H('tools/list'));
+ok('modern tools/list', r.s === 200 && r.j.result.tools.length === 3 && r.j.result.resultType === 'complete' && !('run' in r.j.result.tools[0]), r.j.result.tools.map((t) => t.name).join(', '));
+r = await post({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'search_site', arguments: { query: 'design system team size' }, _meta: M } }, H('tools/call', 'search_site'));
+ok('search_site', r.s === 200 && r.j.result.isError === false && r.j.result.structuredContent.results.length > 0 && r.j.result.content[0].text.includes('https://cristianserrano.ar/'), r.j.result.structuredContent.results.map((x) => x.title.slice(0, 40)).join(' | '));
+r = await post({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'read_page', arguments: { path: 'https://cristianserrano.ar/work/this-site' }, _meta: M } }, H('tools/call', 'read_page'));
+ok('read_page (whole address, no slash)', r.s === 200 && r.j.result.structuredContent.path === '/work/this-site/' && r.j.result.content[0].text.length > 3000, r.j.result.content[0].text.length + ' chars');
+r = await post({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'read_page', arguments: { path: '/nope/' }, _meta: M } }, H('tools/call', 'read_page'));
+ok('read_page unknown page is a tool error', r.s === 200 && r.j.result.isError === true);
+r = await post({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'list_pages', arguments: {}, _meta: M } }, H('tools/call', 'list_pages'));
+ok('list_pages', r.j.result.structuredContent.pages.length >= 10 && r.j.result.structuredContent.caseStudies.length >= 5, r.j.result.structuredContent.pages.length + ' pages, ' + r.j.result.structuredContent.caseStudies.length + ' case studies');
+r = await post({ jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'delete_site', arguments: {}, _meta: M } }, H('tools/call', 'delete_site'));
+ok('unknown tool is -32602', r.j.error.code === -32602);
+r = await post({ jsonrpc: '2.0', id: 8, method: 'nope', params: { _meta: M } }, H('nope'));
+ok('unknown method is 404 -32601', r.s === 404 && r.j.error.code === -32601);
+r = await post({ jsonrpc: '2.0', id: 9, method: 'tools/list', params: { _meta: { ...M, 'io.modelcontextprotocol/protocolVersion': '1900-01-01' } } }, { 'mcp-protocol-version': '1900-01-01' });
+ok('bad version is 400 -32022 with supported', r.s === 400 && r.j.error.code === -32022 && r.j.error.data.supported.includes('2026-07-28'));
+r = await post({ jsonrpc: '2.0', id: 10, method: 'tools/list', params: { _meta: M } }, { 'mcp-protocol-version': '2025-11-25' });
+ok('header mismatch is 400 -32020', r.s === 400 && r.j.error.code === -32020);
+r = await post({ jsonrpc: '2.0', id: 11, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
+ok('legacy initialize', r.s === 200 && r.j.result.protocolVersion === '2025-06-18' && r.j.result.serverInfo.name && r.j.result.capabilities.tools && !('resultType' in r.j.result));
+r = await post({ jsonrpc: '2.0', id: 12, method: 'initialize', params: { protocolVersion: '2030-01-01', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
+ok('legacy initialize, unknown version -> 2025-11-25', r.j.result.protocolVersion === '2025-11-25');
+r = await post({ jsonrpc: '2.0', method: 'notifications/initialized' });
+ok('notification is 202, no body', r.s === 202 && r.t === '');
+r = await post({ jsonrpc: '2.0', id: 13, method: 'tools/list' }, { 'mcp-protocol-version': '2025-06-18' });
+ok('legacy tools/list', r.s === 200 && r.j.result.tools.length === 3 && !('resultType' in r.j.result));
+r = await post({ jsonrpc: '2.0', id: 14, method: 'tools/call', params: { name: 'search_site', arguments: { query: '' } } });
+ok('legacy call, empty query is a tool error', r.j.result.isError === true);
+r = await post({ jsonrpc: '2.0', id: 15, method: 'ping' });
+ok('legacy ping', JSON.stringify(r.j.result) === '{}');
+r = await post('[{"jsonrpc":"2.0","id":1,"method":"ping"}]'); ok('batch refused', r.s === 400 && r.j.error.code === -32600);
+r = await post('{nope'); ok('parse error', r.s === 400 && r.j.error.code === -32700);
+r = await post({ jsonrpc: '2.0', id: 16, method: 'ping' }, { origin: 'https://evil.example' }); ok('foreign Origin is 403', r.s === 403);
+r = await post({ jsonrpc: '2.0', id: 17, method: 'ping' }, { origin: 'https://cristianserrano.ar' }); ok('own Origin allowed', r.s === 200);
+process.exit(failed ? 1 : 0);

@@ -4,10 +4,11 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run check:tokens && astro build && node scripts/guide-index.mjs",
+    "build": "npm run check:tokens && npm run check:assistant && astro build && node scripts/guide-index.mjs",
     "preview": "astro preview",
     "check:tokens": "node scripts/check-tokens.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
+    "check:assistant": "node scripts/check-assistant.mjs",
     "snapshot:save": "node scripts/snapshot.mjs save .snapshot.json",
     "snapshot:compare": "node scripts/snapshot.mjs compare .snapshot.json",
     "check": "npm run check:tokens && npm run check:contrast",
@@ -20,9 +21,13 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
-    "astro": "latest"
+    "astro": "latest",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "wrangler": "^4.170.0"
   }
 }

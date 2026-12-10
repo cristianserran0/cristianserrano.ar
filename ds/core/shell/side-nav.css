@@ -1,0 +1,311 @@
+/* The site's navigation: ONE menu, in one of two places.
+
+   <div class="page">
+     <header class="site-header">
+       <nav class="site-nav"> mark · links · .site-more · .menu-trigger · .site-actions </nav>
+       <div class="page-menu" popover> the drop-down </div>
+       <div class="page-menu more-menu" popover> the pages that did not fit </div>
+     </header>
+     <div class="page-frame">
+       <nav class="side-nav"> <div> mark or Back · the menu </div> </nav>
+       <div class="page-body"> <main> … </main> </div>
+     </div>
+   </div>
+
+   WIDE (the "side" width of the page panel, tokens/space.css): three
+   parts. A panel on the left holds the menu; a strip on the right, one
+   button wide, holds the two controls stacked (Guide, then the mode); the
+   content area lies between them. The content column is centred in the
+   content area, and a wide figure bleeds to its edges, never into the
+   panel or the strip. No lines between the three. The menu and the
+   controls stay in place while the page scrolls. (The content area is
+   the `page` container, so every rule that asks the page's width gets
+   the area's.)
+
+   NARROWER -- a laptop, the guide open, a phone: the panels would leave
+   wide figures too little room, so the menu moves to a bar along the
+   top. On a page of the
+   site the pages stay inline while they fit; the ones that do not fit
+   go behind a "more" button at the end of the row (nav-overflow.js), and
+   on phones the whole menu becomes the drop-down. The controls on the
+   right never collapse; on a case study it is always a drop-down of the page's
+   sections, labelled with the section in view.
+
+   The mark is the blue diamond on a page of the site, and Back on a case
+   study -- in both places. The menu's contents are the same in both:
+   the pages of the site, or the index of the case study (side-nav.js).
+   Never both menus at once. */
+
+@layer layout {
+  .page-frame { container: frame / inline-size; }
+}
+
+@layer components {
+  /* ---- WIDE: the menu's panel, its twin, the content area between ---- */
+  .side-nav { display: none; }
+
+  @container frame (min-width: 1100px) {
+    /* a zero-height sticky line; the menu hangs from it, so it stays put
+       as the page scrolls */
+    .side-nav {
+      display: block;
+      position: sticky;
+      top: var(--space-3);
+      z-index: var(--z-side-nav);
+      height: 0;
+    }
+    .side-nav > div {
+      position: absolute;
+      top: 0;
+      /* 12px from the panel's edge, as it is from the top: the same all round */
+      left: var(--space-3);
+      width: var(--side-nav-width);
+    }
+    .side-nav .button { margin-bottom: var(--space-3); }
+    /* Back on the axis of what is under it: its box is centred 16px in;
+       an icon, or the start of a label, 18px in */
+    .side-nav .button { margin-inline-start: var(--space-half); }
+    .page-body { margin-inline: var(--side-nav-space) var(--side-controls-space); }
+    /* No bar above the content here, so the room kept for one is halved:
+       a page starts two gutters from the top of the panel (main's own
+       padding, and as much again), where the top-bar layout leaves four. */
+    .prose > header { padding-top: var(--space-8); }
+  }
+
+  /* ---- the top bar ----
+     Its backing sits on the row inside it, so the wide rule can take it
+     away (a container cannot restyle itself). It never slides out of
+     view on scroll: when wide it carries the two floating controls.
+     (.site-header keeps its nav-hidden class from header-behaviour.js;
+     the class no longer moves it.) */
+  .site-header {
+    /* exactly one header tall, whatever it holds: the stacked controls of
+       the wide layout hang below it without pushing the page down */
+    height: var(--header-height);
+    background: none;
+    pointer-events: none;   /* the page beneath stays clickable; the row and the pop-ups opt back in */
+  }
+  .site-header.nav-hidden { top: 0; }
+  /* The bar is an element of its own, in the panel's colour, and the page
+     scrolls behind it. Where a line would mark that, here the bar's
+     colour fades out below it, so what scrolls under it dissolves into
+     the bar. Over the empty top of a page the fade is the page's own
+     colour and shows nothing. */
+  .site-nav {
+    position: relative;
+    gap: var(--space-2);
+    background: var(--bg-surface);
+    /* its colour also fills the room kept above it while the page is
+       alone (shell.css), so nothing shows scrolling past over the bar */
+    box-shadow: 0 calc(-1 * var(--frame-gap)) 0 var(--bg-surface);
+    pointer-events: auto;
+  }
+  .site-nav::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: var(--header-fade);
+    background: var(--bg-surface);
+    -webkit-mask-image: var(--fade-down);
+    mask-image: var(--fade-down);
+    pointer-events: none;
+  }
+  .page-menu { pointer-events: auto; }
+  /* the pages in the bar: the same menu items as in the side panel, in a row */
+  .site-links {
+    display: flex;
+    gap: var(--space-1);
+  }
+  /* Nothing in the row shrinks or wraps: a page that does not fit is
+     taken out whole and listed behind the "more" button instead. */
+  .site-links,
+  .site-links > li,
+  .site-more { flex: none; }
+  .site-links .menu-item { white-space: nowrap; }
+  :is(.site-links, .more-menu) li[hidden],
+  .site-more[hidden] { display: none; }
+
+  /* The bar is built like every panel's header (the guide's, a dialog's):
+     a 32px row of controls with 12px around it, 56px tall. So its first
+     and last controls sit 12px from the panel's edges, the Guide button
+     is level with the guide's own header beside it, and nothing moves
+     when the menu goes between the side and the top. */
+  .site-nav { padding-inline: var(--space-3); }
+
+  /* the drop-down's button: the chosen item whole -- its icon and its
+     label, as in the menu -- with a chevron */
+  .menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+    height: var(--control-sm);
+    padding: 0 var(--control-pad-xs) 0 var(--control-pad-sm);
+    border: none;
+    border-radius: var(--radius-md);
+    background-color: var(--fill-selected);
+    color: var(--text-selected);
+    font: var(--type-control);
+    letter-spacing: var(--type-ui-tracking);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+  .menu-trigger span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* the label sits as in a menu item (menu-item.css): 2px more each side,
+     so the drop-down's button and the row's chosen page line up */
+  .menu-trigger > [data-menu-current] { padding-inline: var(--space-half); }
+  /* When the row of pages folds into the drop-down, the chosen page's
+     pill stays where it was and the chevron grows in at its end, instead
+     of the pill jumping wider. Only after the first fit (data-ready, set
+     by nav-overflow.js), so a page that loads folded does not animate. */
+  .site-nav[data-ready] .menu-trigger[data-kind="pages"] {
+    transition: padding var(--duration-fast) var(--ease-standard);
+  }
+  .site-nav[data-ready] .menu-trigger[data-kind="pages"] > svg:last-child {
+    transition: width var(--duration-fast) var(--ease-standard),
+                margin var(--duration-fast) var(--ease-standard),
+                opacity var(--duration-fast) var(--ease-standard),
+                scale var(--duration-fast) var(--ease-standard);
+  }
+  @starting-style {
+    .site-nav[data-ready] .menu-trigger[data-kind="pages"] { padding-inline-end: var(--control-pad-sm); }
+    .site-nav[data-ready] .menu-trigger[data-kind="pages"] > svg:last-child {
+      width: 0;
+      margin-inline-start: calc(-1 * var(--space-1));
+      opacity: 0;
+    }
+  }
+  .menu-trigger svg {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    transition: scale var(--duration-fast) var(--ease-standard);
+  }
+  /* the chevron turns over while the drop-down is open */
+  /* (only the chevron: the button's own icon, when it has one, stays upright) */
+  .site-header:has(.page-menu:popover-open) .menu-trigger svg:not(.menu-trigger-icon) { scale: 1 -1; }
+  @media (hover: hover) {
+    .menu-trigger:hover { background-image: linear-gradient(var(--state-hovered), var(--state-hovered)); }
+  }
+  .menu-trigger:active { background-image: linear-gradient(var(--state-pressed), var(--state-pressed)); }
+
+  /* the pages: inline while at least two of them and "more" fit; with room
+     for fewer, the drop-down takes over (nav-overflow.js measures and marks
+     the nav [data-collapsed]). Without the script, a fixed width decides. */
+  .menu-trigger[data-kind="pages"] { display: none; }
+  .site-nav[data-collapsed] :is(.site-links, .site-more) { display: none; }
+  .site-nav[data-collapsed] .menu-trigger[data-kind="pages"] { display: inline-flex; }
+  /* while nav-overflow.js measures, the row is laid out and the drop-down's
+     button is only taken out of the flow, not removed, so its chevron's
+     entrance does not restart on every resize */
+  .site-nav[data-measuring] .site-links { display: flex; }
+  .site-nav[data-measuring] .site-more:not([hidden]) { display: inline-flex; }
+  .site-nav[data-measuring] .menu-trigger[data-kind="pages"] { position: absolute; visibility: hidden; }
+  @container header (max-width: 560px) {
+    .site-nav:not([data-fit]) :is(.site-links, .site-more) { display: none; }
+    .site-nav:not([data-fit]) .menu-trigger[data-kind="pages"] { display: inline-flex; }
+  }
+
+  /* the drop-down itself: an overlay under the bar */
+  .page-menu {
+    position: fixed;
+    inset: auto;
+    top: calc(var(--header-height) - var(--space-2));
+    left: var(--gutter);
+    width: var(--display-width);
+    max-width: calc(100vw - 2 * var(--space-4));
+    margin: 0;
+    padding: var(--space-2);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-around-2);
+    background: var(--bg-overlay);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-overlay);
+  }
+  @media (max-width: 760px) {
+    .page-menu { left: var(--space-4); }
+  }
+  /* Where the browser can tie a pop-up to its button: its left edge on
+     the button's left edge, just under it. (Elsewhere it keeps the place
+     above: under the bar, at the gutter.) */
+  @supports (anchor-name: --a) {
+    .menu-trigger { anchor-name: --menu-trigger; }
+    .page-menu {
+      position-anchor: --menu-trigger;
+      top: calc(anchor(bottom) + var(--space-1));
+      left: anchor(left);
+    }
+    .site-more { anchor-name: --more-trigger; }
+    /* beside the controls there may be no room to the right of the
+       button: then the menu's right edge goes on the button's */
+    .more-menu {
+      position-anchor: --more-trigger;
+      position-try-fallbacks: flip-inline;
+    }
+  }
+  /* Where the window scrolls (phones), the height is said outright: the
+     bar never moves, and Safari measures the button from the top of the
+     document there, so a scrolled page put the menu out of view above.
+     That is where the button's bottom puts it: 12 + the control + 4 (48px, 56px on touch). Sideways,
+     nothing scrolls, so the button still decides. (Same in checks.css
+     and experiments.css.) */
+  @media (max-width: 760px) {
+    .page-menu { top: calc(var(--header-height) - var(--space-2)); }
+  }
+
+  /* WIDE: nothing in the bar but the two controls, stacked in the strip
+     on the right: Guide on top, the mode under it */
+  @container header (min-width: 1100px) {
+    .site-nav::after { display: none; }
+    .site-nav {
+      align-items: flex-start;
+      height: auto;
+      /* with the backing's 4px: the Guide button 12px from the right and
+         from the top, where it sits in the top bar */
+      padding: var(--space-2) var(--space-2) 0 0;
+      background: none;
+      box-shadow: none;
+      pointer-events: none;
+    }
+    .site-nav > :not(.site-actions) { display: none; }
+    .site-actions {
+      flex-direction: column-reverse;   /* the markup has the mode button first */
+      padding: var(--space-1);
+      border-radius: var(--radius-around-1);
+      background: var(--bg-surface);
+      pointer-events: auto;
+    }
+    /* their tooltips open to the left, beside the button, not over its neighbour */
+    .site-actions .button::after {
+      top: 50%;
+      right: calc(100% + 2 * var(--tooltip-offset));
+      left: auto;
+      translate: 0 -50%;
+    }
+    /* and a shortcut's keys with it, at its end (tooltip.css) */
+    .site-actions .button[data-shortcut]::before,
+    .site-actions .button[data-shortcut]:focus-visible::before {
+      top: 50%;
+      right: calc(100% + 2 * var(--tooltip-offset) + var(--space-2));
+      translate: 0 -50%;
+    }
+
+  }
+
+  /* A section reached from the index lands clear of the top bar (the
+     scrolling itself is side-nav.js: smooth, unless motion is reduced). */
+  main h2 { scroll-margin-top: var(--header-height); }
+
+  /* While the menu rearranges (side-nav.js), the top of each pile is in
+     front of what gathers under it. */
+  [data-pile-top] {
+    position: relative;
+    z-index: var(--z-lift);
+  }
+}

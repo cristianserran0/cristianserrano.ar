@@ -8,7 +8,7 @@
    Each tile also carries its CARD, in a <template>: the piece's summary
    (image, client and years, the one-sentence label, the facts) and the
    link to the full case study. A click on the tile opens it as a dialog
-   over the page (public/js/piece-card.js, styles/components/piece-card.css).
+   over the page (public/js/piece-card.js, ds/scoped/piece-card.css).
    The tile stays a plain link: without the script, or opened in a new
    tab, it goes straight to the case study. */
 import PieceImage from './PieceImage.astro';
@@ -27,12 +27,9 @@ const H = heading;
       </a>
       {!titleOnly && <p>{p.client} · {p.years}</p>}
       {!titleOnly && <p>{p.label}</p>}
-      <template data-piece-card>
+      <template data-piece-card data-title={p.title}>
         <figure><PieceImage src={p.hero} alt="" /></figure>
-        <hgroup>
-          <h2 id="piece-card-title">{p.title}</h2>
-          <p>{p.client} · {p.years}</p>
-        </hgroup>
+        <p class="piece-card-meta">{p.client} · {p.years}</p>
         <p>{p.label}</p>
         <dl class="facts">
           {p.facts.time && <div><dt>Time</dt><dd>{p.facts.time}</dd></div>}
@@ -40,7 +37,6 @@ const H = heading;
           <div><dt>Category</dt><dd>{p.facts.category}</dd></div>
         </dl>
         <div>
-          <button type="button" class="button" data-type="outlined" data-piece-close><span>Close</span></button>
           <a class="button" href={href(p)}><span>Read the full case study</span></a>
         </div>
       </template>

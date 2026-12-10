@@ -1,0 +1,206 @@
+/* /analytics/ (Activity): how visitors use the site, for Cristian only
+   (WEB-22). Built by public/js/analytics.js: totals as cards, visits by day
+   as bars, then lists, then the assistant's chats. The cards, the chart,
+   and the lists are the system's (ds/core/components/stat-card.css,
+   bar-chart.css, data-table.css); this file is what is the page's.
+
+   <div class="segmented" role="group" aria-label="Days">            (segmented.css)
+     <button type="button" aria-pressed="true" data-days="30">30 days</button> …
+   </div>
+   <dl class="stat-cards">
+     <div> <dt>Visits</dt> <dd>165</dd> <dd>12 from my documents</dd> </div> …
+   </dl>
+   <table class="data-table">
+     <thead><tr><th aria-sort="descending"><button type="button">Views <span aria-hidden="true">↓</span></button></th>…</tr></thead>
+     <tbody>…</tbody>
+   </table>
+   <div class="bar-chart" role="img" aria-label="…">
+     <div class="bar-chart-bars"> <span class="bar-chart-bar"><span data-tooltip="top" aria-label="3 Dec: 12 visits"></span></span> … </div>
+     <p class="bar-chart-axis"> <span>5 Nov</span> <span>Most in a day: 12</span> <span>4 Dec</span> </p>
+   </div>
+   <div class="segmented analytics-filter" data-chat-filter> All · 6 | Needs a look · 2 </div>
+   <ol class="analytics-chats">
+     <li class="analytics-chat">
+       <p class="analytics-chat-head"> <span>3 Dec, 14:41</span> <span>from CV</span> <span>on <a>Home</a></span> <span class="analytics-flag">1 👎</span> </p>
+       <ol class="analytics-turns">
+         <li> <p class="analytics-question">…</p> <p class="analytics-reply">…</p> <button class="analytics-show">Show all</button>
+              <p class="analytics-rating"> <span>👎 Not helpful</span> <span class="analytics-reason">Wrong</span> <span>“note”</span> </p> </li> …
+       </ol>
+     </li>
+   </ol>
+   <button class="button analytics-more-chats" data-type="outlined">Show more · 4 left</button>
+
+   A list is framed like a card: a 40px header row and rows of at least
+   44px (12px above and below a 20px line), a hairline between rows, the
+   hovered row tinted. A header that sorts is a button; the column it
+   sorts by carries aria-sort and an arrow.
+
+   Level: scoped (analytics). One app uses it; it moves to core/ when a second does. */
+
+@layer components {
+  /* the days control sits under the title, at the right edge of the
+     column, with the cards' gap below */
+  .analytics-days {
+    max-width: fit-content;
+    margin-inline-start: auto;
+    margin-bottom: var(--space-8);
+  }
+
+  .analytics-empty { color: var(--text-secondary); }
+
+  /* a list wider than a phone scrolls sideways inside its section */
+  [data-analytics] { overflow-x: auto; }
+
+  /* an origin opens to the pages its visits read */
+  .analytics-more summary { cursor: pointer; }
+  .analytics-more ul {
+    margin: var(--space-2) 0 0;
+    padding-inline-start: var(--space-4);
+    color: var(--text-secondary);
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+  }
+  .analytics-more li {
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+  }
+
+  /* ---- Chats: one framed card per conversation, newest first ----
+     The header in caption size and tertiary, the page a link; then each
+     turn: the question in primary, the answer in secondary clamped to
+     --answer-lines with "Show all", its rating under it. */
+  .analytics-filter {
+    max-width: fit-content;
+    margin-bottom: var(--space-4);
+  }
+  .analytics-chats {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+  .analytics-chat {
+    margin: 0;
+    padding: var(--space-4);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    font: var(--type-ui);
+    letter-spacing: var(--type-ui-tracking);
+  }
+  .analytics-chat-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0 0 var(--space-4);
+    color: var(--text-tertiary);
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+  }
+  .analytics-chat-head a { color: var(--text-secondary); }
+  /* what needs acting on reads first among the quiet details */
+  .analytics-flag { color: var(--text-primary); }
+
+  /* the turns: one after the other, a rule between them */
+  .analytics-turns {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .analytics-turns > li {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-block: var(--space-3);
+  }
+  .analytics-turns > li:first-child { padding-top: 0; }
+  .analytics-turns > li:last-child { padding-bottom: 0; }
+  .analytics-turns > li + li { border-top: var(--border-hairline) solid var(--border-subtle); }
+  .analytics-question {
+    margin: 0;
+    color: var(--text-primary);
+    font: var(--type-label-small);
+    letter-spacing: var(--type-label-small-tracking);
+  }
+  .analytics-reply {
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--type-ui);
+    letter-spacing: var(--type-ui-tracking);
+    white-space: pre-wrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--answer-lines);
+    line-clamp: var(--answer-lines);
+    overflow: hidden;
+  }
+  .analytics-reply[data-open] {
+    display: block;
+    overflow: visible;
+  }
+  .analytics-reply.analytics-flag { color: var(--text-primary); }
+  .analytics-show {
+    justify-self: start;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--link);
+    font: var(--type-ui-small);
+    letter-spacing: var(--type-ui-tracking);
+    cursor: pointer;
+  }
+  .analytics-rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--type-ui-small);
+    letter-spacing: var(--type-ui-tracking);
+  }
+  /* a reason chosen in the feedback dialog: a quiet tag, not a control */
+  .analytics-reason {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--fill-subtle);
+    color: var(--text-primary);
+  }
+  .analytics-more-chats { margin-bottom: var(--space-4); }
+
+  /* loading: a chat's lines carry no numbers */
+  .analytics-chat li:has(> .skeleton) { list-style: none; }
+  .analytics-chat ol:has(.skeleton) {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+  }
+
+  /* the notice that the data can't be read: above the cards, hidden
+     until a fetch fails (analytics.js) */
+  .analytics-status { margin-bottom: var(--space-4); }
+  .analytics-status[hidden] { display: none; }
+
+  /* ---- empty: a range with nothing in it ----
+     A list keeps its frame and headers with one quiet row; the chart keeps
+     its height and baseline; the chats keep a card. The note is tertiary,
+     like any hint. */
+  .analytics-none {
+    color: var(--text-tertiary);
+    font: var(--type-ui);
+    letter-spacing: var(--type-ui-tracking);
+  }
+  /* loading: one skeleton the height of the chart */
+  .bar-chart-bars > .skeleton {
+    align-self: stretch;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+  .bar-chart-bars > .analytics-none {
+    align-self: center;
+    width: 100%;
+    margin: 0;
+    text-align: center;
+  }
+}

@@ -1,0 +1,46 @@
+/* Stat cards: a few totals side by side, each a card with what the number
+   counts, the number, and optionally a line saying what it is made of.
+   As many to a row as fit; two on a phone.
+
+   <dl class="stat-cards">
+     <div> <dt>Visits</dt> <dd>165</dd> <dd>12 from my documents</dd> </div> …
+   </dl> */
+
+@layer components {
+  .stat-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--stat-card-min), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+  }
+  .stat-cards > div {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-raised);
+  }
+  /* prose gives a dt a heading's spacing (prose.css); a card doesn't want it */
+  .stat-cards dt {
+    margin: 0;
+    padding: 0;
+    color: var(--text-secondary);
+    font: var(--type-label-small);
+    letter-spacing: var(--type-label-small-tracking);
+  }
+  .stat-cards dd {
+    margin: 0;
+    color: var(--text-primary);
+    font: var(--type-title-small);
+    letter-spacing: var(--type-title-small-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+  /* the line under the number: what it's made of */
+  .stat-cards dd + dd {
+    color: var(--text-tertiary);
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+  }
+}

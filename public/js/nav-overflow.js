@@ -1,10 +1,15 @@
 /* The top bar's pages, when they do not all fit: the ones that overflow
    leave the row and are listed behind the "more" button at its end
-   (styles/components/side-nav.css). The row keeps the first page and the
+   (ds/core/shell/side-nav.css). The row keeps the first page and the
    page you are on for as long as it can; the rest go from the end. The
    controls on the right are never touched. On phones the whole menu is
    one drop-down and this does nothing; without script every page stays
-   in the row. */
+   in the row.
+
+   The row stays while it can hold at least two pages and "more"; with
+   room for fewer, the nav is marked [data-collapsed] and the drop-down
+   takes over (side-nav.css). With this script running the nav carries
+   [data-fit], which turns off the fixed-width fallback in the CSS. */
 (function () {
   var nav = document.querySelector('.site-nav');
   var links = nav && nav.querySelector('.site-links');
@@ -25,6 +30,8 @@
 
   function fit() {
     var i;
+    // measure with the row laid out, without dropping [data-collapsed] (side-nav.css)
+    nav.setAttribute('data-measuring', '');
     for (i = 0; i < items.length; i++) move(i, false);
     more.hidden = true;
     if (links.offsetParent && overflows()) {
@@ -36,10 +43,20 @@
       // ...and the current one too, when even that is not enough
       for (i = items.length - 1; i > 0 && overflows(); i--) move(i, true);
     }
+    // fewer than two pages left in the row: the drop-down instead
+    var shown = items.filter(function (it) { return !it.hidden; }).length;
+    var collapse = !more.hidden && shown < 2;
+    if (collapse) more.hidden = true;
+    nav.toggleAttribute('data-collapsed', collapse);
+    nav.removeAttribute('data-measuring');
     if (more.hidden && menu.matches(':popover-open')) menu.hidePopover();
   }
 
+  nav.setAttribute('data-fit', '');
+
   fit();
+  // from the next frame on, folding into the drop-down animates (side-nav.css)
+  requestAnimationFrame(function () { requestAnimationFrame(function () { nav.setAttribute('data-ready', ''); }); });
   if (window.ResizeObserver) new ResizeObserver(fit).observe(nav);
   else window.addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);

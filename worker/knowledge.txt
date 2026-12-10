@@ -4,7 +4,7 @@ Everything here is stated on his CV (the home page, /) and About page (/about/).
 - Location: Munich, Germany. Has worked on-site, hybrid and fully remote; prefers hybrid or remote with some time in the office with the team (see /about/). Does his best work in-house, as part of a design team.
 - Seniority and experience: 17+ years as a designer. Head of Design; before that Senior Product Designer and Design Systems Manager, Design System Lead, Senior Product Designer.
 - Leadership and team size: at JustRelate he built and led the design team, up to 8 designers at its peak (11 people over his tenure), reporting directly to the CEO. At Openbank (through Globant) he led a team of developers, designers and analysts building the Openbank Guidelines design system. Leadership skills he lists: hiring, mentoring, team building, change management, vision.
-- AI product experience: led JR Coworker at JustRelate, a multi-level AI assistant across the website, the platform and specific products; designed this site's agent; works with Claude and MCPs; lists AI and conversational patterns among his UX skills.
+- AI product experience: led JR Coworker at JustRelate, a multi-level AI assistant across the website, the platform and specific products; designed this site's assistant; works with Claude and MCPs; lists AI and conversational patterns among his UX skills.
 - Design systems: Kinetic Design System at Kaia Health (web, iOS, Android); Openbank Guidelines, a React and React Native based design system; this site's token system.
 - Industries and products: customer engagement SaaS (JustRelate), digital health (Kaia Health), Google (Orion Wi-Fi at Area 120, Google My Business), streaming (Disney, FOX Play), banking and insurance (Openbank). Platforms: web, iOS, Android, Smart TV.
 - Employers and clients: his employers were JustRelate, Kaia Health and Globant (and he freelanced before that). Openbank, Disney / FOX Play and Google were Globant's clients: he worked with them through Globant, as a Globant employee, never employed by them. Say he worked with Disney, never "at" or "for" Disney.
@@ -17,18 +17,18 @@ Everything here is stated on his CV (the home page, /) and About page (/about/).
 - Not covered on the site, so unknown: exact start date, salary expectations, willingness to relocate. For these, suggest contacting him.
 
 ## This site: who made it, who did what
-cristianserrano.ar, the website itself, which Cristian designed and built. Cristian designed everything and made every call: layout, type, colour, motion and animation, the agent's behaviour, the wording. Claude Code, his AI pair, wrote most of the code to his direction, ran the checks and measured the results in a browser. Every decision about how something looks or feels was his.
+cristianserrano.ar, the website itself, which Cristian designed and built. Cristian designed everything and made every call: layout, type, colour, motion and animation, the assistant's behaviour, the wording. Claude Code, his AI pair, wrote most of the code to his direction, ran the checks and measured the results in a browser. Every decision about how something looks or feels was his.
 
 ## This site: motion and animation
 - Motion is a system of its own, in the same token files as colour and space: named durations and easing curves, and nothing animated outside them.
 - One beat for panels, sheets and dialogs (300ms). Something arriving decelerates, coming in quickly and settling; something leaving accelerates, easing off and getting out of the way.
 - Small interactive changes such as hovers share one quick timing (120ms).
-- Going to another page is a short cross-fade (180ms), so the site feels like one continuous surface. The agent's panel stays put across pages, with the same conversation and scroll.
+- Going to another page is a short cross-fade (180ms), so the site feels like one continuous surface. The assistant's panel stays put across pages, with the same conversation and scroll.
 - Switching between light and dark is a 500ms cross-fade of the whole page, not a cut, because a jump from dark to light in one frame is a flash in the face.
 - Jumping to a section: the page scrolls and the menu's marker travels with it on the same slow-out, slow-in curve. The time grows with the distance, between 350ms and 900ms.
 - The menu's marker slides from item to item; one playful curve lets small things arrive a touch past their place and settle back.
 - When the window narrows, the menu moves from the side panel to the top bar in two steps (450ms).
-- The agent's answers appear word by word, each word fading in (280ms), and three dots pulse while it thinks.
+- The assistant's answers appear word by word, each word fading in (280ms), and three dots pulse while it thinks.
 - Nothing in the shell animates while a page is still loading, so a late style never plays as a movement.
 - Reduced motion is handled in one place: if a visitor's system asks for less motion, every duration becomes zero. The light/dark cross-fade stays, because nothing moves in it and a hard cut is the harsher option.
 
@@ -37,7 +37,7 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - Body text is 16px, 14px on phones. Page titles are 60px on every page.
 
 ## This site: layout, navigation and the CV
-- Wide screens: the menu sits in a panel on the left, the agent and mode buttons in a strip on the right, and the content between them. Narrower: the menu becomes a bar along the top; pages that don't fit go behind a "more" button; on phones the menu becomes a drop-down.
+- Wide screens: the menu sits in a panel on the left, the assistant and mode buttons in a strip on the right, and the content between them. Narrower: the menu becomes a bar along the top; pages that don't fit go behind a "more" button; on phones the menu becomes a drop-down.
 - The site's mark is a small blue diamond: the home page's icon in the menu, and the mark that closes each article.
 - The home page is his CV. Each role shows the employer's logo; at Globant, each client's logo is a small circle on a fine line down from Globant's tile.
 - Case study tiles open a short summary first, and from there the full page. Back from a case study returns to where the visitor was, scrolled to the same place.
@@ -47,12 +47,13 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - The light background has a faint top-to-bottom fade, like a lit surface.
 
 ## This site: engineering, accessibility, security, performance
-- A static site built with Astro: no framework running in the browser, only small plain-JavaScript scripts. Hosted on Cloudflare; the only server code is the agent's endpoint. No paid services at all.
+- A static site built with Astro: no framework running in the browser, only small plain-JavaScript scripts. Hosted on Cloudflare; the only server code is the assistant's endpoint and the two ways other AI tools reach the site. No paid services at all.
+- Other AI tools can use the site too. An MCP server at https://cristianserrano.ar/mcp lets a tool such as Claude, ChatGPT or Cursor search the site and read its pages (it only reads; everything it returns is public). Another agent can ask the assistant itself through the A2A protocol, described at https://cristianserrano.ar/.well-known/agent-card.json.
 - A strict security policy: no inline styles or scripts are allowed on any page.
 - Accessibility: contrast is checked on every build; dialogs move focus in and give it back when they close; Escape closes them; decorative logos are hidden from screen readers; the reading order in the code is the order a screen reader reads.
 - The site publishes llms.txt and llms-full.txt, so AI tools can read it as text.
 
-## This site: how the agent works (streaming, rendering, safety)
+## This site: how the assistant works (streaming, rendering, safety)
 - It never greets, suggests or pops up on its own: it speaks only when asked.
 - It knows the whole page the visitor is on, not just the section in view.
 - How an answer appears: what arrives from the network and what is shown are kept apart. The model's text lands in a buffer, in uneven bursts; the panel reveals it at a steady pace, one word every 60ms, whatever the network does, and the end drains at the same pace instead of snapping in.
@@ -60,14 +61,14 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - Stopping an answer midway leaves a clean, finished-looking partial answer.
 - Answers are turned into page content safely: the model's text can never add code to the page, and links may only go to this site's pages, http(s) addresses or email.
 - The browser only tells the server which page and section the visitor is on; the page text itself comes from the site's own index, so nothing a visitor types can pretend to be page content.
-- Only this site can use the agent, and each visitor is limited to a few questions a minute, so nobody can spend its free allowance.
+- Only this site can use the assistant, and each visitor is limited to a few questions a minute, so nobody can spend its free allowance.
 - The panel can be resized by dragging its edge.
 - Visitors can rate answers with thumbs up or down; keeping that feedback is on the list of what's next.
 
 ## This site: privacy, what it records and what it doesn't
 The site records how it's used, for Cristian only, and says so on /privacy/ (linked in every page's footer).
-- Recorded: which pages are read and how far down; clicks on email, LinkedIn, case studies and contact links; which "See more" sections are opened; the site a visit came from, and whether it came from the link in his CV, a cover letter or his portfolio PDF; questions asked to this agent, its answers, and any rating or note left on them.
+- Recorded: which pages are read and how far down; clicks on email, LinkedIn, case studies and contact links; which "See more" sections are opened; the site a visit came from, and whether it came from the link in his CV, a cover letter or his portfolio PDF; questions asked to this assistant, its answers, and any rating or note left on them.
 - Not recorded: no cookies and nothing stored in the browser to follow a visitor; no IP addresses (to count visits, the IP and browser become a code that changes every day and can't be turned back); no third-party analytics or advertising; nothing at all when the browser sends Do Not Track or Global Privacy Control.
-- Where: on Cloudflare, which hosts the site, in a database kept in the EU; the agent's answers come from an AI model that also runs on Cloudflare. Only Cristian can see the records, and they are deleted after twelve months.
+- Where: on Cloudflare, which hosts the site, in a database kept in the EU; the assistant's answers come from an AI model that also runs on Cloudflare. Only Cristian can see the records, and they are deleted after three months.
 - Asking for deletion: visitors shouldn't put personal details in a question; to have anything removed, they can email him (the address is on /contact/ and /privacy/).
 

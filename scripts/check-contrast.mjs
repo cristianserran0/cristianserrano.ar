@@ -24,7 +24,7 @@ if (!CHROME) {
   process.exit(process.env.CONTRAST_CHECK_OPTIONAL ? 0 : 1);
 }
 
-const css = fs.readFileSync('src/styles/tokens/color.css', 'utf8');
+const css = fs.readFileSync('ds/tokens/color.css', 'utf8');
 const modes = a => [...new Set([...css.matchAll(new RegExp(`\\[${a}="([^"]+)"\\]`, 'g'))].map(m => m[1]))];
 const SCHEMES = ['light', 'dark'];
 const TEMPS = modes('temperature');
@@ -53,20 +53,25 @@ const BG = ['--bg-surface', '--bg-raised', '--bg-overlay',
 // button's label on its fill in each state, a tooltip, the danger colour
 // as text, inline code (accent text on the subtle fill).
 const TEXT = [
-  ['--text-on-accent', '--bg-action'], ['--text-on-accent', '--bg-action+--state-hovered'],
-  ['--text-on-accent', '--bg-action+--state-pressed'],
-  // the primary's face deepens to rung 700 at the bottom
-  ['--text-on-accent', '--accent-700'], ['--text-on-accent', '--accent-700+--state-hovered'],
-  ['--text-on-tooltip', '--bg-tooltip'],
+  ['--text-on-action', '--bg-action'], ['--text-on-action', '--bg-action+--state-hovered'],
+  ['--text-on-action', '--bg-action+--state-pressed'],
+  // the primary's face deepens under a shade toward the bottom
+  ['--text-on-action', '--bg-action+--volume-shade'], ['--text-on-action', '--bg-action+--volume-shade+--state-hovered'],
+  ['--text-on-action', '--bg-action+--volume-shade+--state-pressed'],
+  ['--text-on-tooltip', '--bg-tooltip'], ['--text-on-tooltip', '--bg-tooltip+--fill-key-on-tooltip'],   // and a shortcut's keys in it
   // the chosen menu item: its label on its tint, at rest and hovered
   ['--text-selected', '--bg-surface+--fill-selected'], ['--text-selected', '--bg-overlay+--fill-selected'],   // and a picked chip, in a dialog
   ['--text-selected', '--bg-surface+--fill-selected+--state-hovered'],
   // a switch's thumb while off: ink on the input fill (a shape; passes as text too)
   ['--text-secondary', '--bg-surface+--fill-input'],
+  // what is typed in a field (and the assistant's input), and its placeholder
+  ['--text-primary', '--bg-surface+--fill-input'], ['--text-tertiary', '--bg-surface+--fill-input'],
   // Inline code, on a panel. NOT on an overlay: there the accent text on
   // the input fill drops to 3.97:1 (dark, magenta), so code inside a
   // modal or a pop-up would need another colour first.
   ['--link', '--bg-surface+--fill-input'],
+  // the quietest text (a placeholder, fine print): on each depth, and on a field on the panel and in a dialog
+  ...['--bg-surface', '--bg-raised', '--bg-overlay', '--bg-surface+--fill-input', '--bg-overlay+--fill-input'].map(b => ['--text-quaternary', b]),
 ];
 // A message's icon on its tint: a graphic, 3:1. The danger colour is
 // checked as a shape only: as TEXT it does not reach 4.5:1 on the dark
@@ -164,11 +169,15 @@ for (const r of rows)
     if (v < 4.5) fails.push(`  ${r.scheme}/${r.temp}/${r.accent}  ${f.slice(2)} on ${b.slice(2)}` +
                             `  rgb(${r.roles[over(f, b)]}) / rgb(${r.roles[b]})  ${v.toFixed(2)}:1`);
   }
+// CONTRAST_WORST=--text-quaternary prints that text's lowest ratio on each of its backgrounds, per scheme
+const worst = {};
 for (const r of rows)
   for (const [f, b] of TEXT) {
     const v = ratio(rgb(r.roles[over(f, b)]), rgb(r.roles[b])); n++;
+    if (f === process.env.CONTRAST_WORST) { const k = `${r.scheme}  ${f.slice(2)} on ${b.slice(2)}`; if (!(v >= (worst[k] || {}).v)) worst[k] = { v, where: `${r.temp}/${r.accent}` }; }
     if (v < 4.5) fails.push(`  ${r.scheme}/${r.temp}/${r.accent}  ${f.slice(2)} on ${b.slice(2)}  ${v.toFixed(2)}:1`);
   }
+for (const [k, e] of Object.entries(worst)) console.log(`  ${k}: lowest ${e.v.toFixed(2)}:1 (${e.where})`);
 for (const r of rows)
   for (const [f, b] of [...MARKS, ...ICONS]) {
     const v = ratio(rgb(r.roles[over(f, b)]), rgb(r.roles[b])); n++;
