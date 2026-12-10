@@ -32,6 +32,7 @@ export const experiments: Experiment[] = [
     { value: 'line', label: 'A line after the held column' },
     { value: 'shade', label: 'Shades at both edges' },
     { value: 'fade', label: 'Fades out' },
+    { value: 'cover', label: 'Gradient over the content, no line' },
   ] },
   { key: 'table-width', label: 'Table: on a wide panel', options: [
     { value: 'grow', label: 'Grows past the text' },

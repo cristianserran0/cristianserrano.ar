@@ -39,6 +39,12 @@
    </div>
    <tr class="data-table-none"><td colspan="…">No rows match</td></tr>
 
+   CELLS. Text; a number (data-number, above); a mark, for yes or no:
+   <div data-mark="yes|no" role="img" aria-label="Yes"><svg class="icon">…</svg></div>
+   (a tick in the text's colour, a cross quieter: told apart by shape, not
+   by colour); nothing: <div data-empty>—</div>, quieter still. A column
+   of sentences (td data-long) is never narrower than --table-cell-long.
+
    THE HEADER. A header that sorts is a button that hugs its word, the
    same 4px from the frame's top, the header's line, and (first column)
    the frame's side: on hover it gets a tinted backing; sorted, it is primary and an arrow
@@ -192,6 +198,16 @@
     min-width: var(--table-cell-min);
     max-width: var(--table-cell-max);
   }
+  /* a column of sentences keeps a reading width */
+  .data-table-frame td[data-long] { min-width: var(--table-cell-long); }
+
+  /* a mark and an empty cell */
+  .data-table [data-mark] .icon { display: block; width: var(--icon-size); height: var(--icon-size); }
+  .data-table [data-mark="yes"] { color: var(--text-primary); }
+  .data-table [data-mark="no"],
+  .data-table [data-empty] { color: var(--text-tertiary); }
+  .data-table [data-number] [data-mark] .icon { margin-inline-start: auto; }
+
   /* what a row is, then what is said about it */
   .data-table-frame td { vertical-align: middle; color: var(--text-secondary); }
   .data-table-frame td:first-child { color: var(--text-primary); font-weight: var(--weight-medium); }

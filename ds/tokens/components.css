@@ -50,6 +50,8 @@
   --fade-stops: rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 0.738) 19%, rgb(0 0 0 / 0.541) 34%, rgb(0 0 0 / 0.382) 47%, rgb(0 0 0 / 0.278) 56.5%, rgb(0 0 0 / 0.194) 65%, rgb(0 0 0 / 0.126) 73%, rgb(0 0 0 / 0.075) 80.2%, rgb(0 0 0 / 0.042) 86.1%, rgb(0 0 0 / 0.021) 91%, rgb(0 0 0 / 0.008) 95.2%, rgb(0 0 0 / 0.002) 98.2%, rgb(0 0 0 / 0) 100%;
   --fade-down:  linear-gradient(var(--fade-stops));          /* solid at the top */
   --fade-up:    linear-gradient(to top, var(--fade-stops));  /* solid at the bottom */
+  --fade-right: linear-gradient(to right, var(--fade-stops));  /* solid at the left */
+  --fade-left:  linear-gradient(to left, var(--fade-stops));   /* solid at the right */
   --side-nav-width:    13rem;    /* 208px: the vertical menu */
   --side-nav-space:    15rem;    /* 240px: the panel the menu has to itself, on the left */
   --side-controls-space: 3.5rem; /* 56px: the strip on the right, one button and its 12px each side, for Guide and Display */
@@ -118,11 +120,13 @@
   --dataset-search-width: 15rem;   /* 240px: the field that filters a dataset's rows */
   --table-hang:          var(--space-1);   /* 4px: how far a table's frame is set out past the text around it, each side, to sit level with it by eye */
   --table-cell-min:      6rem;     /* 96px: a column is never squeezed narrower; past that the table scrolls */
+  --table-cell-long:     14rem;    /* 224px: a column of sentences is never squeezed narrower */
   --table-cell-max:      20rem;    /* 320px: about 40 characters, then a cell's text wraps */
   --table-max:           60rem;    /* 960px: a table in an answer grows past the text's width up to this */
   --pin-tilt:            38deg;    /* a pin that is not pressed in leans this far */
   --pin-needle-in:       1 0.3;    /* pressed in, only this much of the needle's length shows: the rest is behind what it holds */
   /* (on trial, WEB-53: shades and a fade where columns are cut) */
+  --table-cover-size:    var(--chat-fade);   /* 40px: the surface's gradient over a table's cut columns, as over the conversation's edges */
   --table-shade-size:    var(--space-3);   /* 12px */
   --table-shade-start:   linear-gradient(90deg, rgb(from var(--shadow-tint) r g b / 0.16), transparent);
   --table-shade-end:     linear-gradient(270deg, rgb(from var(--shadow-tint) r g b / 0.16), transparent);
