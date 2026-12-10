@@ -9,8 +9,10 @@
    src/components/Icon.astro; the guide's script gets the few it needs as
    data (Layout.astro).
 
-   Two things are NOT from the set and stay the site's own drawings: the
-   diamond (the site's mark) and the four-point star (the guide's). */
+   Three things are NOT from the set and stay the site's own drawings: the
+   diamond (the site's mark), the four-point star (the guide's), and
+   "text-ask": lines of text with the small star, for selected text taken
+   to the assistant. */
 export const icons: Record<string, { outline: string; filled?: string }> = {
   "home": {
     "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\"><path d=\"M7.88403 3.86687L5.88403 5.10813C3.98695 6.28551 3.0384 6.87421 2.5192 7.82274C2 8.77128 2 9.91549 2 12.2039V13.725C2 17.6258 2 19.5763 3.17157 20.7881C4.34315 22 6.22876 22 10 22H14C17.7712 22 19.6569 22 20.8284 20.7881C22 19.5763 22 17.6258 22 13.725V12.2039C22 9.91549 22 8.77128 21.4808 7.82274C20.9616 6.87421 20.0131 6.28551 18.116 5.10812L16.116 3.86687C14.1106 2.62229 13.1079 2 12 2C10.8921 2 9.88939 2.62229 7.88403 3.86687Z\"/><path d=\"M12 15L12 18\"/></g>",
@@ -119,6 +121,9 @@ export const icons: Record<string, { outline: string; filled?: string }> = {
   "target": {
     "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M2.75 12H7.5\"/><path d=\"M16.5 12H21.25\"/><path d=\"M12 2.75V7.5\"/><path d=\"M12 16.5V21.25\"/></g>",
     "filled": "<g data-bold fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"2.25\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M2.75 12H7.5\"/><path d=\"M16.5 12H21.25\"/><path d=\"M12 2.75V7.5\"/><path d=\"M12 16.5V21.25\"/></g>"
+  },
+  "text-ask": {
+    "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M4 7H10.5\"/><path d=\"M4 13H20\"/><path d=\"M4 18H14\"/><path d=\"M18 2Q19.1 4.9 22 6 19.1 7.1 18 10 16.9 7.1 14 6 16.9 4.9 18 2Z\"/></g>"
   },
   "paperclip": {
     "outline": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\" d=\"M7.9175 17.8068L15.8084 10.2535C16.7558 9.34668 16.7558 7.87637 15.8084 6.96951C14.861 6.06265 13.325 6.06265 12.3776 6.96951L4.54387 14.4681C2.74382 16.1911 2.74382 18.9847 4.54387 20.7077C6.34391 22.4308 9.26237 22.4308 11.0624 20.7077L19.0105 13.0997C21.6632 10.5605 21.6632 6.44362 19.0105 3.90441C16.3578 1.3652 12.0569 1.3652 9.40419 3.90441L3 10.0346\"/>",

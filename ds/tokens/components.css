@@ -106,6 +106,13 @@
   /* the thinking step's light: the line's colour, brighter in the middle, passing across */
   --shimmer-text:        linear-gradient(90deg, var(--text-tertiary) 0% 40%, var(--text-primary) 50%, var(--text-tertiary) 60% 100%);
   --shimmer-size:        300% 100%;
+  /* The part pointed at while picking context: a rounded line a little
+     clear of it, and a faint tint of the accent over it and out to the
+     line (an inset shadow sits over the part's own background and under
+     its text). */
+  --pick-offset:         var(--space-1);
+  --pick-radius:         var(--radius-md);
+  --pick-tint:           inset 0 0 0 100vmax var(--state-hovered-tint), 0 0 0 var(--pick-offset) var(--state-hovered-tint);
   --guide-mark:          4rem;     /* the star in the blank state */
   /* Its shape, as a mask: a four-point star with soft tips. Only the
      shape is used; the colour is the rule's gradient. */
