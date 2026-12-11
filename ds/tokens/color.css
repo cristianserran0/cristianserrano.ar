@@ -95,7 +95,7 @@
 [temperature],
 [accent] {
   --neutral-50:  oklch(96.1% calc(var(--neutral-c) * 0.07) var(--neutral-h));
-  --neutral-75:  oklch(93.5% calc(var(--neutral-c) * 0.18) var(--neutral-h));   /* the light canvas */
+  --neutral-75:  #e8e8e8;   /* the light canvas: a fixed grey, chosen by eye (2026-12-11), without the temperature's hue */
   --neutral-100: oklch(91.3% calc(var(--neutral-c) * 0.29) var(--neutral-h));
   --neutral-200: oklch(81.7% calc(var(--neutral-c) * 0.52) var(--neutral-h));
   --neutral-300: oklch(75.7% calc(var(--neutral-c) * 0.68) var(--neutral-h));
@@ -106,15 +106,17 @@
   --neutral-800: oklch(32.5% calc(var(--neutral-c) * 0.90) var(--neutral-h));
   --neutral-900: oklch(26.4% calc(var(--neutral-c) * 0.80) var(--neutral-h));
   /* 925 to 1000 are the dark-mode depth levels (see DEPTH below):
-     canvas 10, surface 20, raised 23, overlay 25% lightness; the tooltip
-     is 700, at 40%. A clear gap between the app and its panels, then
-     small steps toward the viewer, so a modal lifts off its panel without
-     shouting. Nothing else uses them, except 950: it is also the
-     tooltip in light mode. */
-  --neutral-925: oklch(25.0% calc(var(--neutral-c) * 0.55) var(--neutral-h));
-  --neutral-950: oklch(23.0% calc(var(--neutral-c) * 0.30) var(--neutral-h));
-  --neutral-975: oklch(20.0% calc(var(--neutral-c) * 0.22) var(--neutral-h));
-  --neutral-1000: oklch(10.0% calc(var(--neutral-c) * 0.15) var(--neutral-h));
+     canvas, base, modal, dropdown; 680 and 940 are the tooltip's, dark
+     and light. A clear gap between the app and its panels, then small
+     steps toward the viewer, so a modal lifts off its panel without
+     shouting. These six are fixed greys, chosen by eye (2026-12-11):
+     they do not take the temperature's hue, and nothing else uses them. */
+  --neutral-680: #474747;
+  --neutral-925: #222222;
+  --neutral-940: #1f1f1f;
+  --neutral-950: #1b1b1b;
+  --neutral-975: #141414;
+  --neutral-1000: #0a0a0a;
 }
 
 /* ------------------------------------------------------------
@@ -144,6 +146,7 @@
   --accent-h: 265;
   --ink-h: 261;   /* the live site's navy: measured hue 260-263 */
   --mark-light: var(--accent-600);  --mark-dark: var(--accent-500);  --selected-light: var(--accent-600);
+  --action-light: #0033ff;   /* the primary button in light mode: chosen by eye, a step purer than 600 */
   --accent-50: #f0f3f9;   --accent-100: #d2dffb;  --accent-200: #b2c9fa;  --accent-300: #8daff9;
   --accent-400: #5a8aff;  --accent-500: #3065ff;  --accent-600: #1035fd;  --accent-700: #0911d7;
   --accent-800: #0511a3;  --accent-900: #030f75;  --accent-950: #010a49;
@@ -311,9 +314,9 @@
      four, so "how close is it to the viewer" has one answer:
 
        canvas    the app itself, behind the panels       (furthest back)
-       surface   a panel: the page, the guide
-       raised    one level up from a panel: a dialog, a card inside a panel
-       overlay   what opens over anything, a dialog included: drop-downs,
+       base      a panel: the page, the guide
+       modal     one level up from a panel: a dialog, a card inside a panel
+       dropdown  what opens over anything, a dialog included: drop-downs,
                  menus (closest; only a tooltip is in front of it)
 
      Light: white panels on a pale canvas; depth reads from the shadows
@@ -322,9 +325,9 @@
      instead -- the darkest at the back, the lightest at the front.
      Shadows stay on in both. */
   --bg-canvas:      light-dark( var(--neutral-75),  var(--neutral-1000));
-  --bg-surface:     light-dark( var(--white),       var(--neutral-975) );
-  --bg-raised:      light-dark( var(--white),       var(--neutral-950) );
-  --bg-overlay:     light-dark( var(--white),       var(--neutral-925) );
+  --bg-base:     light-dark( var(--white),       var(--neutral-975) );
+  --bg-modal:      light-dark( var(--white),       var(--neutral-950) );
+  --bg-dropdown:     light-dark( var(--white),       var(--neutral-925) );
   /* The canvas as light from above (shell.css): the same colour, 2.5
      points lighter at the top and darker at the bottom (2 in dark). */
   --bg-canvas-top:    light-dark( oklch(from var(--neutral-75) calc(l + 0.025) c h),
@@ -394,7 +397,7 @@
                                 rgb(from var(--white) r g b / 0.07) );
   --state-pressed:  light-dark( rgb(from var(--neutral-900) r g b / 0.20),
                                 rgb(from var(--white) r g b / 0.12) );
-  --bg-action:      light-dark( var(--accent-600), var(--accent-300) );
+  --bg-action:      light-dark( var(--action-light, var(--accent-600)), var(--accent-300) );   /* an accent may name its own action colour for light mode (blue does) */
   /* VOLUME -- a primary or an outlined button is a solid thing, lit from
      above like the canvas: its face holds its colour for the top third,
      then deepens toward the bottom; it has a hairline edge and casts a
@@ -440,7 +443,7 @@
   --state-hovered-quiet: light-dark( rgb(from var(--neutral-900) r g b / 0.04),
                                      rgb(from var(--white) r g b / 0.04) );
   /* A tooltip stays dark in both schemes, with white text on it. */
-  --bg-tooltip:      light-dark( var(--neutral-950), var(--neutral-700) );
+  --bg-tooltip:      light-dark( var(--neutral-940), var(--neutral-680) );
   --text-on-tooltip: var(--white);
   /* a shortcut's keys: a quiet fill, on a panel and on a tooltip */
   --fill-key:            var(--fill-subtle);

@@ -61,7 +61,7 @@
       min-height: 0;                  /* and its height too: the one-screen minimum is for phones, where the window scrolls */
       z-index: var(--z-assistant);   /* the guide's plane */
       overflow: hidden auto;
-      background: var(--bg-surface);
+      background: var(--bg-base);
       scrollbar-width: thin;
       scrollbar-color: var(--scrollbar-thumb) transparent;
     }

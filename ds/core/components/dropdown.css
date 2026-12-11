@@ -41,7 +41,7 @@
     padding: var(--space-2);
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-around-2);
-    background: var(--bg-overlay);
+    background: var(--bg-dropdown);
     color: var(--text-primary);
     box-shadow: var(--shadow-overlay);
   }

@@ -94,10 +94,10 @@
   .site-nav {
     position: relative;
     gap: var(--space-2);
-    background: var(--bg-surface);
+    background: var(--bg-base);
     /* its colour also fills the room kept above it while the page is
        alone (shell.css), so nothing shows scrolling past over the bar */
-    box-shadow: 0 calc(-1 * var(--frame-gap)) 0 var(--bg-surface);
+    box-shadow: 0 calc(-1 * var(--frame-gap)) 0 var(--bg-base);
     pointer-events: auto;
   }
   .site-nav::after {
@@ -107,7 +107,7 @@
     left: 0;
     right: 0;
     height: var(--header-fade);
-    background: var(--bg-surface);
+    background: var(--bg-base);
     -webkit-mask-image: var(--fade-down);
     mask-image: var(--fade-down);
     pointer-events: none;
@@ -268,7 +268,7 @@
       flex-direction: column-reverse;   /* the markup has the mode button first */
       padding: var(--space-1);
       border-radius: var(--radius-around-1);
-      background: var(--bg-surface);
+      background: var(--bg-base);
       pointer-events: auto;
     }
     /* their tooltips open to the left, beside the button, not over its neighbour */

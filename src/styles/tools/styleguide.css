@@ -62,7 +62,7 @@
     border-radius: var(--radius-md);
   }
 
-  .sg-shape { background: var(--bg-surface); }
+  .sg-shape { background: var(--bg-base); }
 
   [data-token="text-primary"]   { background: var(--text-primary); }
   [data-token="text-secondary"] { background: var(--text-secondary); }
@@ -186,7 +186,7 @@
   .sg-depth div { margin-top: var(--space-3); }
   .sg-depth b { color: var(--text-primary); }
   [data-level="canvas"]  { background: var(--bg-canvas); }
-  [data-level="surface"] { background: var(--bg-surface); }
-  [data-level="raised"]  { background: var(--bg-raised);  box-shadow: var(--shadow-raised); }
-  [data-level="overlay"] { background: var(--bg-overlay); box-shadow: var(--shadow-overlay); }
+  [data-level="surface"] { background: var(--bg-base); }
+  [data-level="raised"]  { background: var(--bg-modal);  box-shadow: var(--shadow-raised); }
+  [data-level="overlay"] { background: var(--bg-dropdown); box-shadow: var(--shadow-overlay); }
 }

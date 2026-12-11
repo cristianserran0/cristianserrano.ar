@@ -33,7 +33,7 @@
     padding-right: var(--space-4);
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-around-3);
-    background-color: var(--bg-raised);
+    background-color: var(--bg-modal);
     color: var(--text-primary);
     text-decoration: none;
     transition: scale var(--duration-interaction) var(--ease-standard);

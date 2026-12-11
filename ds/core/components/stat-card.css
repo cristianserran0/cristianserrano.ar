@@ -20,7 +20,7 @@
     padding: var(--space-4);
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-lg);
-    background: var(--bg-raised);
+    background: var(--bg-modal);
   }
   /* prose gives a dt a heading's spacing (prose.css); a card doesn't want it */
   .stat-cards dt {

@@ -53,7 +53,7 @@
     background-color: var(--fill-input);
     cursor: pointer;
   }
-  :is(.checkbox, .radio, .switch) input[data-background="opaque"] { background-color: var(--bg-surface); }
+  :is(.checkbox, .radio, .switch) input[data-background="opaque"] { background-color: var(--bg-base); }
   /* (:indeterminate is the checkbox's alone: a radio group with nothing
      chosen yet matches it too, and must stay empty) */
   :is(.checkbox, .radio, .switch) input:checked,

@@ -20,9 +20,9 @@
    of THAT panel inert, so focus and clicks stay in the modal; the other
    panel keeps working.
 
-   The dialog itself sits one level up from its panel: --bg-raised with
+   The dialog itself sits one level up from its panel: --bg-modal with
    --shadow-overlay. One level, not the highest: a drop-down that opens
-   on a dialog (--bg-overlay) is then a step lighter than it in dark
+   on a dialog (--bg-dropdown) is then a step lighter than it in dark
    mode, and does not merge with it. (Not the browser's showModal(): that puts the dialog in
    the top layer, over the whole window.) */
 
@@ -79,7 +79,7 @@
     padding: var(--space-4);
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-around-4);
-    background: var(--bg-raised);
+    background: var(--bg-modal);
     color: var(--text-primary);
     box-shadow: var(--shadow-overlay);
   }

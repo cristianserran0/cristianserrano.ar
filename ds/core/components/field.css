@@ -44,7 +44,7 @@
     resize: none;
   }
 
-  .field[data-background="opaque"]      { background-color: var(--bg-surface); }
+  .field[data-background="opaque"]      { background-color: var(--bg-base); }
   .field[data-background="transparent"] { background-color: transparent; box-shadow: none; }   /* no surface of its own to carve */
 
   .field[aria-invalid="true"] { border-color: var(--status-danger); }

@@ -33,22 +33,22 @@ const FG = ['--text-primary', '--text-secondary', '--text-tertiary', '--link', '
 // Shapes in the accent (underlines, dividers, focus rings, the guide's
 // tile): WCAG 1.4.11 asks 3:1 for graphics, not 4.5:1. --text-on-accent on
 // --bg-accent is the white sparkle on the tile.
-const MARKS = [['--mark', '--bg-surface'], ['--mark', '--bg-raised'], ['--mark', '--bg-overlay'], ['--text-on-accent', '--bg-accent']];
+const MARKS = [['--mark', '--bg-base'], ['--mark', '--bg-modal'], ['--mark', '--bg-dropdown'], ['--text-on-accent', '--bg-accent']];
 // Every depth text sits on, plus the see-through fills over the panel (and
 // over the overlay) they are drawn on: "a+b" paints b over a, as on screen.
-const BG = ['--bg-surface', '--bg-raised', '--bg-overlay',
-            '--bg-surface+--fill-subtle', '--bg-surface+--fill-strong', '--bg-overlay+--fill-strong',
+const BG = ['--bg-base', '--bg-modal', '--bg-dropdown',
+            '--bg-base+--fill-subtle', '--bg-base+--fill-strong', '--bg-dropdown+--fill-strong',
             // controls: a field or a track, a hovered and a pressed bare control, the four messages
-            '--bg-surface+--fill-input', '--bg-overlay+--fill-input',
-            '--bg-surface+--state-hovered', '--bg-overlay+--state-hovered',
-            '--bg-surface+--state-pressed', '--bg-overlay+--state-pressed',
+            '--bg-base+--fill-input', '--bg-dropdown+--fill-input',
+            '--bg-base+--state-hovered', '--bg-dropdown+--state-hovered',
+            '--bg-base+--state-pressed', '--bg-dropdown+--state-pressed',
             // a menu item or a flat button under the pointer, and pressed
-            '--bg-surface+--state-hovered-tint', '--bg-overlay+--state-hovered-tint', '--bg-surface+--state-hovered-quiet',
-            '--bg-surface+--state-pressed-tint', '--bg-overlay+--state-pressed-tint',
-            '--bg-surface+--fill-information', '--bg-overlay+--fill-information',
-            '--bg-surface+--fill-success', '--bg-overlay+--fill-success',
-            '--bg-surface+--fill-warning', '--bg-overlay+--fill-warning',
-            '--bg-surface+--fill-danger', '--bg-overlay+--fill-danger'];
+            '--bg-base+--state-hovered-tint', '--bg-dropdown+--state-hovered-tint', '--bg-base+--state-hovered-quiet',
+            '--bg-base+--state-pressed-tint', '--bg-dropdown+--state-pressed-tint',
+            '--bg-base+--fill-information', '--bg-dropdown+--fill-information',
+            '--bg-base+--fill-success', '--bg-dropdown+--fill-success',
+            '--bg-base+--fill-warning', '--bg-dropdown+--fill-warning',
+            '--bg-base+--fill-danger', '--bg-dropdown+--fill-danger'];
 // Text pairs that are not "every text role on every background": a
 // button's label on its fill in each state, a tooltip, the danger colour
 // as text, inline code (accent text on the subtle fill).
@@ -61,26 +61,26 @@ const TEXT = [
   ['--text-on-action', '--bg-action+--volume-shade+--state-pressed'],
   ['--text-on-tooltip', '--bg-tooltip'], ['--text-on-tooltip', '--bg-tooltip+--fill-key-on-tooltip'],   // and a shortcut's keys in it
   // the chosen menu item: its label on its tint, at rest and hovered
-  ['--text-selected', '--bg-surface+--fill-selected'], ['--text-selected', '--bg-overlay+--fill-selected'],   // and a picked chip, in a dialog
-  ['--text-selected', '--bg-surface+--fill-selected+--state-hovered'],
+  ['--text-selected', '--bg-base+--fill-selected'], ['--text-selected', '--bg-dropdown+--fill-selected'],   // and a picked chip, in a dialog
+  ['--text-selected', '--bg-base+--fill-selected+--state-hovered'],
   // a switch's thumb while off: ink on the input fill (a shape; passes as text too)
-  ['--text-secondary', '--bg-surface+--fill-input'],
+  ['--text-secondary', '--bg-base+--fill-input'],
   // what is typed in a field (and the assistant's input), and its placeholder
-  ['--text-primary', '--bg-surface+--fill-input'], ['--text-tertiary', '--bg-surface+--fill-input'],
+  ['--text-primary', '--bg-base+--fill-input'], ['--text-tertiary', '--bg-base+--fill-input'],
   // Inline code, on a panel. NOT on an overlay: there the accent text on
   // the input fill drops to 3.97:1 (dark, magenta), so code inside a
   // modal or a pop-up would need another colour first.
-  ['--link', '--bg-surface+--fill-input'],
+  ['--link', '--bg-base+--fill-input'],
   // a destructive menu item: at rest, under the pointer, and pressed, in a pop-up and on a panel
-  ...['--bg-overlay', '--bg-overlay+--fill-danger', '--bg-overlay+--state-pressed-danger', '--bg-surface', '--bg-surface+--fill-danger', '--bg-surface+--state-pressed-danger'].map(b => ['--text-danger', b]),
+  ...['--bg-dropdown', '--bg-dropdown+--fill-danger', '--bg-dropdown+--state-pressed-danger', '--bg-base', '--bg-base+--fill-danger', '--bg-base+--state-pressed-danger'].map(b => ['--text-danger', b]),
   // the quietest text (a placeholder, fine print): on each depth, and on a field on the panel and in a dialog
-  ...['--bg-surface', '--bg-raised', '--bg-overlay', '--bg-surface+--fill-input', '--bg-overlay+--fill-input'].map(b => ['--text-quaternary', b]),
+  ...['--bg-base', '--bg-modal', '--bg-dropdown', '--bg-base+--fill-input', '--bg-dropdown+--fill-input'].map(b => ['--text-quaternary', b]),
 ];
 // A message's icon on its tint: a graphic, 3:1. The danger colour is
 // checked as a shape only: as TEXT it does not reach 4.5:1 on the dark
 // overlay, which is why no rule uses it for text.
 const ICONS = ['information', 'success', 'warning', 'danger'].flatMap(s =>
-  ['--bg-surface', '--bg-overlay'].map(b => [`--status-${s}`, `${b}+--fill-${s}`]));
+  ['--bg-base', '--bg-dropdown'].map(b => [`--status-${s}`, `${b}+--fill-${s}`]));
 
 // A foreground can be see-through (dark-mode text is white at an alpha),
 // so each one is measured as it shows: painted over its background.

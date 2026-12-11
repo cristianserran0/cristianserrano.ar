@@ -220,7 +220,7 @@ numbers over adjectives.
 - Text roles: a LABEL naming what follows is secondary; the content or
   decision itself is primary; hints and captions are tertiary; a placeholder and fine print are quaternary (the quietest, set by the contrast gate at just over 4.5:1 on a field in a dialog).
 - Dark mode text is white at 95 / 80 / 65 / 50% alpha. Dark surfaces are fixed
-  neutral levels (canvas, surface, raised, overlay, tooltip); a level one
+  neutral levels (canvas, base, modal, dropdown, tooltip: `--bg-*`, exact greys he chose); a level one
   step lighter failed contrast, so do not nudge them without the check.
 - Variable Inter (`public/fonts/inter/`), weights chosen per size so stems
   match: 18px→295, 16px→330, 14px→380. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
