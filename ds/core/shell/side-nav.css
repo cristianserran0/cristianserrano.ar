@@ -3,8 +3,8 @@
    <div class="page">
      <header class="site-header">
        <nav class="site-nav"> mark · links · .site-more · .menu-trigger · .site-actions </nav>
-       <div class="page-menu" popover> the drop-down </div>
-       <div class="page-menu more-menu" popover> the pages that did not fit </div>
+       <div class="dropdown page-menu" popover> the drop-down </div>
+       <div class="dropdown page-menu more-menu" popover> the pages that did not fit </div>
      </header>
      <div class="page-frame">
        <nav class="side-nav"> <div> mark or Back · the menu </div> </nav>
@@ -213,20 +213,10 @@
   }
 
   /* the drop-down itself: an overlay under the bar */
+  /* (a dropdown, dropdown.css: here only where it opens) */
   .page-menu {
-    position: fixed;
-    inset: auto;
     top: calc(var(--header-height) - var(--space-2));
     left: var(--gutter);
-    width: var(--display-width);
-    max-width: calc(100vw - 2 * var(--space-4));
-    margin: 0;
-    padding: var(--space-2);
-    border: var(--border-hairline) solid var(--border-subtle);
-    border-radius: var(--radius-around-2);
-    background: var(--bg-overlay);
-    color: var(--text-primary);
-    box-shadow: var(--shadow-overlay);
   }
   @media (max-width: 663px) {
     .page-menu { left: var(--space-4); }

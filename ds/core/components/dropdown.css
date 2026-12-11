@@ -1,0 +1,46 @@
+/* Dropdown: a small panel of choices that opens from a button (native
+   `popover`), over the page.
+
+   <button type="button" popovertarget="x">…</button>
+   <div class="dropdown" id="x" popover>
+     <p class="menu-label">A group's name</p>                  optional
+     <ul class="menu">
+       <li><a class="menu-item" href="…" aria-current="page"> <svg …/> <span>A place</span> </a></li>
+       <li><button type="button" class="menu-item"> <svg …/> <span>An action</span> </button></li>
+       <li><button type="button" class="menu-item" aria-pressed="false">
+             <svg …/> <span>An option<small>what it does</small></span> </button></li>
+       <li class="menu-separator" role="separator"></li>
+       <li><button type="button" class="menu-item" data-tone="danger"> <svg …/> <span>Delete</span> </button></li>
+     </ul>
+   </div>
+
+   This file is the panel only; what goes in it is the menu item
+   (menu-item.css): a place to go, an action, an option that is on or off,
+   a destructive action, each with an optional icon and a second line.
+   How it arrives and leaves is popup.css.
+
+   WHERE IT OPENS is said by whoever uses it, since a popover lives in the
+   top layer: an anchor (side-nav.css), or the top and side set by script
+   (the assistant). It is one fixed width, and never wider than the
+   window less a margin.
+
+   The simplest case is a list of places with the one you are on marked
+   (the page menu, the assistant's chats). */
+
+@layer components {
+  .dropdown {
+    position: fixed;
+    inset: auto;
+    width: var(--display-width);
+    max-width: calc(100vw - 2 * var(--space-4));
+    margin: 0;
+    padding: var(--space-2);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-around-2);
+    background: var(--bg-overlay);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-overlay);
+  }
+  /* a group's name at the top needs no room above it */
+  .dropdown > .menu-label:first-child { margin-top: var(--space-1); }
+}

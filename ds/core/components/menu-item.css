@@ -1,10 +1,25 @@
-/* Menu item: one destination in a vertical list -- a page of the site,
-   or a section of the page you are on.
+/* Menu item: one row in a vertical list -- a place to go (a page, a
+   section, a chat), or something to do, in a menu or a dropdown
+   (dropdown.css).
 
    <ul class="menu">
      <li><a class="menu-item" href="/cv/" aria-current="page"> <svg …/> <span>CV</span> </a></li>
+     <li><button type="button" class="menu-item"> <svg …/> <span>An action</span> </button></li>
+     <li><button type="button" class="menu-item" aria-pressed="false"> <span>An option<small>what it does</small></span> </button></li>
+     <li class="menu-separator" role="separator"></li>
+     <li><button type="button" class="menu-item" data-tone="danger"> <svg …/> <span>Delete</span> </button></li>
    </ul>
    <p class="menu-label">A group's name</p>
+
+   A link goes somewhere; a button does something. What each attribute says:
+     aria-current          where you are: the row tinted, its label deeper and bolder
+     aria-pressed          an option, on or off: a check at the row's end
+       (or aria-checked)   while on. Its room is kept while off, so turning
+                           it on moves nothing.
+     data-tone="danger"    it destroys something: the label and icon in the
+                           danger colour, the row's tints in it too
+     disabled              faded (base.css), and no hover or pressed state
+     <small> in the label  a second, quieter line saying what it does
 
    A row the full width of its list, 32px tall like every control, with
    an optional 16px icon before the label. Hover and pressed are lighter
@@ -25,6 +40,7 @@
   .menu {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);   /* a long label never widens the list */
     gap: var(--space-1);
     margin: 0;
     padding: 0;
@@ -44,7 +60,35 @@
     transition: background-color var(--duration-interaction) var(--ease-standard),
                 color var(--duration-interaction) var(--ease-standard);
   }
-  .menu-item > span { padding-inline: var(--space-half); }
+  .menu-item > span { min-width: 0; padding-inline: var(--space-half); }
+  /* as a button: the same row, without the browser's button */
+  button.menu-item {
+    width: 100%;
+    border: none;
+    background-color: transparent;
+    text-align: start;
+    cursor: pointer;
+  }
+  .menu-item:disabled { cursor: default; }
+  .menu-item[hidden] { display: none; }
+  /* a second line under the label: what the item does */
+  .menu-item > span:has(small) { display: grid; }
+  .menu-item small {
+    color: var(--text-tertiary);
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+  }
+  /* an option: a check in the accent at the row's end while it is on */
+  .menu-item:is([aria-pressed], [aria-checked])::after {
+    content: "✓";
+    margin-inline-start: auto;
+    padding-inline: var(--space-half);
+    color: var(--mark);
+    font: var(--type-label-small);
+    opacity: 0;
+    transition: opacity var(--duration-interaction) var(--ease-standard);
+  }
+  .menu-item:is([aria-pressed="true"], [aria-checked="true"])::after { opacity: 1; }
   .menu-item svg {
     flex: none;
     width: var(--icon-size);
@@ -79,9 +123,24 @@
   }
   /* hover and pressed: a colour, so it can fade (the chosen item keeps its tint) */
   @media (hover: hover) {
-    .menu-item:hover:not([aria-current]) { background-color: var(--state-hovered-tint); }
+    .menu-item:hover:not([aria-current], :disabled) { background-color: var(--state-hovered-tint); }
   }
-  .menu-item:active:not([aria-current]) { background-color: var(--state-pressed-tint); }
+  .menu-item:active:not([aria-current], :disabled) { background-color: var(--state-pressed-tint); }
+
+  /* destructive: the danger colour says so before it is pressed, and the
+     row's tints are in it too */
+  .menu-item[data-tone="danger"] { color: var(--text-danger); }
+  @media (hover: hover) {
+    .menu-item[data-tone="danger"]:hover:not([aria-current], :disabled) { background-color: var(--fill-danger); }
+  }
+  .menu-item[data-tone="danger"]:active:not([aria-current], :disabled) { background-color: var(--state-pressed-danger); }
+
+  /* a line between groups of items */
+  .menu-separator {
+    height: var(--border-hairline);
+    margin-block: var(--space-1);
+    background: var(--border-subtle);
+  }
 
   /* the sliding marker: the chosen item's tint, as one shape that moves */
   .menu-indicator {

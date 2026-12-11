@@ -71,6 +71,8 @@ const TEXT = [
   // the input fill drops to 3.97:1 (dark, magenta), so code inside a
   // modal or a pop-up would need another colour first.
   ['--link', '--bg-surface+--fill-input'],
+  // a destructive menu item: at rest, under the pointer, and pressed, in a pop-up and on a panel
+  ...['--bg-overlay', '--bg-overlay+--fill-danger', '--bg-overlay+--state-pressed-danger', '--bg-surface', '--bg-surface+--fill-danger', '--bg-surface+--state-pressed-danger'].map(b => ['--text-danger', b]),
   // the quietest text (a placeholder, fine print): on each depth, and on a field on the panel and in a dialog
   ...['--bg-surface', '--bg-raised', '--bg-overlay', '--bg-surface+--fill-input', '--bg-overlay+--fill-input'].map(b => ['--text-quaternary', b]),
 ];

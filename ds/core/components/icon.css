@@ -40,8 +40,8 @@
     opacity: 0;
     scale: var(--icon-pop);
   }
-  :is(.menu-item[aria-current], .button[aria-pressed="true"], .button[aria-expanded="true"]) .icon-outline { opacity: 0; }
-  :is(.menu-item[aria-current], .button[aria-pressed="true"], .button[aria-expanded="true"]) .icon-filled {
+  :is(.menu-item[aria-current], .menu-item[aria-pressed="true"], .button[aria-pressed="true"], .button[aria-expanded="true"]) .icon-outline { opacity: 0; }
+  :is(.menu-item[aria-current], .menu-item[aria-pressed="true"], .button[aria-pressed="true"], .button[aria-expanded="true"]) .icon-filled {
     opacity: 1;
     scale: 1;
   }

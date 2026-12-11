@@ -354,7 +354,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
           ))}
         </div>}
 
-        <div class="page-menu" id="page-menu" popover>
+        <div class="dropdown page-menu" id="page-menu" popover>
           {index
             ? <ul class="menu" data-page-index></ul>
             : <ul class="menu">
@@ -369,7 +369,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
               </ul>}
         </div>
 
-        {!index && <div class="page-menu more-menu" id="more-menu" popover>
+        {!index && <div class="dropdown page-menu more-menu" id="more-menu" popover>
           <ul class="menu">
             {menu.map((item) => (
               <li hidden>
@@ -453,9 +453,9 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
             <Icon name="chevron-down" />
           </button>
         </h2>
-        <div class="guide-menu assistant-chats" id="assistant-chats" popover>
-          <ul data-chat-list></ul>
-          <button type="button" data-chat-new><Icon name="add" /><span>New chat</span></button>
+        <div class="dropdown assistant-chats" id="assistant-chats" popover>
+          <ul class="menu" data-chat-list></ul>
+          <button type="button" class="menu-item" data-chat-new><Icon name="add" /><span>New chat</span></button>
           <!-- for screen readers: how to move a chat, and where it went -->
           <p id="assistant-chats-how" hidden>Alt and the arrow keys move it.</p>
           <p class="assistant-chats-status" role="status"></p>
@@ -464,12 +464,15 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
           <button type="button" class="button" data-type="ghost" data-has-text="false" popovertarget="guide-menu" aria-label="More options">
             <Icon name="more" filled />
           </button>
-          <!-- More options: keep the chat for the next visit, and Clear
-               chat. A native popover: no script to open, close or
-               dismiss it. -->
-          <div class="guide-menu" id="guide-menu" popover>
-            <button type="button" data-guide-keep><span>Keep this chat</span><small>for your next visit</small></button>
-            <button type="button" data-assistant-clear disabled><span>Clear chat</span></button>
+          <!-- More options, for the open chat: keep it for the next visit,
+               and delete it. A dropdown (ds: dropdown.css), a native
+               popover: no script to open, close or dismiss it. -->
+          <div class="dropdown" id="guide-menu" popover>
+            <ul class="menu">
+              <li><button type="button" class="menu-item" data-guide-keep aria-pressed="false"><Icon name="bookmark" twin /><span>Keep this chat<small>for your next visit</small></span></button></li>
+              <li class="menu-separator" role="separator"></li>
+              <li><button type="button" class="menu-item" data-tone="danger" data-assistant-clear disabled><Icon name="trash" /><span>Delete chat</span></button></li>
+            </ul>
           </div>
           <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-close aria-label="Close AI">
             <Icon name="close" />

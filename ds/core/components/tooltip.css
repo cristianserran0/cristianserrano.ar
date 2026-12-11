@@ -142,8 +142,8 @@
      menu closes, a pointer still on the button waits --delay-hint again. */
   :root:has(.more-menu:popover-open) .site-more::after,
   :root:has(.experiments:popover-open) [popovertarget="experiments"]::after,
-  :root:has(.guide-menu:popover-open) [popovertarget="guide-menu"]::after,
-  :root:has(.guide-menu:popover-open) [popovertarget="guide-menu"]::before {
+  :root:has([id="guide-menu"]:popover-open) [popovertarget="guide-menu"]::after,
+  :root:has([id="guide-menu"]:popover-open) [popovertarget="guide-menu"]::before {
     visibility: hidden;
     opacity: 0;
     transition: none;

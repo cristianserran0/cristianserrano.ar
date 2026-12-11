@@ -53,6 +53,9 @@
   --success:     #008f48;  --success-soft:     #59a57c;
   --warning:     #c07800;  --warning-soft:     #d4a155;
   --danger:      #e00024;  --danger-soft:      #dc4d73;
+  /* danger as TEXT (a destructive menu item): deeper in light, lighter in
+     dark, so it reaches 4.5:1 where the shape colours above do not */
+  --danger-deep: #b3001c;  --danger-light:     #ff94a8;
 }
 
 
@@ -460,6 +463,10 @@
   --fill-success:       light-dark( rgb(from var(--success) r g b / 0.12),     rgb(from var(--success-soft) r g b / 0.14) );
   --fill-warning:       light-dark( rgb(242 177 0 / 0.22),                    rgb(240 180 40 / 0.16) );   /* see below */
   --fill-danger:        light-dark( rgb(from var(--danger) r g b / 0.12),      rgb(from var(--danger-soft) r g b / 0.14) );
+  /* A destructive action (Delete, in a menu): its label, and its row while
+     pressed. Under the pointer the row takes --fill-danger. */
+  --text-danger:          light-dark( var(--danger-deep), var(--danger-light) );
+  --state-pressed-danger: light-dark( rgb(from var(--danger) r g b / 0.2), rgb(from var(--danger-soft) r g b / 0.24) );
 
   /* Shadow tint. Light: the original site's navy, kept literal for now;
      folding it into the accent hue is a deliberate visual change, not a
