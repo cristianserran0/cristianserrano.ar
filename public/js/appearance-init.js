@@ -13,7 +13,7 @@
   try {
     var s = localStorage.getItem('scheme');
     if (s === 'light' || s === 'dark') d.setAttribute('scheme', s);
-    // (Temperature and accent are no longer offered: the site is cold and
+    // (Temperature and accent are no longer offered: the site is neutral and
     // blue, as written on <html>. A choice saved by an earlier version is
     // dropped, so nobody is left on a colour they cannot change back.)
     localStorage.removeItem('temperature'); localStorage.removeItem('accent');

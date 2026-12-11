@@ -287,9 +287,9 @@ numbers over adjectives.
 
 ### Accessibility
 
-- Contrast is gated (section 4): text 4.5:1, shapes 3:1, across 6
-  appearances (2 schemes × 3 temperatures × 1 accent: blue is the only
-  one since 2026-12-11).
+- Contrast is gated (section 4): text 4.5:1, shapes 3:1, across 2
+  appearances (light and dark; since 2026-12-11 the greys are neutral and
+  blue is the only accent).
 - Decorative logos are `aria-hidden` with empty `alt`.
 - Dialogs: focus moves in on open and returns to the opener on close;
   Escape closes; the panel behind is inert.
@@ -327,7 +327,7 @@ Passing looks like:
 
 ```
 ✓ every value comes from tokens
-✓ self-test: 6 appearances × 217 roles all resolved by the browser
+✓ self-test: 2 appearances × 217 roles all resolved by the browser
 ✓ every pair passes
 [build] Complete!
 ✓ guide index: 11 pages, 47 sections -> dist/guide/pages.json, dist/llms-full.txt

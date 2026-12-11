@@ -3,7 +3,7 @@
 
    Three collections compose into one appearance:
 
-     <html scheme="dark" temperature="warm" accent="blue">
+     <html scheme="dark" temperature="neutral" accent="blue">
 
    scheme may be omitted entirely, in which case the OS decides.
 
@@ -75,9 +75,10 @@
    same chroma, warm greys turn brown sooner than cold ones turn blue.
    ------------------------------------------------------------ */
 :root,
-[temperature="cold"]    { --neutral-h: 255; --neutral-c: 0.016; }
+/* Neutral is the only temperature since 2026-12-11: true greys. Cold
+   (hue 255, 0.016) and warm (hue 70, 0.012) were removed with the other
+   accents; another is one more line like this one. */
 [temperature="neutral"] { --neutral-h: 0;   --neutral-c: 0;     }
-[temperature="warm"]    { --neutral-h: 70;  --neutral-c: 0.012; }
 
 
 /* ------------------------------------------------------------
@@ -443,7 +444,7 @@
    Rung 400/500 are the punchiest a hue can be in sRGB, so dark
    links sit at 400 and light links at 600: at 500 the cool hues
    miss WCAG AA on black (purple 3.97:1, magenta 4.13, red 4.19).
-   All 48 appearances x 5 text roles are checked at 4.5:1.
+   Every appearance x 5 text roles are checked at 4.5:1.
 
    Adding an accent: one block, generated at the hue's own gamut
                      ceiling so it matches the others in presence.
