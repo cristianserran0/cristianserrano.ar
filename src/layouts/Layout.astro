@@ -454,6 +454,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
           </button>
         </h2>
         <div class="dropdown assistant-chats" id="assistant-chats" popover>
+          <p class="menu-label">Chats</p>
           <ul class="menu" data-chat-list></ul>
           <button type="button" class="menu-item" data-chat-new><Icon name="add" /><span>New chat</span></button>
           <!-- for screen readers: how to move a chat, and where it went -->
@@ -468,10 +469,12 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
                and delete it. A dropdown (ds: dropdown.css), a native
                popover: no script to open, close or dismiss it. -->
           <div class="dropdown" id="guide-menu" popover>
+            <header class="dropdown-title"><strong>New chat</strong><small>Not kept</small></header>
+            <div class="menu-separator" role="separator"></div>
             <ul class="menu">
-              <li><button type="button" class="menu-item" data-guide-keep aria-pressed="false"><Icon name="bookmark" twin /><span>Keep this chat<small>for your next visit</small></span></button></li>
+              <li><button type="button" class="menu-item" data-guide-keep aria-pressed="false"><Icon name="bookmark" twin /><span>Keep this chat<small>for your next visit</small></span><Icon name="check" data-mark /></button></li>
               <li class="menu-separator" role="separator"></li>
-              <li><button type="button" class="menu-item" data-tone="danger" data-assistant-clear disabled><Icon name="trash" /><span>Delete chat</span></button></li>
+              <li><button type="button" class="menu-item" data-tone="danger" data-assistant-clear disabled><Icon name="trash" /><span>Delete chat<small>It can’t be brought back.</small></span></button></li>
             </ul>
           </div>
           <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-close aria-label="Close AI">

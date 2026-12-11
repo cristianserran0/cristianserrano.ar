@@ -4,16 +4,25 @@
 
    <ul class="menu">
      <li><a class="menu-item" href="/cv/" aria-current="page"> <svg …/> <span>CV</span> </a></li>
-     <li><button type="button" class="menu-item"> <svg …/> <span>An action</span> </button></li>
-     <li><button type="button" class="menu-item" aria-pressed="false"> <span>An option<small>what it does</small></span> </button></li>
+     <li><button type="button" class="menu-item"> <svg …/> <span>An action</span> <kbd class="shortcut">⌘N</kbd> </button></li>
+     <li><button type="button" class="menu-item" aria-pressed="false"> <svg …/> <span>An option<small>what it does</small></span> <svg data-mark …/> </button></li>
      <li class="menu-separator" role="separator"></li>
      <li><button type="button" class="menu-item" data-tone="danger"> <svg …/> <span>Delete</span> </button></li>
    </ul>
    <p class="menu-label">A group's name</p>
 
+   A ROW HAS THREE PLACES, in this order, and only the label is required:
+     leading     an icon (16px), before the label
+     the label   a <span>; a <small> inside it is a second, quieter line
+                 (what the item does, or when)
+     trailing    after the label, at the row's end: a check (<svg data-mark>),
+                 a shortcut (<kbd class="shortcut">), or an icon (an arrow
+                 to a further menu)
+
    A link goes somewhere; a button does something. What each attribute says:
-     aria-current          where you are: the row tinted, its label deeper and bolder
-     aria-pressed          an option, on or off: a check at the row's end
+     aria-current          where you are: the row tinted, its label deeper and
+                           bolder; a trailing check, if it has one, shows
+     aria-pressed          an option, on or off: its trailing check shows
        (or aria-checked)   while on. Its room is kept while off, so turning
                            it on moves nothing.
      data-tone="danger"    it destroys something: the label and icon in the
@@ -60,7 +69,8 @@
     transition: background-color var(--duration-interaction) var(--ease-standard),
                 color var(--duration-interaction) var(--ease-standard);
   }
-  .menu-item > span { min-width: 0; padding-inline: var(--space-half); }
+  /* the label takes the room left, so what follows it sits at the row's end */
+  .menu-item > span { flex: 1; min-width: 0; padding-inline: var(--space-half); }
   /* as a button: the same row, without the browser's button */
   button.menu-item {
     width: 100%;
@@ -71,24 +81,22 @@
   }
   .menu-item:disabled { cursor: default; }
   .menu-item[hidden] { display: none; }
-  /* a second line under the label: what the item does */
+  /* a second line under the label: what the item does. The leading icon
+     stays with the label's line; the second line starts under the label. */
   .menu-item > span:has(small) { display: grid; }
+  .menu-item:has(small) > svg:first-child { align-self: flex-start; margin-top: var(--menu-icon-offset); }
   .menu-item small {
     color: var(--text-tertiary);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }
-  /* an option: a check in the accent at the row's end while it is on */
-  .menu-item:is([aria-pressed], [aria-checked])::after {
-    content: "✓";
-    margin-inline-start: auto;
-    padding-inline: var(--space-half);
+  /* trailing: a check in the accent. On an option it is there from the
+     start and shows while the option is on. */
+  .menu-item > [data-mark] {
     color: var(--mark);
-    font: var(--type-label-small);
-    opacity: 0;
     transition: opacity var(--duration-interaction) var(--ease-standard);
   }
-  .menu-item:is([aria-pressed="true"], [aria-checked="true"])::after { opacity: 1; }
+  .menu-item:is([aria-pressed="false"], [aria-checked="false"]) > [data-mark] { opacity: 0; }
   .menu-item svg {
     flex: none;
     width: var(--icon-size);

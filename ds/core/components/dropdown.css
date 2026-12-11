@@ -3,6 +3,10 @@
 
    <button type="button" popovertarget="x">…</button>
    <div class="dropdown" id="x" popover>
+     <header class="dropdown-title">                           optional: what the
+       <strong>Its name</strong> <small>a line about it</small>   choices are about
+     </header>
+     <div class="menu-separator" role="separator"></div>
      <p class="menu-label">A group's name</p>                  optional
      <ul class="menu">
        <li><a class="menu-item" href="…" aria-current="page"> <svg …/> <span>A place</span> </a></li>
@@ -43,4 +47,29 @@
   }
   /* a group's name at the top needs no room above it */
   .dropdown > .menu-label:first-child { margin-top: var(--space-1); }
+
+  /* What the choices are about (a chat, a file): its name, a step bolder
+     than the items and on one line, and a quieter line under it. Inset as
+     an item's label is. */
+  .dropdown-title {
+    display: grid;
+    padding: var(--space-1) var(--control-pad-sm);
+  }
+  .dropdown-title strong {
+    overflow: hidden;
+    padding-inline: var(--space-half);
+    font: var(--type-control);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--type-ui-tracking);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dropdown-title small {
+    padding-inline: var(--space-half);
+    color: var(--text-tertiary);
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+  }
+  /* a line between groups runs from edge to edge of the panel */
+  .dropdown .menu-separator { margin-inline: calc(-1 * var(--space-2)); }
 }
