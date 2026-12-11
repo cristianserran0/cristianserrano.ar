@@ -51,6 +51,7 @@ const FOUND_MAX = 4;           // entries added per question, over all sources
 const FOUND_CHARS = 7000;      // and no more text than this
 const MAX_IMAGE = 2_000_000;   // characters of data URL: a 1600px JPEG is well under
 const QUOTE_CHARS = 601;      // one selected passage (the browser cuts at 600 and adds an ellipsis)
+const POINTED = 'WHAT THEY POINTED AT';   // the heading over it in the instructions
 const POINTED_CHARS = 4000;   // what the picked parts may add to the instructions, together
 const READ_SHOT = 'Transcribe all the text in this screenshot, in reading order, as plain text. Keep headings and list items on lines of their own. If it has little or no text, describe what it shows in one or two sentences instead. Write nothing else: no introduction, no comments.';
 
@@ -160,8 +161,8 @@ ${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
     const each = pointed.length ? Math.floor(POINTED_CHARS / pointed.length) : 0;
     const about = pointed.length ? `
 
-WHAT THEY POINTED AT
-Before asking, they pointed at ${pointed.length > 1 ? 'these parts' : 'this part'} of the page. When their question says "this", "it", or "here", it means ${pointed.length > 1 ? 'these' : 'this'}: answer about ${pointed.length > 1 ? 'them' : 'it'} specifically, not about the page as a whole.${pointed.map((k) => `
+${POINTED}
+Before asking, they pointed at ${pointed.length > 1 ? 'these parts' : 'this part'} of the page. When their question says "this", "it", or "here", it means ${pointed.length > 1 ? 'these' : 'this'}: answer about ${pointed.length > 1 ? 'them' : 'it'} specifically, not about the page as a whole, and not about what was said earlier in the conversation.${pointed.map((k) => `
 ${k.label}:
 """
 ${k.text.length > each ? k.text.slice(0, each) + '…' : k.text}
@@ -238,8 +239,14 @@ ${text}
     if (!env.AI) { kept(null, 'model'); return json(503, { error: 'model' }); }
 
     try {
+      // What they pointed at is in the instructions, far from the question;
+      // in a conversation the model took "this" to mean the turn before.
+      // So the question itself says where its "this" is. (Only what the
+      // model is sent: the question is recorded as it was asked.)
+      const sent = told.includes(POINTED) ? messages.map((m, i) => (i < messages.length - 1 ? m
+        : { role: m.role, content: `${m.content}\n\n[Asked after pointing at something on the page: see "${POINTED}" in your instructions. "This" and "it" mean that, not our earlier messages.]` })) : messages;
       const stream = await env.AI.run(model, {
-        messages: [{ role: 'system', content: told }, ...messages],
+        messages: [{ role: 'system', content: told }, ...sent],
         max_tokens: maxTokens,
         stream: true,
         ...modelOptions,
