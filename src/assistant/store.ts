@@ -13,7 +13,7 @@
    The stream itself (pacing, the word fade, the markdown) is stream.ts. */
 import { useSyncExternalStore } from 'react';
 import { config, type Specimen } from './config';
-import { offline, readNames, type Message } from './data';
+import { offline, type Message } from './data';
 import { stream } from './stream';
 
 declare global {
@@ -25,10 +25,13 @@ declare global {
 
 export interface Chat { id: string; kept: boolean; updated: number; messages: Message[]; specimen?: boolean }
 /** The answer in progress: its step line, and the words shown so far. */
-export interface Turn { step: string; working: boolean; shown: string | null; ages: number[] }
+/** What the assistant is doing: the step line's icon follows it. */
+export type Doing = 'think' | 'read' | 'shot' | 'fallback' | 'went';
+export interface Turn { step: string; doing: Doing; working: boolean; shown: string | null; ages: number[] }
 export interface Shot { data: string; thumb: string }
 /** A part of the page: its section's heading ("intro": the top), the part's own name if it is inside one, and what the chip says. */
-export interface Pick { heading: string; part: string; label: string }
+/** …or text the visitor selected, on the page or in an answer (`quote`): then heading and part are empty. */
+export interface Pick { heading: string; part: string; label: string; quote?: string; kind?: 'selection' | 'answer' | 'control' | 'part' }
 export interface State {
   chats: Chat[];
   chat: Chat;
@@ -118,8 +121,14 @@ function history() {
 // Pages the assistant has no index of send none (the shell says which).
 function pageContext() {
   const shell = window.AssistantShell;
-  if (!shell.indexed) return null;
-  return { ...shell.lookingAt(), picks: state.picks.map(({ heading, part }) => ({ heading, part })) };
+  // what goes as its own text: a selection, an earlier answer, a control, a part of a page with no index
+  const quotes = state.picks.filter((p) => p.quote).map((p) => ({ kind: p.kind || 'selection', text: p.quote }));
+  if (!shell.indexed) return quotes.length ? { quotes } : null;
+  return {
+    ...shell.lookingAt(),
+    picks: state.picks.filter((p) => !p.quote).map(({ heading, part }) => ({ heading, part })),
+    quotes,
+  };
 }
 
 export function ask(text: string) {
@@ -128,12 +137,18 @@ export function ask(text: string) {
   const chatId = state.chat.id;
   const asked: Message = { from: 'user', text: q ? [q] : [] };
   if (pasted) asked.image = pasted.thumb;
+  // What was picked or selected goes with this question and shows on it, as
+  // a screenshot does: one message carries all of it, and the input starts
+  // clean. The context is taken now, since a screenshot is read first and
+  // its question asked after.
+  const page = pageContext();
+  if (state.picks.length) asked.context = state.picks.map((p) => ({ label: p.label, kind: p.kind }));
   sayTo(chatId, asked);
-  set({ shot: null, asked: state.asked + 1 });
-  if (pasted) { readShot(chatId, asked, pasted, q); return true; }
+  set({ shot: null, picks: [], asked: state.asked + 1 });
+  if (pasted) { readShot(chatId, asked, pasted, q, page); return true; }
   // "assistant patterns: short" / "assistant patterns: full": a specimen, in this chat
   const test = q.toLowerCase().match(/^assistant patterns:\s*(\w+)$/);
-  streamAnswer(q, test ? config().specimens[test[1]] : undefined);
+  streamAnswer(q, test ? config().specimens[test[1]] : undefined, page);
   return true;
 }
 
@@ -151,25 +166,26 @@ export function playSpecimen(s: Specimen) {
 // while the assistant works ("Thinking", then "Reading Home and About" once
 // the Worker says what it read). The first revealed word settles it into
 // the past tense, and the answer grows under it.
-function streamAnswer(q: string, written?: Specimen) {
+function streamAnswer(q: string, written?: Specimen, page: ReturnType<typeof pageContext> = pageContext()) {
   const chatId = state.chat.id;
   const id = written ? null : newId();
-  let readList: { title: string; path: string }[] = [], started = false;
+  let readList: { title: string; path: string }[] = [], started = false, follow: string[] | undefined;
   const turn = (patch: Partial<Turn>) => { if (state.turn) set({ turn: { ...state.turn, ...patch } }); };
   const end = () => { stopTurn = null; set({ turn: null }); };
-  set({ turn: { step: 'Thinking', working: true, shown: null, ages: [] } });
+  set({ turn: { step: 'Thinking', doing: 'think', working: true, shown: null, ages: [] } });
   stopTurn = stream({
     url: config().endpoints.ask,
     text: written ? written.answer : undefined,
     read: written ? written.read : undefined,
-    body: { messages: history(), page: pageContext(), id, chat: tracking() ? chatId : null, track: tracking() },
+    body: { messages: history(), page, id, chat: tracking() ? chatId : null, track: tracking() },
     onRead(list: typeof readList) {
       readList = list;
-      if (!started && list.length) turn({ step: 'Reading ' + readNames(list) });
+      if (!started && list.length) turn({ step: 'Reading the website', doing: 'read' });
     },
+    onSuggest(list: string[]) { follow = list; },
     onReveal(shown: string, ages: number[]) {
       started = true;
-      turn({ working: false, step: readList.length ? 'Read ' + readNames(readList) : '', shown, ages });
+      turn({ working: false, step: readList.length ? 'Read the website' : '', doing: 'read', shown, ages });
     },
     onDone(finalText: string) {
       end();
@@ -177,14 +193,24 @@ function streamAnswer(q: string, written?: Specimen) {
       // now (never again when the chat is drawn later).
       const go = /\[([^\]]+)\]\(go:(\/(?!\/)[^)\s]*)\)/.exec(finalText);
       const went = go ? { name: go[1], href: go[2] } : null;
-      if (finalText.trim()) sayTo(chatId, { from: 'assistant', md: finalText, read: readList, rateable: true, id, went, suggestions: written && written.suggestions });
+      if (finalText.trim()) sayTo(chatId, { from: 'assistant', md: finalText, read: readList, rateable: true, id, went, suggestions: written ? written.suggestions : follow });
       set({ settled: state.settled + 1 });
       if (went) window.AssistantShell.goTo(went.href);
     },
     onError(kind: string) {
-      end();
-      sayTo(chatId, offline(kind, q));
-      set({ settled: state.settled + 1 });
+      const m = offline(kind, q);
+      const settle = (msg: Message) => { end(); sayTo(chatId, msg); set({ settled: state.settled + 1 }); };
+      if (!config().answer || m.md === undefined) return settle(m);
+      // The AI can't answer: the step line says the assistant is falling
+      // back, then the written answer arrives at the same pace as any other.
+      const fell = { ...m, step: 'Fell back to a pre-written answer' };
+      turn({ step: 'Falling back to a pre-written answer', doing: 'fallback', working: true, shown: null, ages: [] });
+      stopTurn = stream({
+        url: '', text: m.md,
+        onReveal(shown: string, ages: number[]) { turn({ working: false, step: fell.step, doing: 'fallback', shown, ages }); },
+        onDone() { settle(fell); },
+        onError() { settle(fell); },
+      }).stop;
     },
   }).stop;
 }
@@ -192,9 +218,9 @@ function streamAnswer(q: string, written?: Specimen) {
 // A screenshot: the Worker has a vision model read its text (/api/image)
 // once; that text goes with the question, to the AI and in the chat's
 // history. The picture itself is never stored: only its thumbnail.
-function readShot(chatId: string, asked: Message, pasted: Shot, q: string) {
+function readShot(chatId: string, asked: Message, pasted: Shot, q: string, page: ReturnType<typeof pageContext>) {
   const controller = new AbortController();
-  set({ turn: { step: 'Reading the screenshot', working: true, shown: null, ages: [] } });
+  set({ turn: { step: 'Reading the screenshot', doing: 'shot', working: true, shown: null, ages: [] } });
   stopTurn = () => controller.abort();
   const end = () => { stopTurn = null; set({ turn: null }); };
   fetch(config().endpoints.image, {
@@ -206,11 +232,19 @@ function readShot(chatId: string, asked: Message, pasted: Shot, q: string) {
       const text = String(j.text || '').trim();
       patchMessage(chatId, asked, { shotText: text });
       if (!text) throw new Error('empty');
-      streamAnswer(q || 'Here is a screenshot.');
+      streamAnswer(q || 'Here is a screenshot.', undefined, page);
     })
     .catch((err) => {
       end();
       if (err && err.name === 'AbortError') return;
+      // The picture could not be read. A question that came with it is still
+      // asked, with the rest of its context, after saying so: one message
+      // from the visitor gets one answer. A picture alone has nothing to ask.
+      if (q) {
+        sayTo(chatId, { from: 'assistant', offline: true, text: ['I couldn’t read the screenshot just now, so this answer is without it.'] });
+        streamAnswer(q, undefined, page);
+        return;
+      }
       sayTo(chatId, { from: 'assistant', offline: true, text: ['I couldn’t read the screenshot just now. You can paste its text instead.'] });
       set({ settled: state.settled + 1 });
     });
@@ -219,10 +253,12 @@ function readShot(chatId: string, asked: Message, pasted: Shot, q: string) {
 // ---- the input's extras ----
 export function attach(shot: Shot | null) { set({ shot }); }
 export const PICKS = 5;   // the most parts of the page one question carries
+/** Takes a part, unless it is there already or the limit is reached:
+    nothing is dropped to make room. True while there is room for more. */
 export function addPick(p: Pick) {
-  const same = (x: Pick) => x.heading === p.heading && x.part === p.part;
-  if (state.picks.some(same)) return;
-  set({ picks: [...state.picks, p].slice(-PICKS) });
+  const same = (x: Pick) => x.heading === p.heading && x.part === p.part && x.quote === p.quote;
+  if (!state.picks.some(same) && state.picks.length < PICKS) set({ picks: [...state.picks, p] });
+  return state.picks.length < PICKS;
 }
 export function removePick(p: Pick) { set({ picks: state.picks.filter((x) => x !== p) }); }
 

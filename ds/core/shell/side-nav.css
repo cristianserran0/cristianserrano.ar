@@ -228,7 +228,7 @@
     color: var(--text-primary);
     box-shadow: var(--shadow-overlay);
   }
-  @media (max-width: 760px) {
+  @media (max-width: 663px) {
     .page-menu { left: var(--space-4); }
   }
   /* Where the browser can tie a pop-up to its button: its left edge on
@@ -255,7 +255,7 @@
      That is where the button's bottom puts it: 12 + the control + 4 (48px, 56px on touch). Sideways,
      nothing scrolls, so the button still decides. (Same in checks.css
      and experiments.css.) */
-  @media (max-width: 760px) {
+  @media (max-width: 663px) {
     .page-menu { top: calc(var(--header-height) - var(--space-2)); }
   }
 

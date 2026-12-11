@@ -11,12 +11,14 @@ export interface Message {
   md?: string;
   read?: string | { title: string; path: string }[];
   image?: string;        // a pasted screenshot's thumbnail
+  context?: { label: string; quote?: boolean; kind?: string }[];   // what went with the question: picked parts and selected text, as chips
   shotText?: string;     // its text, read once by the Worker
   links?: [string, string][];
   suggestions?: string[];
   see?: string[] | null;
   cards?: boolean;
   went?: Went | null;
+  step?: string;         // what the assistant did besides reading, said above the answer
   rateable?: boolean;
   rating?: 'up' | 'down';
   rated?: boolean;

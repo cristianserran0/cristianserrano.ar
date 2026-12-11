@@ -21,7 +21,7 @@
    the window, and the guide is a sheet over it. */
 
 @layer layout {
-  @media (min-width: 761px) {
+  @media (min-width: 664px) {
     html, body { overflow: hidden; }
 
     /* The canvas: lit from above, as daylight is -- a touch lighter at
@@ -124,7 +124,7 @@
      colour, translucent, and blurred -- fading in with it; closing, the
      backdrop fades out as the guide slides away. body::after is free
      here: on wide screens it is the guide's shadow shape (above). */
-  @media (max-width: 760px) {
+  @media (max-width: 663px) {
     body::after {
       content: "";
       position: fixed;
@@ -169,7 +169,7 @@
 @layer layout {
   .panel-resizer { display: none; }
 
-  @media (min-width: 761px) {
+  @media (min-width: 664px) {
     [assistant="open"] .panel-resizer {
       display: block;
       position: fixed;

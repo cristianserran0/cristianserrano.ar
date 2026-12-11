@@ -62,7 +62,7 @@
     overflow: hidden auto;
     overscroll-behavior: contain;
   }
-  @media (min-width: 761px) {
+  @media (min-width: 664px) {
     [assistant="open"] .page-modal {
       inset: var(--frame-gap);
       right: calc(var(--assistant-size) + 2 * var(--frame-gap));

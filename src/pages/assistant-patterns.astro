@@ -5,13 +5,22 @@
    instead of the model's, so nothing is called and nothing is stored.
    Each button opens the assistant and streams one specimen in a chat of its
    own (src/assistant/, "the assistant patterns page"). The specimens are in
-   src/data/assistant-specimens.ts; typing "assistant patterns: short" or "assistant
+   src/data/assistant-specimens.ts, and the answers written ahead for the
+   questions the assistant offers are in src/data/assistant-answers.js; typing "assistant patterns: short" or "assistant
    patterns: full" into the assistant plays them too, on any page.
 
    Not a real page: hidden from search engines, from the assistant's index
    (scripts/guide-index.mjs skips noindex pages) and from the sitemap
    (astro.config.mjs). */
 import Layout from '../layouts/Layout.astro';
+// @ts-ignore: plain JavaScript, shared with the Worker
+import { all } from '../data/assistant-answers.js';
+
+// Every answer written ahead for a question the assistant offers
+// (src/data/assistant-answers.js), each played like the two above.
+const answers = all().map((a, i) => ({ ...a, key: 'written-' + i }));
+const groups = [...new Set(answers.map((a) => a.where))].map((where) => ({ where, list: answers.filter((a) => a.where === where) }));
+const moreSpecimens = Object.fromEntries(answers.map((a) => [a.key, { question: a.question, answer: a.answer, read: a.read, suggestions: a.suggestions }]));
 
 
 ---
@@ -20,6 +29,7 @@ import Layout from '../layouts/Layout.astro';
   title="Assistant patterns - Cristian Serrano"
   description="Every pattern of the assistant's answers, streamed."
   noindex={true}
+  moreSpecimens={moreSpecimens}
 >
   <header>
     <h1>Assistant patterns</h1>
@@ -27,5 +37,17 @@ import Layout from '../layouts/Layout.astro';
   <p class="buttons">
     <button type="button" class="button" data-type="outlined" data-assistant-specimen="short"><span>A short answer</span></button>
     <button type="button" class="button" data-type="outlined" data-assistant-specimen="full"><span>Every block</span></button>
+    <button type="button" class="button" data-type="outlined" data-assistant-specimen="tables"><span>Tables</span></button>
   </p>
+  <section>
+    <h2>Written answers</h2>
+    {groups.map((g) => (
+      <article>
+        <h3>{g.where}</h3>
+        <p class="buttons">
+          {g.list.map((a) => <button type="button" class="button" data-type="outlined" data-assistant-specimen={a.key}><span>{a.question}</span></button>)}
+        </p>
+      </article>
+    ))}
+  </section>
 </Layout>

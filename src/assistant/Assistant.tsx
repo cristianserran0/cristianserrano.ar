@@ -10,17 +10,17 @@
    window.AssistantShell; an answer's markdown and its word fade are
    stream.ts, which draws into a node handed to it. */
 import { flushSync } from 'react-dom';
-import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import { config } from './config';
 import { fadeNewest, renderInline, renderMarkdown } from './stream';
-import { blankState, cardsFor, plainOf, readNames, here, type Message } from './data';
+import { blankState, cardsFor, plainOf, here, type Message } from './data';
 import {
-  LIMIT, SHOW_FROM, addPick, ask, attach, clearChat, moveChat, newChat, openChat, playSpecimen, rate, read, removePick, sendFeedback,
-  session, stop, store, titleOf, toggleKeep, useAssistant, type State, type Turn,
+  LIMIT, PICKS, SHOW_FROM, addPick, ask, attach, clearChat, moveChat, newChat, openChat, playSpecimen, rate, read, removePick, sendFeedback,
+  session, stop, store, titleOf, toggleKeep, useAssistant, type Doing, type State, type Turn,
 } from './store';
 
 const shell = () => window.AssistantShell;
-const phone = window.matchMedia('(max-width: 760px)');
+const phone = window.matchMedia('(max-width: 663px)');
 
 // Carried across pages for the session: where the conversation was
 // scrolled to, and anything half-typed (the same record as src/assistant/).
@@ -42,21 +42,29 @@ function Icon({ name, twin = false, filled = false, ...rest }: { name: string; t
   return <svg ref={ref} className="icon" viewBox="0 0 24 24" aria-hidden="true" data-angular={/^(arrow|chevron)-/.test(name) ? '' : undefined} {...rest} />;
 }
 /** The assistant's own four-point star. */
-function Star() {
+function Star(props: { className?: string }) {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
+    <svg {...props} viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
       <path d="M8 2.25Q9.5 6.5 13.75 8 9.5 9.5 8 13.75 6.5 9.5 2.25 8 6.5 6.5 8 2.25Z" />
     </svg>
   );
 }
 
+/** One of the site's icons as a node, for what stream.ts draws outside React (a table's tools). */
+function iconNode(name: string): SVGSVGElement {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icon'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+  if (/^(arrow|chevron)-/.test(name)) svg.setAttribute('data-angular', '');
+  svg.innerHTML = shell().iconHTML((config().icons[name] || { outline: '' }).outline);
+  return svg;
+}
 // ---- text drawn by stream.ts into a node of ours ----
 function Markdown({ md }: { md: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
-    renderMarkdown(node, md);
+    renderMarkdown(node, md, { use: true, icon: iconNode });   // the answer has ended
   }, [md]);
   return <div className="assistant-md" ref={ref} />;
 }
@@ -338,14 +346,33 @@ function Feedback({ rated, onClose }: { rated: Rated | null; onClose: () => void
   );
 }
 
+// A piece of context's icon says what it is: selected text, an earlier
+// answer, a control, or (the target) a part of the page.
+const CONTEXT_ICON: Record<string, string> = { selection: 'text-ask', answer: 'answer', control: 'control' };
+const contextIcon = (kind?: string) => (kind && CONTEXT_ICON[kind]) || 'target';
+
+// ---- what the assistant did or is doing: one line, its icon by the action ----
+// Said in general ("Reading the website"), never page by page. While it
+// works, a light passes across the icon and the words (assistant.css).
+const STEP_ICON: Record<Doing, string> = { think: '', read: 'page', shot: 'paperclip', fallback: 'info', went: 'compass' };
+function Step({ doing, working = false, children }: { doing: Doing; working?: boolean; children: ReactNode }) {
+  return (
+    <p className="assistant-step" data-working={working ? '' : undefined}>
+      {STEP_ICON[doing] ? <Icon key={doing} name={STEP_ICON[doing]} /> : <Star key="think" className="icon" />}
+      <span>{children}</span>
+    </p>
+  );
+}
+
 // ---- one message of the chat ----
-function MessageItem({ m, onRated }: { m: Message; onRated: (r: Rated) => void }) {
+function MessageItem({ m, onRated, fresh = false }: { m: Message; onRated: (r: Rated) => void; fresh?: boolean }) {
   const li = useRef<HTMLLIElement>(null);
   const cards = cardsFor(m);
   const hasRead = !!m.read && (typeof m.read === 'string' || m.read.length > 0);
   return (
-    <li data-from={m.from} ref={li}>
-      {hasRead && <p className="assistant-step">{'Read ' + readNames(m.read)}</p>}
+    <li data-from={m.from} ref={li} data-fresh={fresh ? '' : undefined}>
+      {hasRead && <Step doing="read">Read the website</Step>}
+      {m.step && <Step doing="fallback">{m.step}</Step>}
       {m.md !== undefined && <Markdown md={m.md} />}
       {/* the case studies the answer links to, or names: cards under it */}
       {cards.length > 0 && (
@@ -362,6 +389,17 @@ function MessageItem({ m, onRated }: { m: Message; onRated: (r: Rated) => void }
         </ul>
       )}
       {m.image && <img className="assistant-shot" src={m.image} alt="Pasted screenshot" />}
+      {m.context && m.context.length > 0 && (
+        <p className="assistant-context">
+          {m.context.map((c, i) => (
+            <span className="assistant-context-chip" key={i} data-quote="" data-sent="">
+              <Icon name={contextIcon(c.kind || (c.quote ? 'selection' : undefined))} />
+              <span className="assistant-context-label">Sent with this question: </span>
+              <span data-context-name>{c.label}</span>
+            </span>
+          ))}
+        </p>
+      )}
       {(m.text || []).map((t, i) => (m.from === 'user' ? <Inline key={i} text={t} /> : <p key={i}>{t}</p>))}
       {m.links && <ul className="assistant-links">{m.links.map((l) => <li key={l[1]}><a href={l[1]}>{l[0]}</a></li>)}</ul>}
       {m.suggestions && m.suggestions.length > 0 && (
@@ -370,7 +408,7 @@ function MessageItem({ m, onRated }: { m: Message; onRated: (r: Rated) => void }
         </ul>
       )}
       {/* what the assistant did, after what it said: a link to go again */}
-      {m.went && <p className="assistant-step"><a href={m.went.href} data-go="">{'Went to ' + m.went.name}</a></p>}
+      {m.went && <Step doing="went"><a href={m.went.href} data-go="">{'Went to ' + m.went.name}</a></Step>}
       {m.rateable && <Rating m={m} li={() => li.current} onRated={onRated} />}
     </li>
   );
@@ -380,12 +418,13 @@ function TurnItem({ turn }: { turn: Turn }) {
   const body = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!body.current || turn.shown === null) return;
-    renderMarkdown(body.current, turn.shown);
+    renderMarkdown(body.current, turn.shown, { use: false, icon: iconNode });
     fadeNewest(body.current, turn.ages);
   }, [turn.shown, turn.ages]);
   return (
-    <li data-from="assistant" className={turn.shown === null ? 'assistant-pending' : undefined}>
-      {turn.step && <p className="assistant-step" data-working={turn.working ? '' : undefined}>{turn.step}</p>}
+    <li data-from="assistant" data-turn="" className={turn.shown === null ? 'assistant-pending' : undefined}>
+      {/* a new action is a new line: its icon and its light start together */}
+      {turn.step && <Step key={turn.doing} doing={turn.doing} working={turn.working}>{turn.step}</Step>}
       {turn.shown !== null && <div className="assistant-md" ref={body} />}
     </li>
   );
@@ -403,6 +442,11 @@ function TurnItem({ turn }: { turn: Turn }) {
 const JUMP_SLACK = 24;   // px the latest message may hide before "jump" shows
 function Thread({ state, inert, onRated }: { state: State; inert: boolean; onRated: (r: Rated) => void }) {
   const { chat, turn } = state;
+  // The answer that has just been written (the turn ended this render):
+  // only that one fades in what comes under it.
+  const wasWriting = useRef(false), justWritten = useRef('');
+  if (wasWriting.current && !turn) justWritten.current = chat.id + ':' + (chat.messages.length - 1);
+  wasWriting.current = !!turn;
   const thread = useRef<HTMLDivElement>(null), log = useRef<HTMLOListElement>(null), spacer = useRef<HTMLLIElement>(null);
   const [jumpHidden, setJumpHidden] = useState(true);
   const scroll = useRef<ReturnType<typeof model> | null>(null);
@@ -528,7 +572,7 @@ function Thread({ state, inert, onRated }: { state: State; inert: boolean; onRat
         </ul>
       </section>
       <ol className="assistant-log" aria-live="polite" ref={log} onClick={onClick}>
-        {chat.messages.map((m, i) => <MessageItem key={chat.id + ':' + i} m={m} onRated={onRated} />)}
+        {chat.messages.map((m, i) => <MessageItem key={chat.id + ':' + i} m={m} onRated={onRated} fresh={chat.id + ':' + i === justWritten.current} />)}
         {turn && <TurnItem turn={turn} />}
         <li className="assistant-spacer" aria-hidden="true" ref={spacer} />
       </ol>
@@ -568,8 +612,8 @@ function Picks({ picks, then }: { picks: State['picks']; then: () => void }) {
   return (
     <p className="assistant-context" hidden={!picks.length}>
       {picks.map((p) => (
-        <span className="assistant-context-chip" key={p.heading + '|' + p.part}>
-          <Icon name="target" />
+        <span className="assistant-context-chip" key={p.heading + '|' + p.part + '|' + (p.quote || '')} data-quote={p.quote ? '' : undefined}>
+          <Icon name={contextIcon(p.kind)} />
           <span className="assistant-context-label">Sent with your question: </span>
           <span data-context-name>{p.label}</span>
           <button type="button" className="button" data-type="ghost" data-size="xs" data-has-text="false" data-tooltip="start" aria-label={'Remove ' + p.label}
@@ -587,10 +631,20 @@ function Composer({ state, inert, input }: { state: State; inert: boolean; input
   const [value, setValue] = useState(() => view().draft || '');
   const [dropping, setDropping] = useState(false);
   const [picking, setPicking] = useState(false);
+  const full = state.picks.length >= PICKS;
   const pickButton = useRef<HTMLButtonElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const draft = useRef(value); draft.current = value;
   const focus = () => input.current?.focus({ preventScroll: true });
+  const room = useRef(true); room.current = !full;
+  // Selected text, from the selection's menu (the shell): one more chip.
+  useEffect(() => {
+    const s = shell();
+    s.onQuote = (quote: string) => { addPick({ heading: '', part: '', label: quote, quote, kind: 'selection' }); focus(); };
+    s.canQuote = () => room.current;
+    s.quoteFull = 'Up to ' + PICKS + ' pieces of context';
+    return () => { s.onQuote = s.canQuote = undefined; };
+  }, []);
   useEffect(() => {
     const leave = () => saveView({ draft: draft.current });
     window.addEventListener('pagehide', leave);
@@ -668,13 +722,18 @@ function Composer({ state, inert, input }: { state: State; inert: boolean; input
         <input type="file" accept="image/png, image/jpeg, image/webp" hidden data-attach-file ref={picker}
           onChange={(e) => { take(e.target.files && e.target.files[0], focus); e.target.value = ''; }} />
         {/* Point at a part of the page, to ask about it (the shell runs the picking). */}
-        <button type="button" className="button" data-type="ghost" data-has-text="false" data-tooltip="start" aria-label="Pick from the page" aria-pressed={picking}
-          data-pick hidden={!shell().indexed} ref={pickButton}
+        {/* At the limit it stays reachable and says why (its name is its
+            tooltip); nothing is picked until a chip is removed. */}
+        <button type="button" className="button" data-type="ghost" data-has-text="false" data-tooltip="start"
+          aria-label={full ? 'Up to ' + PICKS + ' pieces of context' : 'Pick from the page'} aria-pressed={picking} aria-disabled={full ? true : undefined}
+          data-pick ref={pickButton}
           onClick={(e) => {
+            if (full && !picking) return;
             setPicking(!picking);
             shell().pick((found: State['picks'][number] | null, how?: string) => {
-              if (found) addPick(found);
-              if (how === 'more') return;   // picked with Shift held: the picking goes on
+              const room = found ? addPick(found) : true;
+              // picked with Shift held: the picking goes on, until the last one that fits
+              if (how === 'more') { if (!room) shell().pick(() => {}); return; }
               setPicking(false);
               if (found) focus(); else if (how === 'escape') pickButton.current?.focus();
             }, e.detail === 0);

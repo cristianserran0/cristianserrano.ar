@@ -36,7 +36,10 @@ function textOf(html) {
     .replace(/<img[^>]*alt="([^"]+)"[^>]*>/gi, ' [image: $1] ')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<li[^>]*>/gi, '\n- ')
-    .replace(/<h[3-6][^>]*>/gi, '\n\n### ')
+    // (a heading under a heading keeps its level: on the CV a job is an h3 and
+    //  its employer, or each client at one employer, an h4; the search cuts at ###)
+    .replace(/<h3[^>]*>/gi, '\n\n### ')
+    .replace(/<h[4-6][^>]*>/gi, '\n\n#### ')
     .replace(/<\/(p|h[1-6]|li|blockquote|figcaption|dt|dd|div|section|article|header)>/gi, '\n')
     .replace(/<[^>]+>/g, ''))
     .replace(/[ \t ]+/g, ' ')
@@ -50,6 +53,21 @@ function pages(dir) {
     const p = path.join(dir, e.name);
     return e.isDirectory() ? pages(p) : e.name === 'index.html' ? [p] : [];
   });
+}
+
+// A case study's reading time is written into the page here, so it is
+// there without script (and for the index below, and other tools). The
+// same count as public/js/reading-time-estimation.js, which fills it only
+// where this has not: the words of the content at 150 a minute, quotes left out.
+for (const file of pages(DIST)) {
+  const html = fs.readFileSync(file, 'utf8'), slot = '<span id="reading-time"></span>';
+  if (!html.includes(slot)) continue;
+  const main = ((html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [])[1] || '')
+    .replace(/<(template|script|style|blockquote)\b[\s\S]*?<\/\1>/gi, ' ');
+  const words = decode(main.replace(/<[^>]+>/g, ' ')).split(/\s+/).filter(Boolean).length;
+  const mins = Math.ceil(words / 150);
+  // (one minute is "1 min. read")
+  fs.writeFileSync(file, html.replace(slot + (mins === 1 ? ' mins.' : ''), '<span id="reading-time">' + mins + '</span>' + (mins === 1 ? ' min.' : '')));
 }
 
 const index = {};

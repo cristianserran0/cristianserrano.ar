@@ -176,7 +176,7 @@
      it. While open there, the panel is sized and placed to exactly that
      visible part, so the input sits right above the keyboard and nothing
      shows below it. Inline sizes are CSSOM, which the CSP allows. */
-  var phone = window.matchMedia('(max-width: 760px)');
+  var phone = window.matchMedia('(max-width: 663px)');
   var vv = window.visualViewport;
   function fitViewport() {
     if (!vv || !phone.matches || !isOpen()) {
@@ -295,10 +295,9 @@
   });
 
   // Pages kept out of search engines are not in the assistant's index:
-  // nothing of them is sent with a question, and nothing in them can be
-  // picked (the target button is hidden there).
+  // nothing of them is sent with a question but what the visitor picks or
+  // selects there, as its own text.
   shell.indexed = !document.querySelector('meta[name="robots"][content*="noindex"]');
-  (function () { var b = panel.querySelector('[data-pick]'); if (b && !shell.indexed) b.hidden = true; })();
 
   // ---- picking a part of the page (the target button in the input) ----
   // The visitor points at a part of the page to ask about it. What can be
@@ -310,13 +309,32 @@
   // carries data-pick-over. A click or Enter picks (with Shift, picks
   // and goes on); Escape, the button again, or a click anywhere else
   // ends it.
+  //
+  // Anything else can be picked too, and then goes as its own text, cut
+  // short, since the index cannot look it up ({ kind, quote }): an earlier
+  // answer, a control (a button or link outside the page's text, by its
+  // name), and the parts of a page that is not indexed.
   var PICKABLE = 'main > header, main section, main article, main figure';
+  var ANSWER = '#assistant .assistant-log li[data-from="assistant"]';
+  var CONTROL = 'button, a[href], summary, [role="button"], [role="separator"][tabindex]';
+  var QUOTED = 600;
+  function other(node) {   // an answer or a control, or null
+    if (!node || !node.closest) return null;
+    var answer = node.closest(ANSWER);
+    if (answer) return answer.querySelector('.assistant-md') ? answer : null;
+    if (node.closest('main, [data-selection-menu]')) return null;
+    var control = node.closest(CONTROL);
+    return control && !control.hasAttribute('data-pick') && nameOf(control) ? control : null;
+  }
+  function nameOf(control) { return (control.getAttribute('aria-label') || textOf(control)).slice(0, 100); }
   function textOf(el) { return el ? el.textContent.trim().replace(/\s+/g, ' ') : ''; }
   function partOf(el) {
     var named = el.matches('figure') ? el.querySelector('figcaption') : el.querySelector('h3, h4');
     return textOf(named);
   }
   function pickable(node) {
+    var out = other(node);
+    if (out) return out;
     var el = node && node.closest ? node.closest(PICKABLE) : null;
     while (el) {
       var whole = el.matches('main > header') || !!el.querySelector('h2') || (el.matches('section') && !el.parentElement.closest('section'));
@@ -326,6 +344,21 @@
     return null;
   }
   function naming(el) {   // (not "describe": the resizer below has one)
+    var cut = function (t) { return t.length > QUOTED ? t.slice(0, QUOTED) + '…' : t; };
+    // as read, not as in the markup: innerText keeps the breaks between blocks
+    var readable = function (x) { return x ? (x.innerText || x.textContent).trim().replace(/\s+/g, ' ') : ''; };
+    if (el.matches(ANSWER)) {
+      var said = readable(el.querySelector('.assistant-md'));
+      return { heading: '', part: '', kind: 'answer', label: said, quote: cut(said) };
+    }
+    if (!el.closest('main')) {
+      var where = el.closest('#assistant') ? 'in the assistant' : 'in the site\u2019s header';
+      return { heading: '', part: '', kind: 'control', label: nameOf(el), quote: '\u201c' + nameOf(el) + '\u201d, ' + where };
+    }
+    if (!shell.indexed) {
+      var title = textOf(el.matches('figure') ? el.querySelector('figcaption') : el.querySelector('h1, h2, h3, h4'));
+      return { heading: '', part: '', kind: 'part', label: title || textOf(el).slice(0, 60), quote: cut(readable(el)) };
+    }
     var heads = Array.prototype.slice.call(document.querySelectorAll('main h2'));
     var own = heads.filter(function (h) { return el.contains(h); })[0];
     var before = heads.filter(function (h) { return h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING; }).pop();
@@ -358,7 +391,7 @@
   // pressed with a key, so the first part in view takes the focus.
   shell.pick = function (done, byKeyboard) {
     if (picking) { endPick(null); return; }
-    var parts = Array.prototype.filter.call(document.querySelectorAll(PICKABLE), function (el) { return pickable(el) === el; });
+    var parts = Array.prototype.filter.call(document.querySelectorAll(PICKABLE + ', ' + ANSWER), function (el) { return pickable(el) === el; });
     picking = {
       done: done,
       // every part can take the focus while picking, so Tab moves through them
@@ -372,7 +405,7 @@
       },
       key: function (e) {
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endPick(null, 'escape'); return; }
-        if ((e.key === 'Enter' || e.key === ' ') && parts.indexOf(e.target) !== -1) {
+        if ((e.key === 'Enter' || e.key === ' ') && (parts.indexOf(e.target) !== -1 || other(e.target) === e.target)) {
           e.preventDefault(); e.stopPropagation();
           if (e.shiftKey) picking.done(naming(e.target), 'more'); else endPick(e.target);
         }
@@ -390,6 +423,76 @@
       if (first) first.focus({ preventScroll: true });
     }
   };
+
+  // ---- the selection's menu ----
+  // Selected text of the page, or of an answer, gets a small menu at its
+  // start: Copy, and "Ask about this", which hands the text to the app
+  // (shell.onQuote, set when it mounts) to go with the next question as a
+  // chip. It shows when the selecting ends, never while dragging, and not
+  // on phones, which have their own menu for selected text.
+  var menu = document.querySelector('[data-selection-menu]');
+  if (menu) (function () {
+    var QUOTE = 600;   // characters of a selection that go along (the Worker cuts there too)
+    var copy = menu.querySelector('[data-selection-copy]'), askIt = menu.querySelector('[data-selection-ask]');
+    var copyLabel = copy.querySelector('span'), askLabel = askIt.querySelector('span');
+    var said = { copy: copyLabel.textContent, ask: askLabel.textContent }, text = '';
+    var inside = function (node) {
+      var el = node && (node.nodeType === 1 ? node : node.parentElement);
+      return el && el.closest ? el.closest('main, #assistant .assistant-md') : null;
+    };
+    var hide = function () { menu.removeAttribute('data-open'); };
+    var show = function () {
+      var sel = window.getSelection();
+      if (phone.matches || picking || !sel || sel.isCollapsed || !sel.rangeCount) return hide();
+      var where = inside(sel.anchorNode);
+      if (!where || where !== inside(sel.focusNode)) return hide();
+      text = sel.toString().replace(/\s+/g, ' ').trim();
+      if (text.length < 2) return hide();
+      var rects = sel.getRangeAt(0).getClientRects(), first = rects[0], last = rects[rects.length - 1];
+      if (!first) return hide();
+      copyLabel.textContent = said.copy;
+      // no room for another piece of context: the button says so
+      var room = !shell.canQuote || shell.canQuote();
+      askIt.hidden = !shell.onQuote;
+      askIt.setAttribute('aria-disabled', room ? 'false' : 'true');
+      askLabel.textContent = room ? said.ask : shell.quoteFull || said.ask;
+      // above the selection's first line, from its start; under its last
+      // line when there is no room above; always inside the window
+      var gap = rootPx('--space-2'), w = menu.offsetWidth, h = menu.offsetHeight;
+      var top = first.top - h - gap;
+      if (top < gap) top = last.bottom + gap;
+      menu.style.top = Math.max(gap, Math.min(top, window.innerHeight - h - gap)) + 'px';   // CSSOM: CSP-safe
+      menu.style.left = Math.max(gap, Math.min(first.left, window.innerWidth - w - gap)) + 'px';
+      menu.setAttribute('data-open', '');
+    };
+    var soon = function () { setTimeout(show, 0); };   // after the browser has settled the selection
+    document.addEventListener('pointerup', function (e) { if (!menu.contains(e.target)) soon(); });
+    document.addEventListener('keyup', function (e) { if (e.shiftKey || e.key === 'Shift') soon(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    document.addEventListener('selectionchange', function () {
+      var sel = window.getSelection();
+      if (!sel || sel.isCollapsed) hide();
+    });
+    document.addEventListener('scroll', hide, true);
+    window.addEventListener('resize', hide);
+    // pressing the menu must not drop the selection it is about
+    menu.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+    copy.addEventListener('click', function () {
+      if (!navigator.clipboard) return hide();
+      navigator.clipboard.writeText(window.getSelection().toString()).then(function () {
+        copyLabel.textContent = 'Copied';
+        setTimeout(hide, 900);
+      }, hide);
+    });
+    askIt.addEventListener('click', function () {
+      if (askIt.getAttribute('aria-disabled') === 'true' || !shell.onQuote) return;
+      var quote = text.length > QUOTE ? text.slice(0, QUOTE) + '…' : text;
+      hide();
+      window.getSelection().removeAllRanges();
+      if (!isOpen()) setOpen(true);
+      shell.onQuote(quote);
+    });
+  })();
 
   shell.setOpen = setOpen; shell.isOpen = isOpen; shell.panelMs = panelMs; shell.goTo = goTo;
   shell.lookingAt = lookingAt; shell.iconHTML = function (s) { return iconPolicy.createHTML(s); };

@@ -10,7 +10,93 @@
        <th data-number aria-sort="descending"><button type="button">Views <span aria-hidden="true">↓</span></button></th>
      </tr></thead>
      <tbody><tr> <td>Home <small>a quieter second line</small></td> <td data-number>120</td> </tr> …</tbody>
-   </table> */
+   </table>
+
+   IN A FRAME, for a place that may be narrower than the columns: the
+   frame holds still and the table scrolls sideways inside it. Columns
+   narrow to --table-cell-min before anything scrolls, and a cell's text
+   wraps at --table-cell-max.
+
+   <div class="data-table-frame">
+     <div class="data-table-scroll" tabindex="0"> <table class="data-table">…</table> </div>
+   </div>
+
+   In the frame the first column is what a row is (heavier, primary) and
+   the rest is about it (secondary); cells sit in the middle of their row.
+   A header that sorts may carry its arrow before it is sorted (so the
+   column does not widen): the arrow, an icon, shows only with aria-sort.
+
+   THE DATASET: the table with its tools above it. The table is its own
+   component; the dataset adds the toolbar, as wide as the frame. The
+   search is the system's field with the search icon in it; it keeps the
+   rows that hold what is typed. With nothing left, one row says so.
+
+   <div class="dataset">
+     <div class="dataset-tools">
+       <label class="dataset-search"> <svg class="icon">…</svg> <input class="field" type="search" placeholder="Filter" aria-label="Filter rows"> </label>
+     </div>
+     <div class="data-table-frame">…</div>
+   </div>
+   <tr class="data-table-none"><td colspan="…">No rows match</td></tr>
+
+   CELLS. Text. An amount (data-number, above): something to compare by
+   how much; a number that only names something (a year, a code) is text.
+   A mark, for yes, no, or in between, with a note after it if there is one:
+   <div data-mark="yes|partly|no"><span role="img" aria-label="Partly"><svg class="icon">…</svg></span> <span>Only in EU</span></div>
+   (a tick in the text's colour, a wave quieter, a cross quieter still:
+   told apart by shape, not by colour). Nothing: <div data-empty>—</div>.
+   A column of sentences (td data-long) is never narrower than
+   --table-cell-long.
+
+   ROWS STILL BEING WRITTEN, while the table is being filled (the table
+   carries aria-busy="true"). Whoever fills it says how far each cell has
+   got; nothing here knows. Two kinds of row, neither one to read yet, so
+   neither takes the highlight:
+     <tr data-skeleton aria-hidden="true">  the next row, nothing of it known
+     <tr data-filling>                      the row being written
+   In them, inside a cell's box (td > div):
+     <div data-unseen>                 the cell is not reached: its content
+                                       (if known) is there unseen, for size
+     <span data-unseen>words</span>    the words of a cell not written yet
+     <span data-wait aria-hidden="true"><span class="skeleton">&nbsp;</span></span>
+                                       the skeleton over a cell not reached;
+                                       data-wait="in" as its row appears,
+                                       "out" as the cell's content comes in
+     data-arriving                     on a mark coming in under a skeleton
+   Each animation's place is set by whoever draws (animation-delay).
+
+   THE HEADER. A header that sorts is a button that hugs its word, the
+   same 4px from the frame's top, the header's line, and (first column)
+   the frame's side: on hover it gets a tinted backing; sorted, it is primary and an arrow
+   follows the word (up or down). The arrow's place is always kept, in
+   every sorting header, beside the button (the <span aria-hidden="true">
+   with the icon is in the button from the start and joins it with
+   aria-sort), so sorting never moves the columns and an unsorted
+   header's backing is no wider than its word. In a column of amounts
+   the arrow and its room come before the word, so the word ends on the
+   numbers' edge. Its padding
+   hangs outside the cell's text edge, so the word lines up with the
+   cells under it.
+
+   THE FIRST COLUMN, PINNED. Where the table scrolls sideways its first
+   column can stay in view. A pin button at the end of its header says so
+   and turns it off (shown while the header is hovered or focused, and always
+   while it is on; off, the pin leans with its whole needle showing; on,
+   it stands upright with most of the needle behind what it holds):
+     <button class="data-table-pin" type="button" aria-pressed="true" aria-label="Keep the first column in view"><svg class="icon">…</svg></button>
+
+   Whoever draws it says where it stands, on the frame (CSS cannot know):
+     data-scrolls   it is wider than the frame: the pin is offered
+     data-hold      it scrolls and the pin is on: the first column is held
+     data-scrolled  columns have passed under the start edge
+     data-more      columns are cut at the end edge
+   WHERE COLUMNS ARE CUT there is no line: the frame's own surface lies
+   over them, thinning out on the curve the panels use over scrolled
+   content (--table-cover-size), at the end edge and after the held
+   column (or at the frame's start, when nothing is held). A row's
+   highlight is drawn over that, so a cut column fades into the row.
+     data-live      set once it has been measured: from then on changes
+                    fade (not before, or they would fade in on arrival) */
 
 @layer components {
   .data-table {
@@ -39,15 +125,50 @@
     white-space: nowrap;
   }
   .data-table tbody tr + tr td { border-top: var(--border-hairline) solid var(--border-subtle); }
-  @media (hover: hover) {
-    .data-table tbody tr:hover td { background: var(--state-hovered-tint); }
+  /* A row under the pointer. A row is not a control: it shows where the
+     eye is, in a quiet neutral (the blue is for what can be chosen). The
+     highlight is laid OVER the whole row, not under each cell: over the
+     held column and over anything that covers the cut columns at the
+     frame's edges, so the row is one even band from edge to edge and
+     what is cut fades into it. */
+  .data-table tbody tr { position: relative; }
+  .data-table tbody tr::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-over);
+    background: var(--state-hovered-quiet);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-standard);
   }
+  @media (hover: hover) {
+    .data-table tbody tr:hover::after { opacity: 1; }
+  }
+  .data-table tbody tr:is([data-skeleton], [data-filling])::after { content: none; }
+  /* rows still being written */
+  .data-table td > div { position: relative; }
+  .data-table [data-unseen] { visibility: hidden; }
+  .data-table [data-wait] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    visibility: visible;
+    pointer-events: none;
+  }
+  .data-table td[data-number] [data-wait] { justify-content: flex-end; }
+  .data-table [data-wait="in"],
+  .data-table [data-arriving] { animation: data-table-appear var(--duration-word) var(--ease-standard) both; }
+  .data-table [data-wait="out"] { animation: data-table-leave var(--duration-word) var(--ease-standard) both; }
+  @keyframes data-table-leave { to { opacity: 0; } }
   /* the last row's corners follow the frame */
   .data-table tbody tr:last-child td:first-child { border-end-start-radius: var(--radius-lg); }
   .data-table tbody tr:last-child td:last-child { border-end-end-radius: var(--radius-lg); }
 
   /* a header that sorts: the label is the button, the arrow follows it */
-  .data-table th button {
+  .data-table th button:not(.data-table-pin) {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
@@ -60,13 +181,42 @@
     cursor: pointer;
   }
   .data-table th[aria-sort] { color: var(--text-primary); }
+  /* The button hugs its word, 32px tall: in the frame's 40px header that
+     is 4px from the top and from the header's line, and, hung 8px into the
+     cell's 12px padding, 4px from the frame's side in the first column.
+     THE ARROW'S ROOM is always kept, beside the button and not in it:
+     unsorted, the button is its word alone and a margin holds the room;
+     sorted, the arrow takes that room and the button grows around it. So
+     sorting never moves a column, and an unsorted header's backing is no
+     wider than its word. */
+  .data-table th button:not(.data-table-pin) {
+    width: fit-content;
+    min-height: var(--control-sm);
+    padding: var(--space-1) var(--space-2);
+    margin-inline: calc(-1 * var(--space-2));
+    border-radius: var(--radius-md);
+    transition: background-color var(--duration-interaction) var(--ease-standard), color var(--duration-interaction) var(--ease-standard);
+  }
+  .data-table th:not([aria-sort]) button:not(.data-table-pin) { margin-inline-end: calc(var(--icon-size) + var(--space-1) - var(--space-2)); }
+  /* a column of amounts is the other way round: its word ends on the
+     numbers' edge, and the arrow, with its room, comes before the word */
+  .data-table th[data-number]:not([aria-sort]) button:not(.data-table-pin) { margin-inline: calc(var(--icon-size) + var(--space-1) - var(--space-2)) calc(-1 * var(--space-2)); }
+  @media (hover: hover) {
+    .data-table th button:not(.data-table-pin):not(:disabled):hover { background-color: var(--state-hovered-tint); color: var(--text-primary); }
+  }
+  .data-table th button:not(.data-table-pin):not(:disabled):active { background-color: var(--state-pressed-tint); }
+  .data-table th button:not(.data-table-pin):disabled { cursor: default; }
+  /* the arrow is in the button only once sorted, and fades in */
+  @keyframes data-table-appear { from { opacity: 0; } }
+  .data-table th button:not(.data-table-pin) > span[aria-hidden] { animation: data-table-appear var(--duration-fast) var(--ease-standard); }
+  .data-table th:not([aria-sort]) button:not(.data-table-pin) > span[aria-hidden] { display: none; }
 
   /* counts line up on the right, so they compare at a glance */
   .data-table :is(th, td)[data-number] {
     text-align: end;
     font-variant-numeric: tabular-nums;
   }
-  .data-table th[data-number] button { flex-direction: row-reverse; }
+  .data-table th[data-number] button:not(.data-table-pin) { flex-direction: row-reverse; }
   /* a cell's paragraph starts on the row's first line, like its neighbours */
   .data-table td p {
     margin: 0;
@@ -79,4 +229,157 @@
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }
+
+  /* ---- in a frame ---- */
+  .data-table-frame {
+    position: relative;
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--table-fill);
+    overflow: hidden;
+    /* what is lifted inside (the held column) stays inside: it does not rise over anything laid over the frame from outside */
+    isolation: isolate;
+  }
+  .data-table-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;   /* the end of the table is not a swipe back */
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+  .data-table-scroll:focus-visible { outline-offset: calc(-1 * var(--border-accent)); }
+  /* as wide as its columns want, the frame's width at least: where the
+     frame is narrower the columns give way down to their minimum, and
+     then it scrolls */
+  .data-table-frame .data-table {
+    width: auto;
+    min-width: 100%;
+    border: none;
+    border-radius: 0;
+    margin-bottom: 0;
+  }
+  .data-table-frame :is(th, td) {
+    min-width: var(--table-cell-min);
+    max-width: var(--table-cell-max);
+  }
+  /* a column of sentences keeps a reading width */
+  .data-table-frame td[data-long] { min-width: var(--table-cell-long); }
+
+  /* a mark (with a note after it, if any) and an empty cell */
+  .data-table [data-mark] { display: flex; align-items: center; gap: var(--space-2); }
+  .data-table [data-mark] > [role="img"] { display: flex; flex: none; }
+  .data-table [data-mark] .icon { width: var(--icon-size); height: var(--icon-size); }
+  .data-table [data-mark="yes"] { color: var(--text-primary); }
+  .data-table [data-mark="partly"] { color: var(--text-secondary); }
+  .data-table [data-mark="no"],
+  .data-table [data-empty] { color: var(--text-tertiary); }
+
+  /* what a row is, then what is said about it */
+  .data-table-frame td { vertical-align: middle; color: var(--text-secondary); }
+  .data-table-frame td:first-child { color: var(--text-primary); font-weight: var(--weight-medium); }
+  .data-table-frame .data-table-none td { color: var(--text-tertiary); font-weight: var(--weight-regular); }
+  .data-table th button:not(.data-table-pin) .icon { display: block; width: var(--icon-size); height: var(--icon-size); }
+
+  /* ---- the dataset: tools above the table ---- */
+  .dataset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .dataset-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .dataset-search {
+    position: relative;
+    display: block;
+    width: var(--dataset-search-width);
+    max-width: 100%;
+    color: var(--text-secondary);
+  }
+  .dataset-search .icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--space-2);
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-block: auto;
+    pointer-events: none;
+  }
+  .dataset-search .field { padding-inline-start: calc(2 * var(--space-2) + var(--icon-size)); }
+  /* the first column, held in place: it covers what passes under it */
+  .data-table-frame[data-hold] :is(th, td):first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: var(--z-lift);
+    background-color: var(--table-fill);
+  }
+  /* where columns are cut: the frame's surface over them, thinning out */
+  .data-table-frame::before,
+  .data-table-frame::after,
+  .data-table-frame[data-hold] :is(th, td):first-child::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: var(--table-cover-size);
+    background: var(--table-fill);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .data-table-frame[data-live]::before,
+  .data-table-frame[data-live]::after,
+  .data-table-frame[data-live][data-hold] :is(th, td):first-child::after { transition: opacity var(--duration-fast) var(--ease-standard); }
+  .data-table-frame::before { inset-inline-start: 0; z-index: var(--z-lift); -webkit-mask-image: var(--fade-right); mask-image: var(--fade-right); }
+  .data-table-frame::after { inset-inline-end: 0; z-index: var(--z-lift); -webkit-mask-image: var(--fade-left); mask-image: var(--fade-left); }
+  .data-table-frame[data-hold] :is(th, td):first-child::after { inset-inline-start: 100%; -webkit-mask-image: var(--fade-right); mask-image: var(--fade-right); }
+  .data-table-frame[data-scrolled]:not([data-hold])::before,
+  .data-table-frame[data-scrolled][data-hold] :is(th, td):first-child::after,
+  .data-table-frame[data-more]::after { opacity: 1; }
+
+  /* the pin: offered only where the table scrolls */
+  .data-table-frame th:first-child { position: relative; }
+  /* (the header's 1px line is added to its 40px, so the button is 4px from the top and 4px from the line) */
+  .data-table-frame th { height: calc(var(--control-lg) + var(--border-hairline)); }
+  .data-table-frame[data-scrolls] th:first-child { padding-inline-end: calc(var(--icon-size) + 5 * var(--space-1)); }
+  .data-table-pin {
+    display: none;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--space-2);
+    z-index: var(--z-lift);
+    height: fit-content;
+    margin-block: auto;
+    padding: var(--space-1);
+    border: none;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--duration-interaction) var(--ease-standard), background-color var(--duration-interaction) var(--ease-standard);
+  }
+  .data-table-frame[data-scrolls] .data-table-pin { display: inline-flex; }
+  .data-table-pin .icon { display: block; width: var(--icon-size); height: var(--icon-size); }
+  .data-table thead:hover .data-table-pin,
+  .data-table-pin:focus-visible,
+  .data-table-pin[aria-pressed="true"] { opacity: 1; }
+  .data-table-pin[aria-pressed="true"] { color: var(--text-primary); }
+  .data-table-pin:disabled { cursor: default; }
+  @media (hover: hover) {
+    .data-table-pin:not(:disabled):hover { background-color: var(--state-hovered-tint); color: var(--text-primary); }
+  }
+  /* the pin leans while it is out, and stands upright pressed in */
+  .data-table-pin .icon > * {
+    transform-box: fill-box;
+    transform-origin: center;
+    rotate: var(--pin-tilt);
+    transition: rotate var(--duration-fast) var(--ease-standard);
+  }
+  .data-table-pin[aria-pressed="true"] .icon > * { rotate: none; }
+  .data-table-pin .icon [data-needle] {
+    transform-box: fill-box;
+    transform-origin: top;
+    transition: scale var(--duration-fast) var(--ease-standard);
+  }
+  .data-table-pin[aria-pressed="true"] .icon [data-needle] { scale: var(--pin-needle-in); }
 }

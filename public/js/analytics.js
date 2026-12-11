@@ -403,6 +403,7 @@
           });
           ans.after(all);
         });
+        if (q.outcome === 'written') li.appendChild(el('p', 'analytics-flag', 'Written answer: no AI used'));
       } else {
         li.appendChild(el('p', 'analytics-reply analytics-flag', 'No answer (' + ({ quota: 'daily limit reached', rate: 'too many questions', model: 'the AI failed' }[q.outcome] || q.outcome) + ')'));
       }

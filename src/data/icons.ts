@@ -9,8 +9,13 @@
    src/components/Icon.astro; the guide's script gets the few it needs as
    data (Layout.astro).
 
-   Two things are NOT from the set and stay the site's own drawings: the
-   diamond (the site's mark) and the four-point star (the guide's). */
+   These are NOT from the set and stay the site's own drawings: the
+   diamond (the site's mark), the four-point star (the guide's), and the
+   icons of context taken to the assistant: "text-ask" (lines of text with
+   the small star: selected text), "answer" (a speech bubble: an earlier
+   answer), and "control" (a pointer: a button or link); "pin" (a pushpin: a
+   table's first column kept in view); "check" (a tick: yes, in a
+   table's cell); and "partly" (a wave: neither yes nor no). */
 export const icons: Record<string, { outline: string; filled?: string }> = {
   "home": {
     "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\"><path d=\"M7.88403 3.86687L5.88403 5.10813C3.98695 6.28551 3.0384 6.87421 2.5192 7.82274C2 8.77128 2 9.91549 2 12.2039V13.725C2 17.6258 2 19.5763 3.17157 20.7881C4.34315 22 6.22876 22 10 22H14C17.7712 22 19.6569 22 20.8284 20.7881C22 19.5763 22 17.6258 22 13.725V12.2039C22 9.91549 22 8.77128 21.4808 7.82274C20.9616 6.87421 20.0131 6.28551 18.116 5.10812L16.116 3.86687C14.1106 2.62229 13.1079 2 12 2C10.8921 2 9.88939 2.62229 7.88403 3.86687Z\"/><path d=\"M12 15L12 18\"/></g>",
@@ -52,6 +57,12 @@ export const icons: Record<string, { outline: string; filled?: string }> = {
     "outline": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"M4 12H20M14 18L20 12L14 6\"/>",
     "filled": "<path fill=\"currentColor\" d=\"M4 11.25C3.58579 11.25 3.25 11.5858 3.25 12C3.25 12.4142 3.58579 12.75 4 12.75H13.25V18C13.25 18.3034 13.4327 18.5768 13.713 18.6929C13.9932 18.809 14.3158 18.7449 14.5303 18.5304L20.5303 12.5304C20.671 12.3897 20.75 12.1989 20.75 12C20.75 11.8011 20.671 11.6103 20.5303 11.4697L14.5303 5.46969C14.3158 5.25519 13.9932 5.19103 13.713 5.30711C13.4327 5.4232 13.25 5.69668 13.25 6.00002V11.25H4Z\"/>"
   },
+  "pin": {
+    "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M8.5 3.5h7M10 3.5v5l-3 3.5h10l-3-3.5v-5\"/><path data-needle=\"\" d=\"M12 12v8.5\"/></g>"
+  },
+  "search": {
+    "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"11.5\" cy=\"11.5\" r=\"9.5\"/><path stroke-linecap=\"round\" d=\"M18.5 18.5L22 22\"/></g>"
+  },
   "arrow-up": {
     "outline": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"M12 20L12 4M6 10L12 4L18 10\"/>",
     "filled": "<path fill=\"currentColor\" d=\"M12.75 20C12.75 20.4142 12.4142 20.75 12 20.75C11.5858 20.75 11.25 20.4142 11.25 20L11.25 10.75H6.00002C5.69668 10.75 5.4232 10.5673 5.30711 10.287C5.19103 10.0068 5.25519 9.68417 5.46969 9.46967L11.4697 3.46967C11.6103 3.32902 11.8011 3.25 12 3.25C12.1989 3.25 12.3897 3.32902 12.5304 3.46967L18.5304 9.46967C18.7449 9.68417 18.809 10.0068 18.6929 10.287C18.5768 10.5673 18.3034 10.75 18 10.75H12.75L12.75 20Z\"/>"
@@ -67,6 +78,12 @@ export const icons: Record<string, { outline: string; filled?: string }> = {
   "more": {
     "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\"><circle cx=\"5\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"19\" cy=\"12\" r=\"2\"/></g>",
     "filled": "<path fill=\"currentColor\" d=\"M7 12C7 13.1046 6.10457 14 5 14C3.89543 14 3 13.1046 3 12C3 10.8954 3.89543 10 5 10C6.10457 10 7 10.8954 7 12Z\"/><path fill=\"currentColor\" d=\"M14 12C14 13.1046 13.1046 14 12 14C10.8954 14 10 13.1046 10 12C10 10.8954 10.8954 10 12 10C13.1046 10 14 10.8954 14 12Z\"/><path fill=\"currentColor\" d=\"M21 12C21 13.1046 20.1046 14 19 14C17.8954 14 17 13.1046 17 12C17 10.8954 17.8954 10 19 10C20.1046 10 21 10.8954 21 12Z\"/>"
+  },
+  "check": {
+    "outline": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"M5 12.5L9.5 17L19 7.5\"/>"
+  },
+  "partly": {
+    "outline": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\" d=\"M4.5 13.5c2.2-3.6 4.6-3.6 7.5-1.5s5.3 2.1 7.5-1.5\"/>"
   },
   "close": {
     "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\"><path d=\"M19.0068 5L5.00684 19\"/><path d=\"M19 19L5 5\"/></g>",
@@ -119,6 +136,15 @@ export const icons: Record<string, { outline: string; filled?: string }> = {
   "target": {
     "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M2.75 12H7.5\"/><path d=\"M16.5 12H21.25\"/><path d=\"M12 2.75V7.5\"/><path d=\"M12 16.5V21.25\"/></g>",
     "filled": "<g data-bold fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"2.25\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M2.75 12H7.5\"/><path d=\"M16.5 12H21.25\"/><path d=\"M12 2.75V7.5\"/><path d=\"M12 16.5V21.25\"/></g>"
+  },
+  "answer": {
+    "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M7 18.5H6C4.34 18.5 3 17.16 3 15.5V7.5C3 5.84 4.34 4.5 6 4.5H18C19.66 4.5 21 5.84 21 7.5V15.5C21 17.16 19.66 18.5 18 18.5H12L8.2 21.3C7.7 21.67 7 21.31 7 20.69V18.5Z\"/><path d=\"M8 9.5H16\"/><path d=\"M8 13.5H13\"/></g>"
+  },
+  "control": {
+    "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M5 3.5L20 10L13.25 12.75L10.5 19.5Z\"/><path d=\"M14 14L19.5 19.5\"/></g>"
+  },
+  "text-ask": {
+    "outline": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M4 7H10.5\"/><path d=\"M4 13H20\"/><path d=\"M4 18H14\"/><path d=\"M18 2Q19.1 4.9 22 6 19.1 7.1 18 10 16.9 7.1 14 6 16.9 4.9 18 2Z\"/></g>"
   },
   "paperclip": {
     "outline": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"1.5\" d=\"M7.9175 17.8068L15.8084 10.2535C16.7558 9.34668 16.7558 7.87637 15.8084 6.96951C14.861 6.06265 13.325 6.06265 12.3776 6.96951L4.54387 14.4681C2.74382 16.1911 2.74382 18.9847 4.54387 20.7077C6.34391 22.4308 9.26237 22.4308 11.0624 20.7077L19.0105 13.0997C21.6632 10.5605 21.6632 6.44362 19.0105 3.90441C16.3578 1.3652 12.0569 1.3652 9.40419 3.90441L3 10.0346\"/>",

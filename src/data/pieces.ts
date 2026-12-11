@@ -143,7 +143,7 @@ export const pieces: Piece[] = [
     slug: 'focusfreak-virtstart',
     title: 'Virtstart',
     client: 'FocusFreak',
-    years: '2013 - 2014',
+    years: '2014 - 2015',
     label: 'Early product design for a virtual assistant platform, from the service’s conception to an MVP tested with real users.',
     cover: virtstartHero,
     hero: virtstartHero,

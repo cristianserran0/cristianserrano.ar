@@ -52,7 +52,7 @@
      included -- no gap, no rounded corners, no shadow: on a phone a
      floating card only showed slivers of the page round its corners. It
      still slides in from the right, and closes with its own ×. */
-  @media (max-width: 760px) {
+  @media (max-width: 663px) {
     .assistant {
       inset: 0;
       width: auto;
@@ -183,9 +183,31 @@
      air around it: it is neither the question above nor the answer
      below. (Named through the log, to outrank its paragraph reset.) */
   .assistant-step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;   /* the light below crosses the line, not the panel */
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
     color: var(--text-tertiary);
+  }
+  /* Its icon says what was done: the star for thinking, a page for
+     reading, the paperclip for a screenshot, the compass for going
+     somewhere, the "i" for a fallback. A new one fades in. */
+  .assistant-step .icon {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    color: var(--text-tertiary);
+  }
+  /* only while the answer is being written: the finished message draws the
+     same line again, and a fade there would blink the icon */
+  [data-turn] .assistant-step .icon { animation: word-in var(--duration-word) var(--ease-standard) both; }
+  /* The answer just written: what comes under it (its cards, the questions
+     to ask next, copy and rating) fades in. Answers already in the chat
+     are simply there. */
+  [data-fresh] > :is(.assistant-cards, .assistant-suggestions, .assistant-rating, .assistant-links) {
+    animation: word-in var(--duration-moderate) var(--ease-standard) both;
   }
   .assistant-log .assistant-step { margin-block: var(--space-1) var(--space-3); }
 
@@ -199,8 +221,20 @@
     color: transparent;
     animation: shimmer var(--duration-shimmer) linear infinite;
   }
+  /* The icon is not text, so the clipped light misses it: it brightens
+     on its own as the light enters the line, which is a quarter of the
+     way into each pass (the gradient is three lines wide and its bright
+     band starts half a line before the left edge). */
+  .assistant-step[data-working] .icon {
+    animation: word-in var(--duration-word) var(--ease-standard) both,
+               shimmer-icon var(--duration-shimmer) linear infinite;
+  }
   .assistant-log .assistant-pending .assistant-step { margin-bottom: 0; }
   @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  @keyframes shimmer-icon {
+    0%, 12%, 40%, 100% { color: var(--text-tertiary); }
+    26% { color: var(--text-primary); }
+  }
 
   .assistant-links {
     list-style-type: none;
@@ -388,16 +422,63 @@
   }
   .assistant-context-chip > svg { flex: none; width: var(--icon-size); height: var(--icon-size); }
   .assistant-context-chip[hidden] { display: none; }
+  /* on a sent question: the same chip without its ×, so padded at both ends */
+  .assistant-context-chip[data-sent] { padding-inline-end: var(--space-2); }
+  /* selected text: a line of it, as long as the input is wide */
+  .assistant-context-chip[data-quote] { min-width: 0; }
   .assistant-context-chip [data-context-name] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .assistant-context-chip .button { flex: none; color: var(--text-tertiary); }
   /* Picking (the target button, assistant-shell.js): the page's parts can
      be pressed, and the one pointed at is outlined as a focused control
      is. Not on phones, where the panel covers the page. */
-  :root[picking] main :is(header, section, article, figure) { cursor: crosshair; user-select: none; }   /* Shift + click picks several: it must not select text */
-  [data-pick-over] { outline: var(--border-accent) solid var(--mark); outline-offset: var(--focus-offset); }
+  :root[picking] main :is(header, section, article, figure),
+  :root[picking] :is(button, a, summary, .assistant-log li) { cursor: crosshair; user-select: none; }   /* Shift + click picks several: it must not select text */
+  /* What can be pointed at carries the indicator unseen, so it fades in
+     and out as the pointer moves: a rounded line a little clear of the
+     part, and a faint tint of the accent over it (tokens/components.css). */
+  :root[picking] :is(main :is(header, section, article, figure), button, a, summary, .assistant-log li) {
+    outline: var(--border-accent) solid transparent;
+    outline-offset: var(--pick-offset);
+    /* the tint fades both ways. The line fades in only (below): a
+       transition here would start from the outline's own first colour,
+       the text's, and flash every part white as picking begins. */
+    transition: box-shadow var(--duration-interaction) var(--ease-standard);
+  }
+  :root[picking] :is(main :is(header, section, article, figure), button, a, summary, .assistant-log li)[data-pick-over] {
+    outline-color: var(--mark);
+    box-shadow: var(--pick-tint);
+    transition: outline-color var(--duration-interaction) var(--ease-standard), box-shadow var(--duration-interaction) var(--ease-standard);
+  }
+  /* a part of the page or an answer takes the indicator's corners; a control keeps its own shape */
+  :root[picking] :is(main :is(header, section, article, figure), .assistant-log li) { border-radius: var(--pick-radius); }
   [data-pick][hidden] { display: none; }
-  @media (max-width: 760px) {
+  @media (max-width: 663px) {
     [data-pick] { display: none; }
+  }
+
+  /* ---- the selection's menu ----
+     <div class="selection-menu" role="toolbar" data-selection-menu> <button class="button" data-selection-copy> <button class="button" data-selection-ask> </div>
+     Over both panels, at the selected text (assistant-shell.js places it
+     and sets data-open). It fades in and out; closed, it takes no clicks. */
+  .selection-menu {
+    position: fixed;
+    z-index: var(--z-skip);
+    display: flex;
+    gap: var(--space-half);
+    padding: var(--space-1);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-around-1);
+    background: var(--bg-overlay);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-overlay);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--duration-interaction) var(--ease-standard), visibility var(--duration-interaction);
+  }
+  .selection-menu[data-open] { opacity: 1; visibility: visible; }
+  .selection-menu .button[hidden] { display: none; }
+  @media (max-width: 663px) {
+    .selection-menu { display: none; }
   }
 
   .assistant-disclaimer {
@@ -483,26 +564,31 @@
     letter-spacing: var(--type-caption-tracking);
     color: var(--text-tertiary);
   }
-  /* a table scrolls sideways inside the answer, never the panel */
+  /* A TABLE is the system's data table in its frame (data-table.css):
+     the frame holds still and the columns scroll inside it, never the
+     panel. This is only where the frame stands. It is as wide as the
+     text at least; a table with more to show grows past the text's
+     width, evenly to both sides, up to the panel's edges (less what is
+     left of the gutters) or --table-max, and scrolls from there. (A flex item wider
+     than its line, centred, overflows on both sides alike.) */
   .assistant-table {
-    overflow-x: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar-thumb) transparent;
+    display: flex;
+    justify-content: center;
   }
-  .assistant-table table {
-    min-width: 100%;
-    border-collapse: collapse;
+  .assistant-table > .data-table-frame {
+    flex: none;
+    width: max-content;   /* what its columns want (fit-content would stop at the text's width) */
+    /* optical alignment: the frame is set out a little past the text on
+       both sides (--table-hang), so a box and a text edge sit level by
+       eye; the gutter to the panel's edge is that much less */
+    min-width: calc(100% + 2 * var(--table-hang));
+    max-width: min(100cqi - 2 * (var(--chat-padding-inline) - var(--table-hang)), var(--table-max));
   }
-  .assistant-table :is(th, td) {
-    padding: var(--space-2) var(--space-3);
-    border-bottom: var(--border-hairline) solid var(--border-subtle);
-    text-align: left;
-    vertical-align: top;
-  }
-  .assistant-table :is(th, td):first-child { padding-inline-start: 0; }
-  .assistant-table :is(th, td):last-child { padding-inline-end: 0; }
-  .assistant-table th { font-weight: var(--weight-semibold); color: var(--text-primary); }
-  .assistant-table tr:last-child td { border-bottom: none; }
+  /* While a table streams in, the rows not shown yet are there unseen and
+     without height, so the columns have their final widths from the start
+     (stream.ts, GHOST). */
+  .assistant-table tr[data-ghost] > td { padding-block: 0; border: none; }
+  .assistant-table tr[data-ghost] > td > div { height: 0; overflow: hidden; }
 
   /* CARDS: a case study the answer links to, under it -- its image, its
      title and client, and where it goes. A whole card is the link. */
@@ -691,6 +777,10 @@
     left: 0;
     right: 0;
     height: var(--chat-fade);
+    /* over everything in the conversation, positioned or not: a table's
+       frame is positioned, and without this it was drawn over the top
+       fade (which comes before it in the page) and cut it */
+    z-index: var(--z-lift);
     pointer-events: none;
     opacity: 0;
     transition: opacity var(--duration-interaction) var(--ease-standard);
@@ -736,7 +826,7 @@
 
   .assistant-jump {
     position: absolute;
-    z-index: var(--z-lift);   /* above the bottom fade */
+    z-index: var(--z-over);   /* above the bottom fade */
     bottom: var(--space-3);
     left: 50%;
     translate: -50% 0;
@@ -906,4 +996,3 @@
     }
   }
 }
-

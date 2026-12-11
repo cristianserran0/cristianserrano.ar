@@ -31,10 +31,13 @@ interface Props {
      on a page that is not a piece (the case study template). A piece
      has it anyway. */
   sections?: boolean;
+  /* Written answers this page plays through the assistant, beside the
+     standing ones (the assistant patterns page). */
+  moreSpecimens?: Record<string, unknown>;
 }
 
 const pathname = Astro.url.pathname;
-const { title, description, readingTime = false, noindex = false, brief = false, sharePortrait = false, piece, sections = false } = Astro.props;
+const { title, description, readingTime = false, noindex = false, brief = false, sharePortrait = false, piece, sections = false, moreSpecimens = {} } = Astro.props;
 const current = piece ? getPiece(piece) : undefined;
 /* The menu lists this page's sections (side-nav.js fills it in), under
    the page's own name: a piece's title, or the page title's first part. */
@@ -80,7 +83,7 @@ const blank = starters(room.kind === 'piece' ? (room as { title: string }).title
 const guide = {
   icons: guideIcons,
   room,
-  specimens,   // written answers for testing the assistant (data/assistant-specimens.ts)
+  specimens: { ...specimens, ...moreSpecimens },   // written answers for testing the assistant (data/assistant-specimens.ts), and a page's own
   pieces: featured.map((p) => ({ slug: p.slug, title: p.title, client: p.client, years: p.years, label: aboutCristian(p.label), role: p.facts.role, category: p.facts.category, href: href(p), thumb: thumbs[p.slug] })),
 };
 
@@ -415,7 +418,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
         <footer class="site-footer">
           <p>Made with <span class="love">♥</span> en La Plata <span class="emoji" role="img" aria-label="argentina">🇦🇷</span> und München <span class="emoji" role="img" aria-label="deutschland">🇩🇪</span>.</p>
-          <p>&copy;<span class="current-year"></span> Cristian Serrano · <a href="/privacy/">Privacy</a></p>
+          <p>&copy;<span class="current-year">{new Date().getFullYear()}</span> Cristian Serrano · <a href="/privacy/">Privacy</a></p>
         </footer>
       </div>
       </div>
@@ -567,6 +570,18 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          keys). The marker after it releases the render block set in <head>.
          The chat inside the panel is the React app loaded in <head>
          (src/assistant/), which takes over when it arrives. -->
+    <!-- The selection's menu: on selected text of the page or of an answer,
+         Copy it, or take it to the assistant as context ("Ask about this":
+         a chip in its input). Placed at the selection by assistant-shell.js
+         ("the selection's menu"); 664px and up. -->
+    <div class="selection-menu" role="toolbar" aria-label="Selected text" data-selection-menu>
+      <button type="button" class="button" data-type="ghost" data-size="sm" data-selection-copy>
+        <Icon name="copy" /><span>Copy</span>
+      </button>
+      <button type="button" class="button" data-type="ghost" data-size="sm" data-selection-ask>
+        <Icon name="text-ask" /><span>Ask about this</span>
+      </button>
+    </div>
     <script is:inline src="/js/assistant-shell.js"></script>
     <span id="guide-ready" hidden></span>
   </body>

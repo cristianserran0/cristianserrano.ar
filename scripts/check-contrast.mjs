@@ -43,7 +43,7 @@ const BG = ['--bg-surface', '--bg-raised', '--bg-overlay',
             '--bg-surface+--state-hovered', '--bg-overlay+--state-hovered',
             '--bg-surface+--state-pressed', '--bg-overlay+--state-pressed',
             // a menu item or a flat button under the pointer, and pressed
-            '--bg-surface+--state-hovered-tint', '--bg-overlay+--state-hovered-tint',
+            '--bg-surface+--state-hovered-tint', '--bg-overlay+--state-hovered-tint', '--bg-surface+--state-hovered-quiet',
             '--bg-surface+--state-pressed-tint', '--bg-overlay+--state-pressed-tint',
             '--bg-surface+--fill-information', '--bg-overlay+--fill-information',
             '--bg-surface+--fill-success', '--bg-overlay+--fill-success',
@@ -53,6 +53,7 @@ const BG = ['--bg-surface', '--bg-raised', '--bg-overlay',
 // button's label on its fill in each state, a tooltip, the danger colour
 // as text, inline code (accent text on the subtle fill).
 const TEXT = [
+  ['--selection-text', '--selection-bg'],
   ['--text-on-action', '--bg-action'], ['--text-on-action', '--bg-action+--state-hovered'],
   ['--text-on-action', '--bg-action+--state-pressed'],
   // the primary's face deepens under a shade toward the bottom

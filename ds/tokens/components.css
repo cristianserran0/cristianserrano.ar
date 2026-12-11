@@ -50,6 +50,8 @@
   --fade-stops: rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 0.738) 19%, rgb(0 0 0 / 0.541) 34%, rgb(0 0 0 / 0.382) 47%, rgb(0 0 0 / 0.278) 56.5%, rgb(0 0 0 / 0.194) 65%, rgb(0 0 0 / 0.126) 73%, rgb(0 0 0 / 0.075) 80.2%, rgb(0 0 0 / 0.042) 86.1%, rgb(0 0 0 / 0.021) 91%, rgb(0 0 0 / 0.008) 95.2%, rgb(0 0 0 / 0.002) 98.2%, rgb(0 0 0 / 0) 100%;
   --fade-down:  linear-gradient(var(--fade-stops));          /* solid at the top */
   --fade-up:    linear-gradient(to top, var(--fade-stops));  /* solid at the bottom */
+  --fade-right: linear-gradient(to right, var(--fade-stops));  /* solid at the left */
+  --fade-left:  linear-gradient(to left, var(--fade-stops));   /* solid at the right */
   --side-nav-width:    13rem;    /* 208px: the vertical menu */
   --side-nav-space:    15rem;    /* 240px: the panel the menu has to itself, on the left */
   --side-controls-space: 3.5rem; /* 56px: the strip on the right, one button and its 12px each side, for Guide and Display */
@@ -106,6 +108,25 @@
   /* the thinking step's light: the line's colour, brighter in the middle, passing across */
   --shimmer-text:        linear-gradient(90deg, var(--text-tertiary) 0% 40%, var(--text-primary) 50%, var(--text-tertiary) 60% 100%);
   --shimmer-size:        300% 100%;
+  /* The part pointed at while picking context: a rounded line a little
+     clear of it, and a faint tint of the accent over it and out to the
+     line (an inset shadow sits over the part's own background and under
+     its text). */
+  --pick-offset:         var(--space-1);
+  --pick-radius:         var(--radius-md);
+  --pick-tint:           inset 0 0 0 100vmax var(--state-hovered-tint), 0 0 0 var(--pick-offset) var(--state-hovered-tint);
+  /* a data table in a frame narrower than its columns (data-table.css) */
+  --table-fill:          var(--bg-surface);   /* what the frame stands on: a column held in place covers the ones passing under it */
+  --dataset-search-width: 15rem;   /* 240px: the field that filters a dataset's rows */
+  --table-hang:          var(--space-1);   /* 4px: how far a table's frame is set out past the text around it, each side, to sit level with it by eye */
+  --table-cell-min:      6rem;     /* 96px: a column is never squeezed narrower; past that the table scrolls */
+  --table-cell-long:     14rem;    /* 224px: a column of sentences is never squeezed narrower */
+  --table-cell-max:      20rem;    /* 320px: about 40 characters, then a cell's text wraps */
+  --table-max:           60rem;    /* 960px: a table in an answer grows past the text's width up to this */
+  --pin-tilt:            38deg;    /* a pin that is not pressed in leans this far */
+  --pin-needle-in:       1 0.3;    /* pressed in, only this much of the needle's length shows: the rest is behind what it holds */
+  /* (on trial, WEB-53: shades and a fade where columns are cut) */
+  --table-cover-size:    var(--chat-fade);   /* 40px: the surface's gradient over a table's cut columns, as over the conversation's edges */
   --guide-mark:          4rem;     /* the star in the blank state */
   /* Its shape, as a mask: a four-point star with soft tips. Only the
      shape is used; the colour is the rule's gradient. */
