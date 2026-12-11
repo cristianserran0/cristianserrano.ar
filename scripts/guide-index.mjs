@@ -62,7 +62,9 @@ for (const file of pages(DIST)) {
   const main = ((html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [])[1] || '')
     .replace(/<(template|script|style|blockquote)\b[\s\S]*?<\/\1>/gi, ' ');
   const words = decode(main.replace(/<[^>]+>/g, ' ')).split(/\s+/).filter(Boolean).length;
-  fs.writeFileSync(file, html.replace(slot, '<span id="reading-time">' + Math.ceil(words / 150) + '</span>'));
+  const mins = Math.ceil(words / 150);
+  // (one minute is "1 min. read")
+  fs.writeFileSync(file, html.replace(slot + (mins === 1 ? ' mins.' : ''), '<span id="reading-time">' + mins + '</span>' + (mins === 1 ? ' min.' : '')));
 }
 
 const index = {};
