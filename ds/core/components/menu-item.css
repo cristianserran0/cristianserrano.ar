@@ -90,7 +90,7 @@
   .menu-item > span:has(small) { display: grid; }
   .menu-item:has(small) > svg:first-child { align-self: flex-start; margin-top: var(--menu-icon-offset); }
   .menu-item small {
-    color: var(--text-tertiary);
+    color: var(--text-secondary);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }
@@ -176,15 +176,15 @@
   }
   .menu:has(.menu-indicator) .menu-item[aria-current] { background-color: transparent; }
 
-  /* A group's name is set as a label (the overline: bold capitals), so
-     it is not read as one more item, and each group after the first
+  /* A group's name is written as the items are, in the secondary text
+     colour (a label naming what follows), so it is quieter than the
+     items and is not read as one more. Each group after the first
      stands apart from the one before by more than the items do. */
   .menu-label {
     margin: var(--space-4) 0 var(--space-1);
     padding-inline: var(--control-pad-sm);
     color: var(--text-secondary);
-    font: var(--type-overline);
-    letter-spacing: var(--type-overline-tracking);
-    text-transform: var(--type-overline-case);
+    font: var(--type-label-small);
+    letter-spacing: var(--type-label-small-tracking);
   }
 }
