@@ -69,8 +69,12 @@
     transition: background-color var(--duration-interaction) var(--ease-standard),
                 color var(--duration-interaction) var(--ease-standard);
   }
-  /* the label takes the room left, so what follows it sits at the row's end */
-  .menu-item > span { flex: 1; min-width: 0; padding-inline: var(--space-half); }
+  /* The label takes the room left, so what follows it sits at the row's
+     end. It never shrinks under its words on its own (in a row of items,
+     the top bar, that would let them overlap): a list that cuts long
+     labels short says so itself (the assistant's chats). */
+  .menu-item > span { flex-grow: 1; padding-inline: var(--space-half); }
+  .menu-item > .menu-diamond { flex-grow: 0; }   /* the site's mark is an icon, though a span */
   /* as a button: the same row, without the browser's button */
   button.menu-item {
     width: 100%;
