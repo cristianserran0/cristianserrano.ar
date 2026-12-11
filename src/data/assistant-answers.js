@@ -212,7 +212,7 @@ const pieces = {
     role: lines(
       'Cristian was the **Product Designer**, working with FocusFreak as a freelancer.',
       '',
-      '- **Time on it**: 12 months, 2013 to 2014, on web',
+      '- **Time on it**: 12 months, 2014 to 2015, on web',
       '- **From the start**: he worked with the client since the service’s conception',
       '- **By the end**: he was leading the project, supervising development, the MVP, and beta testing with real users',
       '',

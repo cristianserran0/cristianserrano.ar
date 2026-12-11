@@ -34,7 +34,7 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 
 ## This site: type and typography
 - One typeface, Inter, as a variable font. The weight is tuned per size so the strokes look equally heavy at every size (for example 380 at 14px, 330 at 16px, 295 at 18px).
-- Body text is 16px, 14px on phones. Page titles are 60px on every page.
+- Body text is 16px at every width. Page titles are 60px, and 44px on phones.
 
 ## This site: layout, navigation and the CV
 - Wide screens: the menu sits in a panel on the left, the assistant and mode buttons in a strip on the right, and the content between them. Narrower: the menu becomes a bar along the top; pages that don't fit go behind a "more" button; on phones the menu becomes a drop-down.
@@ -43,11 +43,11 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - Case study tiles open a short summary first, and from there the full page. Back from a case study returns to where the visitor was, scrolled to the same place.
 
 ## This site: colour and depth in dark mode
-- In dark mode, text is white at three strengths (95%, 80% and 65%), and each depth level steps lighter, because shadows barely show on dark.
+- In dark mode, text is white at four strengths (95%, 80%, 65% and 50%), and each depth level steps lighter, because shadows barely show on dark.
 - The light background has a faint top-to-bottom fade, like a lit surface.
 
 ## This site: engineering, accessibility, security, performance
-- A static site built with Astro: no framework running in the browser, only small plain-JavaScript scripts. Hosted on Cloudflare; the only server code is the assistant's endpoint and the two ways other AI tools reach the site. No paid services at all.
+- A static site built with Astro: plain pages and small plain-JavaScript scripts; the one exception is the assistant's chat, a small React app. Hosted on Cloudflare; the only server code is the assistant's endpoint, the visit records (see privacy, below), and the two ways other AI tools reach the site. No paid services at all.
 - Other AI tools can use the site too. An MCP server at https://cristianserrano.ar/mcp lets a tool such as Claude, ChatGPT or Cursor search the site and read its pages (it only reads; everything it returns is public). Another agent can ask the assistant itself through the A2A protocol, described at https://cristianserrano.ar/.well-known/agent-card.json.
 - A strict security policy: no inline styles or scripts are allowed on any page.
 - Accessibility: contrast is checked on every build; dialogs move focus in and give it back when they close; Escape closes them; decorative logos are hidden from screen readers; the reading order in the code is the order a screen reader reads.
@@ -81,7 +81,7 @@ A visitor can point at a control and ask what it does. These are the controls of
 - The browser only tells the server which page and section the visitor is on; the page text itself comes from the site's own index, so nothing a visitor types can pretend to be page content.
 - Only this site can use the assistant, and each visitor is limited to a few questions a minute, so nobody can spend its free allowance.
 - The panel can be resized by dragging its edge.
-- Visitors can rate answers with thumbs up or down; keeping that feedback is on the list of what's next.
+- Visitors can rate answers with thumbs up or down, and leave a note; Cristian reads them.
 
 ## This site: privacy, what it records and what it doesn't
 The site records how it's used, for Cristian only, and says so on /privacy/ (linked in every page's footer).

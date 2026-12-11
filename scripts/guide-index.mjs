@@ -52,6 +52,19 @@ function pages(dir) {
   });
 }
 
+// A case study's reading time is written into the page here, so it is
+// there without script (and for the index below, and other tools). The
+// same count as public/js/reading-time-estimation.js, which fills it only
+// where this has not: the words of the content at 150 a minute, quotes left out.
+for (const file of pages(DIST)) {
+  const html = fs.readFileSync(file, 'utf8'), slot = '<span id="reading-time"></span>';
+  if (!html.includes(slot)) continue;
+  const main = ((html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [])[1] || '')
+    .replace(/<(template|script|style|blockquote)\b[\s\S]*?<\/\1>/gi, ' ');
+  const words = decode(main.replace(/<[^>]+>/g, ' ')).split(/\s+/).filter(Boolean).length;
+  fs.writeFileSync(file, html.replace(slot, '<span id="reading-time">' + Math.ceil(words / 150) + '</span>'));
+}
+
 const index = {};
 for (const file of pages(DIST)) {
   const route = '/' + path.relative(DIST, path.dirname(file)).split(path.sep).filter(Boolean).join('/') + (file === path.join(DIST, 'index.html') ? '' : '/');
