@@ -111,10 +111,10 @@
      steps toward the viewer, so a modal lifts off its panel without
      shouting. These six are fixed greys, chosen by eye (2026-12-11):
      they do not take the temperature's hue, and nothing else uses them. */
-  --neutral-680: #474747;
-  --neutral-925: #222222;
+  --neutral-680: #454545;
+  --neutral-925: #262626;
   --neutral-940: #1f1f1f;
-  --neutral-950: #1c1c1c;
+  --neutral-950: #1d1d1d;
   --neutral-975: #161616;
   --neutral-1000: #0a0a0a;
 }
