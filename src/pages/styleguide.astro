@@ -123,13 +123,13 @@ const messages = [
     </ul>
 
     <h3>Accent ramp</h3>
-    <p>Owned by the accent collection. The site uses blue; the tokens hold seven more.</p>
+    <p>Owned by the accent collection. Blue is the only accent.</p>
     <ul class="sg-ramp">
       {rungs.map((r) => <li><span class="sg-swatch" data-token={`accent-${r}`}></span>{r}</li>)}
     </ul>
 
     <h3>Neutral ramp</h3>
-    <p>Owned by the temperature collection: warm, neutral or cold, whatever the accent. The site uses cold.</p>
+    <p>Owned by the temperature collection. Neutral is the only one: true greys. The dark levels, the tooltips and the light canvas are fixed greys.</p>
     <ul class="sg-ramp">
       {neutralRungs.map((r) => <li><span class="sg-swatch" data-token={`neutral-${r}`}></span>{r}</li>)}
     </ul>

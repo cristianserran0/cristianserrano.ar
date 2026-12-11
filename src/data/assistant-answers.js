@@ -184,7 +184,7 @@ const pieces = {
       'It is the piece you are looking at: everything it describes is running on this page.',
       '',
       '- **One source for every value**: every colour, text style, space, shadow, and duration lives in one folder of tokens, and a build check fails if a value is typed anywhere else.',
-      '- **Checked by a browser, not by eye**: every text colour is measured against every surface across 48 appearances, on every build.',
+      '- **Checked by a browser, not by eye**: every text colour is measured against every surface in light and dark, on every build.',
       '- **An assistant that stays quiet until asked**: it knows the page and section you are reading, and answers from the site’s own text on a free plan that never bills.',
       '- **Designed with an AI pair**: Cristian directed the design and made the calls; Claude Code was his pair for the code, the checks, and the tests.'),
     role: lines(

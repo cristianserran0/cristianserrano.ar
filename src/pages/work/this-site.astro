@@ -55,8 +55,8 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
     <h2>Colour</h2>
 
     <article>
-      <h3>Three choices, one shown</h3>
-      <p>The system has three independent choices: scheme (light or dark), temperature (cold, neutral or warm greys) and accent (eight hues). Temperature owns the surfaces; the accent owns everything you read and every mark. Visitors choose only light or dark: the site is cold and blue. The rest stays in the system, ready, and is checked like everything else.</p>
+      <h3>Two schemes, one accent</h3>
+      <p>The system has two schemes, light and dark, and one accent, blue. The greys are neutral and own the surfaces; the accent owns everything you read and every mark. An earlier version also held cold and warm greys and seven more accents, all checked on every build. I removed them: the site never showed them.</p>
     </article>
 
     <article>
@@ -66,10 +66,10 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
 
     <article>
       <h3>Checked by a browser, not by eye</h3>
-      <p>A second check renders every combination in a real browser and measures every text colour against every surface (at least 4.5:1) and every accent mark (at least 3:1): more than 5,000 pairs across 48 appearances, on every build.</p>
+      <p>A second check renders light and dark in a real browser and measures every text colour against every surface (at least 4.5:1) and every accent mark (at least 3:1): 240 pairs, on every build.</p>
       <PieceFigure src={sImg("contrast.png")} phone={sImg("contrast-phone.png")}
-        alt="A grid of 48 appearances: light and dark, each with cold, neutral and warm greys, in eight accents. Light and dark in cold blue are outlined as what visitors see. 48 appearances, more than 200 colour roles in each, more than 5,000 pairs on every build."
-        caption="Every appearance, checked on every build." />
+        alt="The check in an earlier version of the system: a grid of 48 appearances, light and dark, each with cold, neutral and warm greys, in eight accents. Light and dark in cold blue are outlined as what visitors saw. 48 appearances, more than 200 colour roles in each, more than 5,000 pairs on every build."
+        caption="The check in an earlier version, when the system held 48 appearances." />
     </article>
   </section>
 
