@@ -102,6 +102,12 @@
   --z-side-nav:  110;   /* the vertical menu, over the top bar */
   --z-lift:      1;     /* one step above a sibling inside the same component */
   --z-over:      2;     /* over what is lifted inside the same component (a table row's highlight, over its held column and edge gradients) */
+  /* The assistant's panel, bottom to top: the panel's surface; the
+     conversation; its edge fades, shown when there is more to scroll to;
+     then the chrome (the header, the input, which is the panel's footer,
+     and the jump button). A fade is only ever over the conversation. */
+  --z-chat-fade:   1;
+  --z-chat-chrome: 2;
   --z-tooltip:   20;    /* a control's tooltip, above its neighbours and a panel's modal */
   --z-tooltip-keys: 21; /* a shortcut's keys, on its tooltip */
   --z-modal:     10;    /* a panel's modal, above that panel's content (inside the panel) */
