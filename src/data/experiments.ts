@@ -31,4 +31,12 @@ export const experiments: Experiment[] = [
     { value: 'question', label: 'The question each one asks' },
     { value: 'short', label: 'Short questions' },
   ] },
+  // The follow-up questions under an answer, under the pointer. Styles at
+  // the end of src/assistant/assistant.css.
+  { key: 'follow-hover', label: 'Assistant: follow-ups on hover', options: [
+    { value: 'fill', label: 'A tinted row' },
+    { value: 'text', label: 'The accent colour, no fill' },
+    { value: 'lines', label: 'Lines between rows, the accent colour' },
+    { value: 'arrow', label: 'The arrow steps forward' },
+  ] },
 ];
