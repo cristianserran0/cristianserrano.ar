@@ -3,7 +3,7 @@
 
    Three collections compose into one appearance:
 
-     <html scheme="dark" temperature="warm" accent="purple">
+     <html scheme="dark" temperature="warm" accent="blue">
 
    scheme may be omitted entirely, in which case the OS decides.
 
@@ -151,62 +151,11 @@
   --accent-400: #5a8aff;  --accent-500: #3065ff;  --accent-600: #1035fd;  --accent-700: #0911d7;
   --accent-800: #0511a3;  --accent-900: #030f75;  --accent-950: #010a49;
 }
-[accent="purple"] {
-  --accent-h: 305;
-  --ink-h: 305;
-  --mark-light: var(--accent-500);  --mark-dark: var(--accent-500);  --selected-light: var(--accent-600);
-  --accent-50: #f4f1f9;   --accent-100: #e7d7fb;  --accent-200: #d7bafa;  --accent-300: #c698f9;
-  --accent-400: #b360ff;  --accent-500: #a200fe;  --accent-600: #8204cd;  --accent-700: #650b9f;
-  --accent-800: #4c0a78;  --accent-900: #350956;  --accent-950: #200636;
-}
-[accent="magenta"] {
-  --accent-h: 355;
-  --ink-h: 355;
-  --mark-light: var(--accent-400);  --mark-dark: var(--accent-400);  --selected-light: var(--accent-600);
-  --accent-50: #faf0f3;   --accent-100: #fbd2e1;  --accent-200: #fab0cc;  --accent-300: #fa84b5;
-  --accent-400: #ff249f;  --accent-500: #d5007e;  --accent-600: #ac0365;  --accent-700: #85084e;
-  --accent-800: #65083a;  --accent-900: #480729;  --accent-950: #2d0518;
-}
-[accent="red"] {
-  --accent-h: 25;
-  --ink-h: 25;
-  --mark-light: var(--accent-500);  --mark-dark: var(--accent-500);  --selected-light: var(--accent-600);
-  --accent-50: #faf0ef;   --accent-100: #fbd5d0;  --accent-200: #fab5ae;  --accent-300: #fa8d85;
-  --accent-400: #ff3d42;  --accent-500: #e00024;  --accent-600: #b5031c;  --accent-700: #8c0916;
-  --accent-800: #6a0910;  --accent-900: #4c080b;  --accent-950: #2f0506;
-}
-[accent="orange"] {
-  --accent-h: 69;
-  --ink-h: 69;
-  --mark-light: var(--accent-400);  --mark-dark: var(--accent-300);  --selected-light: var(--accent-600);
-  --accent-50: #faf1e9;   --accent-100: #fbd8b3;  --accent-200: #fabb73;  --accent-300: #ee9c2b;
-  --accent-400: #c97e00;  --accent-500: #a66700;  --accent-600: #855301;  --accent-700: #674005;
-  --accent-800: #4e2f05;  --accent-900: #372104;  --accent-950: #221303;
-}
-[accent="green"] {
-  --accent-h: 152;
-  --ink-h: 152;
-  --mark-light: var(--accent-500);  --mark-dark: var(--accent-200);  --selected-light: var(--accent-700);
-  --accent-50: #e3fae8;   --accent-100: #8cfbad;  --accent-200: #42ec85;  --accent-300: #32d073;
-  --accent-400: #00ae59;  --accent-500: #008f48;  --accent-600: #027339;  --accent-700: #07592c;
-  --accent-800: #074320;  --accent-900: #062f16;  --accent-950: #041c0c;
-}
-[accent="emerald"] {
-  --accent-h: 190;
-  --ink-h: 190;
-  --mark-light: var(--accent-500);  --mark-dark: var(--accent-100);  --selected-light: var(--accent-700);
-  --accent-50: #defaf7;   --accent-100: #57fbf3;  --accent-200: #42e4dc;  --accent-300: #32c9c1;
-  --accent-400: #00a7a1;  --accent-500: #008a84;  --accent-600: #026e6a;  --accent-700: #075552;
-  --accent-800: #07403d;  --accent-900: #062d2b;  --accent-950: #041b1a;
-}
-[accent="sky"] {
-  --accent-h: 237;
-  --ink-h: 237;
-  --mark-light: var(--accent-400);  --mark-dark: var(--accent-400);  --selected-light: var(--accent-700);
-  --accent-50: #ecf4f9;   --accent-100: #c3e4fb;  --accent-200: #93d2fa;  --accent-300: #50bcf9;
-  --accent-400: #009dde;  --accent-500: #0081b7;  --accent-600: #026793;  --accent-700: #064f72;
-  --accent-800: #063b56;  --accent-900: #052a3d;  --accent-950: #041926;
-}
+/* Blue is the only accent since 2026-12-11. The seven others (purple,
+   magenta, red, orange, green, emerald, sky) were removed: nothing used
+   them, and each one was a set of pairs the contrast gate had to hold.
+   The rules below still read the accent as a collection, so another can
+   be added as one more block like the one above. */
 
 
 /* ------------------------------------------------------------
