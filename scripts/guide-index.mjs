@@ -36,7 +36,10 @@ function textOf(html) {
     .replace(/<img[^>]*alt="([^"]+)"[^>]*>/gi, ' [image: $1] ')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<li[^>]*>/gi, '\n- ')
-    .replace(/<h[3-6][^>]*>/gi, '\n\n### ')
+    // (a heading under a heading keeps its level: on the CV a job is an h3 and
+    //  its employer, or each client at one employer, an h4; the search cuts at ###)
+    .replace(/<h3[^>]*>/gi, '\n\n### ')
+    .replace(/<h[4-6][^>]*>/gi, '\n\n#### ')
     .replace(/<\/(p|h[1-6]|li|blockquote|figcaption|dt|dd|div|section|article|header)>/gi, '\n')
     .replace(/<[^>]+>/g, ''))
     .replace(/[ \t ]+/g, ' ')

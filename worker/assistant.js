@@ -124,7 +124,9 @@ ${picked.map((e) => `### ${e.title}\n${e.text}`).join('\n\n')}` };
       const lines = s.text.split('\n');
       const at = lines.findIndex((l) => /^#{3,}\s/.test(l) && squash(l.replace(/^#+\s*/, '')) === part);
       if (at !== -1) {
-        const end = lines.findIndex((l, i) => i > at && /^#{2,}\s/.test(l));
+        // (it runs to the next heading of its own level or above: what is under its own subheadings is its)
+        const level = lines[at].match(/^#+/)[0].length;
+        const end = lines.findIndex((l, i) => i > at && /^#{2,}\s/.test(l) && l.match(/^#+/)[0].length <= level);
         return lines.slice(at + 1, end === -1 ? undefined : end).join('\n').trim();
       }
       const line = lines.findIndex((l) => squash(l).includes(part));
