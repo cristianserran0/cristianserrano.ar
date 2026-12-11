@@ -23,4 +23,12 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
+  // The blank assistant's options: a topic's name, or a question. Styles
+  // at the end of src/assistant/assistant.css; the wordings are `short` in
+  // src/data/assistant-site.ts. All three send the same question.
+  { key: 'starters', label: 'Assistant: first options', options: [
+    { value: 'topics', label: 'Topics' },
+    { value: 'question', label: 'The question each one asks' },
+    { value: 'short', label: 'Short questions' },
+  ] },
 ];

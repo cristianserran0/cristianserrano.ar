@@ -38,14 +38,14 @@ const Q_AI: string = Q.ai, Q_SYSTEMS: string = Q.systems, Q_LED: string = Q.led;
 export function starters(piece?: string): { title: string; options: Option[] } {
   if (piece) {
     return { title: 'Curious about ' + piece + '?', options: [
-      { q: Q_SPECIAL, title: 'Why it matters', icon: 'sparkle' },
-      { q: Q_ROLE, title: 'His role', icon: 'about' },
+      { q: Q_SPECIAL, title: 'Why it matters', icon: 'sparkle', short: 'Why does it matter?' },
+      { q: Q_ROLE, title: 'His role', icon: 'about', short: 'What was his role?' },
     ] };
   }
   return { title: 'What would you like to know?', options: [
-    { q: Q_AI, title: 'AI products', icon: 'sparkle' },
-    { q: Q_SYSTEMS, title: 'Design systems', icon: 'layers' },
-    { q: Q_LED, title: 'Leading teams', icon: 'people' },
+    { q: Q_AI, title: 'AI products', icon: 'sparkle', short: 'What has he built with AI?' },
+    { q: Q_SYSTEMS, title: 'Design systems', icon: 'layers', short: 'Which design systems?' },
+    { q: Q_LED, title: 'Leading teams', icon: 'people', short: 'How does he lead teams?' },
   ] };
 }
 
