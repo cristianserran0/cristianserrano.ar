@@ -218,7 +218,7 @@
   --text-strong:  light-dark( var(--ink),                          var(--white) );
   --text-default: light-dark( rgb(from var(--ink) r g b / 0.92),   rgb(from var(--white) r g b / 0.90) );
   --text-subdued: light-dark( rgb(from var(--ink) r g b / 0.76),   rgb(from var(--white) r g b / 0.65) );
-  --text-subtle:  light-dark( rgb(from var(--ink) r g b / 0.68),   rgb(from var(--white) r g b / 0.55) );
+  --text-subtle:  light-dark( rgb(from var(--ink) r g b / 0.66),   rgb(from var(--white) r g b / 0.52) );
   /* Hairlines and frames: see-through, like the fills, so one value sits
      right on any depth and on a tint. Half the strength of a control's
      own edge (--border-default, below). */
