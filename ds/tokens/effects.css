@@ -35,9 +35,8 @@
      top edge, as if the surface casts it, in layers from tight to wide so
      it fades smoothly -- and raised in dark mode, where it is a step
      lighter than its surface (--fill-input) and casts nothing. So the
-     shadow's colours are light-dark(): the light one is black, like the
-     neutral fill it sits on (the other shadows keep --shadow-tint), the
-     dark one nothing. */
+     shadow's colours are light-dark(): the light one is black, as
+     --shadow-tint is, the dark one nothing. */
   --shadow-field: inset 0 1px 1px  light-dark(rgb(from var(--black) r g b / 0.04), transparent),
                   inset 0 2px 4px  light-dark(rgb(from var(--black) r g b / 0.03), transparent),
                   inset 0 4px 12px light-dark(rgb(from var(--black) r g b / 0.02), transparent);

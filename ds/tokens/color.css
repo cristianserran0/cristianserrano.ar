@@ -406,11 +406,10 @@
   --text-danger:          light-dark( var(--danger-deep), var(--danger-light) );
   --state-pressed-danger: light-dark( rgb(from var(--danger) r g b / 0.2), rgb(from var(--danger-soft) r g b / 0.24) );
 
-  /* Shadow tint. Light: the original site's navy, kept literal for now;
-     folding it into the accent hue is a deliberate visual change, not a
-     refactor. Dark: black -- the navy is LIGHTER than a dark surface, so
-     there it drew a blue glow around a panel, not a shadow under it. */
-  --shadow-tint:    light-dark( rgb(0 25 100), var(--black) );
+  /* Shadow tint: black in both schemes, like the neutral greys the
+     shadows fall on. (It was the earlier site's navy in light until
+     2026-12-12.) */
+  --shadow-tint:    var(--black);
 }
 
 
