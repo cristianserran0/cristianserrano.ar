@@ -33,7 +33,7 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - Reduced motion is handled in one place: if a visitor's system asks for less motion, every duration becomes zero. The light/dark cross-fade stays, because nothing moves in it and a hard cut is the harsher option.
 
 ## This site: type and typography
-- One typeface, Inter, as a variable font. The weight is tuned per size so the strokes look equally heavy at every size (for example 380 at 14px, 330 at 16px, 295 at 18px).
+- One typeface, Inter, as a variable font. Three weights, by role: regular (400) for everything that is read or pressed, medium (500) for what is chosen, such as the current page, and semibold (600) for headings.
 - Body text is 16px at every width. Page titles are 60px, and 44px on phones.
 
 ## This site: layout, navigation and the CV

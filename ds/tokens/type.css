@@ -105,67 +105,63 @@
   --leading-20: 1.25rem;
   --leading-24: 1.5rem;
 
-  /* Reading text has a weight per size, so its strokes come out the
-     same thickness at every size (about 1.17px; measured on Inter's
-     lowercase l): the bigger the text, the lighter the weight. Named by
-     value, like the sizes. */
-  --weight-295:      295;   /* 18px text */
-  --weight-330:      330;   /* 16px text */
-  --weight-380:      380;   /* 14px text */
-  --weight-light:    300;
+  /* Three weights, by role and not by size:
+       regular   the default: everything that is read or pressed
+       medium    what is chosen: the current page, section or chat, an
+                 option that is on, and the title that names the one open
+       semibold  headings, and inline emphasis (--weight-strong) */
   --weight-regular:  400;
   --weight-medium:   500;
   --weight-semibold: 600;
-  --weight-bold:     700;
 
   /* ---- text styles ---- */
   --type-display:              var(--weight-semibold) var(--font-size-60)/var(--leading-tight) var(--font-sans);
   --type-display-tracking:     -0.145rem;   /* the same proportion it had at 66px (-0.16rem) */
-  --type-subtitle:             var(--weight-bold) var(--font-size-18)/var(--leading-normal) var(--font-sans);
+  --type-subtitle:             var(--weight-semibold) var(--font-size-18)/var(--leading-normal) var(--font-sans);
   --type-subtitle-tracking:    -0.022rem;
-  --type-lead:                 var(--weight-295) var(--font-size-18)/var(--leading-relaxed) var(--font-sans);
+  --type-lead:                 var(--weight-regular) var(--font-size-18)/var(--leading-relaxed) var(--font-sans);
   --type-lead-tracking:        -0.015rem;
   --type-title:                var(--weight-semibold) var(--font-size-32)/var(--leading-normal) var(--font-sans);
   --type-title-tracking:       -0.022rem;
   --type-title-small:          var(--weight-semibold) var(--font-size-24)/var(--leading-normal) var(--font-sans);
   --type-title-small-tracking: -0.022rem;
-  --type-heading:              var(--weight-medium) var(--font-size-22)/var(--leading-normal) var(--font-sans);
+  --type-heading:              var(--weight-semibold) var(--font-size-22)/var(--leading-normal) var(--font-sans);
   --type-heading-tracking:     -0.022rem;
-  --type-subheading:           var(--weight-medium) var(--font-size-18)/var(--leading-normal) var(--font-sans);
+  --type-subheading:           var(--weight-semibold) var(--font-size-18)/var(--leading-normal) var(--font-sans);
   --type-subheading-tracking:  -0.022rem;
-  --type-item:                 var(--weight-medium) var(--font-size-16)/var(--leading-normal) var(--font-sans);
+  --type-item:                 var(--weight-regular) var(--font-size-16)/var(--leading-normal) var(--font-sans);
   --type-item-tracking:        -0.011rem;
-  --type-body:                 var(--weight-330) var(--font-size-16)/var(--leading-relaxed) var(--font-sans);
+  --type-body:                 var(--weight-regular) var(--font-size-16)/var(--leading-relaxed) var(--font-sans);
   --type-body-tracking:        -0.011rem;
-  --type-meta:                 var(--weight-295) var(--font-size-18)/var(--leading-normal) var(--font-sans);
+  --type-meta:                 var(--weight-regular) var(--font-size-18)/var(--leading-normal) var(--font-sans);
   --type-meta-tracking:        -0.015rem;
-  --type-meta-small:           var(--weight-330) var(--font-size-16)/var(--leading-normal) var(--font-sans);
+  --type-meta-small:           var(--weight-regular) var(--font-size-16)/var(--leading-normal) var(--font-sans);
   --type-meta-small-tracking:  -0.011rem;
-  --type-caption:              var(--weight-light) var(--font-size-14)/var(--leading-normal) var(--font-sans);
+  --type-caption:              var(--weight-regular) var(--font-size-14)/var(--leading-normal) var(--font-sans);
   --type-caption-tracking:     -0.0025rem;
   /* the two sizes under 14px: the assistant's line under its input (fine
      print), and a shortcut's keys -- a label of a label, beside 14px text */
-  --type-key:                  var(--weight-medium) var(--font-size-13)/var(--leading-20) var(--font-sans);
+  --type-key:                  var(--weight-regular) var(--font-size-13)/var(--leading-20) var(--font-sans);
   --type-key-tracking:         0;
   --type-fine:                 var(--weight-regular) var(--font-size-13)/var(--leading-normal) var(--font-sans);
   --type-fine-tracking:        0;
-  --type-overline:             var(--weight-bold) var(--font-size-14)/var(--leading-normal) var(--font-sans);
+  --type-overline:             var(--weight-regular) var(--font-size-14)/var(--leading-normal) var(--font-sans);
   --type-overline-tracking:    0.025rem;
   --type-overline-case:        uppercase;   /* a label is set in capitals; a rule takes it as its text-transform */
-  --type-label:                var(--weight-medium) var(--font-size-16)/var(--leading-normal) var(--font-sans);
+  --type-label:                var(--weight-regular) var(--font-size-16)/var(--leading-normal) var(--font-sans);
   --type-label-tracking:       -0.011rem;
-  --type-label-small:          var(--weight-medium) var(--font-size-14)/var(--leading-normal) var(--font-sans);
+  --type-label-small:          var(--weight-regular) var(--font-size-14)/var(--leading-normal) var(--font-sans);
   --type-label-small-tracking: -0.011rem;
-  --type-chat:                 var(--weight-330) var(--font-size-16)/var(--leading-medium) var(--font-sans);   /* the assistant's messages and input: body size */
+  --type-chat:                 var(--weight-regular) var(--font-size-16)/var(--leading-medium) var(--font-sans);   /* the assistant's messages and input: body size */
   --type-chat-tracking:        -0.011rem;
 
   /* interface text */
   --type-ui:                   var(--weight-regular) var(--font-size-14)/var(--leading-20) var(--font-sans);
   --type-ui-small:             var(--weight-regular) var(--font-size-14)/var(--leading-20) var(--font-sans);
-  --type-control:              var(--weight-medium) var(--font-size-14)/var(--leading-20) var(--font-sans);
-  --type-control-large:        var(--weight-medium) var(--font-size-16)/var(--leading-24) var(--font-sans);
+  --type-control:              var(--weight-regular) var(--font-size-14)/var(--leading-20) var(--font-sans);
+  --type-control-large:        var(--weight-regular) var(--font-size-16)/var(--leading-24) var(--font-sans);
   --type-ui-tracking:          0;   /* one value for the four above */
-  --type-code:                 var(--weight-medium) var(--font-size-14)/var(--leading-code) var(--font-mono);
+  --type-code:                 var(--weight-regular) var(--font-size-14)/var(--leading-code) var(--font-mono);
   --type-code-tracking:        0;
 
   /* Inline emphasis inside any text style. */
@@ -189,7 +185,7 @@
     --type-display-tracking: -0.106rem;   /* the same proportion as at 60px */
     --type-title:            var(--weight-semibold) var(--font-size-28)/var(--leading-normal) var(--font-sans);
     --type-title-small:      var(--weight-semibold) var(--font-size-22)/var(--leading-normal) var(--font-sans);
-    --type-heading:          var(--weight-medium) var(--font-size-20)/var(--leading-normal) var(--font-sans);
+    --type-heading:          var(--weight-semibold) var(--font-size-20)/var(--leading-normal) var(--font-sans);
   }
 }
 
@@ -202,13 +198,13 @@
    (1.6, above) and the assistant narrow (1.5, above); these flip them. */
 @container page (max-width: 559px) {
   main, .site-footer {
-    --type-lead: var(--weight-295) var(--font-size-18)/var(--leading-medium) var(--font-sans);
-    --type-body: var(--weight-330) var(--font-size-16)/var(--leading-medium) var(--font-sans);
+    --type-lead: var(--weight-regular) var(--font-size-18)/var(--leading-medium) var(--font-sans);
+    --type-body: var(--weight-regular) var(--font-size-16)/var(--leading-medium) var(--font-sans);
   }
 }
 @container assistant (min-width: 560px) {
   .assistant > * {
-    --type-chat: var(--weight-330) var(--font-size-16)/var(--leading-relaxed) var(--font-sans);
+    --type-chat: var(--weight-regular) var(--font-size-16)/var(--leading-relaxed) var(--font-sans);
   }
 }
 
@@ -219,21 +215,3 @@
 }
 
 } /* @layer tokens */
-
-/* Experiment "weights" (src/data/experiments.ts): every weight is 450,
-   so every text style and every rule that names a weight comes out the
-   same; headings keep semibold through --weight-heading
-   (src/styles/tools/experiments.css). Inline emphasis (<b>) stays
-   semibold, or it would not show. Unlayered, to win over the tokens. */
-[experiment-weights="450"] {
-  --weight-295:      450;
-  --weight-330:      450;
-  --weight-380:      450;
-  --weight-light:    450;
-  --weight-regular:  450;
-  --weight-medium:   450;
-  --weight-semibold: 450;
-  --weight-bold:     450;
-  --weight-heading:  600;
-  --weight-strong:   600;
-}

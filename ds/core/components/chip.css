@@ -39,7 +39,7 @@
   .chip[aria-pressed="true"] {
     background-color: var(--fill-selected);
     color: var(--text-selected);
-    font-weight: var(--weight-semibold);
+    font-weight: var(--weight-medium);
   }
   @media (hover: hover) {
     .chip:hover:not(:disabled) { background-image: linear-gradient(var(--state-hovered), var(--state-hovered)); }

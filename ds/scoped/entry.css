@@ -138,7 +138,7 @@
     margin: 0;
     font: var(--type-meta-small);
     letter-spacing: var(--type-meta-small-tracking);
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-semibold);
   }
   .entry p { margin-block: var(--space-3) 0; }
 
@@ -174,7 +174,7 @@
     color: var(--link);
     font: var(--type-meta-small);
     letter-spacing: var(--type-meta-small-tracking);
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-regular);
     cursor: pointer;
   }
   .entry-more > summary::-webkit-details-marker { display: none; }
@@ -270,7 +270,7 @@
   .entry-client {
     font: var(--type-meta-small);
     letter-spacing: var(--type-meta-small-tracking);
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-regular);
   }
   .entry .entry-client { margin: 0; }
   .entry-client small {

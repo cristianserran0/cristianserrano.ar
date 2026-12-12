@@ -50,7 +50,3 @@
     .experiments { top: calc(var(--header-height) - var(--space-2)); }
   }
 }
-
-/* Experiment "weights": with every weight at 450, headings stay semibold.
-   Unlayered, so it wins over each heading's text style. */
-[experiment-weights="450"] :is(h1, h2, h3, h4, h5, h6) { font-weight: var(--weight-heading); }

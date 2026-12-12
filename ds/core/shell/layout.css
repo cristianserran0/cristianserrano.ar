@@ -35,7 +35,7 @@
   .site-nav a:hover { color: var(--link); }
 
   .site-name {
-    font-weight: var(--weight-semibold);
+    font-weight: var(--weight-regular);
     text-decoration: none;
   }
 

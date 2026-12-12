@@ -60,7 +60,7 @@
     color: var(--text-strong);
     padding-inline: var(--space-half);
     font: var(--type-control);
-    font-weight: var(--weight-semibold);
+    font-weight: var(--weight-medium);
     letter-spacing: var(--type-ui-tracking);
     text-overflow: ellipsis;
     white-space: nowrap;

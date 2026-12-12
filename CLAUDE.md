@@ -221,8 +221,7 @@ numbers over adjectives.
 - Text is one base per scheme at four strengths: light is the ink `#072664` at 100 / 92 / 76 / 68%, dark is white at 100 / 90 / 65 / 55%. Dark surfaces are fixed
   neutral levels (canvas, base, modal, dropdown, tooltip: `--bg-*`, exact greys he chose); a level one
   step lighter failed contrast, so do not nudge them without the check.
-- Variable Inter (`public/fonts/inter/`), weights chosen per size so stems
-  match: 18px→295, 16px→330, 14px→380. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
+- Variable Inter (`public/fonts/inter/`), three weights by role, not by size (2026-12-12): regular 400 is the default, for everything read or pressed; medium 500 is what is chosen (the current page, section, or chat, an option that is on, and the title naming the one open); semibold 600 is headings and inline emphasis. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
 - Page titles are 60px on every page, 44px on phones (where every step
   between 16px body and the title scales down on one curve, and nothing
   is under 14px: `tokens/type.css`, the last rule). Not smaller. (66px is

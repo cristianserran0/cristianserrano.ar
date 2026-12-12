@@ -45,6 +45,7 @@
   .work-tile a:hover :is(h2, h3, h4) { color: var(--link); }
   .work-tile[data-detail="title"] :is(h2, h3, h4) {
     font: var(--type-item);
+    font-weight: var(--weight-semibold);   /* a heading, at the item's size */
     letter-spacing: var(--type-item-tracking);
     margin-top: var(--space-3);
   }
