@@ -55,6 +55,7 @@
 @import "../assistant/assistant.css";
 @import "../../ds/core/components/popup.css";
 @import "./tools/experiments.css";
+@import "./tools/text-tuner.css";
 @import "../../ds/core/components/modal.css";
 @import "../../ds/scoped/piece-card.css";
 @import "../../ds/scoped/project-card.css";

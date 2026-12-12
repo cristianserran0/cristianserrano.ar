@@ -1,0 +1,64 @@
+/* Text colours, live: a tool for trying the strengths of the text
+   colours on the real pages. Three sliders -- strong, normal, subtle --
+   set the tokens on <html> as they move (public/js/text-tuner.js);
+   "normal" is --text-default, and "subtle" drives both --text-subdued
+   and --text-subtle, to try three steps without changing the four
+   tokens. Light and dark keep their own values.
+
+   <div class="text-tuner" id="text-tuner" popover="manual">
+     <header class="dropdown-title"> <strong>Text colours</strong> <small data-tuner-scheme>Light</small> </header>
+     <label> <span>Strong</span> <input type="range" data-tuner="strong"> <output>100% · 14.28</output> </label>
+     … normal, subtle …
+     <p> <button class="button" data-tuner-reset>…</button> <button class="button" data-tuner-copy>…</button> <button class="button" popovertargetaction="hide">…</button> </p>
+   </div>
+
+   A manual pop-up, so it stays open while other menus open and close.
+   Opened from the Experiments menu, so it is not for visitors either. */
+
+@layer components {
+  .text-tuner {
+    position: fixed;
+    inset: auto;
+    left: var(--space-4);
+    bottom: var(--space-4);
+    width: var(--display-width);
+    max-width: calc(100vw - 2 * var(--space-4));
+    margin: 0;
+    padding: var(--space-2);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-around-2);
+    background: var(--bg-dropdown);
+    color: var(--text-default);
+    box-shadow: var(--shadow-overlay);
+  }
+  .text-tuner label {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    column-gap: var(--space-2);
+    padding: var(--space-1) var(--control-pad-sm);
+    font: var(--type-control);
+    letter-spacing: var(--type-ui-tracking);
+  }
+  .text-tuner input {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: var(--space-1) 0 0;
+    accent-color: var(--mark);
+  }
+  .text-tuner output {
+    grid-row: 1;
+    grid-column: 2;
+    color: var(--text-subdued);
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    font-variant-numeric: tabular-nums;   /* the numbers change in place, without moving */
+  }
+  .text-tuner output[data-low] { color: var(--text-danger); }
+  .text-tuner p {
+    display: flex;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding-inline: var(--space-1);
+  }
+}

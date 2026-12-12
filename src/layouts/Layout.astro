@@ -236,6 +236,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
     {readingTime && <script defer is:inline src="/js/reading-time-estimation.js"></script>}
     <script defer is:inline src="/js/current-year.js"></script>
     <script defer is:inline src="/js/appearance.js"></script>
+    {experiments.length > 0 && <script defer is:inline src="/js/text-tuner.js"></script>}
     <script defer is:inline src="/js/tooltip.js"></script>
     <script defer is:inline src="/js/side-nav.js"></script>
     <script defer is:inline src="/js/nav-overflow.js"></script>
@@ -352,6 +353,23 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
               </ul>
             </>
           ))}
+          <div class="menu-separator" role="separator"></div>
+          <ul class="menu">
+            <li><button type="button" class="menu-item" popovertarget="text-tuner" popovertargetaction="show"><span>Text colours, live</span></button></li>
+          </ul>
+        </div>}
+
+        {/* A tool, reached from the Experiments menu: the text colours' strengths on sliders (text-tuner.js, tools/text-tuner.css). */}
+        {experiments.length > 0 && <div class="text-tuner" id="text-tuner" popover="manual" aria-label="Text colours">
+          <header class="dropdown-title"><strong>Text colours</strong><small data-tuner-scheme></small></header>
+          {[['strong', 'Strong'], ['normal', 'Normal'], ['subtle', 'Subtle']].map(([key, label]) => (
+            <label><span>{label}</span><input type="range" min="30" max="100" step="1" data-tuner={key} /><output></output></label>
+          ))}
+          <p>
+            <button type="button" class="button" data-type="outlined" data-tuner-reset><span>Reset</span></button>
+            <button type="button" class="button" data-type="outlined" data-tuner-copy><span>Copy values</span></button>
+            <button type="button" class="button" data-type="ghost" popovertarget="text-tuner" popovertargetaction="hide"><span>Close</span></button>
+          </p>
         </div>}
 
         <div class="dropdown page-menu" id="page-menu" popover>
