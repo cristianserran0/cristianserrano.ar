@@ -26,20 +26,20 @@
   .stat-cards dt {
     margin: 0;
     padding: 0;
-    color: var(--text-secondary);
+    color: var(--text-default);
     font: var(--type-label-small);
     letter-spacing: var(--type-label-small-tracking);
   }
   .stat-cards dd {
     margin: 0;
-    color: var(--text-primary);
+    color: var(--text-strong);
     font: var(--type-title-small);
     letter-spacing: var(--type-title-small-tracking);
     font-variant-numeric: tabular-nums;
   }
   /* the line under the number: what it's made of */
   .stat-cards dd + dd {
-    color: var(--text-tertiary);
+    color: var(--text-subdued);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }

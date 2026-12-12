@@ -39,6 +39,6 @@
   /* the comment runs on in the sentence, so the text around it still reads */
   .review-check-said:not([hidden]) {
     margin-inline-start: var(--space-1);
-    color: var(--text-secondary);
+    color: var(--text-default);
   }
 }

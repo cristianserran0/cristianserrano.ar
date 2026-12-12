@@ -26,14 +26,14 @@
     border: none;
     border-radius: var(--radius-md);
     background: none;
-    color: var(--text-secondary);
+    color: var(--text-default);
     font: var(--type-ui-small);
     letter-spacing: var(--type-ui-tracking);
     cursor: pointer;
   }
   .segmented [aria-pressed="true"] {
     background-color: var(--fill-strong);
-    color: var(--text-primary);
+    color: var(--text-strong);
     font-weight: var(--weight-medium);
   }
   @media (hover: hover) {

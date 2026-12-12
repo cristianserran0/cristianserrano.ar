@@ -12,10 +12,8 @@
      temperature -> owns the greys (hue and amount), names no role
      accent      -> owns the accent ramp, names no role
    Greys carry every background and every hairline; the accent carries
-   links, highlights, the chosen option -- and the text, as a deep ink of
-   its hue (INK RAMP). So temperature sets the mood of the surfaces,
-   accent the colour of everything you read, and the two never touch
-   each other's tokens.
+   links, highlights, the chosen option. Text is one deep ink (INK) in
+   light and white in dark, each at four strengths.
      scheme      -> owns the role mapping, names no hue
 
    Custom properties resolve lazily at point of use, so any
@@ -145,7 +143,6 @@
    ------------------------------------------------------------ */
 [accent="blue"] {
   --accent-h: 265;
-  --ink-h: 261;   /* the live site's navy: measured hue 260-263 */
   --mark-light: var(--accent-600);  --mark-dark: var(--accent-500);  --selected-light: var(--accent-600);
   --action-light: #0033ff;   /* the primary button in light mode: chosen by eye, a step purer than 600 */
   --accent-50: #f0f3f9;   --accent-100: #d2dffb;  --accent-200: #b2c9fa;  --accent-300: #8daff9;
@@ -160,31 +157,17 @@
 
 
 /* ------------------------------------------------------------
-   INK RAMP -- derived, owned by the accent
-   The text colours: the accent's hue at a text's depth -- coloured, but
-   dark enough for contrast. Lightness and chroma are the live site's
-   three text tones, measured, and a fourth set by the contrast gate (600):
-     900  #001A61  L 26.1%  C 0.129   titles, headings, nav, footer
-     800  #0D3372  L 33.7%  C 0.117   paragraphs, lead, dates, quotes
-     700  #0A439B  L 40.7%  C 0.154   eyebrows, highlights, captions
-   The hue is each accent's --ink-h: its own hue, except blue, whose ink
-   sits at the live navy's 261 while its accent ramp sits at 265. (Every
-   accent states --ink-h, so a subtree with another accent never inherits
-   blue's.) Not the accent ramp itself: its steps run at the hue's full
-   saturation (blue 900: C 0.165, 800: C 0.215).
-   Light mode only. Dark-mode text is white at three strengths (TEXT
-   below): it carries no hue of its own.
-   Out-of-gamut hues are mapped by the browser; the contrast gate checks
-   what actually renders, for every accent.
+   INK -- the one colour of light-mode text
+   A deep navy. The four text steps (TEXT below) are this one colour at
+   four strengths, the way dark-mode text is white at four strengths:
+   one base per scheme, see-through, so a step takes a little of the
+   fill it sits on.
    ------------------------------------------------------------ */
 :root,
 [scheme],
 [temperature],
 [accent] {
-  --ink-900: oklch(26.1% 0.129 var(--ink-h));
-  --ink-800: oklch(33.7% 0.117 var(--ink-h));
-  --ink-700: oklch(40.7% 0.154 var(--ink-h));
-  --ink-600: oklch(51.5% 0.13 var(--ink-h));   /* placeholders, fine print (--text-quaternary) */
+  --ink: #072664;
 }
 
 
@@ -222,18 +205,20 @@
 [scheme],
 [temperature],
 [accent] {
-  /* Light: text follows the accent (INK RAMP above). Dark: white, see-
-     through -- 95, 80 and 65% -- so it has no hue of its own and takes a
-     little of whatever it sits on. Backgrounds follow temperature. */
-  --text-primary:   light-dark( var(--ink-900), rgb(from var(--white) r g b / 0.95) );
-  --text-secondary: light-dark( var(--ink-800), rgb(from var(--white) r g b / 0.80) );
-  --text-tertiary:  light-dark( var(--ink-700), rgb(from var(--white) r g b / 0.65) );
-  /* The quietest text: a placeholder, fine print. Set so it still reads
-     at 4.5:1 where it is hardest: in dark, on a field in a dialog or a
-     drop-down (the overlay, the lightest surface, under the input fill);
-     in light, on a field on the panel. The gate checks it on every
-     surface and on a field on each (scripts/check-contrast.mjs). */
-  --text-quaternary: light-dark( var(--ink-600), rgb(from var(--white) r g b / 0.5) );
+  /* One base per scheme at four strengths: the ink in light (INK above),
+     white in dark. The steps are not even, on purpose:
+       strong   a stronger default, not another colour; used rarely
+       default  what is read
+       subdued  additional information beside default; reads as different
+       subtle   the quietest: a group label, a placeholder, fine print.
+                As low as still passes 4.5:1 on every fill, the chosen row
+                in a drop-down included (scripts/check-contrast.mjs).
+     The strengths were picked so light and dark give about the same
+     contrast on a drop-down: 14-15, 11-12.5, 7, 5.5. */
+  --text-strong:  light-dark( var(--ink),                          var(--white) );
+  --text-default: light-dark( rgb(from var(--ink) r g b / 0.92),   rgb(from var(--white) r g b / 0.90) );
+  --text-subdued: light-dark( rgb(from var(--ink) r g b / 0.76),   rgb(from var(--white) r g b / 0.65) );
+  --text-subtle:  light-dark( rgb(from var(--ink) r g b / 0.68),   rgb(from var(--white) r g b / 0.55) );
   /* Hairlines and frames: see-through, like the fills, so one value sits
      right on any depth and on a tint. Half the strength of a control's
      own edge (--border-default, below). */
@@ -258,7 +243,7 @@
   --mark:           light-dark( var(--mark-light),  var(--mark-dark)  );
   --link-hover:     light-dark( var(--accent-600),  var(--accent-300) );   /* in light, the link's own colour: its underline is what changes under the pointer */
   --selection-bg:   light-dark( var(--pink-100),  var(--pink-800) );   /* pink whatever the accent (WEB-15) */
-  --selection-text: light-dark( var(--ink-900), var(--white) );
+  --selection-text: light-dark( var(--ink), var(--white) );
 
   /* DEPTH -- back to front. Every background on the site is one of these
      four, so "how close is it to the viewer" has one answer:
@@ -292,7 +277,7 @@
   /* FILLS -- a tint ON a surface, not a level of its own: hovers, chat
      bubbles, the chosen option, image placeholders. The text colour at
      low opacity, so the same fill works on any depth. (Spelled per mode
-     rather than derived from --text-primary: relative colours of a
+     rather than derived from --text-strong: relative colours of a
      light-dark() value are not reliable across browsers yet.) */
   --fill-subtle:    light-dark( rgb(from var(--neutral-900) r g b / 0.06),
                                 rgb(from var(--white) r g b / 0.07) );

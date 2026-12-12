@@ -27,7 +27,7 @@
     border: none;
     border-radius: var(--radius-md);
     background-color: var(--fill-subtle);
-    color: var(--text-primary);
+    color: var(--text-strong);
     font: var(--type-control);
     letter-spacing: var(--type-ui-tracking);
     white-space: nowrap;

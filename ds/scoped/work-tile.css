@@ -14,7 +14,7 @@
 @layer components {
   .work-tile a {
     display: block;
-    color: var(--text-primary);
+    color: var(--text-strong);
     text-decoration: none;
   }
 
@@ -39,7 +39,7 @@
   .work-tile :is(h2, h3, h4) {
     font: var(--type-heading);
     letter-spacing: var(--type-heading-tracking);
-    color: var(--text-primary);
+    color: var(--text-strong);
     margin: var(--space-4) 0 0;
   }
   .work-tile a:hover :is(h2, h3, h4) { color: var(--link); }
@@ -60,14 +60,14 @@
     font: var(--type-overline);
     letter-spacing: var(--type-overline-tracking);
     text-transform: var(--type-overline-case);
-    color: var(--text-secondary);
+    color: var(--text-default);
     margin: var(--space-1) 0 0;
   }
   /* the label */
   .work-tile p + p {
     font: var(--type-meta-small);
     letter-spacing: var(--type-meta-small-tracking);
-    color: var(--text-secondary);
+    color: var(--text-default);
     margin: var(--space-2) 0 0;
   }
 }

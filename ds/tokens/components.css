@@ -106,7 +106,7 @@
   --chat-card-thumb:     3rem;            /* 48px: a case study's image on a card under an answer */
   --chat-list-max:       50vh;            /* the list of chats scrolls past half the window */
   /* the thinking step's light: the line's colour, brighter in the middle, passing across */
-  --shimmer-text:        linear-gradient(90deg, var(--text-tertiary) 0% 40%, var(--text-primary) 50%, var(--text-tertiary) 60% 100%);
+  --shimmer-text:        linear-gradient(90deg, var(--text-subdued) 0% 40%, var(--text-strong) 50%, var(--text-subdued) 60% 100%);
   --shimmer-size:        300% 100%;
   /* The part pointed at while picking context: a rounded line a little
      clear of it, and a faint tint of the accent over it and out to the

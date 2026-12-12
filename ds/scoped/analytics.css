@@ -46,7 +46,7 @@
     margin-bottom: var(--space-8);
   }
 
-  .analytics-empty { color: var(--text-secondary); }
+  .analytics-empty { color: var(--text-default); }
 
   /* a list wider than a phone scrolls sideways inside its section */
   [data-analytics] { overflow-x: auto; }
@@ -56,7 +56,7 @@
   .analytics-more ul {
     margin: var(--space-2) 0 0;
     padding-inline-start: var(--space-4);
-    color: var(--text-secondary);
+    color: var(--text-default);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }
@@ -93,13 +93,13 @@
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-3);
     margin: 0 0 var(--space-4);
-    color: var(--text-tertiary);
+    color: var(--text-subdued);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }
-  .analytics-chat-head a { color: var(--text-secondary); }
+  .analytics-chat-head a { color: var(--text-default); }
   /* what needs acting on reads first among the quiet details */
-  .analytics-flag { color: var(--text-primary); }
+  .analytics-flag { color: var(--text-strong); }
 
   /* the turns: one after the other, a rule between them */
   .analytics-turns {
@@ -119,13 +119,13 @@
   .analytics-turns > li + li { border-top: var(--border-hairline) solid var(--border-subtle); }
   .analytics-question {
     margin: 0;
-    color: var(--text-primary);
+    color: var(--text-strong);
     font: var(--type-label-small);
     letter-spacing: var(--type-label-small-tracking);
   }
   .analytics-reply {
     margin: 0;
-    color: var(--text-secondary);
+    color: var(--text-default);
     font: var(--type-ui);
     letter-spacing: var(--type-ui-tracking);
     white-space: pre-wrap;
@@ -139,7 +139,7 @@
     display: block;
     overflow: visible;
   }
-  .analytics-reply.analytics-flag { color: var(--text-primary); }
+  .analytics-reply.analytics-flag { color: var(--text-strong); }
   .analytics-show {
     justify-self: start;
     padding: 0;
@@ -156,7 +156,7 @@
     align-items: center;
     gap: var(--space-2);
     margin: 0;
-    color: var(--text-secondary);
+    color: var(--text-default);
     font: var(--type-ui-small);
     letter-spacing: var(--type-ui-tracking);
   }
@@ -165,7 +165,7 @@
     padding: 0 var(--space-2);
     border-radius: var(--radius-sm);
     background: var(--fill-subtle);
-    color: var(--text-primary);
+    color: var(--text-strong);
   }
   .analytics-more-chats { margin-bottom: var(--space-4); }
 
@@ -188,7 +188,7 @@
      its height and baseline; the chats keep a card. The note is tertiary,
      like any hint. */
   .analytics-none {
-    color: var(--text-tertiary);
+    color: var(--text-subdued);
     font: var(--type-ui);
     letter-spacing: var(--type-ui-tracking);
   }

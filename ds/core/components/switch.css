@@ -27,7 +27,7 @@
     height: var(--checkbox-mark-size);
     margin-inline-start: var(--switch-thumb-inset);
     border-radius: var(--radius-full);
-    background: var(--text-secondary);
+    background: var(--text-default);
     transition: translate var(--duration-interaction) var(--ease-standard),
                 background-color var(--duration-interaction) var(--ease-standard);
   }

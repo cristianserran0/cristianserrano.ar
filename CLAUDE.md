@@ -217,9 +217,8 @@ numbers over adjectives.
 
 ### Colour and type
 
-- Text roles: a LABEL naming what follows is secondary; the content or
-  decision itself is primary; hints and captions are tertiary; a placeholder and fine print are quaternary (the quietest, set by the contrast gate at just over 4.5:1 on a field in a dialog).
-- Dark mode text is white at 95 / 80 / 65 / 50% alpha. Dark surfaces are fixed
+- Text roles (renamed 2026-12-12; were primary, secondary, tertiary, quaternary): `--text-default` is what is read; `--text-strong` is a stronger default, used rarely, not another colour; `--text-subdued` is additional information beside default; `--text-subtle` is the quietest (a group label, a placeholder, fine print), as low as still passes 4.5:1 on every fill except a chosen row under the pointer in a drop-down.
+- Text is one base per scheme at four strengths: light is the ink `#072664` at 100 / 92 / 76 / 68%, dark is white at 100 / 90 / 65 / 55%. Dark surfaces are fixed
   neutral levels (canvas, base, modal, dropdown, tooltip: `--bg-*`, exact greys he chose); a level one
   step lighter failed contrast, so do not nudge them without the check.
 - Variable Inter (`public/fonts/inter/`), weights chosen per size so stems
@@ -319,7 +318,7 @@ numbers over adjectives.
 Run before every commit:
 
 ```
-npm run check     # tokens + contrast (CONTRAST_WORST=--text-quaternary npm run check:contrast prints one text's lowest ratio on each background)
+npm run check     # tokens + contrast (CONTRAST_WORST=--text-subtle npm run check:contrast prints one text's lowest ratio on each background)
 npm run build     # tokens again, the assistant's imports, astro build, guide index
 ```
 

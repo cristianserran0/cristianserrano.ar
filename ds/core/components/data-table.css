@@ -119,7 +119,7 @@
     padding-block: 0;
     vertical-align: middle;
     border-bottom: var(--border-hairline) solid var(--border-subtle);
-    color: var(--text-secondary);
+    color: var(--text-default);
     font: var(--type-label-small);
     letter-spacing: var(--type-label-small-tracking);
     white-space: nowrap;
@@ -180,7 +180,7 @@
     letter-spacing: var(--type-label-small-tracking);
     cursor: pointer;
   }
-  .data-table th[aria-sort] { color: var(--text-primary); }
+  .data-table th[aria-sort] { color: var(--text-strong); }
   /* The button hugs its word, 32px tall: in the frame's 40px header that
      is 4px from the top and from the header's line, and, hung 8px into the
      cell's 12px padding, 4px from the frame's side in the first column.
@@ -202,7 +202,7 @@
      numbers' edge, and the arrow, with its room, comes before the word */
   .data-table th[data-number]:not([aria-sort]) button:not(.data-table-pin) { margin-inline: calc(var(--icon-size) + var(--space-1) - var(--space-2)) calc(-1 * var(--space-2)); }
   @media (hover: hover) {
-    .data-table th button:not(.data-table-pin):not(:disabled):hover { background-color: var(--state-hovered-tint); color: var(--text-primary); }
+    .data-table th button:not(.data-table-pin):not(:disabled):hover { background-color: var(--state-hovered-tint); color: var(--text-strong); }
   }
   .data-table th button:not(.data-table-pin):not(:disabled):active { background-color: var(--state-pressed-tint); }
   .data-table th button:not(.data-table-pin):disabled { cursor: default; }
@@ -225,7 +225,7 @@
   }
   .data-table small {
     display: block;
-    color: var(--text-tertiary);
+    color: var(--text-subdued);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }
@@ -268,15 +268,15 @@
   .data-table [data-mark] { display: flex; align-items: center; gap: var(--space-2); }
   .data-table [data-mark] > [role="img"] { display: flex; flex: none; }
   .data-table [data-mark] .icon { width: var(--icon-size); height: var(--icon-size); }
-  .data-table [data-mark="yes"] { color: var(--text-primary); }
-  .data-table [data-mark="partly"] { color: var(--text-secondary); }
+  .data-table [data-mark="yes"] { color: var(--text-strong); }
+  .data-table [data-mark="partly"] { color: var(--text-default); }
   .data-table [data-mark="no"],
-  .data-table [data-empty] { color: var(--text-tertiary); }
+  .data-table [data-empty] { color: var(--text-subdued); }
 
   /* what a row is, then what is said about it */
-  .data-table-frame td { vertical-align: middle; color: var(--text-secondary); }
-  .data-table-frame td:first-child { color: var(--text-primary); font-weight: var(--weight-medium); }
-  .data-table-frame .data-table-none td { color: var(--text-tertiary); font-weight: var(--weight-regular); }
+  .data-table-frame td { vertical-align: middle; color: var(--text-default); }
+  .data-table-frame td:first-child { color: var(--text-strong); font-weight: var(--weight-medium); }
+  .data-table-frame .data-table-none td { color: var(--text-subdued); font-weight: var(--weight-regular); }
   .data-table th button:not(.data-table-pin) .icon { display: block; width: var(--icon-size); height: var(--icon-size); }
 
   /* ---- the dataset: tools above the table ---- */
@@ -295,7 +295,7 @@
     display: block;
     width: var(--dataset-search-width);
     max-width: 100%;
-    color: var(--text-secondary);
+    color: var(--text-default);
   }
   .dataset-search .icon {
     position: absolute;
@@ -353,7 +353,7 @@
     border: none;
     border-radius: var(--radius-md);
     background: none;
-    color: var(--text-secondary);
+    color: var(--text-default);
     cursor: pointer;
     opacity: 0;
     transition: opacity var(--duration-interaction) var(--ease-standard), background-color var(--duration-interaction) var(--ease-standard);
@@ -363,10 +363,10 @@
   .data-table thead:hover .data-table-pin,
   .data-table-pin:focus-visible,
   .data-table-pin[aria-pressed="true"] { opacity: 1; }
-  .data-table-pin[aria-pressed="true"] { color: var(--text-primary); }
+  .data-table-pin[aria-pressed="true"] { color: var(--text-strong); }
   .data-table-pin:disabled { cursor: default; }
   @media (hover: hover) {
-    .data-table-pin:not(:disabled):hover { background-color: var(--state-hovered-tint); color: var(--text-primary); }
+    .data-table-pin:not(:disabled):hover { background-color: var(--state-hovered-tint); color: var(--text-strong); }
   }
   /* the pin leans while it is out, and stands upright pressed in */
   .data-table-pin .icon > * {

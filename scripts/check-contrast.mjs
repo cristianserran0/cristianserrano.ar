@@ -29,7 +29,7 @@ const modes = a => [...new Set([...css.matchAll(new RegExp(`\\[${a}="([^"]+)"\\]
 const SCHEMES = ['light', 'dark'];
 const TEMPS = modes('temperature');
 const ACCENTS = modes('accent');
-const FG = ['--text-primary', '--text-secondary', '--text-tertiary', '--link', '--link-hover'];
+const FG = ['--text-strong', '--text-default', '--text-subdued', '--link', '--link-hover'];
 // Shapes in the accent (underlines, dividers, focus rings, the guide's
 // tile): WCAG 1.4.11 asks 3:1 for graphics, not 4.5:1. --text-on-accent on
 // --bg-accent is the white sparkle on the tile.
@@ -64,17 +64,22 @@ const TEXT = [
   ['--text-selected', '--bg-base+--fill-selected'], ['--text-selected', '--bg-dropdown+--fill-selected'],   // and a picked chip, in a dialog
   ['--text-selected', '--bg-base+--fill-selected+--state-hovered'],
   // a switch's thumb while off: ink on the input fill (a shape; passes as text too)
-  ['--text-secondary', '--bg-base+--fill-input'],
+  ['--text-default', '--bg-base+--fill-input'],
   // what is typed in a field (and the assistant's input), and its placeholder
-  ['--text-primary', '--bg-base+--fill-input'], ['--text-tertiary', '--bg-base+--fill-input'],
+  ['--text-strong', '--bg-base+--fill-input'], ['--text-subdued', '--bg-base+--fill-input'],
   // Inline code, on a panel. NOT on an overlay: there the accent text on
   // the input fill drops to 3.97:1 (dark, magenta), so code inside a
   // modal or a pop-up would need another colour first.
   ['--link', '--bg-base+--fill-input'],
   // a destructive menu item: at rest, under the pointer, and pressed, in a pop-up and on a panel
   ...['--bg-dropdown', '--bg-dropdown+--fill-danger', '--bg-dropdown+--state-pressed-danger', '--bg-base', '--bg-base+--fill-danger', '--bg-base+--state-pressed-danger'].map(b => ['--text-danger', b]),
-  // the quietest text (a placeholder, fine print): on each depth, and on a field on the panel and in a dialog
-  ...['--bg-base', '--bg-modal', '--bg-dropdown', '--bg-base+--fill-input', '--bg-dropdown+--fill-input'].map(b => ['--text-quaternary', b]),
+  // the quietest text (a group label, a placeholder, fine print): on each depth, on a field, and on
+  // every fill a row can take, in a drop-down too (the lightest dark surface), so it has no place it cannot go
+  ...['--bg-canvas', '--bg-base', '--bg-modal', '--bg-dropdown', '--bg-base+--fill-input', '--bg-dropdown+--fill-input',
+    '--bg-base+--state-hovered', '--bg-dropdown+--state-hovered', '--bg-base+--fill-selected', '--bg-dropdown+--fill-selected',
+    '--bg-dropdown+--fill-subtle'].map(b => ['--text-subtle', b]),
+  // Its one limit: the chosen row while under the pointer, in a drop-down (4.39:1 light, 4.26:1 dark).
+  // Nothing sets the quietest text in a row that can be chosen; a second line there is --text-subdued.
 ];
 // A message's icon on its tint: a graphic, 3:1. The danger colour is
 // checked as a shape only: as TEXT it does not reach 4.5:1 on the dark
@@ -172,7 +177,7 @@ for (const r of rows)
     if (v < 4.5) fails.push(`  ${r.scheme}/${r.temp}/${r.accent}  ${f.slice(2)} on ${b.slice(2)}` +
                             `  rgb(${r.roles[over(f, b)]}) / rgb(${r.roles[b]})  ${v.toFixed(2)}:1`);
   }
-// CONTRAST_WORST=--text-quaternary prints that text's lowest ratio on each of its backgrounds, per scheme
+// CONTRAST_WORST=--text-subtle prints that text's lowest ratio on each of its backgrounds, per scheme
 const worst = {};
 for (const r of rows)
   for (const [f, b] of TEXT) {

@@ -53,7 +53,7 @@
     overflow: hidden;
     border-radius: var(--radius-md);
     background: var(--fill-strong);
-    color: var(--text-primary);
+    color: var(--text-strong);
     font: var(--type-label);
     letter-spacing: var(--type-label-tracking);
     font-weight: var(--weight-semibold);
@@ -132,7 +132,7 @@
   }
   /* the place sits closer to the employer than an aside usually does */
   .entry h4 small { padding-left: var(--space-1); }
-  .entry h3 a { color: var(--text-primary); }
+  .entry h3 a { color: var(--text-strong); }
   .entry h3 a:hover { color: var(--link); }
   .entry h4 {
     margin: 0;

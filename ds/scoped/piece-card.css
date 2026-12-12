@@ -44,13 +44,13 @@
     font: var(--type-overline);
     letter-spacing: var(--type-overline-tracking);
     text-transform: var(--type-overline-case);
-    color: var(--text-secondary);
+    color: var(--text-default);
     margin: 0;
   }
   .piece-card-meta + p {
     font: var(--type-body);
     letter-spacing: var(--type-body-tracking);
-    color: var(--text-secondary);
+    color: var(--text-default);
     margin: var(--space-3) 0 0;
   }
 
@@ -66,13 +66,13 @@
     font: var(--type-overline);
     letter-spacing: var(--type-overline-tracking);
     text-transform: var(--type-overline-case);
-    color: var(--text-secondary);
+    color: var(--text-default);
     margin: 0;
   }
   .piece-card dd {
     font: var(--type-ui);
     letter-spacing: var(--type-ui-tracking);
-    color: var(--text-primary);
+    color: var(--text-strong);
     margin: var(--space-half) 0 0;
   }
 

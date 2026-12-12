@@ -16,7 +16,7 @@
     padding: 0 var(--key-pad);
     border-radius: var(--radius-sm);
     background: var(--fill-key);
-    color: var(--text-secondary);
+    color: var(--text-default);
     font: var(--type-key);
     letter-spacing: var(--type-key-tracking);
     white-space: nowrap;

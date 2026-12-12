@@ -28,7 +28,7 @@
   .bar-chart-scale {
     position: relative;
     height: var(--stat-chart-height);
-    color: var(--text-tertiary);
+    color: var(--text-subdued);
     font: var(--type-ui-small);
     letter-spacing: var(--type-ui-tracking);
     font-variant-numeric: tabular-nums;
@@ -88,7 +88,7 @@
   .bar-chart-axis {
     position: relative;
     height: var(--control-xs);
-    color: var(--text-tertiary);
+    color: var(--text-subdued);
     font: var(--type-ui-small);
     letter-spacing: var(--type-ui-tracking);
   }

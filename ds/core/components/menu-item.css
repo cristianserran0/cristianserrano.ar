@@ -62,7 +62,7 @@
     min-height: var(--control-sm);
     padding: var(--space-1) var(--control-pad-sm);
     border-radius: var(--radius-md);
-    color: var(--text-primary);
+    color: var(--text-strong);
     font: var(--type-control);
     letter-spacing: var(--type-ui-tracking);
     text-decoration: none;
@@ -90,7 +90,7 @@
   .menu-item > span:has(small) { display: grid; }
   .menu-item:has(small) > svg:first-child { align-self: flex-start; margin-top: var(--menu-icon-offset); }
   .menu-item small {
-    color: var(--text-secondary);
+    color: var(--text-default);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }
@@ -183,7 +183,7 @@
   .menu-label {
     margin: var(--space-4) 0 var(--space-1);
     padding-inline: var(--control-pad-sm);
-    color: var(--text-secondary);
+    color: var(--text-default);
     font: var(--type-label-small);
     letter-spacing: var(--type-label-small-tracking);
   }
