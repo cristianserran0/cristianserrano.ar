@@ -217,7 +217,7 @@ numbers over adjectives.
 
 ### Colour and type
 
-- Text roles (renamed 2026-12-12; were primary, secondary, tertiary, quaternary): `--text-default` is what is read; `--text-strong` is a stronger default, used rarely, not another colour; `--text-subdued` is additional information beside default; `--text-subtle` is the quietest (a group label, a placeholder, fine print), as low as still passes 4.5:1 on every fill except a chosen row under the pointer in a drop-down.
+- Text roles (2026-12-12; the names were primary, secondary, tertiary, quaternary): `--text-default` is the default, on `body`: paragraphs, controls, menu items, what is typed. `--text-strong` is for titles (every `h1`-`h6`, set in `base.css`) and some emphasis: a link, the chosen option, a menu item under the pointer. `--text-subdued` is a description or additional text beside a default: a second line, a caption, a hint, a label over a value. `--text-subtle` is what comes last: a group's label in a menu, a placeholder, fine print; it passes 4.5:1 on every fill except a chosen row under the pointer in a drop-down, so it does not go in a row that can be chosen.
 - Text is one base per scheme at four strengths: light is the ink `#072664` at 100 / 92 / 76 / 68%, dark is white at 100 / 90 / 65 / 55%. Dark surfaces are fixed
   neutral levels (canvas, base, modal, dropdown, tooltip: `--bg-*`, exact greys he chose); a level one
   step lighter failed contrast, so do not nudge them without the check.

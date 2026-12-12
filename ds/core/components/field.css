@@ -38,7 +38,7 @@
     border-radius: var(--radius-md);
     background-color: var(--fill-input);
     box-shadow: var(--shadow-field);   /* carved in light mode, raised in dark (effects.css) */
-    color: var(--text-strong);
+    color: var(--text-default);
     font: var(--type-ui);
     letter-spacing: var(--type-ui-tracking);
     resize: none;

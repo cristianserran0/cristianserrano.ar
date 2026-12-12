@@ -71,7 +71,7 @@
   .button[data-type="outlined"],
   .button[data-type="ghost"] {
     background-color: transparent;
-    color: var(--text-strong);
+    color: var(--text-default);
     font-weight: var(--weight-medium);
   }
   .button[data-type="outlined"] {

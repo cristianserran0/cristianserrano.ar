@@ -219,3 +219,21 @@
 }
 
 } /* @layer tokens */
+
+/* Experiment "weights" (src/data/experiments.ts): every weight is 450,
+   so every text style and every rule that names a weight comes out the
+   same; headings keep semibold through --weight-heading
+   (src/styles/tools/experiments.css). Inline emphasis (<b>) stays
+   semibold, or it would not show. Unlayered, to win over the tokens. */
+[experiment-weights="450"] {
+  --weight-295:      450;
+  --weight-330:      450;
+  --weight-380:      450;
+  --weight-light:    450;
+  --weight-regular:  450;
+  --weight-medium:   450;
+  --weight-semibold: 450;
+  --weight-bold:     450;
+  --weight-heading:  600;
+  --weight-strong:   600;
+}

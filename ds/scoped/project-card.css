@@ -34,7 +34,7 @@
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-around-3);
     background-color: var(--bg-modal);
-    color: var(--text-strong);
+    color: var(--text-default);
     text-decoration: none;
     transition: scale var(--duration-interaction) var(--ease-standard);
   }

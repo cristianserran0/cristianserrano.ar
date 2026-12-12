@@ -45,7 +45,7 @@
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-around-2);
     background: var(--bg-dropdown);
-    color: var(--text-strong);
+    color: var(--text-default);
     box-shadow: var(--shadow-overlay);
     font: var(--type-body);
     letter-spacing: var(--type-body-tracking);

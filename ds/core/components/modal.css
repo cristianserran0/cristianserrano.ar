@@ -80,7 +80,7 @@
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-around-4);
     background: var(--bg-modal);
-    color: var(--text-strong);
+    color: var(--text-default);
     box-shadow: var(--shadow-overlay);
   }
 

@@ -10,7 +10,7 @@
 @layer base {
   body {
     background: var(--bg-base);
-    color: var(--text-strong);
+    color: var(--text-default);
     font: var(--type-body);
     letter-spacing: var(--type-body-tracking);
   }
@@ -33,6 +33,11 @@
     cursor: pointer;
   }
   a:hover { color: var(--link); }
+
+  /* Text is --text-default. A title is --text-strong: a stronger
+     default, not another colour. (Description beside a default is
+     --text-subdued; what comes last is --text-subtle.) */
+  h1, h2, h3, h4, h5, h6 { color: var(--text-strong); }
 
   b { font-weight: var(--weight-strong); }
 

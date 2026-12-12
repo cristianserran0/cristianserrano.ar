@@ -29,9 +29,9 @@
     padding-inline: var(--gutter);
     font: var(--type-label);
     letter-spacing: var(--type-label-tracking);
-    color: var(--text-strong);
+    color: var(--text-default);
   }
-  .site-nav a { color: var(--text-strong); }
+  .site-nav a { color: var(--text-default); }
   .site-nav a:hover { color: var(--link); }
 
   .site-name {
@@ -141,7 +141,7 @@
     padding: var(--space-2) var(--space-4);
     border-radius: var(--radius-md);
     background: var(--bg-dropdown);
-    color: var(--text-strong);
+    color: var(--text-default);
     font: var(--type-label);
     letter-spacing: var(--type-label-tracking);
     translate: 0 calc(-100% - var(--space-4));

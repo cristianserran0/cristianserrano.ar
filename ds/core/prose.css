@@ -40,7 +40,7 @@
   .prose hgroup small {
     font: var(--type-body);
     letter-spacing: var(--type-body-tracking);
-    color: var(--text-default);
+    color: var(--text-subdued);
   }
 
   /* ---- headings ---- */
@@ -75,13 +75,13 @@
   .prose h3 small {
     font: var(--type-meta);
     letter-spacing: var(--type-meta-tracking);
-    color: var(--text-default);
+    color: var(--text-subdued);
     padding-left: var(--text-gap);
   }
   .prose h4 small {
     font: var(--type-meta-small);
     letter-spacing: var(--type-meta-small-tracking);
-    color: var(--text-default);
+    color: var(--text-subdued);
     padding-left: var(--text-gap);
   }
 
@@ -190,14 +190,14 @@
     font: var(--type-overline);
     letter-spacing: var(--type-overline-tracking);
     text-transform: var(--type-overline-case);
-    color: var(--text-default);
+    color: var(--text-subdued);
     margin: 0;
     padding: 0;
   }
   .prose .facts dd {
     font: var(--type-meta-small);
     letter-spacing: var(--type-meta-small-tracking);
-    color: var(--text-strong);
+    color: var(--text-default);
     margin: var(--space-1) 0 0;
   }
   .prose .facts {

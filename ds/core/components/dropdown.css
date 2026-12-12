@@ -42,7 +42,7 @@
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-around-2);
     background: var(--bg-dropdown);
-    color: var(--text-strong);
+    color: var(--text-default);
     box-shadow: var(--shadow-overlay);
   }
   /* a group's name at the top needs no room above it */
@@ -57,6 +57,7 @@
   }
   .dropdown-title strong {
     overflow: hidden;
+    color: var(--text-strong);
     padding-inline: var(--space-half);
     font: var(--type-control);
     font-weight: var(--weight-semibold);
@@ -66,7 +67,7 @@
   }
   .dropdown-title small {
     padding-inline: var(--space-half);
-    color: var(--text-default);
+    color: var(--text-subdued);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }

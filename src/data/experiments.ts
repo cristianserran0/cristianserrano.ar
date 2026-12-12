@@ -31,4 +31,11 @@ export const experiments: Experiment[] = [
     { value: 'question', label: 'The question each one asks' },
     { value: 'short', label: 'Short questions' },
   ] },
+  // One weight for all text, headings apart. Token overrides at the end
+  // of ds/tokens/type.css; the headings' rule at the end of
+  // src/styles/tools/experiments.css.
+  { key: 'weights', label: 'Text weight', options: [
+    { value: 'optical', label: 'By size and role (295 to 700)' },
+    { value: '450', label: '450, headings semibold' },
+  ] },
 ];

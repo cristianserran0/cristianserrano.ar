@@ -14,7 +14,7 @@
 @layer components {
   .work-tile a {
     display: block;
-    color: var(--text-strong);
+    color: var(--text-default);
     text-decoration: none;
   }
 

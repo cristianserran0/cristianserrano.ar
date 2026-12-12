@@ -62,7 +62,7 @@
     min-height: var(--control-sm);
     padding: var(--space-1) var(--control-pad-sm);
     border-radius: var(--radius-md);
-    color: var(--text-strong);
+    color: var(--text-default);
     font: var(--type-control);
     letter-spacing: var(--type-ui-tracking);
     text-decoration: none;
@@ -90,7 +90,7 @@
   .menu-item > span:has(small) { display: grid; }
   .menu-item:has(small) > svg:first-child { align-self: flex-start; margin-top: var(--menu-icon-offset); }
   .menu-item small {
-    color: var(--text-default);
+    color: var(--text-subdued);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }
@@ -136,6 +136,8 @@
   /* hover and pressed: a colour, so it can fade (the chosen item keeps its tint) */
   @media (hover: hover) {
     .menu-item:hover:not([aria-current], :disabled) { background-color: var(--state-hovered-tint); }
+    /* under the pointer the label steps up from default to strong */
+    .menu-item:hover:not([aria-current], :disabled, [data-tone="danger"]) { color: var(--text-strong); }
   }
   .menu-item:active:not([aria-current], :disabled) { background-color: var(--state-pressed-tint); }
 
@@ -183,7 +185,7 @@
   .menu-label {
     margin: var(--space-4) 0 var(--space-1);
     padding-inline: var(--control-pad-sm);
-    color: var(--text-default);
+    color: var(--text-subtle);
     font: var(--type-label-small);
     letter-spacing: var(--type-label-small-tracking);
   }
