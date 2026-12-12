@@ -275,8 +275,8 @@
 
   /* what a row is, then what is said about it */
   .data-table-frame td { vertical-align: middle; color: var(--text-default); }
-  .data-table-frame td:first-child { color: var(--text-strong); font-weight: var(--weight-regular); }
-  .data-table-frame .data-table-none td { color: var(--text-subdued); font-weight: var(--weight-regular); }
+  .data-table-frame td:first-child { color: var(--text-strong); font-weight: var(--weight-medium); }
+  .data-table-frame .data-table-none td { color: var(--text-subdued); font-weight: var(--weight-ui); }
   .data-table th button:not(.data-table-pin) .icon { display: block; width: var(--icon-size); height: var(--icon-size); }
 
   /* ---- the dataset: tools above the table ---- */

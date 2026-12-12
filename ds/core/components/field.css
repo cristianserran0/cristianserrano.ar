@@ -58,7 +58,7 @@
     .field {
       font: var(--type-meta-small);
       letter-spacing: var(--type-meta-small-tracking);
-      font-weight: var(--weight-regular);
+      font-weight: var(--weight-text);
     }
   }
 
@@ -71,7 +71,7 @@
     color: var(--text-default);
     font: var(--type-ui-small);
     letter-spacing: var(--type-ui-tracking);
-    font-weight: var(--weight-regular);
+    font-weight: var(--weight-medium);
   }
   .form-item label small {
     color: var(--text-subdued);

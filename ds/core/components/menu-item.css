@@ -128,12 +128,12 @@
   /* (the drop-down's button always shows the chosen item) */
   :is(.menu-item[aria-current], .menu-trigger) .menu-diamond::before { background: currentColor; }
 
-  /* What is chosen is medium: the page or chat you are on, an option that is on. */
-  .menu-item:is([aria-pressed="true"], [aria-checked="true"]) { font-weight: var(--weight-medium); }
+  /* What is chosen is semibold: the page or chat you are on, an option that is on. */
+  .menu-item:is([aria-pressed="true"], [aria-checked="true"]) { font-weight: var(--weight-semibold); }
   .menu-item[aria-current] {
     background-color: var(--fill-selected);
     color: var(--text-selected);
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-semibold);
   }
   /* hover and pressed: a colour, so it can fade (the chosen item keeps its tint) */
   @media (hover: hover) {

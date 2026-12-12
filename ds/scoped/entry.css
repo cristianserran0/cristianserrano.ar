@@ -174,7 +174,7 @@
     color: var(--link);
     font: var(--type-meta-small);
     letter-spacing: var(--type-meta-small-tracking);
-    font-weight: var(--weight-regular);
+    font-weight: var(--weight-medium);
     cursor: pointer;
   }
   .entry-more > summary::-webkit-details-marker { display: none; }
@@ -270,7 +270,7 @@
   .entry-client {
     font: var(--type-meta-small);
     letter-spacing: var(--type-meta-small-tracking);
-    font-weight: var(--weight-regular);
+    font-weight: var(--weight-medium);
   }
   .entry .entry-client { margin: 0; }
   .entry-client small {

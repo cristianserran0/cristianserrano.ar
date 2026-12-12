@@ -34,7 +34,7 @@
   .segmented [aria-pressed="true"] {
     background-color: var(--fill-strong);
     color: var(--text-strong);
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-semibold);
   }
   @media (hover: hover) {
     .segmented button:hover:not([aria-pressed="true"]) { background-color: var(--state-hovered); }
