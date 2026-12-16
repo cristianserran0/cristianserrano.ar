@@ -56,17 +56,17 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
 
     <article>
       <h3>Two schemes, one accent</h3>
-      <p>The system has two schemes, light and dark, and one accent, blue. The greys are neutral and own the surfaces; the accent owns everything you read and every mark. An earlier version also held cold and warm greys and seven more accents, all checked on every build. I removed them: the site never showed them.</p>
+      <p>The system has two schemes, light and dark, and one accent, blue. The greys are neutral and own the surfaces. The accent is for what you can act on and where you are: links, the main button, the focus ring, the chosen item. An earlier version also held cold and warm greys and seven more accents, all checked the same way. I removed them: the site never showed them.</p>
     </article>
 
     <article>
-      <h3>Text that follows the accent</h3>
-      <p>Text uses an ink: the accent's hue at a reading depth. With blue it's the same navy as the previous version of this site. The accent itself stays at the hue's most vivid step, so it stands apart from the text as underlines, dividers and focus rings.</p>
+      <h3>One ink, three strengths</h3>
+      <p>Text is one colour at three strengths: strong for titles, default for what you read, and subtle for what sits beside it, like dates and captions. In light mode it's a navy ink at 100%, 85%, and 66%; in dark mode it's white at 95%, 80%, and 52%. The accent stays at its most vivid, so it stands apart from the text as underlines, dividers, and focus rings.</p>
     </article>
 
     <article>
       <h3>Checked by a browser, not by eye</h3>
-      <p>A second check renders light and dark in a real browser and measures every text colour against every surface (at least 4.5:1) and every accent mark (at least 3:1): 240 pairs, on every build.</p>
+      <p>A second check renders light and dark in a real browser and measures every text colour against the surfaces it sits on (at least 4.5:1) and every accent mark (at least 3:1): 226 pairs, every time the colours change. It also settles values: subtle text in light mode is 66% because 65% fails on the grey behind the panels.</p>
       <PieceFigure src={sImg("contrast.png")} phone={sImg("contrast-phone.png")}
         alt="The check in an earlier version of the system: a grid of 48 appearances, light and dark, each with cold, neutral and warm greys, in eight accents. Light and dark in cold blue are outlined as what visitors saw. 48 appearances, more than 200 colour roles in each, more than 5,000 pairs on every build."
         caption="The check in an earlier version, when the system held 48 appearances." />

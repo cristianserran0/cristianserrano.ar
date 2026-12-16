@@ -26,7 +26,7 @@ const roles = [
   ['status-danger', 'Message icon: danger; an invalid field'],
 ];
 const rungs = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
-const neutralRungs = ['50', '75', ...rungs.slice(1, -1), '925', '950', '975', '1000'];
+const neutralRungs = ['50', '75', '100', '200', '300', '400', '500', '600', '680', '700', '800', '900', '925', '940', '950', '975', '1000'];
 const space = ['1', '2', '3', '4', '6', '8', '12', '16', '24'];
 
 // Controls.
@@ -93,7 +93,7 @@ const messages = [
     </figure>
     <figure class="sg-specimen">
       <blockquote>
-        <p>A quotation, set apart by a bar in the tertiary text colour.</p>
+        <p>A quotation, set apart by a bar in the subtle text colour.</p>
       </blockquote>
       <figcaption>quote — blockquote · body, italic</figcaption>
     </figure>
@@ -140,11 +140,11 @@ const messages = [
     <p>Every background is one of four levels, back to front. In light mode depth reads from the shadows; in dark mode each level also steps lighter, the darkest at the back. A modal belongs to one panel: its backdrop is the canvas colour, blurred, and covers only that panel.</p>
     <div class="sg-depth" data-level="canvas">
       <b>canvas</b> behind the panels
-      <div data-level="surface">
-        <b>surface</b> a panel: the page, the assistant
-        <div data-level="raised">
-          <b>raised</b> a card in a panel
-          <div data-level="overlay"><b>overlay</b> a modal, a pop-up</div>
+      <div data-level="base">
+        <b>base</b> a panel: the page, the assistant
+        <div data-level="modal">
+          <b>modal</b> a dialog, a card in a panel
+          <div data-level="dropdown"><b>dropdown</b> a menu, a pop-up</div>
         </div>
       </div>
     </div>

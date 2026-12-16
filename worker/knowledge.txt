@@ -42,7 +42,8 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - The home page is his CV. Each role shows the employer's logo; at Globant, each client's logo is a small circle on a fine line down from Globant's tile.
 - Case study tiles open a short summary first, and from there the full page. Back from a case study returns to where the visitor was, scrolled to the same place.
 
-## This site: colour and depth in dark mode
+## This site: colour and depth
+- One accent, blue, and neutral greys. Text is one colour at three strengths, named strong, default, and subtle. In light mode it is a navy ink (100%, 85%, and 66%).
 - In dark mode, text is white at three strengths (95%, 80%, and 52%), and each depth level steps lighter, because shadows barely show on dark.
 - The light background has a faint top-to-bottom fade, like a lit surface.
 
@@ -50,7 +51,7 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - A static site built with Astro: plain pages and small plain-JavaScript scripts; the one exception is the assistant's chat, a small React app. Hosted on Cloudflare; the only server code is the assistant's endpoint, the visit records (see privacy, below), and the two ways other AI tools reach the site. No paid services at all.
 - Other AI tools can use the site too. An MCP server at https://cristianserrano.ar/mcp lets a tool such as Claude, ChatGPT or Cursor search the site and read its pages (it only reads; everything it returns is public). Another agent can ask the assistant itself through the A2A protocol, described at https://cristianserrano.ar/.well-known/agent-card.json.
 - A strict security policy: no inline styles or scripts are allowed on any page.
-- Accessibility: contrast is checked on every build; dialogs move focus in and give it back when they close; Escape closes them; decorative logos are hidden from screen readers; the reading order in the code is the order a screen reader reads.
+- Accessibility: contrast is checked in a real browser every time the colours change; dialogs move focus in and give it back when they close; Escape closes them; decorative logos are hidden from screen readers; the reading order in the code is the order a screen reader reads.
 - The site publishes llms.txt and llms-full.txt, so AI tools can read it as text.
 
 ## This site: its controls, what each button does
