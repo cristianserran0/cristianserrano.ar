@@ -128,20 +128,10 @@
     close: { show: 'Esc', aria: 'Escape' },
   };
   var keysShown = window.matchMedia('(hover: hover)').matches;
-  var measure = null;
   function shortcut(control, keys) {
     if (!keysShown || !control) return;
     control.setAttribute('aria-keyshortcuts', keys.aria);
-    if (control.getAttribute('data-shortcut') === keys.show) return;
-    control.setAttribute('data-shortcut', keys.show);
-    // the keys' width, for the room the tooltip leaves (--key-room)
-    if (!measure) {
-      measure = document.createElement('kbd'); measure.className = 'shortcut'; measure.setAttribute('aria-hidden', 'true');
-      measure.style.position = 'absolute'; measure.style.visibility = 'hidden';   // CSSOM: CSP-safe
-      document.body.appendChild(measure);
-    }
-    measure.textContent = keys.show;
-    control.style.setProperty('--key-room', measure.getBoundingClientRect().width + 'px');
+    control.setAttribute('data-shortcut', keys.show);   // tooltip.js draws them
   }
   document.addEventListener('keydown', function (e) {
     if (e.key.toLowerCase() !== 'k' || e.shiftKey || e.altKey || !(mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey)) return;
@@ -220,13 +210,6 @@
     if (e.target.closest && e.target.closest('[data-assistant-close]')) setOpen(false);
   });
   shortcut(panel.querySelector('[data-assistant-close]'), KEYS.close);
-  // measured again once the font has arrived (before, it is the fallback's width)
-  if (document.fonts) document.fonts.ready.then(function () {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-shortcut]'), function (c) {
-      var show = c.getAttribute('data-shortcut'); c.removeAttribute('data-shortcut');
-      shortcut(c, show === KEYS.close.show ? KEYS.close : KEYS.ask);
-    });
-  });
 
   // ---- taking the visitor somewhere: go links (the assistant's one action) ----
   // A place is a page, or a page's section by its heading: /#skills is

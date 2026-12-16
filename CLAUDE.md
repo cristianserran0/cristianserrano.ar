@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Handover for any Claude session working on this repo. Written 2026-11-28
+How Cristian and Claude pair on this repo, for any session. Written 2026-11-28
 from a long local session; where something was not verified it says so.
 
 ## 1. What this is
@@ -217,13 +217,11 @@ numbers over adjectives.
 
 ### Colour and type
 
-- Text roles: a LABEL naming what follows is secondary; the content or
-  decision itself is primary; hints and captions are tertiary; a placeholder and fine print are quaternary (the quietest, set by the contrast gate at just over 4.5:1 on a field in a dialog).
-- Dark mode text is white at 95 / 80 / 65 / 50% alpha. Dark surfaces are fixed
-  neutral levels (canvas, surface, raised, overlay, tooltip); a level one
+- Text roles (three since 2026-12-16; subdued was merged into subtle): `--text-default` is the default, on `body`: paragraphs, controls, menu items, what is typed. `--text-strong` is for titles (every `h1`-`h6`, set in `base.css`) and some emphasis: a link, the chosen option, a menu item under the pointer. `--text-subtle` is what comes beside a default or after it: a second line, a caption, a hint, a label over a value, a menu's group label, a placeholder, fine print. It does not pass 4.5:1 on the strong fill, a pressed control, a warning in a drop-down, or a chosen row under the pointer in a drop-down, so it does not go there (`SUBTLE_NOT_ON` in `check-contrast.mjs`).
+- Text is one base per scheme at three strengths: light is the ink `#072664` at 100 / 85 / 66%, dark is white at 95 / 80 / 52% (Cristian's values, with light subtle at 66 rather than his 65: 65 fails on the canvas at 4.43:1). Dark surfaces are fixed
+  neutral levels (canvas, base, modal, dropdown, tooltip: `--bg-*`, exact greys he chose); a level one
   step lighter failed contrast, so do not nudge them without the check.
-- Variable Inter (`public/fonts/inter/`), weights chosen per size so stems
-  match: 18px→295, 16px→330, 14px→380. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
+- Variable Inter (`public/fonts/inter/`), weights by role, not by size (2026-12-12, `tokens/type.css`): text 360 is what is read; ui 450 is what is pressed or operated (menu items, buttons, controls); medium 500 is a label over what it names; semibold 600 is headings, what is chosen (the current page, section, or chat, an option that is on, the title naming the one open), the primary button, and inline emphasis; bold 700 is the subtitle under a page's title and the capitals label. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
 - Page titles are 60px on every page, 44px on phones (where every step
   between 16px body and the title scales down on one curve, and nothing
   is under 14px: `tokens/type.css`, the last rule). Not smaller. (66px is
@@ -249,6 +247,10 @@ numbers over adjectives.
   once). Disney's is the one exception (a plain "D" mark). No employer:
   the site's diamond on white. Employer tiles have a subtle outline and a
   resting shadow; client circles have the shadow only.
+- **Tooltips** (`public/js/tooltip.js`, `components/tooltip.css`): a control's
+  `aria-label`, drawn in the top layer and placed where there is room, so no
+  panel cuts it. `data-tooltip="start|end|top"` is a preference, not a fix for
+  clipping. `data-tooltip-text` is for a name too long to show.
 - **Modals:** `.panel-modal` wrapper with a `<dialog open>` inside, never
   `showModal()`. The script sets `hidden` and makes the panel `inert`.
   All of them fade in and out (in `modal.css`). Do not empty a modal's
@@ -287,8 +289,9 @@ numbers over adjectives.
 
 ### Accessibility
 
-- Contrast is gated (section 4): text 4.5:1, shapes 3:1, across 48
-  appearances (2 schemes × 3 contrast levels × 8 accents).
+- Contrast is gated (section 4): text 4.5:1, shapes 3:1, across 2
+  appearances (light and dark; since 2026-12-11 the greys are neutral and
+  blue is the only accent).
 - Decorative logos are `aria-hidden` with empty `alt`.
 - Dialogs: focus moves in on open and returns to the opener on close;
   Escape closes; the panel behind is inert.
@@ -318,7 +321,7 @@ numbers over adjectives.
 Run before every commit:
 
 ```
-npm run check     # tokens + contrast (CONTRAST_WORST=--text-quaternary npm run check:contrast prints one text's lowest ratio on each background)
+npm run check     # tokens + contrast (CONTRAST_WORST=--text-subtle npm run check:contrast prints one text's lowest ratio on each background)
 npm run build     # tokens again, the assistant's imports, astro build, guide index
 ```
 
@@ -326,7 +329,7 @@ Passing looks like:
 
 ```
 ✓ every value comes from tokens
-✓ self-test: 48 appearances × 188 roles all resolved by the browser
+✓ self-test: 2 appearances × 217 roles all resolved by the browser
 ✓ every pair passes
 [build] Complete!
 ✓ guide index: 11 pages, 47 sections -> dist/guide/pages.json, dist/llms-full.txt
@@ -372,9 +375,6 @@ Passing looks like:
   application on `cristianserrano.ar/analytics` and `/api/analytics`, allowing only
   Cristian's email (one-time PIN). Its team and audience tag are `vars` in
   `wrangler.jsonc`; the Worker checks Access's token against them as well.
-  (The page was `/stats/` until 2026-12-09. The application also keeps
-  `/stats` and `/api/stats` until the rename is live on `master`; remove
-  those two then.)
   Keep the App Launcher off: its custom-domain option refuses public
   hostnames and blocks saving.
 - `npm run dev` is the site at `localhost:4321`. `npm run dev:worker`

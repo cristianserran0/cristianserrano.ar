@@ -29,13 +29,13 @@
     padding-inline: var(--gutter);
     font: var(--type-label);
     letter-spacing: var(--type-label-tracking);
-    color: var(--text-primary);
+    color: var(--text-default);
   }
-  .site-nav a { color: var(--text-primary); }
+  .site-nav a { color: var(--text-default); }
   .site-nav a:hover { color: var(--link); }
 
   .site-name {
-    font-weight: var(--weight-semibold);
+    font-weight: var(--weight-ui);
     text-decoration: none;
   }
 
@@ -140,8 +140,8 @@
     z-index: var(--z-skip);
     padding: var(--space-2) var(--space-4);
     border-radius: var(--radius-md);
-    background: var(--bg-overlay);
-    color: var(--text-primary);
+    background: var(--bg-dropdown);
+    color: var(--text-default);
     font: var(--type-label);
     letter-spacing: var(--type-label-tracking);
     translate: 0 calc(-100% - var(--space-4));
@@ -173,7 +173,7 @@
   .site-footer p {
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
-    color: var(--text-tertiary);
+    color: var(--text-subtle);
     margin-block: 0;
   }
   .site-footer p + p { margin-top: var(--space-2); }

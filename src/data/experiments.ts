@@ -22,5 +22,4 @@ export interface Experiment {
   options: { value: string; label: string }[];
 }
 
-export const experiments: Experiment[] = [
-];
+export const experiments: Experiment[] = [];

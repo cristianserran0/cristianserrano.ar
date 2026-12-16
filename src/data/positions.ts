@@ -21,6 +21,7 @@ import kaiaLogo from '../assets/logos/kaia-health.jpg';
 import globantLogo from '../assets/logos/globant.jpg';
 /* a side project's own icon */
 import einbuergerungstestIcon from '../assets/logos/einbuergerungstest.png';
+import einbuergerungstestHero from '../assets/work/einbuergerungstest/hero.png';
 
 export interface Position {
   employer: string;
@@ -97,6 +98,9 @@ export const positions: Position[] = [
      title    the project's name
      what     what it is in a few words
      line     one sentence, in the summary
+     image    a picture of it, for the summary, and `time`, the year it is
+              from: for a project without a case study (with one, both
+              come from there)
      pieces   its case study: the summary shows its image and facts and
               links to it; without one, the summary links to `href`,
               the live project
@@ -109,6 +113,8 @@ export interface SideProject {
   logo?: ImageMetadata | string;
   inverseMark?: boolean;
   href?: string;
+  image?: { src: ImageMetadata; alt: string };
+  time?: string;
   pieces: string[];
 }
 
@@ -126,6 +132,8 @@ export const sideProjects: SideProject[] = [
     line: 'All 300 general and 160 state-specific questions from the official BAMF catalogue, usable offline.',
     logo: einbuergerungstestIcon,
     href: 'https://germancitizenship.cristianserrano.ar/',
+    image: { src: einbuergerungstestHero, alt: 'The simulator’s start page in German: a menu to choose your state, and a card that starts a practice exam of 33 questions in 60 minutes.' },
+    time: '2026',
     pieces: [],
   },
 ];

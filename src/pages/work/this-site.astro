@@ -55,21 +55,21 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
     <h2>Colour</h2>
 
     <article>
-      <h3>Three choices, one shown</h3>
-      <p>The system has three independent choices: scheme (light or dark), temperature (cold, neutral or warm greys) and accent (eight hues). Temperature owns the surfaces; the accent owns everything you read and every mark. Visitors choose only light or dark: the site is cold and blue. The rest stays in the system, ready, and is checked like everything else.</p>
+      <h3>Two schemes, one accent</h3>
+      <p>The system has two schemes, light and dark, and one accent, blue. The greys are neutral and own the surfaces. The accent is for what you can act on and where you are: links, the main button, the focus ring, the chosen item. An earlier version also held cold and warm greys and seven more accents, all checked the same way. I removed them: the site never showed them.</p>
     </article>
 
     <article>
-      <h3>Text that follows the accent</h3>
-      <p>Text uses an ink: the accent's hue at a reading depth. With blue it's the same navy as the previous version of this site. The accent itself stays at the hue's most vivid step, so it stands apart from the text as underlines, dividers and focus rings.</p>
+      <h3>One ink, three strengths</h3>
+      <p>Text is one colour at three strengths: strong for titles, default for what you read, and subtle for what sits beside it, like dates and captions. In light mode it's a navy ink at 100%, 85%, and 66%; in dark mode it's white at 95%, 80%, and 52%. The accent stays at its most vivid, so it stands apart from the text as underlines, dividers, and focus rings.</p>
     </article>
 
     <article>
       <h3>Checked by a browser, not by eye</h3>
-      <p>A second check renders every combination in a real browser and measures every text colour against every surface (at least 4.5:1) and every accent mark (at least 3:1): more than 5,000 pairs across 48 appearances, on every build.</p>
+      <p>A second check renders light and dark in a real browser and measures every text colour against the surfaces it sits on (at least 4.5:1) and every accent mark (at least 3:1): 226 pairs, every time the colours change. It also settles values: subtle text in light mode is 66% because 65% fails on the grey behind the panels.</p>
       <PieceFigure src={sImg("contrast.png")} phone={sImg("contrast-phone.png")}
-        alt="A grid of 48 appearances: light and dark, each with cold, neutral and warm greys, in eight accents. Light and dark in cold blue are outlined as what visitors see. 48 appearances, more than 200 colour roles in each, more than 5,000 pairs on every build."
-        caption="Every appearance, checked on every build." />
+        alt="The check in an earlier version of the system: a grid of 48 appearances, light and dark, each with cold, neutral and warm greys, in eight accents. Light and dark in cold blue are outlined as what visitors saw. 48 appearances, more than 200 colour roles in each, more than 5,000 pairs on every build."
+        caption="The check in an earlier version, when the system held 48 appearances." />
     </article>
   </section>
 
@@ -125,8 +125,8 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
     <h2>Designing with an AI pair</h2>
 
     <article>
-      <h3>The handover</h3>
-      <p>I directed the design and made the calls; Claude Code was my pair for the code, the checks and the tests. How I work lives in one file it reads at the start of every session, the brief I'd give a new teammate: push back like a senior, give an opinion first, report measurements and leave the feel to me, and check in a browser before saying something works. Every claim on this page was measured on the running site.</p>
+      <h3>Pairing</h3>
+      <p>I directed the design and made the calls; Claude Code was my pair for the code, the checks and the tests. How we work together lives in one file it reads at the start of every session: push back like a senior, give an opinion first, report measurements and leave the feel to me, and check in a browser before saying something works. Every claim on this page was measured on the running site.</p>
     </article>
 
     <article>
@@ -150,9 +150,9 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
 
     <article>
       <h3>One stage at a time</h3>
-      <p>Nothing goes live in one step. “Ship” moves the work one stage: to a preview, to a second preview, and only then, once I confirm, to the live site. Smaller issues go through Linear: assigned to Claude, they're picked up by a job on my Mac, worked on their own branch and handed back to me for review.</p>
+      <p>Nothing goes live in one step. “Ship” moves the work one stage: to a preview, to a second preview, and only then, once I confirm, to the live site. Smaller issues go through Linear: assigned to Claude, they're picked up by a job on my Mac, worked on their own branch, and come back to me for review.</p>
       <PieceFigure src={sImg("ship.png")} phone={sImg("ship-phone.png")} wide
-        alt="My machine, then alpha, a preview; beta, a second preview; and master, the live site, only once I confirm. Each step is a ship. Below, Linear: an issue assigned to Claude is picked up by a job on my Mac, worked on its own branch with a commit after the checks pass, and handed back to me. It never pushes."
+        alt="My machine, then alpha, a preview; beta, a second preview; and master, the live site, only once I confirm. Each step is a ship. Below, Linear: an issue assigned to Claude is picked up by a job on my Mac, worked on its own branch with a commit after the checks pass, and comes back to me. It never pushes."
         caption="Shipping, one stage at a time." />
     </article>
   </section>

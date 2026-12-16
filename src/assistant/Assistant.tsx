@@ -15,8 +15,8 @@ import { config } from './config';
 import { fadeNewest, renderInline, renderMarkdown } from './stream';
 import { blankState, cardsFor, plainOf, here, type Message } from './data';
 import {
-  LIMIT, PICKS, SHOW_FROM, addPick, ask, attach, clearChat, moveChat, newChat, openChat, playSpecimen, rate, read, removePick, sendFeedback,
-  session, stop, store, titleOf, toggleKeep, useAssistant, type Doing, type State, type Turn,
+  LIMIT, NAME_LIMIT, PICKS, SHOW_FROM, addPick, ask, attach, clearChat, moveChat, newChat, openChat, playSpecimen, rate, read, removePick, renameChat, sendFeedback,
+  session, stop, store, titleOf, toggleKeep, useAssistant, type Chat, type Doing, type State, type Turn,
 } from './store';
 
 const shell = () => window.AssistantShell;
@@ -88,6 +88,28 @@ function placeUnder(menu: HTMLElement, button: Element, side: 'left' | 'right') 
   if (side === 'left') menu.style.left = Math.round(r.left) + 'px';
   else menu.style.right = Math.round(window.innerWidth - r.right) + 'px';
 }
+/* Renaming the open chat: its title becomes a field, in place. Enter, or
+   leaving the field, keeps the name; Escape does not. */
+function NameField({ chat, done }: { chat: Chat; done: (focus: boolean) => void }) {
+  const field = useRef<HTMLInputElement>(null), over = useRef(false);
+  useLayoutEffect(() => { const f = field.current!; f.focus(); f.setSelectionRange(0, f.value.length, 'backward'); f.scrollLeft = 0; }, []);   // all of it selected, its start in view
+  const finish = (keep: boolean, focus: boolean) => {
+    if (over.current) return;   // the field leaving the page blurs it once more
+    over.current = true;
+    if (keep) renameChat(chat.id, field.current!.value);
+    done(focus);
+  };
+  return (
+    <input className="field assistant-name" ref={field} type="text" aria-label="Chat name" defaultValue={titleOf(chat)} maxLength={NAME_LIMIT} autoComplete="off"
+      onBlur={() => finish(true, false)}
+      onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing) return;
+        if (e.key === 'Enter') { e.preventDefault(); finish(true, true); }
+        // only the field: the same key would close the assistant
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false, true); }
+      }} />
+  );
+}
 function Header({ state, inert, focusInput }: { state: State; inert: boolean; focusInput: () => void }) {
   const { chats, chat } = state;
   const title = useRef<HTMLButtonElement>(null), chatsMenu = useRef<HTMLDivElement>(null);
@@ -100,6 +122,15 @@ function Header({ state, inert, focusInput }: { state: State; inert: boolean; fo
     shell().closeKeys(close.current);   // "Esc" in the Close button's tooltip
     return () => { a.removeEventListener('beforetoggle', onA); b.removeEventListener('beforetoggle', onB); };
   }, []);
+  const [renaming, setRenaming] = useState<string | null>(null);   // the id of the chat being renamed
+  const named = (focus: boolean) => {
+    flushSync(() => setRenaming(null));
+    const t = title.current;
+    if (!t) return;
+    const v = getComputedStyle(t).getPropertyValue('--duration-interaction').trim();
+    t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: (parseFloat(v) || 0) * (/ms$/.test(v) ? 1 : 1000) });   // the title fades back in
+    if (focus) t.focus();
+  };
   const hide = (menu: HTMLElement | null) => { if (menu && menu.matches(':popover-open')) menu.hidePopover(); };
 
   // ---- arranging the chats ----
@@ -209,26 +240,28 @@ function Header({ state, inert, focusInput }: { state: State; inert: boolean; fo
     <header className="assistant-header" inert={inert}>
       {/* No chats yet: no title at all. Then the open chat's, "New chat" while it is empty. */}
       <h2 hidden={!chats.length}>
-        <button type="button" className="assistant-title" popoverTarget="assistant-chats" aria-haspopup="true" ref={title}>
+        {renaming === chat.id && <NameField key={chat.id} chat={chat} done={named} />}
+        <button type="button" className="assistant-title" popoverTarget="assistant-chats" aria-haspopup="true" ref={title} hidden={renaming === chat.id}>
           <span data-chat-title>{titleOf(chat)}</span>
           <Icon name="chevron-down" />
         </button>
       </h2>
-      <div className="guide-menu assistant-chats" id="assistant-chats" popover="auto" ref={chatsMenu}>
-        <ul data-chat-list ref={list}>
+      <div className="dropdown assistant-chats" id="assistant-chats" popover="auto" ref={chatsMenu}>
+        <p className="menu-label">Chats</p>
+        <ul className="menu" data-chat-list ref={list}>
           {chats.map((c) => (
             <li key={c.id}>
-              <button type="button" aria-current={c.id === chat.id ? 'true' : undefined} aria-describedby={chats.length > 1 ? 'assistant-chats-how' : undefined}
+              <button type="button" className="menu-item" aria-current={c.id === chat.id ? 'true' : undefined} aria-describedby={chats.length > 1 ? 'assistant-chats-how' : undefined}
                 onClick={(e) => {
                   if (dragged.current) { e.preventDefault(); return; }   // the end of a drag, not a choice
                   hide(chatsMenu.current); if (c.id !== chat.id) openChat(c);
                 }}>
-                <span>{titleOf(c)}</span>
+                <Icon name="chat" twin /><span>{titleOf(c)}</span>{c.id === chat.id && <Icon name="check" data-mark />}
               </button>
             </li>
           ))}
         </ul>
-        <button type="button" data-chat-new hidden={!chat.messages.length} ref={fresh}
+        <button type="button" className="menu-item" data-chat-new hidden={!chat.messages.length} ref={fresh}
           onKeyDown={(e) => { const last = list.current && list.current.lastElementChild; if (e.key === 'ArrowUp' && last) { e.preventDefault(); (last.firstChild as HTMLElement).focus(); } }}
           onClick={() => { hide(chatsMenu.current); newChat(); focusInput(); }}>
           <Icon name="add" /><span>New chat</span>
@@ -241,10 +274,18 @@ function Header({ state, inert, focusInput }: { state: State; inert: boolean; fo
         <button type="button" className="button" data-type="ghost" data-has-text="false" popoverTarget="guide-menu" aria-label="More options" ref={more}>
           <Icon name="more" filled />
         </button>
-        <div className="guide-menu" id="guide-menu" popover="auto" ref={moreMenu}>
-          <button type="button" data-guide-keep aria-pressed={!!chat.kept} onClick={toggleKeep}><span>Keep this chat</span><small>for your next visit</small></button>
-          <button type="button" data-assistant-clear disabled={!chat.messages.length}
-            onClick={() => { clearChat(); hide(moreMenu.current); focusInput(); }}><span>Clear chat</span></button>
+        {/* More options, for the open chat. A dropdown (the design system's). */}
+        <div className="dropdown" id="guide-menu" popover="auto" ref={moreMenu}>
+          <header className="dropdown-title"><strong>{titleOf(chat)}</strong><small>{chat.kept ? 'Kept for your next visit' : 'Not kept'}</small></header>
+          <div className="menu-separator" role="separator" />
+          <ul className="menu">
+            <li><button type="button" className="menu-item" data-assistant-rename disabled={!chat.messages.length}
+              onClick={() => { hide(moreMenu.current); setRenaming(chat.id); }}><Icon name="pen" twin /><span>Rename chat</span></button></li>
+            <li><button type="button" className="menu-item" data-guide-keep aria-pressed={!!chat.kept} onClick={toggleKeep}><Icon name="bookmark" twin /><span>Keep this chat<small>for your next visit</small></span><Icon name="check" data-mark /></button></li>
+            <li className="menu-separator" role="separator" />
+            <li><button type="button" className="menu-item" data-tone="danger" data-assistant-clear disabled={!chat.messages.length}
+              onClick={() => { clearChat(); hide(moreMenu.current); focusInput(); }}><Icon name="trash" /><span>Delete chat<small>It can’t be brought back.</small></span></button></li>
+          </ul>
         </div>
         <button type="button" className="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-close aria-label="Close AI"
           ref={close} onClick={() => shell().setOpen(false)}>
@@ -260,6 +301,8 @@ type Rated = { m: Message; opener: HTMLElement };
 function Rating({ m, li, onRated }: { m: Message; li: () => HTMLLIElement | null; onRated: (r: Rated) => void }) {
   const [copied, setCopied] = useState(false);
   const back = useRef(0);
+  const [soon, setSoon] = useState(false);
+  const soonBack = useRef(0);
   // Copy puts the answer on the clipboard as it reads: formatted (bold,
   // lists, links made absolute) for apps that take it, plain text for the rest.
   const copy = () => {
@@ -277,10 +320,15 @@ function Rating({ m, li, onRated }: { m: Message; li: () => HTMLLIElement | null
       : Promise.reject();
     rich.catch(() => navigator.clipboard.writeText(plain)).then(done, () => {});
   };
+  // Share is not built yet (WEB-57): pressing it says so in its tooltip.
+  const soonNow = () => { setSoon(true); clearTimeout(soonBack.current); soonBack.current = window.setTimeout(() => setSoon(false), 1500); };
   return (
     <div className="assistant-rating">
       <button type="button" className="button" data-type="ghost" data-size="xs" data-has-text="false" data-tooltip="start" aria-label={copied ? 'Copied' : 'Copy'} onClick={copy}>
         {copied ? <Icon name="success" key="done" /> : <Icon name="copy" twin key="copy" />}
+      </button>
+      <button type="button" className="button" data-type="ghost" data-size="xs" data-has-text="false" data-tooltip="start" aria-label={soon ? 'Coming soon' : 'Share'} onClick={soonNow}>
+        <Icon name="share" twin />
       </button>
       <div role="group" aria-label="Rate this answer">
         {([['up', 'Helpful', 'like'], ['down', 'Not helpful', 'dislike']] as const).map(([way, label, icon]) => (
@@ -556,7 +604,7 @@ function Thread({ state, inert, onRated }: { state: State; inert: boolean; onRat
   const has = chat.messages.length > 0 || !!turn;
   return (
     <div className="assistant-thread" ref={thread} inert={inert}>
-      {/* The blank state: a question, no greeting, and this room's topics as cards. */}
+      {/* The blank state: a question, no greeting, and this room's first questions as cards. */}
       <section className="assistant-empty" aria-labelledby="guide-empty-title" hidden={has}>
         <span className="assistant-mark" aria-hidden="true" />
         <h3 id="guide-empty-title" data-empty-title>{blank.title}</h3>
@@ -565,7 +613,7 @@ function Thread({ state, inert, onRated }: { state: State; inert: boolean; onRat
             <li key={o.q}>
               <button type="button" data-q={o.q} onClick={() => ask(o.q)}>
                 <span>{o.icon === 'sparkle' ? <Star /> : <Icon name={o.icon} />}</span>
-                <strong>{o.title}</strong>
+                <strong>{o.q}</strong>
               </button>
             </li>
           ))}
@@ -616,7 +664,7 @@ function Picks({ picks, then }: { picks: State['picks']; then: () => void }) {
           <Icon name={contextIcon(p.kind)} />
           <span className="assistant-context-label">Sent with your question: </span>
           <span data-context-name>{p.label}</span>
-          <button type="button" className="button" data-type="ghost" data-size="xs" data-has-text="false" data-tooltip="start" aria-label={'Remove ' + p.label}
+          <button type="button" className="button" data-type="ghost" data-size="xs" data-has-text="false" data-tooltip="start" data-tooltip-text="Remove" aria-label={'Remove ' + p.label}
             onClick={() => { removePick(p); then(); }}>
             <Icon name="close" />
           </button>

@@ -27,8 +27,8 @@ const pieces = data.pieces;
 
 const client = (p: Piece) => p.client.replace(/^Globant \+ /, '');
 
-// ---- the topics offered before the first question ----
-// A question, no greeting. On a case study they are about that piece.
+// ---- the questions offered before the first one is asked ----
+// A title, no greeting. On a case study they are about that piece.
 // Their answers are written ahead (assistant-answers.js), so asking one
 // costs none of the AI allowance.
 const Q_SPECIAL: string = Q.special, Q_ROLE: string = Q.role;
@@ -38,14 +38,14 @@ const Q_AI: string = Q.ai, Q_SYSTEMS: string = Q.systems, Q_LED: string = Q.led;
 export function starters(piece?: string): { title: string; options: Option[] } {
   if (piece) {
     return { title: 'Curious about ' + piece + '?', options: [
-      { q: Q_SPECIAL, title: 'Why it matters', icon: 'sparkle' },
-      { q: Q_ROLE, title: 'His role', icon: 'about' },
+      { q: Q_SPECIAL, icon: 'sparkle' },
+      { q: Q_ROLE, icon: 'about' },
     ] };
   }
   return { title: 'What would you like to know?', options: [
-    { q: Q_AI, title: 'AI products', icon: 'sparkle' },
-    { q: Q_SYSTEMS, title: 'Design systems', icon: 'layers' },
-    { q: Q_LED, title: 'Leading teams', icon: 'people' },
+    { q: Q_AI, icon: 'sparkle' },
+    { q: Q_SYSTEMS, icon: 'layers' },
+    { q: Q_LED, icon: 'people' },
   ] };
 }
 

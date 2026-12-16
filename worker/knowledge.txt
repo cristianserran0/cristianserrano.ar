@@ -33,7 +33,7 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - Reduced motion is handled in one place: if a visitor's system asks for less motion, every duration becomes zero. The light/dark cross-fade stays, because nothing moves in it and a hard cut is the harsher option.
 
 ## This site: type and typography
-- One typeface, Inter, as a variable font. The weight is tuned per size so the strokes look equally heavy at every size (for example 380 at 14px, 330 at 16px, 295 at 18px).
+- One typeface, Inter, as a variable font. The weight follows the role, not the size: 360 for what is read, 450 for what is pressed (menu items, buttons), 500 for labels, and 600 for headings and for what is chosen, such as the current page.
 - Body text is 16px at every width. Page titles are 60px, and 44px on phones.
 
 ## This site: layout, navigation and the CV
@@ -42,15 +42,16 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - The home page is his CV. Each role shows the employer's logo; at Globant, each client's logo is a small circle on a fine line down from Globant's tile.
 - Case study tiles open a short summary first, and from there the full page. Back from a case study returns to where the visitor was, scrolled to the same place.
 
-## This site: colour and depth in dark mode
-- In dark mode, text is white at four strengths (95%, 80%, 65% and 50%), and each depth level steps lighter, because shadows barely show on dark.
+## This site: colour and depth
+- One accent, blue, and neutral greys. Text is one colour at three strengths, named strong, default, and subtle. In light mode it is a navy ink (100%, 85%, and 66%).
+- In dark mode, text is white at three strengths (95%, 80%, and 52%), and each depth level steps lighter, because shadows barely show on dark.
 - The light background has a faint top-to-bottom fade, like a lit surface.
 
 ## This site: engineering, accessibility, security, performance
 - A static site built with Astro: plain pages and small plain-JavaScript scripts; the one exception is the assistant's chat, a small React app. Hosted on Cloudflare; the only server code is the assistant's endpoint, the visit records (see privacy, below), and the two ways other AI tools reach the site. No paid services at all.
 - Other AI tools can use the site too. An MCP server at https://cristianserrano.ar/mcp lets a tool such as Claude, ChatGPT or Cursor search the site and read its pages (it only reads; everything it returns is public). Another agent can ask the assistant itself through the A2A protocol, described at https://cristianserrano.ar/.well-known/agent-card.json.
 - A strict security policy: no inline styles or scripts are allowed on any page.
-- Accessibility: contrast is checked on every build; dialogs move focus in and give it back when they close; Escape closes them; decorative logos are hidden from screen readers; the reading order in the code is the order a screen reader reads.
+- Accessibility: contrast is checked in a real browser every time the colours change; dialogs move focus in and give it back when they close; Escape closes them; decorative logos are hidden from screen readers; the reading order in the code is the order a screen reader reads.
 - The site publishes llms.txt and llms-full.txt, so AI tools can read it as text.
 
 ## This site: its controls, what each button does
@@ -61,7 +62,7 @@ A visitor can point at a control and ask what it does. These are the controls of
 - "Back" (on a case study): returns to the page the case study was opened from, at the same place.
 - The menu with a case study's name (on a case study, in the bar): its sections; choosing one scrolls to it.
 - "See more" (on Home): opens the rest of that job's description in place.
-- "More options" (three dots in the assistant's header): "Keep this chat" saves the conversation in this browser so it can be reopened; "Clear chat" empties it.
+- "More options" (three dots in the assistant's header): "Rename chat" lets the visitor give the open chat a name of their own; "Keep this chat" saves the conversation in this browser so it can be reopened on the next visit; "Delete chat" deletes it for good.
 - "Close AI" (the × in the assistant's header): closes the assistant.
 - "Add a screenshot" (the paperclip in the assistant's input): attaches an image to ask about; pasting or dropping one does the same. Its text is read once and the picture is not kept.
 - "Pick from the page" (the target in the assistant's input): lets the visitor point at something to ask about: a part of the page, an earlier answer, or a control. Shift picks several; five pieces of context at most.

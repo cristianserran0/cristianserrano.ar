@@ -3,8 +3,8 @@
    <div class="page">
      <header class="site-header">
        <nav class="site-nav"> mark · links · .site-more · .menu-trigger · .site-actions </nav>
-       <div class="page-menu" popover> the drop-down </div>
-       <div class="page-menu more-menu" popover> the pages that did not fit </div>
+       <div class="dropdown page-menu" popover> the drop-down </div>
+       <div class="dropdown page-menu more-menu" popover> the pages that did not fit </div>
      </header>
      <div class="page-frame">
        <nav class="side-nav"> <div> mark or Back · the menu </div> </nav>
@@ -94,10 +94,10 @@
   .site-nav {
     position: relative;
     gap: var(--space-2);
-    background: var(--bg-surface);
+    background: var(--bg-base);
     /* its colour also fills the room kept above it while the page is
        alone (shell.css), so nothing shows scrolling past over the bar */
-    box-shadow: 0 calc(-1 * var(--frame-gap)) 0 var(--bg-surface);
+    box-shadow: 0 calc(-1 * var(--frame-gap)) 0 var(--bg-base);
     pointer-events: auto;
   }
   .site-nav::after {
@@ -107,7 +107,7 @@
     left: 0;
     right: 0;
     height: var(--header-fade);
-    background: var(--bg-surface);
+    background: var(--bg-base);
     -webkit-mask-image: var(--fade-down);
     mask-image: var(--fade-down);
     pointer-events: none;
@@ -213,20 +213,10 @@
   }
 
   /* the drop-down itself: an overlay under the bar */
+  /* (a dropdown, dropdown.css: here only where it opens) */
   .page-menu {
-    position: fixed;
-    inset: auto;
     top: calc(var(--header-height) - var(--space-2));
     left: var(--gutter);
-    width: var(--display-width);
-    max-width: calc(100vw - 2 * var(--space-4));
-    margin: 0;
-    padding: var(--space-2);
-    border: var(--border-hairline) solid var(--border-subtle);
-    border-radius: var(--radius-around-2);
-    background: var(--bg-overlay);
-    color: var(--text-primary);
-    box-shadow: var(--shadow-overlay);
   }
   @media (max-width: 663px) {
     .page-menu { left: var(--space-4); }
@@ -278,24 +268,9 @@
       flex-direction: column-reverse;   /* the markup has the mode button first */
       padding: var(--space-1);
       border-radius: var(--radius-around-1);
-      background: var(--bg-surface);
+      background: var(--bg-base);
       pointer-events: auto;
     }
-    /* their tooltips open to the left, beside the button, not over its neighbour */
-    .site-actions .button::after {
-      top: 50%;
-      right: calc(100% + 2 * var(--tooltip-offset));
-      left: auto;
-      translate: 0 -50%;
-    }
-    /* and a shortcut's keys with it, at its end (tooltip.css) */
-    .site-actions .button[data-shortcut]::before,
-    .site-actions .button[data-shortcut]:focus-visible::before {
-      top: 50%;
-      right: calc(100% + 2 * var(--tooltip-offset) + var(--space-2));
-      translate: 0 -50%;
-    }
-
   }
 
   /* A section reached from the index lands clear of the top bar (the

@@ -28,7 +28,7 @@
     padding: var(--space-4);
     border-radius: var(--radius-lg);
     background: var(--fill-information);
-    color: var(--text-secondary);
+    color: var(--text-default);
     font: var(--type-ui);
     letter-spacing: var(--type-ui-tracking);
   }
@@ -47,13 +47,13 @@
   }
   .message strong {
     font-weight: var(--weight-semibold);
-    color: var(--text-primary);
+    color: var(--text-strong);
   }
   .message p {
     margin: 0;
     font: var(--type-ui);
     letter-spacing: var(--type-ui-tracking);
-    color: var(--text-secondary);
+    color: var(--text-default);
   }
 
   .message[data-type="success"]         { background: var(--fill-success); }

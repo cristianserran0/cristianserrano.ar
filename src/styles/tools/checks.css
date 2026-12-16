@@ -44,8 +44,8 @@
     padding: var(--space-2) var(--space-3) var(--space-3);
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-around-2);
-    background: var(--bg-overlay);
-    color: var(--text-primary);
+    background: var(--bg-dropdown);
+    color: var(--text-default);
     box-shadow: var(--shadow-overlay);
     font: var(--type-body);
     letter-spacing: var(--type-body-tracking);
@@ -60,7 +60,7 @@
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }
-  .checks-none { color: var(--text-secondary); }
+  .checks-none { color: var(--text-default); }
   @supports (anchor-name: --a) {
     [data-checks-toggle] { anchor-name: --checks-toggle; }
     .checks {

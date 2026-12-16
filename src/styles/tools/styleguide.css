@@ -34,7 +34,7 @@
   .sg-shapes li {
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
-    color: var(--text-secondary);
+    color: var(--text-default);
   }
   .sg-ramp li { text-align: center; }
 
@@ -62,11 +62,11 @@
     border-radius: var(--radius-md);
   }
 
-  .sg-shape { background: var(--bg-surface); }
+  .sg-shape { background: var(--bg-base); }
 
-  [data-token="text-primary"]   { background: var(--text-primary); }
-  [data-token="text-secondary"] { background: var(--text-secondary); }
-  [data-token="text-tertiary"]  { background: var(--text-tertiary); }
+  [data-token="text-strong"]   { background: var(--text-strong); }
+  [data-token="text-default"] { background: var(--text-default); }
+  [data-token="text-subtle"]  { background: var(--text-subtle); }
   [data-token="link"]           { background: var(--link); }
   [data-token="mark"]           { background: var(--mark); }
   [data-token="link-hover"]     { background: var(--link-hover); }
@@ -101,10 +101,12 @@
   [data-token="neutral-400"] { background: var(--neutral-400); }
   [data-token="neutral-500"] { background: var(--neutral-500); }
   [data-token="neutral-600"] { background: var(--neutral-600); }
+  [data-token="neutral-680"] { background: var(--neutral-680); }
   [data-token="neutral-700"] { background: var(--neutral-700); }
   [data-token="neutral-800"] { background: var(--neutral-800); }
   [data-token="neutral-900"] { background: var(--neutral-900); }
   [data-token="neutral-925"] { background: var(--neutral-925); }
+  [data-token="neutral-940"] { background: var(--neutral-940); }
   [data-token="neutral-950"] { background: var(--neutral-950); }
   [data-token="neutral-975"] { background: var(--neutral-975); }
   [data-token="neutral-1000"] { background: var(--neutral-1000); }
@@ -163,7 +165,7 @@
     align-items: center;
     gap: var(--space-2);
     margin: 0;
-    color: var(--text-primary);
+    color: var(--text-default);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }
@@ -181,12 +183,28 @@
     border-radius: var(--radius-lg);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
-    color: var(--text-secondary);
+    color: var(--text-default);
   }
   .sg-depth div { margin-top: var(--space-3); }
-  .sg-depth b { color: var(--text-primary); }
+  .sg-depth b { color: var(--text-strong); }
   [data-level="canvas"]  { background: var(--bg-canvas); }
-  [data-level="surface"] { background: var(--bg-surface); }
-  [data-level="raised"]  { background: var(--bg-raised);  box-shadow: var(--shadow-raised); }
-  [data-level="overlay"] { background: var(--bg-overlay); box-shadow: var(--shadow-overlay); }
+  [data-level="base"] { background: var(--bg-base); }
+  [data-level="modal"]  { background: var(--bg-modal);  box-shadow: var(--shadow-raised); }
+  [data-level="dropdown"] { background: var(--bg-dropdown); box-shadow: var(--shadow-overlay); }
+
+  /* The patterns page's buttons carry whole questions, longer than a
+     phone is wide: there the label wraps and the button grows with it. */
+  .buttons:has(> [data-assistant-specimen]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .button[data-assistant-specimen] {
+    max-width: 100%;
+    height: auto;
+    min-height: var(--control-sm);
+    padding-block: var(--space-1);
+    white-space: normal;
+    text-align: start;
+  }
 }

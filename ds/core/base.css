@@ -9,8 +9,8 @@
 
 @layer base {
   body {
-    background: var(--bg-surface);
-    color: var(--text-primary);
+    background: var(--bg-base);
+    color: var(--text-default);
     font: var(--type-body);
     letter-spacing: var(--type-body-tracking);
   }
@@ -25,7 +25,7 @@
   ::selection { background: var(--selection-bg); color: var(--selection-text); }
 
   a {
-    color: var(--text-primary);
+    color: var(--text-strong);
     text-decoration: underline;
     text-decoration-color: var(--mark);
     text-decoration-thickness: var(--border-accent);
@@ -33,6 +33,11 @@
     cursor: pointer;
   }
   a:hover { color: var(--link); }
+
+  /* Text is --text-default. A title is --text-strong: a stronger
+     default, not another colour. (What comes beside a default
+     or after it is --text-subtle.) */
+  h1, h2, h3, h4, h5, h6 { color: var(--text-strong); }
 
   b { font-weight: var(--weight-strong); }
 
@@ -75,7 +80,7 @@
     border: var(--border-hairline) solid var(--border-subtle);
     border-radius: var(--radius-md);
     background: var(--fill-subtle);
-    color: var(--text-secondary);
+    color: var(--text-default);
     white-space: pre-wrap;
   }
   pre code {
@@ -83,7 +88,7 @@
     border: none;
     border-radius: 0;
     background: none;
-    color: var(--text-secondary);
+    color: var(--text-default);
   }
 
   p, ul, ol { margin-block: var(--paragraph-gap); }
@@ -96,7 +101,7 @@
      placeholder at about half strength unless told otherwise, which would
      take it under 4.5:1. */
   ::placeholder {
-    color: var(--text-quaternary);
+    color: var(--text-subtle);
     opacity: 1;
   }
 }

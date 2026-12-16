@@ -72,7 +72,7 @@ const DIRTY = `.a {
 const CLEAN = `/* comments may say 16px, #fff and white */
 @media (max-width: 736px) {
   .a {
-    color: var(--text-primary);
+    color: var(--text-strong);
     margin-left: calc((var(--content-inner) - 100vw) / 2);
     font: var(--type-body);
     letter-spacing: var(--type-body-tracking);

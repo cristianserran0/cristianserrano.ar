@@ -3,7 +3,7 @@
 
    Three collections compose into one appearance:
 
-     <html scheme="dark" temperature="warm" accent="purple">
+     <html scheme="dark" temperature="neutral" accent="blue">
 
    scheme may be omitted entirely, in which case the OS decides.
 
@@ -12,10 +12,8 @@
      temperature -> owns the greys (hue and amount), names no role
      accent      -> owns the accent ramp, names no role
    Greys carry every background and every hairline; the accent carries
-   links, highlights, the chosen option -- and the text, as a deep ink of
-   its hue (INK RAMP). So temperature sets the mood of the surfaces,
-   accent the colour of everything you read, and the two never touch
-   each other's tokens.
+   links, highlights, the chosen option. Text is one deep ink (INK) in
+   light and white in dark, each at four strengths.
      scheme      -> owns the role mapping, names no hue
 
    Custom properties resolve lazily at point of use, so any
@@ -53,6 +51,9 @@
   --success:     #008f48;  --success-soft:     #59a57c;
   --warning:     #c07800;  --warning-soft:     #d4a155;
   --danger:      #e00024;  --danger-soft:      #dc4d73;
+  /* danger as TEXT (a destructive menu item): deeper in light, lighter in
+     dark, so it reaches 4.5:1 where the shape colours above do not */
+  --danger-deep: #b3001c;  --danger-light:     #ff94a8;
 }
 
 
@@ -72,9 +73,10 @@
    same chroma, warm greys turn brown sooner than cold ones turn blue.
    ------------------------------------------------------------ */
 :root,
-[temperature="cold"]    { --neutral-h: 255; --neutral-c: 0.016; }
+/* Neutral is the only temperature since 2026-12-11: true greys. Cold
+   (hue 255, 0.016) and warm (hue 70, 0.012) were removed with the other
+   accents; another is one more line like this one. */
 [temperature="neutral"] { --neutral-h: 0;   --neutral-c: 0;     }
-[temperature="warm"]    { --neutral-h: 70;  --neutral-c: 0.012; }
 
 
 /* ------------------------------------------------------------
@@ -92,7 +94,7 @@
 [temperature],
 [accent] {
   --neutral-50:  oklch(96.1% calc(var(--neutral-c) * 0.07) var(--neutral-h));
-  --neutral-75:  oklch(93.5% calc(var(--neutral-c) * 0.18) var(--neutral-h));   /* the light canvas */
+  --neutral-75:  #e8e8e8;   /* the light canvas: a fixed grey, chosen by eye (2026-12-11), without the temperature's hue */
   --neutral-100: oklch(91.3% calc(var(--neutral-c) * 0.29) var(--neutral-h));
   --neutral-200: oklch(81.7% calc(var(--neutral-c) * 0.52) var(--neutral-h));
   --neutral-300: oklch(75.7% calc(var(--neutral-c) * 0.68) var(--neutral-h));
@@ -103,15 +105,17 @@
   --neutral-800: oklch(32.5% calc(var(--neutral-c) * 0.90) var(--neutral-h));
   --neutral-900: oklch(26.4% calc(var(--neutral-c) * 0.80) var(--neutral-h));
   /* 925 to 1000 are the dark-mode depth levels (see DEPTH below):
-     canvas 10, surface 20, raised 23, overlay 25% lightness; the tooltip
-     is 700, at 40%. A clear gap between the app and its panels, then
-     small steps toward the viewer, so a modal lifts off its panel without
-     shouting. Nothing else uses them, except 950: it is also the
-     tooltip in light mode. */
-  --neutral-925: oklch(25.0% calc(var(--neutral-c) * 0.55) var(--neutral-h));
-  --neutral-950: oklch(23.0% calc(var(--neutral-c) * 0.30) var(--neutral-h));
-  --neutral-975: oklch(20.0% calc(var(--neutral-c) * 0.22) var(--neutral-h));
-  --neutral-1000: oklch(10.0% calc(var(--neutral-c) * 0.15) var(--neutral-h));
+     canvas, base, modal, dropdown; 680 and 940 are the tooltip's, dark
+     and light. A clear gap between the app and its panels, then small
+     steps toward the viewer, so a modal lifts off its panel without
+     shouting. These six are fixed greys, chosen by eye (2026-12-11):
+     they do not take the temperature's hue, and nothing else uses them. */
+  --neutral-680: #454545;
+  --neutral-925: #262626;
+  --neutral-940: #1f1f1f;
+  --neutral-950: #1d1d1d;
+  --neutral-975: #161616;
+  --neutral-1000: #0a0a0a;
 }
 
 /* ------------------------------------------------------------
@@ -139,96 +143,31 @@
    ------------------------------------------------------------ */
 [accent="blue"] {
   --accent-h: 265;
-  --ink-h: 261;   /* the live site's navy: measured hue 260-263 */
   --mark-light: var(--accent-600);  --mark-dark: var(--accent-500);  --selected-light: var(--accent-600);
+  --action-light: #0033ff;   /* the primary button in light mode: chosen by eye, a step purer than 600 */
   --accent-50: #f0f3f9;   --accent-100: #d2dffb;  --accent-200: #b2c9fa;  --accent-300: #8daff9;
   --accent-400: #5a8aff;  --accent-500: #3065ff;  --accent-600: #1035fd;  --accent-700: #0911d7;
   --accent-800: #0511a3;  --accent-900: #030f75;  --accent-950: #010a49;
 }
-[accent="purple"] {
-  --accent-h: 305;
-  --ink-h: 305;
-  --mark-light: var(--accent-500);  --mark-dark: var(--accent-500);  --selected-light: var(--accent-600);
-  --accent-50: #f4f1f9;   --accent-100: #e7d7fb;  --accent-200: #d7bafa;  --accent-300: #c698f9;
-  --accent-400: #b360ff;  --accent-500: #a200fe;  --accent-600: #8204cd;  --accent-700: #650b9f;
-  --accent-800: #4c0a78;  --accent-900: #350956;  --accent-950: #200636;
-}
-[accent="magenta"] {
-  --accent-h: 355;
-  --ink-h: 355;
-  --mark-light: var(--accent-400);  --mark-dark: var(--accent-400);  --selected-light: var(--accent-600);
-  --accent-50: #faf0f3;   --accent-100: #fbd2e1;  --accent-200: #fab0cc;  --accent-300: #fa84b5;
-  --accent-400: #ff249f;  --accent-500: #d5007e;  --accent-600: #ac0365;  --accent-700: #85084e;
-  --accent-800: #65083a;  --accent-900: #480729;  --accent-950: #2d0518;
-}
-[accent="red"] {
-  --accent-h: 25;
-  --ink-h: 25;
-  --mark-light: var(--accent-500);  --mark-dark: var(--accent-500);  --selected-light: var(--accent-600);
-  --accent-50: #faf0ef;   --accent-100: #fbd5d0;  --accent-200: #fab5ae;  --accent-300: #fa8d85;
-  --accent-400: #ff3d42;  --accent-500: #e00024;  --accent-600: #b5031c;  --accent-700: #8c0916;
-  --accent-800: #6a0910;  --accent-900: #4c080b;  --accent-950: #2f0506;
-}
-[accent="orange"] {
-  --accent-h: 69;
-  --ink-h: 69;
-  --mark-light: var(--accent-400);  --mark-dark: var(--accent-300);  --selected-light: var(--accent-600);
-  --accent-50: #faf1e9;   --accent-100: #fbd8b3;  --accent-200: #fabb73;  --accent-300: #ee9c2b;
-  --accent-400: #c97e00;  --accent-500: #a66700;  --accent-600: #855301;  --accent-700: #674005;
-  --accent-800: #4e2f05;  --accent-900: #372104;  --accent-950: #221303;
-}
-[accent="green"] {
-  --accent-h: 152;
-  --ink-h: 152;
-  --mark-light: var(--accent-500);  --mark-dark: var(--accent-200);  --selected-light: var(--accent-700);
-  --accent-50: #e3fae8;   --accent-100: #8cfbad;  --accent-200: #42ec85;  --accent-300: #32d073;
-  --accent-400: #00ae59;  --accent-500: #008f48;  --accent-600: #027339;  --accent-700: #07592c;
-  --accent-800: #074320;  --accent-900: #062f16;  --accent-950: #041c0c;
-}
-[accent="emerald"] {
-  --accent-h: 190;
-  --ink-h: 190;
-  --mark-light: var(--accent-500);  --mark-dark: var(--accent-100);  --selected-light: var(--accent-700);
-  --accent-50: #defaf7;   --accent-100: #57fbf3;  --accent-200: #42e4dc;  --accent-300: #32c9c1;
-  --accent-400: #00a7a1;  --accent-500: #008a84;  --accent-600: #026e6a;  --accent-700: #075552;
-  --accent-800: #07403d;  --accent-900: #062d2b;  --accent-950: #041b1a;
-}
-[accent="sky"] {
-  --accent-h: 237;
-  --ink-h: 237;
-  --mark-light: var(--accent-400);  --mark-dark: var(--accent-400);  --selected-light: var(--accent-700);
-  --accent-50: #ecf4f9;   --accent-100: #c3e4fb;  --accent-200: #93d2fa;  --accent-300: #50bcf9;
-  --accent-400: #009dde;  --accent-500: #0081b7;  --accent-600: #026793;  --accent-700: #064f72;
-  --accent-800: #063b56;  --accent-900: #052a3d;  --accent-950: #041926;
-}
+/* Blue is the only accent since 2026-12-11. The seven others (purple,
+   magenta, red, orange, green, emerald, sky) were removed: nothing used
+   them, and each one was a set of pairs the contrast gate had to hold.
+   The rules below still read the accent as a collection, so another can
+   be added as one more block like the one above. */
 
 
 /* ------------------------------------------------------------
-   INK RAMP -- derived, owned by the accent
-   The text colours: the accent's hue at a text's depth -- coloured, but
-   dark enough for contrast. Lightness and chroma are the live site's
-   three text tones, measured, and a fourth set by the contrast gate (600):
-     900  #001A61  L 26.1%  C 0.129   titles, headings, nav, footer
-     800  #0D3372  L 33.7%  C 0.117   paragraphs, lead, dates, quotes
-     700  #0A439B  L 40.7%  C 0.154   eyebrows, highlights, captions
-   The hue is each accent's --ink-h: its own hue, except blue, whose ink
-   sits at the live navy's 261 while its accent ramp sits at 265. (Every
-   accent states --ink-h, so a subtree with another accent never inherits
-   blue's.) Not the accent ramp itself: its steps run at the hue's full
-   saturation (blue 900: C 0.165, 800: C 0.215).
-   Light mode only. Dark-mode text is white at three strengths (TEXT
-   below): it carries no hue of its own.
-   Out-of-gamut hues are mapped by the browser; the contrast gate checks
-   what actually renders, for every accent.
+   INK -- the one colour of light-mode text
+   A deep navy. The four text steps (TEXT below) are this one colour at
+   four strengths, the way dark-mode text is white at four strengths:
+   one base per scheme, see-through, so a step takes a little of the
+   fill it sits on.
    ------------------------------------------------------------ */
 :root,
 [scheme],
 [temperature],
 [accent] {
-  --ink-900: oklch(26.1% 0.129 var(--ink-h));
-  --ink-800: oklch(33.7% 0.117 var(--ink-h));
-  --ink-700: oklch(40.7% 0.154 var(--ink-h));
-  --ink-600: oklch(51.5% 0.13 var(--ink-h));   /* placeholders, fine print (--text-quaternary) */
+  --ink: #072664;
 }
 
 
@@ -266,18 +205,18 @@
 [scheme],
 [temperature],
 [accent] {
-  /* Light: text follows the accent (INK RAMP above). Dark: white, see-
-     through -- 95, 80 and 65% -- so it has no hue of its own and takes a
-     little of whatever it sits on. Backgrounds follow temperature. */
-  --text-primary:   light-dark( var(--ink-900), rgb(from var(--white) r g b / 0.95) );
-  --text-secondary: light-dark( var(--ink-800), rgb(from var(--white) r g b / 0.80) );
-  --text-tertiary:  light-dark( var(--ink-700), rgb(from var(--white) r g b / 0.65) );
-  /* The quietest text: a placeholder, fine print. Set so it still reads
-     at 4.5:1 where it is hardest: in dark, on a field in a dialog or a
-     drop-down (the overlay, the lightest surface, under the input fill);
-     in light, on a field on the panel. The gate checks it on every
-     surface and on a field on each (scripts/check-contrast.mjs). */
-  --text-quaternary: light-dark( var(--ink-600), rgb(from var(--white) r g b / 0.5) );
+  /* One base per scheme at three strengths: the ink in light (INK above),
+     white in dark. The steps are not even, on purpose:
+       strong   a stronger default, not another colour; used rarely
+       default  what is read
+       subtle   what comes beside default or after it: a second line, a
+                caption, a group label, a placeholder, fine print. In light
+                it is as low as still passes 4.5:1 on the canvas and on a
+                row, hovered or chosen: 0.65 does not
+                (scripts/check-contrast.mjs says where it may not go). */
+  --text-strong:  light-dark( var(--ink),                          rgb(from var(--white) r g b / 0.95) );
+  --text-default: light-dark( rgb(from var(--ink) r g b / 0.85),   rgb(from var(--white) r g b / 0.80) );
+  --text-subtle:  light-dark( rgb(from var(--ink) r g b / 0.66),   rgb(from var(--white) r g b / 0.52) );
   /* Hairlines and frames: see-through, like the fills, so one value sits
      right on any depth and on a tint. Half the strength of a control's
      own edge (--border-default, below). */
@@ -302,15 +241,15 @@
   --mark:           light-dark( var(--mark-light),  var(--mark-dark)  );
   --link-hover:     light-dark( var(--accent-600),  var(--accent-300) );   /* in light, the link's own colour: its underline is what changes under the pointer */
   --selection-bg:   light-dark( var(--pink-100),  var(--pink-800) );   /* pink whatever the accent (WEB-15) */
-  --selection-text: light-dark( var(--ink-900), var(--white) );
+  --selection-text: light-dark( var(--ink), var(--white) );
 
   /* DEPTH -- back to front. Every background on the site is one of these
      four, so "how close is it to the viewer" has one answer:
 
        canvas    the app itself, behind the panels       (furthest back)
-       surface   a panel: the page, the guide
-       raised    one level up from a panel: a dialog, a card inside a panel
-       overlay   what opens over anything, a dialog included: drop-downs,
+       base      a panel: the page, the guide
+       modal     one level up from a panel: a dialog, a card inside a panel
+       dropdown  what opens over anything, a dialog included: drop-downs,
                  menus (closest; only a tooltip is in front of it)
 
      Light: white panels on a pale canvas; depth reads from the shadows
@@ -319,9 +258,9 @@
      instead -- the darkest at the back, the lightest at the front.
      Shadows stay on in both. */
   --bg-canvas:      light-dark( var(--neutral-75),  var(--neutral-1000));
-  --bg-surface:     light-dark( var(--white),       var(--neutral-975) );
-  --bg-raised:      light-dark( var(--white),       var(--neutral-950) );
-  --bg-overlay:     light-dark( var(--white),       var(--neutral-925) );
+  --bg-base:     light-dark( var(--white),       var(--neutral-975) );
+  --bg-modal:      light-dark( var(--white),       var(--neutral-950) );
+  --bg-dropdown:     light-dark( var(--white),       var(--neutral-925) );
   /* The canvas as light from above (shell.css): the same colour, 2.5
      points lighter at the top and darker at the bottom (2 in dark). */
   --bg-canvas-top:    light-dark( oklch(from var(--neutral-75) calc(l + 0.025) c h),
@@ -336,7 +275,7 @@
   /* FILLS -- a tint ON a surface, not a level of its own: hovers, chat
      bubbles, the chosen option, image placeholders. The text colour at
      low opacity, so the same fill works on any depth. (Spelled per mode
-     rather than derived from --text-primary: relative colours of a
+     rather than derived from --text-strong: relative colours of a
      light-dark() value are not reliable across browsers yet.) */
   --fill-subtle:    light-dark( rgb(from var(--neutral-900) r g b / 0.06),
                                 rgb(from var(--white) r g b / 0.07) );
@@ -391,7 +330,7 @@
                                 rgb(from var(--white) r g b / 0.07) );
   --state-pressed:  light-dark( rgb(from var(--neutral-900) r g b / 0.20),
                                 rgb(from var(--white) r g b / 0.12) );
-  --bg-action:      light-dark( var(--accent-600), var(--accent-300) );
+  --bg-action:      light-dark( var(--action-light, var(--accent-600)), var(--accent-300) );   /* an accent may name its own action colour for light mode (blue does) */
   /* VOLUME -- a primary or an outlined button is a solid thing, lit from
      above like the canvas: its face holds its colour for the top third,
      then deepens toward the bottom; it has a hairline edge and casts a
@@ -437,7 +376,7 @@
   --state-hovered-quiet: light-dark( rgb(from var(--neutral-900) r g b / 0.04),
                                      rgb(from var(--white) r g b / 0.04) );
   /* A tooltip stays dark in both schemes, with white text on it. */
-  --bg-tooltip:      light-dark( var(--neutral-950), var(--neutral-700) );
+  --bg-tooltip:      light-dark( var(--neutral-940), var(--neutral-680) );
   --text-on-tooltip: var(--white);
   /* a shortcut's keys: a quiet fill, on a panel and on a tooltip */
   --fill-key:            var(--fill-subtle);
@@ -460,12 +399,15 @@
   --fill-success:       light-dark( rgb(from var(--success) r g b / 0.12),     rgb(from var(--success-soft) r g b / 0.14) );
   --fill-warning:       light-dark( rgb(242 177 0 / 0.22),                    rgb(240 180 40 / 0.16) );   /* see below */
   --fill-danger:        light-dark( rgb(from var(--danger) r g b / 0.12),      rgb(from var(--danger-soft) r g b / 0.14) );
+  /* A destructive action (Delete, in a menu): its label, and its row while
+     pressed. Under the pointer the row takes --fill-danger. */
+  --text-danger:          light-dark( var(--danger-deep), var(--danger-light) );
+  --state-pressed-danger: light-dark( rgb(from var(--danger) r g b / 0.2), rgb(from var(--danger-soft) r g b / 0.24) );
 
-  /* Shadow tint. Light: the original site's navy, kept literal for now;
-     folding it into the accent hue is a deliberate visual change, not a
-     refactor. Dark: black -- the navy is LIGHTER than a dark surface, so
-     there it drew a blue glow around a panel, not a shadow under it. */
-  --shadow-tint:    light-dark( rgb(0 25 100), var(--black) );
+  /* Shadow tint: black in both schemes, like the neutral greys the
+     shadows fall on. (It was the earlier site's navy in light until
+     2026-12-12.) */
+  --shadow-tint:    var(--black);
 }
 
 
@@ -484,7 +426,7 @@
    Rung 400/500 are the punchiest a hue can be in sRGB, so dark
    links sit at 400 and light links at 600: at 500 the cool hues
    miss WCAG AA on black (purple 3.97:1, magenta 4.13, red 4.19).
-   All 48 appearances x 5 text roles are checked at 4.5:1.
+   Every appearance x 5 text roles are checked at 4.5:1.
 
    Adding an accent: one block, generated at the hue's own gamut
                      ceiling so it matches the others in presence.
