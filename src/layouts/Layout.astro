@@ -502,11 +502,11 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
       </header>
 
       <div class="assistant-thread">
-        <!-- The blank state: until the first question, a question and the
-             topics that fit the page (src/data/assistant-site.ts). Drawn here
+        <!-- The blank state: until the first question, a title and the
+             questions that fit the page (src/data/assistant-site.ts). Drawn here
              so it is there before the app has loaded; the app draws the same
              markup when it takes over, and assistant-shell.js remembers a
-             topic picked in the meantime (data-q). -->
+             question picked in the meantime (data-q). -->
         <section class="assistant-empty" aria-labelledby="guide-empty-title">
           <span class="assistant-mark" aria-hidden="true"></span>
           <h3 id="guide-empty-title" data-empty-title>{blank.title}</h3>
@@ -517,9 +517,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
                   <span>{o.icon === 'sparkle'
                     ? <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 2.25Q9.5 6.5 13.75 8 9.5 9.5 8 13.75 6.5 9.5 2.25 8 6.5 6.5 8 2.25Z" /></svg>
                     : <Icon name={o.icon} />}</span>
-                  <strong>{o.title}</strong>
-                  <strong data-as="question">{o.q}</strong>
-                  <strong data-as="short">{o.short || o.q}</strong>
+                  <strong>{o.q}</strong>
                 </button>
               </li>
             ))}
