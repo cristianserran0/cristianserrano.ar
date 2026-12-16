@@ -30,6 +30,7 @@
     background: var(--bg-dropdown);
     color: var(--text-default);
     box-shadow: var(--shadow-overlay);
+    pointer-events: auto;   /* it sits in the header, which lets clicks through to the page */
   }
   .text-tuner label {
     display: grid;
