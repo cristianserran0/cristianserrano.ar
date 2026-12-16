@@ -375,9 +375,6 @@ Passing looks like:
   application on `cristianserrano.ar/analytics` and `/api/analytics`, allowing only
   Cristian's email (one-time PIN). Its team and audience tag are `vars` in
   `wrangler.jsonc`; the Worker checks Access's token against them as well.
-  (The page was `/stats/` until 2026-12-09. The application also keeps
-  `/stats` and `/api/stats` until the rename is live on `master`; remove
-  those two then.)
   Keep the App Launcher off: its custom-domain option refuses public
   hostnames and blocks saving.
 - `npm run dev` is the site at `localhost:4321`. `npm run dev:worker`
