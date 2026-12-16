@@ -191,4 +191,20 @@
   [data-level="base"] { background: var(--bg-base); }
   [data-level="modal"]  { background: var(--bg-modal);  box-shadow: var(--shadow-raised); }
   [data-level="dropdown"] { background: var(--bg-dropdown); box-shadow: var(--shadow-overlay); }
+
+  /* The patterns page's buttons carry whole questions, longer than a
+     phone is wide: there the label wraps and the button grows with it. */
+  .buttons:has(> [data-assistant-specimen]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .button[data-assistant-specimen] {
+    max-width: 100%;
+    height: auto;
+    min-height: var(--control-sm);
+    padding-block: var(--space-1);
+    white-space: normal;
+    text-align: start;
+  }
 }
