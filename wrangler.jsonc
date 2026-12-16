@@ -14,6 +14,11 @@
   "name": "cristianserrano-ar",
   "compatibility_date": "2026-07-11",
   "observability": { "enabled": true },
+  // The site answers only on cristianserrano.ar: its copy on workers.dev is
+  // not behind Access (WEB-23). Said here because a deploy turns it back on
+  // by default. The branches' preview addresses are separate, and stay.
+  "workers_dev": false,
+  "preview_urls": true,
   // `wrangler preview` builds each non-master branch. Previews don't
   // inherit bindings, so the guide's AI and rate limit are declared again
   // here (with their own rate-limit counter).
