@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Handover for any Claude session working on this repo. Written 2026-11-28
+How Cristian and Claude pair on this repo, for any session. Written 2026-11-28
 from a long local session; where something was not verified it says so.
 
 ## 1. What this is
