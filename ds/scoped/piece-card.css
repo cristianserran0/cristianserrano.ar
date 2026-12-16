@@ -44,7 +44,7 @@
     font: var(--type-overline);
     letter-spacing: var(--type-overline-tracking);
     text-transform: var(--type-overline-case);
-    color: var(--text-subdued);
+    color: var(--text-subtle);
     margin: 0;
   }
   .piece-card-meta + p {
@@ -66,7 +66,7 @@
     font: var(--type-overline);
     letter-spacing: var(--type-overline-tracking);
     text-transform: var(--type-overline-case);
-    color: var(--text-subdued);
+    color: var(--text-subtle);
     margin: 0;
   }
   .piece-card dd {

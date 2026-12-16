@@ -1,9 +1,7 @@
 /* Text colours, live: a tool for trying the strengths of the text
    colours on the real pages. Three sliders -- strong, normal, subtle --
    set the tokens on <html> as they move (public/js/text-tuner.js);
-   "normal" is --text-default, and "subtle" drives both --text-subdued
-   and --text-subtle, to try three steps without changing the four
-   tokens. Light and dark keep their own values.
+   "normal" is --text-default, and the other two are named as their tokens. Light and dark keep their own values.
 
    <div class="text-tuner" id="text-tuner" popover="manual">
      <header class="dropdown-title"> <strong>Text colours</strong> <small data-tuner-scheme>Light</small> </header>
@@ -50,7 +48,7 @@
   .text-tuner output {
     grid-row: 1;
     grid-column: 2;
-    color: var(--text-subdued);
+    color: var(--text-subtle);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
     font-variant-numeric: tabular-nums;   /* the numbers change in place, without moving */

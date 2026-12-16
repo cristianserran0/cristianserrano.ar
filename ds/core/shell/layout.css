@@ -173,7 +173,7 @@
   .site-footer p {
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
-    color: var(--text-subdued);
+    color: var(--text-subtle);
     margin-block: 0;
   }
   .site-footer p + p { margin-top: var(--space-2); }

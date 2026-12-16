@@ -217,8 +217,8 @@ numbers over adjectives.
 
 ### Colour and type
 
-- Text roles (2026-12-12; the names were primary, secondary, tertiary, quaternary): `--text-default` is the default, on `body`: paragraphs, controls, menu items, what is typed. `--text-strong` is for titles (every `h1`-`h6`, set in `base.css`) and some emphasis: a link, the chosen option, a menu item under the pointer. `--text-subdued` is a description or additional text beside a default: a second line, a caption, a hint, a label over a value. `--text-subtle` is what comes last: a group's label in a menu, a placeholder, fine print; it passes 4.5:1 on every fill except a chosen row under the pointer in a drop-down, so it does not go in a row that can be chosen.
-- Text is one base per scheme at four strengths: light is the ink `#072664` at 100 / 92 / 76 / 66%, dark is white at 100 / 90 / 65 / 52% (subtle is the lowest that passes the check: 67 to 66 and 53 to 52 are the last steps before a failure). Dark surfaces are fixed
+- Text roles (three since 2026-12-16; subdued was merged into subtle): `--text-default` is the default, on `body`: paragraphs, controls, menu items, what is typed. `--text-strong` is for titles (every `h1`-`h6`, set in `base.css`) and some emphasis: a link, the chosen option, a menu item under the pointer. `--text-subtle` is what comes beside a default or after it: a second line, a caption, a hint, a label over a value, a menu's group label, a placeholder, fine print. It does not pass 4.5:1 on the strong fill, a pressed control, a warning in a drop-down, or a chosen row under the pointer in a drop-down, so it does not go there (`SUBTLE_NOT_ON` in `check-contrast.mjs`).
+- Text is one base per scheme at three strengths: light is the ink `#072664` at 100 / 85 / 66%, dark is white at 95 / 80 / 52% (Cristian's values, with light subtle at 66 rather than his 65: 65 fails on the canvas at 4.43:1). Dark surfaces are fixed
   neutral levels (canvas, base, modal, dropdown, tooltip: `--bg-*`, exact greys he chose); a level one
   step lighter failed contrast, so do not nudge them without the check.
 - Variable Inter (`public/fonts/inter/`), weights by role, not by size (2026-12-12, `tokens/type.css`): text 360 is what is read; ui 450 is what is pressed or operated (menu items, buttons, controls); medium 500 is a label over what it names; semibold 600 is headings, what is chosen (the current page, section, or chat, an option that is on, the title naming the one open), the primary button, and inline emphasis; bold 700 is the subtitle under a page's title and the capitals label. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
@@ -247,6 +247,10 @@ numbers over adjectives.
   once). Disney's is the one exception (a plain "D" mark). No employer:
   the site's diamond on white. Employer tiles have a subtle outline and a
   resting shadow; client circles have the shadow only.
+- **Tooltips** (`public/js/tooltip.js`, `components/tooltip.css`): a control's
+  `aria-label`, drawn in the top layer and placed where there is room, so no
+  panel cuts it. `data-tooltip="start|end|top"` is a preference, not a fix for
+  clipping. `data-tooltip-text` is for a name too long to show.
 - **Modals:** `.panel-modal` wrapper with a `<dialog open>` inside, never
   `showModal()`. The script sets `hidden` and makes the panel `inert`.
   All of them fade in and out (in `modal.css`). Do not empty a modal's

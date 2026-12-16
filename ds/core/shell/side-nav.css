@@ -271,21 +271,6 @@
       background: var(--bg-base);
       pointer-events: auto;
     }
-    /* their tooltips open to the left, beside the button, not over its neighbour */
-    .site-actions .button::after {
-      top: 50%;
-      right: calc(100% + 2 * var(--tooltip-offset));
-      left: auto;
-      translate: 0 -50%;
-    }
-    /* and a shortcut's keys with it, at its end (tooltip.css) */
-    .site-actions .button[data-shortcut]::before,
-    .site-actions .button[data-shortcut]:focus-visible::before {
-      top: 50%;
-      right: calc(100% + 2 * var(--tooltip-offset) + var(--space-2));
-      translate: 0 -50%;
-    }
-
   }
 
   /* A section reached from the index lands clear of the top bar (the

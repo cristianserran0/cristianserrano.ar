@@ -66,7 +66,7 @@
 
   [data-token="text-strong"]   { background: var(--text-strong); }
   [data-token="text-default"] { background: var(--text-default); }
-  [data-token="text-subdued"]  { background: var(--text-subdued); }
+  [data-token="text-subtle"]  { background: var(--text-subtle); }
   [data-token="link"]           { background: var(--link); }
   [data-token="mark"]           { background: var(--mark); }
   [data-token="link-hover"]     { background: var(--link-hover); }

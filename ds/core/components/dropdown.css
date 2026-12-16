@@ -67,7 +67,7 @@
   }
   .dropdown-title small {
     padding-inline: var(--space-half);
-    color: var(--text-subdued);
+    color: var(--text-subtle);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }

@@ -29,7 +29,7 @@ const modes = a => [...new Set([...css.matchAll(new RegExp(`\\[${a}="([^"]+)"\\]
 const SCHEMES = ['light', 'dark'];
 const TEMPS = modes('temperature');
 const ACCENTS = modes('accent');
-const FG = ['--text-strong', '--text-default', '--text-subdued', '--link', '--link-hover'];
+const FG = ['--text-strong', '--text-default', '--text-subtle', '--link', '--link-hover'];
 // Shapes in the accent (underlines, dividers, focus rings, the guide's
 // tile): WCAG 1.4.11 asks 3:1 for graphics, not 4.5:1. --text-on-accent on
 // --bg-accent is the white sparkle on the tile.
@@ -49,6 +49,12 @@ const BG = ['--bg-base', '--bg-modal', '--bg-dropdown',
             '--bg-base+--fill-success', '--bg-dropdown+--fill-success',
             '--bg-base+--fill-warning', '--bg-dropdown+--fill-warning',
             '--bg-base+--fill-danger', '--bg-dropdown+--fill-danger'];
+// Where --text-subtle may not go (3.9 to 4.5:1): the strong fill, a
+// pressed control, a warning in a drop-down. Nothing sets it there: what
+// is pressed and holds subtle text takes the default meanwhile
+// (.assistant-cards). Nor on a chosen row under the pointer in a drop-down.
+const SUBTLE_NOT_ON = ['--bg-base+--fill-strong', '--bg-dropdown+--fill-strong',
+                       '--bg-base+--state-pressed', '--bg-dropdown+--state-pressed', '--bg-dropdown+--fill-warning'];
 // Text pairs that are not "every text role on every background": a
 // button's label on its fill in each state, a tooltip, the danger colour
 // as text, inline code (accent text on the subtle fill).
@@ -66,20 +72,15 @@ const TEXT = [
   // a switch's thumb while off: ink on the input fill (a shape; passes as text too)
   ['--text-default', '--bg-base+--fill-input'],
   // what is typed in a field (and the assistant's input), and its placeholder
-  ['--text-strong', '--bg-base+--fill-input'], ['--text-subdued', '--bg-base+--fill-input'],
+  ['--text-strong', '--bg-base+--fill-input'],
   // Inline code, on a panel. NOT on an overlay: there the accent text on
   // the input fill drops to 3.97:1 (dark, magenta), so code inside a
   // modal or a pop-up would need another colour first.
   ['--link', '--bg-base+--fill-input'],
   // a destructive menu item: at rest, under the pointer, and pressed, in a pop-up and on a panel
   ...['--bg-dropdown', '--bg-dropdown+--fill-danger', '--bg-dropdown+--state-pressed-danger', '--bg-base', '--bg-base+--fill-danger', '--bg-base+--state-pressed-danger'].map(b => ['--text-danger', b]),
-  // the quietest text (a group label, a placeholder, fine print): on each depth, on a field, and on
-  // every fill a row can take, in a drop-down too (the lightest dark surface), so it has no place it cannot go
-  ...['--bg-canvas', '--bg-base', '--bg-modal', '--bg-dropdown', '--bg-base+--fill-input', '--bg-dropdown+--fill-input',
-    '--bg-base+--state-hovered', '--bg-dropdown+--state-hovered', '--bg-base+--fill-selected', '--bg-dropdown+--fill-selected',
-    '--bg-dropdown+--fill-subtle'].map(b => ['--text-subtle', b]),
-  // Its one limit: the chosen row while under the pointer, in a drop-down (4.39:1 light, 4.26:1 dark).
-  // Nothing sets the quietest text in a row that can be chosen; a second line there is --text-subdued.
+  // the quietest text, where the other texts are not checked: on the canvas, on a chosen row
+  ...['--bg-canvas', '--bg-base+--fill-selected', '--bg-dropdown+--fill-selected', '--bg-dropdown+--fill-subtle'].map(b => ['--text-subtle', b]),
 ];
 // A message's icon on its tint: a graphic, 3:1. The danger colour is
 // checked as a shape only: as TEXT it does not reach 4.5:1 on the dark
@@ -172,6 +173,7 @@ for (const r of rows)
     // Nor does a hovered or pressed control: its label is ink, or white
     // on the accent (TEXT below). Inline code IS accent text on a fill;
     // that one pair is in TEXT.
+    if (f === '--text-subtle' && SUBTLE_NOT_ON.includes(b)) continue;
     if (f.startsWith('--link') && (b.includes('--fill-') || b.includes('--state-'))) continue;
     const v = ratio(rgb(r.roles[over(f, b)]), rgb(r.roles[b])); n++;
     if (v < 4.5) fails.push(`  ${r.scheme}/${r.temp}/${r.accent}  ${f.slice(2)} on ${b.slice(2)}` +

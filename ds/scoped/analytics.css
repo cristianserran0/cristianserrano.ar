@@ -93,7 +93,7 @@
     flex-wrap: wrap;
     gap: var(--space-1) var(--space-3);
     margin: 0 0 var(--space-4);
-    color: var(--text-subdued);
+    color: var(--text-subtle);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }
@@ -188,7 +188,7 @@
      its height and baseline; the chats keep a card. The note is tertiary,
      like any hint. */
   .analytics-none {
-    color: var(--text-subdued);
+    color: var(--text-subtle);
     font: var(--type-ui);
     letter-spacing: var(--type-ui-tracking);
   }

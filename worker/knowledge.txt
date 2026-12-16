@@ -43,7 +43,7 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 - Case study tiles open a short summary first, and from there the full page. Back from a case study returns to where the visitor was, scrolled to the same place.
 
 ## This site: colour and depth in dark mode
-- In dark mode, text is white at four strengths (95%, 80%, 65% and 50%), and each depth level steps lighter, because shadows barely show on dark.
+- In dark mode, text is white at three strengths (95%, 80%, and 52%), and each depth level steps lighter, because shadows barely show on dark.
 - The light background has a faint top-to-bottom fade, like a lit surface.
 
 ## This site: engineering, accessibility, security, performance

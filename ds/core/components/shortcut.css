@@ -6,8 +6,8 @@
 
      <kbd class="shortcut" aria-hidden="true">⌘K</kbd>
 
-   In a tooltip it is drawn by the control itself, from data-shortcut
-   (tooltip.css), on the tooltip's dark fill. */
+   In a tooltip it is written from the control's data-shortcut
+   (tooltip.js), on the tooltip's dark fill. */
 
 @layer components {
   .shortcut {

@@ -39,7 +39,7 @@
   }
   /* the line under the number: what it's made of */
   .stat-cards dd + dd {
-    color: var(--text-subdued);
+    color: var(--text-subtle);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }

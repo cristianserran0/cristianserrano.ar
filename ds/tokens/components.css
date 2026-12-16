@@ -67,17 +67,14 @@
 
   /* controls */
   --tooltip-max:        15rem;     /* 240px, then it wraps */
+  --tooltip-lines:      3;         /* then it is cut */
   --attachment-size:    4rem;      /* 64px: a pasted screenshot, in the assistant's input */
   --shot-max:           12.5rem;   /* 200px: that screenshot, in the question it went with */
-  --tooltip-offset:     var(--space-1);   /* 4px below its control */
   /* a shortcut's keys (components/shortcut.css): 20px tall, 6px each side,
-     8px clear of the action's name; --key-room is the keys' width, which
-     varies (⌘K, Ctrl + K), measured and set on the control by
-     shortcuts in assistant-shell.js so its tooltip leaves room for them */
+     8px clear of the action's name */
   --key-height:         var(--leading-20);
   --key-pad:            0.375rem;
   --key-gap:            var(--space-2);
-  --key-room:           0rem;
   --field-pad-block:    0.3125rem; /* 5px: a 20px line in a 32px field with a 1px border */
   --checkbox-size:      1.125rem;  /* 18px box; its 1px margin makes the 20px space it takes */
   --checkbox-radius:    0.375rem;  /* 6px */
@@ -106,7 +103,7 @@
   --chat-card-thumb:     3rem;            /* 48px: a case study's image on a card under an answer */
   --chat-list-max:       50vh;            /* the list of chats scrolls past half the window */
   /* the thinking step's light: the line's colour, brighter in the middle, passing across */
-  --shimmer-text:        linear-gradient(90deg, var(--text-subdued) 0% 40%, var(--text-strong) 50%, var(--text-subdued) 60% 100%);
+  --shimmer-text:        linear-gradient(90deg, var(--text-subtle) 0% 40%, var(--text-strong) 50%, var(--text-subtle) 60% 100%);
   --shimmer-size:        300% 100%;
   /* The part pointed at while picking context: a rounded line a little
      clear of it, and a faint tint of the accent over it and out to the

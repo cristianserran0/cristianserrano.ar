@@ -90,7 +90,7 @@
   .menu-item > span:has(small) { display: grid; }
   .menu-item:has(small) > svg:first-child { align-self: flex-start; margin-top: var(--menu-icon-offset); }
   .menu-item small {
-    color: var(--text-subdued);
+    color: var(--text-subtle);
     font: var(--type-caption);
     letter-spacing: var(--type-caption-tracking);
   }

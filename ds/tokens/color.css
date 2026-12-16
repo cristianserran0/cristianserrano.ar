@@ -205,19 +205,17 @@
 [scheme],
 [temperature],
 [accent] {
-  /* One base per scheme at four strengths: the ink in light (INK above),
+  /* One base per scheme at three strengths: the ink in light (INK above),
      white in dark. The steps are not even, on purpose:
        strong   a stronger default, not another colour; used rarely
        default  what is read
-       subdued  additional information beside default; reads as different
-       subtle   the quietest: a group label, a placeholder, fine print.
-                As low as still passes 4.5:1 on every fill, the chosen row
-                in a drop-down included (scripts/check-contrast.mjs).
-     The strengths were picked so light and dark give about the same
-     contrast on a drop-down: 14-15, 11-12.5, 7, 5.5. */
-  --text-strong:  light-dark( var(--ink),                          var(--white) );
-  --text-default: light-dark( rgb(from var(--ink) r g b / 0.92),   rgb(from var(--white) r g b / 0.90) );
-  --text-subdued: light-dark( rgb(from var(--ink) r g b / 0.76),   rgb(from var(--white) r g b / 0.65) );
+       subtle   what comes beside default or after it: a second line, a
+                caption, a group label, a placeholder, fine print. In light
+                it is as low as still passes 4.5:1 on the canvas and on a
+                row, hovered or chosen: 0.65 does not
+                (scripts/check-contrast.mjs says where it may not go). */
+  --text-strong:  light-dark( var(--ink),                          rgb(from var(--white) r g b / 0.95) );
+  --text-default: light-dark( rgb(from var(--ink) r g b / 0.85),   rgb(from var(--white) r g b / 0.80) );
   --text-subtle:  light-dark( rgb(from var(--ink) r g b / 0.66),   rgb(from var(--white) r g b / 0.52) );
   /* Hairlines and frames: see-through, like the fills, so one value sits
      right on any depth and on a tint. Half the strength of a control's

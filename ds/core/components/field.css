@@ -74,13 +74,13 @@
     font-weight: var(--weight-medium);
   }
   .form-item label small {
-    color: var(--text-subdued);
+    color: var(--text-subtle);
     font: var(--type-ui-small);
     letter-spacing: var(--type-ui-tracking);
   }
   .form-item p {
     margin: 0;
-    color: var(--text-subdued);
+    color: var(--text-subtle);
     font: var(--type-ui-small);
     letter-spacing: var(--type-ui-tracking);
   }

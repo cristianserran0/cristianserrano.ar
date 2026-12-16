@@ -1,7 +1,6 @@
 /* Text colours, live (tools/text-tuner.css): three sliders that set the
    text colours' strengths on <html> as they move, so a change shows on
-   the real page at once. "Normal" is --text-default; "subtle" drives
-   --text-subdued and --text-subtle together. Light and dark keep their
+   the real page at once. "Normal" is --text-default. Light and dark keep their
    own values; what is set is kept for the visit and follows from page to
    page. Reset removes it all and the stylesheet's values return.
 
@@ -12,8 +11,7 @@
   const root = document.documentElement;
   const KEY = 'text-tuner';
   // slider -> the tokens it sets
-  // (the first of each is where its slider starts: subtle starts at --text-subtle's strength)
-  const TOKENS = { strong: ['--text-strong'], normal: ['--text-default'], subtle: ['--text-subtle', '--text-subdued'] };
+  const TOKENS = { strong: ['--text-strong'], normal: ['--text-default'], subtle: ['--text-subtle'] };
   const BASE = { light: '--ink', dark: '--white' };
 
   // A value as the browser resolves it, for one scheme: [r, g, b, a].
