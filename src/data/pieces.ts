@@ -12,6 +12,7 @@
    Order matters: it is the order the featured pieces are listed in,
    on Home and when the assistant names them. */
 import type { ImageMetadata } from 'astro';
+import justrelateHero from '../assets/work/justrelate-head-of-design/hero.png';
 import kaiaCover from '../assets/work/work3-cover.png';
 import kaiaActivationHero from '../assets/work/kaia-health-activation/hero.png';
 import googleCover from '../assets/work/work1-cover.png';
@@ -30,6 +31,9 @@ export interface Piece {
      beside it and the title has to name the client itself. */
   cardTitle?: string;
   client: string;
+  /* Under the title in the case study's opening, in place of the client and
+     years: for a piece whose title is already the client. */
+  subtitle?: string;
   years: string;
   label: string;
   /* Wall image and first-screen image. A string is a file in public/. */
@@ -49,20 +53,18 @@ export interface Piece {
 
 export const pieces: Piece[] = [
   {
+    /* DRAFT (2026-12-17, WEB-17): facts to confirm are Checks on its page. */
     slug: 'justrelate-head-of-design',
-    title: 'JustRelate Home',
+    title: 'JustRelate',
     client: 'JustRelate',
     years: 'Dec 2024 – present',
-    label: 'I defined the platform vision, unified a fragmented product suite, built DesignOps from scratch, and conceptualised the JR Coworker AI layer.',
-    cover: '/work/justrelate-head-of-design/cover.png',
-    hero: '/work/justrelate-head-of-design/cover.png',
-    alt: 'JustRelate Home platform',
-    facts: { category: 'B2B, SaaS, Design Operations, Design Leadership, AI', platforms: 'Web', role: 'Head of Design', time: 'Dec 2024 – present' },
-    /* Not published: its page (src/pages/work/_justrelate-head-of-design.astro)
-       is kept out of the build until the agreement with JustRelate is
-       signed. To publish: rename the file without the underscore, set
-       this to true, and list the slug under the position again. */
-    featured: false,
+    subtitle: 'I led Design as we built a platform from a group of separate products.',
+    label: 'I led Design as we built a platform from a group of separate products.',
+    cover: justrelateHero,
+    hero: justrelateHero,
+    alt: 'JustRelate Home, with Coworker open beside it',
+    facts: { category: 'B2B, SaaS, AI, Design Leadership, Design Operations, Strategy', platforms: 'Web', role: 'Head of Design', time: 'Dec 2024 – present' },
+    featured: true,
   },
   {
     slug: 'kaia-health-kinetic-design-system',
@@ -151,20 +153,19 @@ export const pieces: Piece[] = [
     facts: { category: 'B2C, Productivity.', platforms: 'Web', role: 'Product Designer', time: '12 months' },
     featured: false,
   },
-  /* The cases inside JustRelate Home, each on a page of its own
-     (src/pages/work/justrelate/). DRAFTS, not listed anywhere for now:
+  /* The parts of the JustRelate case study in detail, each on a page of its own
+     (src/pages/work/_justrelate/). DRAFTS, kept out of the build for now:
      Home shows the one JustRelate case study above (positions.ts), and
-     these pages are hidden from search engines and from the sitemap.
-     Labels and categories are drafts; the cover is the parent's, which
-     is still missing. */
+     these come later. Labels and categories are drafts; the cover is the
+     parent's. */
   {
     slug: 'justrelate/platform-vision',
     title: 'Platform vision',
     client: 'JustRelate',
     years: 'Dec 2024 – present',
     label: 'I reframed a suite of independent products as one platform, with JustRelate Home at its centre.',
-    cover: '/work/justrelate-head-of-design/cover.png',
-    hero: '/work/justrelate-head-of-design/cover.png',
+    cover: justrelateHero,
+    hero: justrelateHero,
     alt: 'Platform vision',
     facts: { category: 'B2B, SaaS, Product strategy', platforms: 'Web', role: 'Head of Design' },
     featured: false,
@@ -175,8 +176,8 @@ export const pieces: Piece[] = [
     client: 'JustRelate',
     years: 'Dec 2024 – present',
     label: 'I conceptualised JR Coworker, the AI layer on top of the JustRelate platform.',
-    cover: '/work/justrelate-head-of-design/cover.png',
-    hero: '/work/justrelate-head-of-design/cover.png',
+    cover: justrelateHero,
+    hero: justrelateHero,
     alt: 'JR Coworker',
     facts: { category: 'B2B, SaaS, AI', platforms: 'Web', role: 'Head of Design' },
     featured: false,
@@ -187,8 +188,8 @@ export const pieces: Piece[] = [
     client: 'JustRelate',
     years: 'Dec 2024 – present',
     label: 'I turned designers working in silos into one team, and built DesignOps from scratch.',
-    cover: '/work/justrelate-head-of-design/cover.png',
-    hero: '/work/justrelate-head-of-design/cover.png',
+    cover: justrelateHero,
+    hero: justrelateHero,
     alt: 'Design team & DesignOps',
     facts: { category: 'Design Leadership, Design Operations', platforms: 'Web', role: 'Head of Design' },
     featured: false,
@@ -200,8 +201,8 @@ export const pieces: Piece[] = [
     client: 'JustRelate',
     years: 'Dec 2024 – present',
     label: '',
-    cover: '/work/justrelate-head-of-design/cover.png',
-    hero: '/work/justrelate-head-of-design/cover.png',
+    cover: justrelateHero,
+    hero: justrelateHero,
     alt: 'Brand refresh',
     facts: { category: 'Branding', platforms: 'Web', role: 'Head of Design' },
     featured: false,

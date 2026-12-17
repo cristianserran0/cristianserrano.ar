@@ -45,6 +45,7 @@ const { toggle = false, pieces = false } = Astro.props;
           <li>Led the creation and development of JR Coworker, a multi-level AI assistant that assists users throughout the whole experience: from the website, through the platform, and into specific products.</li>
         </ul>
         </EntryMore>
+        {pieces && <WorkTiles heading="h4" pieces={piecesOf(['justrelate-head-of-design'])} titleOnly />}
       </div>
     </article>
 

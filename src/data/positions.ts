@@ -51,15 +51,9 @@ export const positions: Position[] = [
     years: '2024 – Present',
     place: 'Munich, Germany / Remote',
     line: 'Defining platform vision and building DesignOps from the ground up, for B2B software used by Marketing, Sales and Service teams.',
-    /* Nothing is published until the agreement with JustRelate is signed.
-       The case study ('justrelate-head-of-design') and the draft pages of
-       its four parts (platform vision, JR Coworker, the team and
-       DesignOps, the brand refresh) are kept out of the build: their
-       files in src/pages/work/ start with an underscore. To publish,
-       rename them back, list the slugs here and drop `soon`
-       (src/data/pieces.ts has them). */
-    pieces: [],
-    soon: true,
+    /* The detailed pages of its parts (src/pages/work/_justrelate/) are
+       kept out of the build until they are written. */
+    pieces: ['justrelate-head-of-design'],
   },
   {
     employer: 'Kaia Health',

@@ -113,8 +113,10 @@ its code and its AI assistant are part of what is being shown.
 
 The CV's text is written in `src/components/CvExperience.astro` and
 `CvMore.astro`, not in data; Home reads it, and `/cv/` redirects to Home. JustRelate's
-case study pages are kept under `src/pages/work/_justrelate*` (the
-underscore keeps them out of the build) until WEB-17.
+general case study is `work/justrelate-head-of-design` (WEB-17, a draft on
+alpha, drawn first in Cristian's Figma file "JustRelate - Case studies");
+its detailed pages are kept under `src/pages/work/_justrelate/` (the
+underscore keeps them out of the build) until they are written.
 
 ## 2. How we work
 
