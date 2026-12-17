@@ -71,6 +71,10 @@ export default defineConfig({
   // with a 301 on Cloudflare; these do the same on the dev server, and
   // leave a small redirect page in the build as a fallback.
   redirects: { '/cv/': '/', '/work/': '/' },
+  // A page is fetched when the pointer rests on its link (or a finger
+  // touches it), so it is there by the click. Only its HTML, and nothing in
+  // it runs: a page not opened is not a visit (public/js/visits.js).
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/analytics') && !page.includes('/template') && !page.includes('/assistant-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
   vite: {
     plugins: [freshStyles, reviewAnswers],

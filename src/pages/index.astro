@@ -9,6 +9,9 @@ import Layout from '../layouts/Layout.astro';
 import profile from '../data/profile.json';   // the role and summary, said once for every page (and llms.txt, checked at build)
 import CvExperience from '../components/CvExperience.astro';
 import CvMore from '../components/CvMore.astro';
+/* whole years since June 2009, as of this build */
+const now = new Date();
+const years = now.getFullYear() - 2009 - (now.getMonth() < 5 ? 1 : 0);
 ---
 
 <Layout
@@ -17,7 +20,7 @@ import CvMore from '../components/CvMore.astro';
 >
   <header class="intro">
     <h1>Hi! I'm Cristian :) </h1>
-    <p>With <span id="experienceYears">17+ years</span> of experience as a designer, I enjoy simplifying complex challenges and setting design teams up for success. I focus on product design, design systems, and design leadership, with a strong background in visual and UI design.</p>
+    <p>With {years}+ years of experience as a designer, I enjoy simplifying complex challenges and setting design teams up for success. I focus on product design, design systems, and design leadership, with a strong background in visual and UI design.</p>
     <p>I've led design implementation across multiple platforms and devices, bridging Design and Engineering while leveraging research and user feedback to drive user-centered and business-empowering solutions.</p>
   </header>
 

@@ -1,6 +1,6 @@
 /* Resolve the stored appearance before first paint, so there is no flash.
-   Loaded render-blocking in <head>, as a file rather than inline, so a
-   strict Content-Security-Policy (script-src 'self') does not block it. */
+   The build writes it into the page's <head>, so it costs no request, and
+   adds its hash to the Content-Security-Policy (scripts/page-scripts.mjs). */
 (function () {
   var d = document.documentElement;
   // Until the page has loaded, nothing in the shell may animate

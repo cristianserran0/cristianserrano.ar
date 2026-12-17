@@ -313,8 +313,19 @@ numbers over adjectives.
 
 ### Things that bit us
 
-- `/js/*` is served `no-cache` on purpose: unhashed scripts were once
-  cached for a week and visitors ran stale code.
+- Unhashed scripts were once cached for a week and visitors ran stale code;
+  then, served `no-cache`, all 15 were checked with the server on every page
+  change. Since 2026-12-17 the build (`scripts/page-scripts.mjs`) joins the
+  head's `defer` scripts from `public/js/` into one file, names every script
+  by its content, and writes `appearance-init.js` into the page with its hash
+  in the CSP. Any other inline script fails the build. The dev server serves
+  `public/js/` as it is. A script only one page needs goes on that page or
+  component, not in `Layout.astro`.
+- Links fetch their page when the pointer rests on them (`prefetch` in
+  `astro.config.mjs`). Not prerender: that would run the page and count a
+  visit nobody made.
+- The year in the footer and on About, and "17+ years" on Home, are written by
+  the build: deploy once after New Year and once after 1 June.
 - The dev server can serve stale CSS after editing an imported stylesheet
   (a flash, transitions replaying). `astro.config.mjs` has a dev-only fix;
   if it still happens, restart the server. The built site is unaffected.
@@ -333,7 +344,7 @@ Run before every commit:
 
 ```
 npm run check     # tokens + contrast (CONTRAST_WORST=--text-subtle npm run check:contrast prints one text's lowest ratio on each background)
-npm run build     # tokens again, the assistant's imports, astro build, guide index
+npm run build     # tokens again, the assistant's imports, astro build, guide index, page scripts
 ```
 
 Passing looks like:

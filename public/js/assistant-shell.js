@@ -578,8 +578,7 @@
 
   // ---- start the app now ----
   // Its tag in the head is deferred, so it would wait its turn behind the
-  // page's other scripts, each checked with the server on every page
-  // (public/_headers). With a chat open the panel stood empty meanwhile.
+  // page's other scripts. With a chat open the panel stood empty meanwhile.
   // Asking for the same module here runs it as soon as it is in, which
   // from the cache is at once; the tag then finds it already run.
   var app = document.querySelector('script[type="module"][src*="Layout.astro"]');
