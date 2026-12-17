@@ -25,12 +25,15 @@ export interface Experiment {
 export const experiments: Experiment[] = [
   /* WEB-17. From a tile on Home to a case study: a tile with one line that
      opens the case study directly, and an opening that puts the details
-     first and the image last. Its content is the fields marked ON TRIAL in
+     first and the image last. The three "details" options share all of that
+     and differ only in the facts' labels and text colours. Its content is the fields marked ON TRIAL in
      pieces.ts, its markup what carries data-trial, its styles the end of
      styles/tools/experiments.css. */
   { key: 'opening', label: 'Home to a case study', options: [
     { value: 'image', label: 'A card, then the image first' },
-    { value: 'details', label: 'Straight in, details first' },
+    { value: 'details', label: 'Details first: capital labels, all quiet' },
+    { value: 'details-values', label: 'Details first: capital labels, values stand out' },
+    { value: 'details-labels', label: 'Details first: plain labels stand out' },
   ] },
   /* WEB-17. The figures that have a dark drawing (PieceFigure.astro):
      JustRelate's. Seen in dark mode only. */

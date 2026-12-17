@@ -43,7 +43,7 @@
 
   // The "opening" experiment (data/experiments.ts): a case study's tile
   // goes straight to the page.
-  function direct(link) { return document.documentElement.getAttribute('experiment-opening') === 'details' && !!link.closest('.work-tile'); }
+  function direct(link) { return (document.documentElement.getAttribute('experiment-opening') || '').indexOf('details') === 0 && !!link.closest('.work-tile'); }
 
   // tell assistive technology that these links open a dialog
   Array.prototype.forEach.call(document.querySelectorAll('.work-tile > a, .project-card > a'), function (a) {
