@@ -210,7 +210,7 @@ const pieces = {
       '- **The exam**: 33 questions in 60 minutes, as in the real test. No tutor, and no result until you hand it in.',
       '- **The tutor**: this site’s assistant, adapted. It explains an answer once you have given yours, and only gives a hint before.'),
     role: lines(
-      'Cristian **designed and built it**, with Claude Code as his pair for the code. It is a side project from 2026, and free to use: the link is at the top of [its page](/work/einbuergerungstest/).') },
+      'Cristian **designed and built it**, with Claude Code as his pair for the code, to practise for the test himself. It is a side project from 2026, and free to use: the link is at the top of [its page](/work/einbuergerungstest/).') },
 
   [SITE.path]: { page: SITE,
     special: lines(

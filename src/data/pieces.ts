@@ -178,7 +178,7 @@ export const pieces: Piece[] = [
     years: '2026',
     label: 'I designed and built a practice app for the German citizenship test, with every question of the official catalogue and a tutor that explains the answers.',
     opening: [
-      'A practice app for the German citizenship test. It has every question of the official catalogue: 300 general ones, and 10 for each of the 16 states.',
+      'I built this app to practise for the German citizenship test myself. It has every question of the official catalogue: 300 general ones, and 10 for each of the 16 states.',
       'It\'s free, works offline, and doesn\'t need an account.',
     ],
     live: { text: 'Open the app', href: 'https://germancitizenship.cristianserrano.ar/' },
