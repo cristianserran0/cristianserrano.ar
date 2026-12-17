@@ -23,13 +23,6 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
-  /* WEB-17. The weight of the labels over a case study's facts (Category,
-     Platforms, Time), all at 14px in the subtle colour. */
-  { key: 'labels', label: 'Case study labels', options: [
-    { value: 'medium', label: 'Medium, 500' },
-    { value: 'semibold', label: 'Semibold, 600' },
-    { value: 'text', label: 'Regular, 360' },
-  ] },
   /* WEB-17. The figures that have a dark drawing (PieceFigure.astro):
      JustRelate's. Seen in dark mode only. */
   { key: 'figures', label: 'Figures in dark mode', options: [

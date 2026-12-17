@@ -51,10 +51,6 @@
   }
 }
 
-/* ---- on trial: the labels of a case study's facts (data/experiments.ts, "labels") ---- */
-[experiment-labels="semibold"] .prose .facts dt { font-weight: var(--weight-semibold); }
-[experiment-labels="text"] .prose .facts dt { font-weight: var(--weight-text); }
-
 /* ---- on trial: figures in dark mode (data/experiments.ts, "figures") ----
    The drawing for the mode in force shows. No scheme on <html> means the
    system decides. */

@@ -2,11 +2,9 @@
 /* DRAFT (2026-12-17, WEB-17). The general JustRelate case study, from page
    "1 General" of Cristian's Figma file "JustRelate - Case studies": the
    text is the file's, and so are the images, with their phone versions
-   beside the page. Facts still to confirm are <Check>s
-   (components/Check.astro). The detailed pages (_justrelate/) come later. */
+   beside the page. The detailed pages (_justrelate/) come later. */
 import Layout from '../../layouts/Layout.astro';
 import PieceFigure from '../../components/PieceFigure.astro';
-import Check from '../../components/Check.astro';
 const jImgs = import.meta.glob('/src/assets/work/justrelate-head-of-design/*.png', { eager: true });
 const jImg = (n) => (jImgs[`/src/assets/work/justrelate-head-of-design/${n}`] as any)?.default;
 ---
@@ -31,7 +29,7 @@ const jImg = (n) => (jImgs[`/src/assets/work/justrelate-head-of-design/${n}`] as
     <article>
       <h3>How it grew</h3>
       <p>The group was formed in 2020, when the investor BID Equity brought two software companies together: Infopark, which made the website builder Scrivito, and PiSA sales, which made a CRM. Planware joined in 2022 with its product configurator, and Dartagnan in 2023 with its email builder.</p>
-      <p>When I arrived at the end of 2024, the group could cover most of a customer’s journey. But each product had been designed by a different company, for its own customers. What was missing was a design for the whole. <Check id="jr-context">“What was missing was a design for the whole”: is that a fair way to say why you were brought in?</Check></p>
+      <p>When I arrived at the end of 2024, the group could cover most of a customer’s journey. But each product had been designed by a different company, for its own customers. What was missing was a design for the whole.</p>
     </article>
   </section>
 
@@ -67,8 +65,8 @@ const jImg = (n) => (jImgs[`/src/assets/work/justrelate-head-of-design/${n}`] as
 
   <section id="justrelate-first">
     <h2>JustRelate first</h2>
-    <p>JustRelate used the same mark as its products, only in orange. Next to them, it looked like one more product, not the company behind them all. <Check id="jr-one-more">Is this why the rebrand started with JustRelate? The reason is my reading.</Check></p>
-    <p>So we started there, and removed everything between the company and its products: no CX Cloud, no suites. The mark keeps its two interlocking pieces, but both are orange now, and the wordmark is new. The refresh also reflects how the brand itself had changed: it was more mature by then, and bolder. <Check id="jr-cx-cloud">“We removed” CX Cloud and the suites: was that your proposal?</Check></p>
+    <p>JustRelate used the same mark as its products, only in orange. Next to them, it looked like one more product, not the company behind them all. It also looked dated, in a dull orange and grey.</p>
+    <p>So we started there, and removed everything between the company and its products: no CX Cloud, no suites. The mark keeps its two interlocking pieces, but both are orange now, and the wordmark is new. The refresh also reflects how the brand itself had changed: it was more mature by then, and bolder.</p>
     <PieceFigure src={jImg("identity.png")} phone={jImg("identity-phone.png")}
       dark={jImg("identity-dark.png")} darkPhone={jImg("identity-dark-phone.png")} framed
       alt="The old JustRelate logo, an orange and grey mark with a rounded wordmark, and the new one, with the whole mark in orange and a black wordmark."
@@ -121,7 +119,7 @@ const jImg = (n) => (jImgs[`/src/assets/work/justrelate-head-of-design/${n}`] as
 
   <section id="coworker">
     <h2>Coworker</h2>
-    <p>Coworker began as an assistant on the website and grew into the AI layer for the whole platform. The idea: each part of the platform describes what can be done there through MCP servers, and Coworker can use it through skills, with the same levels of access as the person asking. <Check id="jr-coworker-start">Did Coworker really begin as the website’s assistant?</Check></p>
+    <p>Coworker is the AI layer for the whole platform. It started as the idea of one assistant across all of it, and the chatbot on our marketing website was the proof of concept. Each part of the platform describes what can be done there through MCP servers, and Coworker can use it through skills, with the same levels of access as the person asking.</p>
     <p>So it does work by the user’s side instead of explaining it. It’s being integrated gradually, one product surface at a time, and each one gives it something new to do.</p>
     <PieceFigure src={jImg("coworker.png")} phone={jImg("coworker-phone.png")}
       dark={jImg("coworker-dark.png")} darkPhone={jImg("coworker-dark-phone.png")} framed
@@ -149,7 +147,7 @@ const jImg = (n) => (jImgs[`/src/assets/work/justrelate-head-of-design/${n}`] as
     <h2>Where it stands</h2>
     <ul>
       <li>Six websites are now one.</li>
-      <li>Product, design, and leadership share the same picture of the platform, with Home at its centre, enabling organic cross-selling. <Check id="jr-shared-picture">Is it still true that product, design, and leadership share the same picture?</Check></li>
+      <li>Product, design, and leadership came to share the same picture of the platform, with Home at its centre, enabling organic cross-selling.</li>
       <li>The designers work as one team on horizontal topics, and bring that knowledge to specific product teams to drive alignment.</li>
       <li>Coworker is reaching more of the product, and the new design system enabling agent workflows is on its way.</li>
     </ul>

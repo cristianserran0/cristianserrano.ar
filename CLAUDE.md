@@ -324,7 +324,8 @@ numbers over adjectives.
   component, not in `Layout.astro`.
 - Links fetch their page when the pointer rests on them (`prefetch` in
   `astro.config.mjs`). Not prerender: that would run the page and count a
-  visit nobody made.
+  visit nobody made. Pages are kept for a minute (`public/_headers`, where a
+  new page outside `/work/` needs its own lines), so the click asks nothing.
 - The year in the footer and on About, and "17+ years" on Home, are written by
   the build: deploy once after New Year and once after 1 June.
 - The dev server can serve stale CSS after editing an imported stylesheet
