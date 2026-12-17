@@ -52,6 +52,10 @@ function textOf(html) {
 // repeats what the page says: not counted, not indexed.
 const TRIAL = /<(p|dl|figure|span)\b[^>]*\bdata-trial\b[\s\S]*?<\/\1>/gi;
 
+// A figure drawn for both modes is in the markup twice (PieceFigure.astro),
+// with one description: the light one's is kept.
+const DARK = /<picture\b[^>]*\bdata-scheme="dark"[\s\S]*?<\/picture>/gi;
+
 function pages(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
@@ -81,7 +85,7 @@ for (const file of pages(DIST)) {
   if (/<meta name="robots" content="noindex"/.test(html)) continue;   // the styleguide, 404
   // (a <template> is not on the page until a script puts it there: a
   //  piece's card on Home repeats what that piece's own page says)
-  const main = ((html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [])[1] || '').replace(TRIAL, '').replace(/<template\b[\s\S]*?<\/template>/gi, '');
+  const main = ((html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [])[1] || '').replace(TRIAL, '').replace(DARK, '').replace(/<template\b[\s\S]*?<\/template>/gi, '');
   if (!main) continue;
   const title = decode((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || route).trim();
   const parts = main.split(/<h2\b[^>]*>/i);

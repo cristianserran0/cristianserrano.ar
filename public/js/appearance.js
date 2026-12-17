@@ -21,6 +21,21 @@
     name();
   }
 
+  // A figure drawn for both modes (PieceFigure.astro) has not downloaded the
+  // other one yet. The fade waits for those on screen, 400ms at most, so
+  // they fade with the page instead of appearing after it.
+  function figures() {
+    var images = Array.prototype.filter.call(document.querySelectorAll('picture[data-scheme] img'), function (i) {
+      var r = i.getBoundingClientRect();
+      return r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+    });
+    if (!images.length) return;
+    return Promise.race([
+      Promise.all(images.map(function (i) { i.loading = 'eager'; return i.decode().catch(function () {}); })),
+      new Promise(function (r) { setTimeout(r, 400); })
+    ]);
+  }
+
   // The change is a cross-fade, not a cut: going from dark to light in one
   // frame is a flash in the face. The browser fades the whole page from
   // its old look to its new one (a view transition: nothing moves, so it
@@ -29,7 +44,7 @@
     var next = ORDER[(ORDER.indexOf(current()) + 1) % ORDER.length];
     if (!document.startViewTransition) { apply(next); return; }
     d.setAttribute('mode-changing', '');
-    var fade = document.startViewTransition(function () { apply(next); });
+    var fade = document.startViewTransition(function () { apply(next); return figures(); });
     fade.finished.then(done, done);
     function done() { d.removeAttribute('mode-changing'); }
   });
