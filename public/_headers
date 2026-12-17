@@ -43,6 +43,11 @@
 /work/*
   Cache-Control: public, max-age=300, must-revalidate
 
+# The CV's PDF: its text is Home, which is what search should show
+/Cristian-Serrano-CV.pdf
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=300, must-revalidate
+
 # Unhashed static files: one week
 /version.json
   Cache-Control: no-store
