@@ -149,10 +149,11 @@
     box-shadow: var(--shadow-sm);
   }
 
-  /* A figure of screens (a window on its panel): the panel is the subtle
-     fill, so a white window has an edge. The fill is see-through, so it is
+  /* A figure whose content sits in windows or cards of its own (a
+     product's screens, logos): the panel is the subtle fill, so a white
+     card has an edge. The fill is see-through, so it is
      laid over the colour above. */
-  .prose figure.screens img {
+  .prose figure.framed img {
     background-image: linear-gradient(var(--fill-subtle), var(--fill-subtle));
   }
 

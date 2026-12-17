@@ -10,8 +10,9 @@
    the site's, so a light one is a bright block on a dark page. A
    screenshot in one stays as it was; what is around it changes. Such a
    drawing has no panel of its own: it is exported see-through, and the
-   page paints the panel (prose.css). `screens` says it shows windows of a
-   product: its whole panel is then the subtle fill. Both are in the markup and one is displayed; the other is
+   page paints the panel (prose.css). `framed` says what it shows sits in
+   windows or cards of its own (a product's screens, logos): those are
+   white, and the whole panel behind them is the subtle fill. Both are in the markup and one is displayed; the other is
    neither read aloud nor, being lazy, downloaded. The dark ones are on
    trial: prose.css shows the light one, and styles/tools/experiments.css
    the one for the mode.
@@ -25,15 +26,15 @@
 import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
-interface Props { src: ImageMetadata; phone?: ImageMetadata; dark?: ImageMetadata; darkPhone?: ImageMetadata; alt: string; caption?: string; wide?: boolean; screens?: boolean; }
-const { src, phone, dark, darkPhone, alt, caption, wide = false, screens = false } = Astro.props;
+interface Props { src: ImageMetadata; phone?: ImageMetadata; dark?: ImageMetadata; darkPhone?: ImageMetadata; alt: string; caption?: string; wide?: boolean; framed?: boolean; }
+const { src, phone, dark, darkPhone, alt, caption, wide = false, framed = false } = Astro.props;
 const small = async (image?: ImageMetadata) => image && getImage({ src: image, format: 'webp' });
 const drawings = [
   { scheme: dark ? 'light' : undefined, image: src, small: await small(phone) },
   ...(dark ? [{ scheme: 'dark', image: dark, small: await small(darkPhone) }] : []),
 ];
 ---
-<figure class:list={[{ wide, screens }]}>
+<figure class:list={[{ wide, framed }]}>
   {drawings.map(({ scheme, image, small }) => small || scheme
     ? <picture data-scheme={scheme}>
         {/* below these widths the full drawing's smallest labels would
