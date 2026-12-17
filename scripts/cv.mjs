@@ -1,4 +1,4 @@
-/* The CV as a PDF, for the CV (PDF) link on Home.
+/* The CV as a PDF, for the CV (PDF) button on Home.
  *
  *   npm run cv          prints cv/cv.html to public/Cristian-Serrano-CV.pdf
  *   npm run check:cv    (in every build) fails if the CV's text on Home, or

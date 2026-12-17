@@ -136,6 +136,12 @@
     margin-block: var(--space-before-section);
   }
 
+  /* A ghost button that starts a line: it has no face until it is
+     hovered, so its icon, not its invisible edge, lines up with the text. */
+  .prose p > .button[data-type="ghost"]:first-child {
+    margin-inline-start: calc(-1 * (var(--control-pad-sm) + var(--border-hairline)));
+  }
+
   /* ---- figures ---- */
   .prose figure { margin-block: var(--space-8); }
   .prose > header figure { margin-block: var(--space-before-section) 0; }
