@@ -60,6 +60,7 @@
   /* the tile: the image composed for both ends, the title, and one line */
   .work-tile a > img:has(+ [data-trial="cover"]) { display: none; }
   .work-tile img { object-position: center; }
+  .work-tile [data-trial="cover"] img { object-position: right; }   /* JustRelate's: the chat at its right stays whole */
   .work-tile [data-trial="line"] {
     font: var(--type-meta-small);
     letter-spacing: var(--type-meta-small-tracking);

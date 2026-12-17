@@ -36,8 +36,8 @@ export interface Piece {
   label: string;
   /* ON TRIAL (the "opening" experiment, WEB-17), DRAFTS. `line` goes under the
      tile's title; `opening` is the short summary under the page's title,
-     with `note` in small type; `coverWide` is an image composed around its
-     centre, so the tile and the page can crop the same one. */
+     with `note` in small type; `coverWide` is one image for both ends: whole
+     on the page, cropped from its left on the tile. */
   line?: string;
   opening?: string[];
   note?: string;
