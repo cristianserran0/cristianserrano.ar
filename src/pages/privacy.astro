@@ -20,6 +20,10 @@ import Icon from '../components/Icon.astro';
       <li>The site a visit came from, and whether it came from the link in my CV, a cover letter or my portfolio PDF.</li>
       <li>Questions asked to the assistant, its answers, and any rating or note left on them.</li>
     </ul>
+    <div class="message" data-type="important">
+      <Icon name="important" filled />
+      <div><p>Please don’t put personal details in a question to the assistant. If you did, or want anything removed, <a href="mailto:cristianserrano@outlook.com?subject=Privacy">email me</a> and I’ll delete it.</p></div>
+    </div>
   </section>
 
   <section id="not-recorded">
@@ -35,9 +39,5 @@ import Icon from '../components/Icon.astro';
   <section id="where">
     <h2>Where it’s kept</h2>
     <p>On Cloudflare, which hosts this site, in a database kept in the EU. The assistant’s answers are written by an AI model that also runs on Cloudflare. Only I can see the records, for three months.</p>
-    <div class="message" data-type="important">
-      <Icon name="important" filled />
-      <div><p>Please don’t put personal details in a question to the assistant. If you did, or want anything removed, <a href="mailto:cristianserrano@outlook.com?subject=Privacy">email me</a> and I’ll delete it.</p></div>
-    </div>
   </section>
 </Layout>
