@@ -425,22 +425,6 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
     </div>
 
-    <!-- A piece's card: the summary a tile on Home opens. A modal of the
-         page panel, so it is the page's sibling, not inside it (the page
-         scrolls). Filled from the tile's own template by piece-card.js. -->
-    <div class="panel-modal page-modal" data-piece-modal hidden>
-      <dialog class="piece-card" open aria-modal="true" aria-labelledby="piece-card-title">
-        <!-- its title is the card's, put in by piece-card.js -->
-        <header class="modal-header">
-          <h2 id="piece-card-title" data-piece-title></h2>
-          <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-piece-close aria-label="Close">
-            <Icon name="close" />
-          </button>
-        </header>
-        <div data-piece-slot></div>
-      </dialog>
-    </div>
-
     <aside class="assistant" id="assistant" aria-label="Assistant">
       <header class="assistant-header">
         <!-- The title is the chat's: its first question, "New chat" while

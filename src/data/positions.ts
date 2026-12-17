@@ -21,7 +21,6 @@ import kaiaLogo from '../assets/logos/kaia-health.jpg';
 import globantLogo from '../assets/logos/globant.jpg';
 /* a side project's own icon */
 import einbuergerungstestIcon from '../assets/logos/einbuergerungstest.png';
-import einbuergerungstestHero from '../assets/work/einbuergerungstest/hero.png';
 
 export interface Position {
   employer: string;
@@ -84,51 +83,35 @@ export const positions: Position[] = [
   },
 ];
 
-/* Side projects: what belongs to no position. On Home each is a card
-   -- its tile, its name, what it is -- that opens a summary:
+/* Side projects: what belongs to no position. Each is a card, its tile,
+   its name, what it is, that goes to its case study:
 
      tile     the project's own icon; for this site, the site's diamond,
               white on the accent (the diamond on white is Self-employed)
-     title    the project's name
      what     what it is in a few words
-     line     one sentence, in the summary
-     image    a picture of it, for the summary, and `time`, the year it is
-              from: for a project without a case study (with one, both
-              come from there)
-     pieces   its case study: the summary shows its image and facts and
-              links to it; without one, the summary links to `href`,
-              the live project
+     piece    the slug of its case study (pieces.ts)
 
-   `what` and `line` are DRAFTS -- rewrite them in your own words. */
+   `what` is a DRAFT -- rewrite it in your own words. */
 export interface SideProject {
   title: string;
   what: string;
-  line: string;
   logo?: ImageMetadata | string;
   inverseMark?: boolean;
-  href?: string;
-  image?: { src: ImageMetadata; alt: string };
-  time?: string;
-  pieces: string[];
+  piece: string;
 }
 
 export const sideProjects: SideProject[] = [
   {
     title: 'This site',
     what: 'cristianserrano.ar',
-    line: 'I designed this site as a small product: one token system behind every colour, type and space, and an assistant that answers from the site itself on a free AI model.',
     inverseMark: true,
-    pieces: ['this-site'],
+    piece: 'this-site',
   },
   {
     title: 'Einbürgerungstest simulator',
     what: 'Practice app for the German citizenship test',
-    line: 'All 300 general and 160 state-specific questions from the official BAMF catalogue, usable offline.',
     logo: einbuergerungstestIcon,
-    href: 'https://germancitizenship.cristianserrano.ar/',
-    image: { src: einbuergerungstestHero, alt: 'The simulator’s start page in German: a menu to choose your state, and a card that starts a practice exam of 33 questions in 60 minutes.' },
-    time: '2026',
-    pieces: [],
+    piece: 'einbuergerungstest',
   },
 ];
 

@@ -267,10 +267,9 @@ numbers over adjectives.
   `--space-before-section` apart (64px, 40px on phones): do not tighten them.
   The client is left out where it is the title. A fact's label is 14px,
   subtle, sentence case; its value is body text.
-- **Cards that open** (side projects): a plain link that also
-  opens a summary dialog (`public/js/piece-card.js`). Without script, or
-  in a new tab, it goes straight to the target. Leaving closes the dialog,
-  so coming back shows the page, not the dialog.
+- **Side project cards** (`ProjectCards.astro`): a plain link to the project's
+  case study (since 2026-12-17; they opened a summary dialog before). A
+  `live` in `pieces.ts` links the running thing from that page's header.
 - **Back from a case study** returns to the page it was opened from, scrolled
   where you left it, with the same "See more" open (`public/js/back-position.js`).
   Typed address: Back goes Home.

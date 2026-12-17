@@ -33,6 +33,7 @@ const ACTIVATION = { title: 'Onboarding and activation', path: '/work/kaia-healt
 const OPENBANK = { title: 'Openbank Design System', path: '/work/openbank-design-system/' };
 const SBA = { title: 'Google Small Business Advisors', path: '/work/google-small-business-advisors/' };
 const SITE = { title: 'This site', path: '/work/this-site/' };
+const TEST = { title: 'Einbürgerungstest simulator', path: '/work/einbuergerungstest/' };
 const VIRTSTART = { title: 'Virtstart', path: '/work/focusfreak-virtstart/' };
 
 const lines = (...l) => l.join('\n');
@@ -200,6 +201,16 @@ const pieces = {
       'Early on he owned the whole process of taking an element into the system: discovery, ideation, validation, execution, documentation, and publishing. Once the process was polished he handed audits, library work, and documentation to other designers, and kept ideation and validation.',
       '',
       'It later led him to start a Design System Initiative inside Globant and to mentor other senior designers.') },
+
+  [TEST.path]: { page: TEST,
+    special: lines(
+      'It has every question of the official catalogue for the German citizenship test, and it treats **practising** and **the exam** as two different things.',
+      '',
+      '- **Practice**: in German, with the English under each question at a switch. The questions you get wrong come back.',
+      '- **The exam**: 33 questions in 60 minutes, as in the real test. No tutor, and no result until you hand it in.',
+      '- **The tutor**: this site’s assistant, adapted. It explains an answer once you have given yours, and only gives a hint before.'),
+    role: lines(
+      'Cristian **designed and built it**, with Claude Code as his pair for the code. It is a side project from 2026, and free to use: the link is at the top of [its page](/work/einbuergerungstest/).') },
 
   [SITE.path]: { page: SITE,
     special: lines(

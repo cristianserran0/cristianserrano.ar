@@ -1,0 +1,49 @@
+---
+/* DRAFT -- written for Cristian to rewrite in his own voice. Every fact is
+   from the app's code (github.com/cristianserran0/german-citizenship-test);
+   the images are captures of the live app at 390px, not redrawn. */
+import Layout from '../../layouts/Layout.astro';
+import PieceFigure from '../../components/PieceFigure.astro';
+import practice from '../../assets/work/einbuergerungstest/practice.png';
+import practicePhone from '../../assets/work/einbuergerungstest/practice-phone.png';
+import exam from '../../assets/work/einbuergerungstest/exam.png';
+import examPhone from '../../assets/work/einbuergerungstest/exam-phone.png';
+---
+
+<Layout
+  piece="einbuergerungstest"
+  title="Einbürgerungstest simulator - Cristian Serrano"
+  description="Case study: a free practice app for the German citizenship test, with every question of the official catalogue, an exam simulation, and a tutor that explains the answers."
+  readingTime={true}
+>
+
+  <section id="practising">
+    <h2>Practising</h2>
+    <p>The test is in German, so the app is too. A switch adds the English under each question and answer, never in place of the German.</p>
+    <p>You can practise by topic, by state, or all the questions in a row, where the ones you get wrong come back until you get them right. The ones you keep missing also get a list of their own.</p>
+    <p>After each answer, a tutor can explain why it's right. It's this site's assistant, adapted: it knows which question you're on, and until you answer it can only give you a hint.</p>
+    <PieceFigure src={practice} phone={practicePhone} framed
+      alt="Two phone screens. A practice question in German with the English under it, answered correctly. And the tutor, open over the same question, explaining in German why the answer is right."
+      caption="A question with its English, and the tutor explaining the answer." />
+  </section>
+
+  <section id="exam">
+    <h2>The exam</h2>
+    <p>The simulation follows the real test: 33 questions, three of them about your state, 60 minutes, and 17 right answers to pass. You can skip questions and change your answers. There's no tutor and nothing tells you how you're doing until you hand it in.</p>
+    <PieceFigure src={exam} phone={examPhone} framed
+      alt="Two phone screens. The exam simulation with its 60-minute timer, asking which is Germany's coat of arms, with four pictures to choose from. And the result: 27 of 33 right, passed, with the wrong answers listed below."
+      caption="The simulation, and its result." />
+  </section>
+
+  <section id="made">
+    <h2>How it's made</h2>
+    <ul>
+      <li>One HTML file, with no framework and no build step. It installs like an app, and practice and the exam work offline.</li>
+      <li>Progress stays in the browser. An account is optional, to keep it in sync between devices.</li>
+      <li>The questions and pictures are the official ones, from the Federal Office for Migration and Refugees (BAMF).</li>
+      <li>The tutor runs on a free AI model. Once you've answered, it gets the official answer to explain, and it doesn't take questions about polls or the news.</li>
+    </ul>
+  </section>
+
+  <p class="end-mark" aria-hidden="true">◼︎</p>
+</Layout>

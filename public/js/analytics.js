@@ -289,7 +289,7 @@
      - Each turn: the question, then the start of the answer (three lines,
        "Show all" for the rest), then its rating and reasons.
      - "Needs a look" keeps only the chats to act on. Ten at a time. */
-  var PAGES = { '/': 'Home', '/about/': 'About', '/contact/': 'Contact', '/side-projects/': 'Side projects', '/work/this-site/': 'This site' };
+  var PAGES = { '/': 'Home', '/about/': 'About', '/contact/': 'Contact', '/side-projects/': 'Side projects', '/work/this-site/': 'This site', '/work/einbuergerungstest/': 'Einbürgerungstest simulator' };
   function pageName(path) {
     if (PAGES[path]) return PAGES[path];
     var m = /^\/work\/([^/]+)\/$/.exec(path || '');

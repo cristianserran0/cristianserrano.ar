@@ -23,6 +23,7 @@ import googleHero from '../assets/work/google-small-business-advisors/hero.jpg';
 import openbankHero from '../assets/work/openbank-design-system/openbank-cover.png';
 import insurancesHero from '../assets/work/openbank-insurances/hero.png';
 import virtstartHero from '../assets/work/focusfreak-virtstart/hero.png';
+import testHero from '../assets/work/einbuergerungstest/hero.png';
 import thisSiteHero from '../assets/work/this-site/hero-2026-12.png';   // hero.png beside it: the previous one, kept for the archive
 
 export interface Piece {
@@ -31,6 +32,9 @@ export interface Piece {
   /* The title on a title-only card (Home), where no client line stands
      beside it and the title has to name the client itself. */
   cardTitle?: string;
+  /* The title for the page's heading, with a soft hyphen (\u00ad) where a
+     word too long for a phone may break. Only where one is. */
+  heading?: string;
   client: string;
   years: string;
   label: string;
@@ -40,6 +44,8 @@ export interface Piece {
      `note` after it in small type. */
   opening: string[];
   note?: string;
+  /* Where the live thing is, linked after the summary. */
+  live?: { text: string; href: string };
   /* Wall image and first-screen image. A string is a file in public/. */
   cover: ImageMetadata | string;
   coverFocus?: 'end';   /* the tile keeps the image's right edge whole, not its middle */
@@ -162,6 +168,24 @@ export const pieces: Piece[] = [
     hero: thisSiteHero,
     alt: 'This site: the home page, with the assistant open beside it',
     facts: { category: 'Design systems, Front-end, AI', platforms: 'Web', role: 'Design and front-end, with Claude Code as pair', time: '2026' },
+    featured: true,
+  },
+  {
+    slug: 'einbuergerungstest',
+    title: 'Einbürgerungstest simulator',
+    heading: 'Einbürge\u00adrungs\u00adtest simulator',
+    client: 'germancitizenship.cristianserrano.ar',
+    years: '2026',
+    label: 'I designed and built a practice app for the German citizenship test, with every question of the official catalogue and a tutor that explains the answers.',
+    opening: [
+      'A practice app for the German citizenship test. It has every question of the official catalogue: 300 general ones, and 10 for each of the 16 states.',
+      'It\'s free, works offline, and doesn\'t need an account.',
+    ],
+    live: { text: 'Open the app', href: 'https://germancitizenship.cristianserrano.ar/' },
+    cover: testHero,
+    hero: testHero,
+    alt: 'The simulator on a phone: the start screen, a practice question, and a passed exam',
+    facts: { category: 'B2C, Education, AI', platforms: 'Web', role: 'Design and front-end, with Claude Code as pair', time: '2026' },
     featured: true,
   },
   {
