@@ -255,9 +255,10 @@ numbers over adjectives.
   `aria-label`, drawn in the top layer and placed where there is room, so no
   panel cuts it. `data-tooltip="start|end|top"` is a preference, not a fix for
   clipping. `data-tooltip-text` is for a name too long to show.
-- **Links that open in a new tab** draw their own arrow (`base.css`, on
-  `a[target="_blank"]`): it means a new tab, not another site (the CV's PDF
-  has it too). Never add one by hand.
+- **Another site, or a file, opens in a new tab** (`target="_blank"`; the
+  assistant's links do it themselves, `stream.ts`); this site's pages and
+  email never do. Such a link draws its own arrow (`base.css`): never add one
+  by hand.
 - **Modals:** `.panel-modal` wrapper with a `<dialog open>` inside, never
   `showModal()`. The script sets `hidden` and makes the panel `inert`.
   All of them fade in and out (in `modal.css`). Do not empty a modal's
