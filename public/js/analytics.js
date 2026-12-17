@@ -139,7 +139,7 @@
     }
     var rated = (t.up || 0) + (t.down || 0);
     [
-      ['Visits', t.visits || 0, t.visits ? (t.documents || 0) + ' from my documents' + (t.cv ? ', ' + t.cv + ' downloaded the CV' : '') : 'None in ' + lastDays(days)],
+      ['Visits', t.visits || 0, t.visits ? (t.documents || 0) + ' from my documents' + (t.cv ? ', ' + t.cv + ' opened the CV' : '') : 'None in ' + lastDays(days)],
       ['Got in touch', t.touched || 0, t.visits ? pct(t.touched || 0, t.visits) + ' of visits' : 'No visits to count'],
       ['Questions', t.questions || 0, t.questions ? 'in ' + (t.chats || 0) + (t.chats === 1 ? ' chat' : ' chats') : 'None asked'],
       ['Helpful', rated ? (t.up || 0) + ' of ' + rated : '–', rated ? (t.down || 0) + ' not helpful' : 'No ratings yet'],

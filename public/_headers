@@ -43,8 +43,10 @@
 /work/*
   Cache-Control: public, max-age=300, must-revalidate
 
-# The CV's PDF: its text is Home, which is what search should show
+# The CV's PDF: its text is Home, which is what search should show. The
+# policy above is for pages; a browser's PDF viewer could trip over it
 /Cristian-Serrano-CV.pdf
+  ! Content-Security-Policy
   X-Robots-Tag: noindex
   Cache-Control: public, max-age=300, must-revalidate
 
