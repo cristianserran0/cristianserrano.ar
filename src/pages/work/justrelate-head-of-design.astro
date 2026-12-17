@@ -3,8 +3,7 @@
    "1 General" of Cristian's Figma file "JustRelate - Case studies": the
    text is the file's, and so are the images, with their phone versions
    beside the page. Facts still to confirm are <Check>s
-   (components/Check.astro). One quote in the file is left out here until
-   Cristian clears it. The detailed pages (_justrelate/) come later. */
+   (components/Check.astro). The detailed pages (_justrelate/) come later. */
 import Layout from '../../layouts/Layout.astro';
 import PieceFigure from '../../components/PieceFigure.astro';
 import Check from '../../components/Check.astro';
@@ -58,7 +57,10 @@ const jImg = (n) => (jImgs[`/src/assets/work/justrelate-head-of-design/${n}`] as
 
   <section id="symptom">
     <h2>A symptom, not the problem</h2>
-    <p>Four months in, I presented that map to management, along with what I thought was behind it. <Check id="jr-quote">The quote that follows in the Figma file is left out. Can it be published?</Check></p>
+    <p>Four months in, I presented that map to management, along with what I thought was behind it:</p>
+    <blockquote>
+      <p>The fragmented experience on our products is a reflection of the fragmented working culture in the company.</p>
+    </blockquote>
     <p>Redesigning the screens alone wouldn’t have fixed that. The plan had to change three things around the product as well: the tools, the processes, and who owned what.</p>
     <p>Design went first. We brought the separate Figma organisations together, started one design system, set up a weekly sync, and drew a new structure for the team, equalising design effort throughout our whole product portfolio. This was used as a blueprint to start successfully integrating other teams inside the organisation.</p>
   </section>
