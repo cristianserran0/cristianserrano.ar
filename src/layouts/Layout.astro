@@ -246,8 +246,8 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
     <script defer is:inline src="/js/alpha-refresh.js"></script>
     <script defer is:inline src="/js/visits.js"></script>
     {/* The assistant's chat: a React app, bundled by the build into hashed
-         files (never inlined: the CSP). A module, so it runs after the page
-         is parsed and after assistant-shell.js at the end of <body>. */}
+         files (never inlined: the CSP). assistant-shell.js, at the end of <body>,
+         starts it without waiting for the scripts above. */}
     <script>
       import { mount } from '../assistant/main';
       import { site } from '../data/assistant-site';

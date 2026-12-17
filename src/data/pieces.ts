@@ -83,7 +83,7 @@ export const pieces: Piece[] = [
     client: 'Kaia Health',
     years: '2021 - 2023',
     label: 'I built Kaia’s cross-platform design system, and it kept product teams shipping consistently even after two rounds of layoffs.',
-    line: 'One design system for web, iOS, and Android that kept teams shipping through two rounds of layoffs.',
+    line: 'One design system for web and native mobile platforms.',
     opening: [
       'I started and led one design system for web, iOS, and Android. A year in, 20% of the components covered 80% of our needs.',
       'Then two rounds of layoffs took about half the company, and our teams still kept up with the same volume of work.',
@@ -102,7 +102,7 @@ export const pieces: Piece[] = [
     client: 'Kaia Health',
     years: '2024',
     label: 'I redesigned the journey from sign-up to first session in two markets, after a first attempt had lowered activation.',
-    line: 'A new journey from sign-up to first session, after a first attempt had lowered activation.',
+    line: 'Revamped the journey from sign-up to first session.',
     opening: [
       'I redesigned the journey from sign-up to first session in two markets, after a first attempt had lowered activation by about a fifth.',
       'The second one raised it by 25%, and left us with one way in that worked in every market.',
