@@ -137,9 +137,13 @@
   }
 
   /* A ghost button that starts a line: it has no face until it is
-     hovered, so its icon, not its invisible edge, lines up with the text. */
+     hovered, so its icon, or its label if it has none, lines up with the
+     text, not its invisible edge. */
   .prose p > .button[data-type="ghost"]:first-child {
     margin-inline-start: calc(-1 * (var(--control-pad-sm) + var(--border-hairline)));
+  }
+  .prose p > .button[data-type="ghost"]:first-child:has(> span:first-child) {
+    margin-inline-start: calc(-1 * (var(--control-pad-sm) + var(--border-hairline) + var(--control-label-pad)));
   }
 
   /* ---- figures ---- */
