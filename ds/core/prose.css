@@ -150,6 +150,13 @@
     box-shadow: var(--shadow-sm);
   }
 
+  /* A figure of screens (a window on its panel): the panel is the subtle
+     fill, so a white window has an edge. The fill is see-through, so it is
+     laid over the colour above. */
+  .prose figure.screens img {
+    background-image: linear-gradient(var(--fill-subtle), var(--fill-subtle));
+  }
+
   /* A figure drawn for both modes (PieceFigure.astro). Its dark drawing is
      on trial (styles/tools/experiments.css, "figures"); without it the
      light one shows in both modes, on the light panel it was drawn for. */
