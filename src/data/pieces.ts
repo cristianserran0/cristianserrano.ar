@@ -31,9 +31,6 @@ export interface Piece {
      beside it and the title has to name the client itself. */
   cardTitle?: string;
   client: string;
-  /* Under the title in the case study's opening, in place of the client and
-     years: for a piece whose title is already the client. */
-  subtitle?: string;
   years: string;
   label: string;
   /* Wall image and first-screen image. A string is a file in public/. */
@@ -57,8 +54,7 @@ export const pieces: Piece[] = [
     slug: 'justrelate-head-of-design',
     title: 'JustRelate',
     client: 'JustRelate',
-    years: 'Dec 2024 – present',
-    subtitle: 'I led Design as we built a platform from a group of separate products.',
+    years: '2024 - present',
     label: 'I led Design as we built a platform from a group of separate products.',
     cover: justrelateHero,
     hero: justrelateHero,
