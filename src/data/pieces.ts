@@ -13,6 +13,7 @@
    on Home and when the assistant names them. */
 import type { ImageMetadata } from 'astro';
 import justrelateHero from '../assets/work/justrelate-head-of-design/hero.png';
+import justrelateCover from '../assets/work/justrelate-head-of-design/cover.png';
 import kaiaCover from '../assets/work/work3-cover.png';
 import kaiaActivationHero from '../assets/work/kaia-health-activation/hero.png';
 import googleCover from '../assets/work/work1-cover.png';
@@ -33,6 +34,14 @@ export interface Piece {
   client: string;
   years: string;
   label: string;
+  /* ON TRIAL (the "opening" experiment, WEB-17), DRAFTS. `line` goes under the
+     tile's title; `opening` is the short summary under the page's title,
+     with `note` in small type; `coverWide` is an image composed around its
+     centre, so the tile and the page can crop the same one. */
+  line?: string;
+  opening?: string[];
+  note?: string;
+  coverWide?: ImageMetadata;
   /* Wall image and first-screen image. A string is a file in public/. */
   cover: ImageMetadata | string;
   hero: ImageMetadata | string;
@@ -56,6 +65,12 @@ export const pieces: Piece[] = [
     client: 'JustRelate',
     years: '2024 - present',
     label: 'I led Design as we built a platform from a group of separate products.',
+    line: 'I led Design as we built a platform from a group of separate products.',
+    opening: [
+      'I led Design as we built a platform from a group of separate products, and helped the company go from a house of brands to a branded house.',
+      'Six websites are now one, the products share one name, and designers who worked apart work as one team.',
+    ],
+    coverWide: justrelateCover,
     cover: justrelateHero,
     hero: justrelateHero,
     alt: 'JustRelate Home, with Coworker open beside it',
@@ -68,6 +83,11 @@ export const pieces: Piece[] = [
     client: 'Kaia Health',
     years: '2021 - 2023',
     label: 'I built Kaia’s cross-platform design system, and it kept product teams shipping consistently even after two rounds of layoffs.',
+    line: 'One design system for web, iOS, and Android that kept teams shipping through two rounds of layoffs.',
+    opening: [
+      'I started and led one design system for web, iOS, and Android. A year in, 20% of the components covered 80% of our needs.',
+      'Then two rounds of layoffs took about half the company, and our teams still kept up with the same volume of work.',
+    ],
     cover: kaiaCover,
     hero: kaiaHero,
     alt: 'Kinetic Design System',
@@ -82,6 +102,12 @@ export const pieces: Piece[] = [
     client: 'Kaia Health',
     years: '2024',
     label: 'I redesigned the journey from sign-up to first session in two markets, after a first attempt had lowered activation.',
+    line: 'A new journey from sign-up to first session, after a first attempt had lowered activation.',
+    opening: [
+      'I redesigned the journey from sign-up to first session in two markets, after a first attempt had lowered activation by about a fifth.',
+      'The second one raised it by 25%, and left us with one way in that worked in every market.',
+    ],
+    note: 'The figures in this case study are illustrative, not Kaia’s actual numbers.',
     cover: kaiaActivationHero,
     hero: kaiaActivationHero,
     alt: 'Five screens of the Kaia app onboarding: sign-in, an introduction, a question about pain, a summary of the program and basic information.',
@@ -95,6 +121,11 @@ export const pieces: Piece[] = [
     client: 'Globant + Google',
     years: '2020',
     label: 'Product design for Google My Business’s new advisory service, as the only designer assigned to it full time.',
+    line: 'A new advisory service for Google My Business, as its only full-time designer.',
+    opening: [
+      'I was the only full-time designer on a new advisory service for Google My Business, which connects small businesses with experts across Google’s products.',
+      'I took it from a high-level definition to an MVP and two iterations: a landing page, a booking tool, and the internal tools behind them.',
+    ],
     cover: googleCover,
     hero: googleHero,
     alt: 'Small Business Advisors',
@@ -107,6 +138,11 @@ export const pieces: Piece[] = [
     client: 'Globant + Openbank',
     years: '2018 - 2019',
     label: 'I led the design and development of Openbank Guidelines, a React-based design system, from proof of concept to a system the bank bought.',
+    line: 'A React design system, from proof of concept to one the bank bought.',
+    opening: [
+      'I led the design and development of Openbank Guidelines, a React design system, from a proof of concept to a system the bank bought.',
+      'It helped Openbank grow into new markets, and its design team grow from a couple of designers to tens.',
+    ],
     cover: openbankCover,
     hero: openbankHero,
     alt: 'Openbank Design System',

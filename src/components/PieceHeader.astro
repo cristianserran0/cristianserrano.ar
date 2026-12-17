@@ -3,8 +3,10 @@
    the title, the client and years with the reading time under them, then
    the image, wide. Plain page markup, styled by prose.css like any page's
    header. The summary is the page's own (.overview); the facts follow it
-   (PieceFacts.astro). Everything here comes from src/data/pieces.ts. */
+   (PieceFacts.astro). What carries data-trial is the "opening" experiment
+   (data/experiments.ts): a short summary, the facts, then the image. Everything here comes from src/data/pieces.ts. */
 import PieceImage from './PieceImage.astro';
+import PieceFacts from './PieceFacts.astro';
 import { piece } from '../data/pieces';
 
 interface Props { slug: string; readingTime?: boolean; }
@@ -14,9 +16,13 @@ const p = piece(slug);
 <header>
   <hgroup>
     <h1>{p.title}</h1>
-    <p>{p.client} · {p.years}{readingTime && <><br><small><span id="reading-time"></span> mins. read</small></>}</p>
+    {p.opening?.map((t) => <p data-trial="summary">{t}</p>)}
+    {p.note && <p data-trial="note">{p.note}</p>}
+    <p>{p.client} · {p.years}{readingTime && <>{" "}<br><small><span id="reading-time"></span> mins. read</small></>}</p>
   </hgroup>
   <figure class="wide">
     <PieceImage src={p.hero} alt="" eager />
   </figure>
+  {p.opening && <PieceFacts slug={slug} trial />}
+  {p.opening && <figure class="wide" data-trial="cover"><PieceImage src={p.coverWide ?? p.hero} alt="" eager /></figure>}
 </header>

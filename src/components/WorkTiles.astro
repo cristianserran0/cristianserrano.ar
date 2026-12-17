@@ -10,7 +10,8 @@
    link to the full case study. A click on the tile opens it as a dialog
    over the page (public/js/piece-card.js, ds/scoped/piece-card.css).
    The tile stays a plain link: without the script, or opened in a new
-   tab, it goes straight to the case study. */
+   tab, it goes straight to the case study. What carries data-trial is the
+   "opening" experiment (data/experiments.ts): the line under the title. */
 import PieceImage from './PieceImage.astro';
 import { featured, href, type Piece } from '../data/pieces';
 
@@ -23,7 +24,9 @@ const H = heading;
     <article class="work-tile" data-detail={titleOnly ? 'title' : undefined}>
       <a href={href(p)}>
         <PieceImage src={p.cover} alt="" eager={eager && i < 2} />
+        {p.coverWide && <span data-trial="cover"><PieceImage src={p.coverWide} alt="" /></span>}
         <H>{titleOnly && p.cardTitle ? p.cardTitle : p.title}</H>
+        {p.line && <p data-trial="line">{p.line}</p>}
       </a>
       {!titleOnly && <p>{p.client} · {p.years}</p>}
       {!titleOnly && <p>{p.label}</p>}

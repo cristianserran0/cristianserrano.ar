@@ -41,15 +41,20 @@
     opener = null;
   }
 
+  // The "opening" experiment (data/experiments.ts): a case study's tile
+  // goes straight to the page.
+  function direct(link) { return document.documentElement.getAttribute('experiment-opening') === 'details' && !!link.closest('.work-tile'); }
+
   // tell assistive technology that these links open a dialog
   Array.prototype.forEach.call(document.querySelectorAll('.work-tile > a, .project-card > a'), function (a) {
-    if (cardOf(a)) a.setAttribute('aria-haspopup', 'dialog');
+    if (cardOf(a) && !direct(a)) a.setAttribute('aria-haspopup', 'dialog');
   });
 
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var link = e.target.closest && e.target.closest('.work-tile > a, .project-card > a');
     if (!link || !cardOf(link)) return;
+    if (direct(link)) return;
     e.preventDefault();
     open(link);
   });

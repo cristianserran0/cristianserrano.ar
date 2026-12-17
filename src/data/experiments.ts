@@ -22,4 +22,14 @@ export interface Experiment {
   options: { value: string; label: string }[];
 }
 
-export const experiments: Experiment[] = [];
+export const experiments: Experiment[] = [
+  /* WEB-17. From a tile on Home to a case study: a tile with one line that
+     opens the case study directly, and an opening that puts the details
+     first and the image last. Its content is the fields marked ON TRIAL in
+     pieces.ts, its markup what carries data-trial, its styles the end of
+     styles/tools/experiments.css. */
+  { key: 'opening', label: 'Home to a case study', options: [
+    { value: 'image', label: 'A card, then the image first' },
+    { value: 'details', label: 'Straight in, details first' },
+  ] },
+];

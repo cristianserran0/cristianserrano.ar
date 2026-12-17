@@ -6,10 +6,11 @@
    for search engines. */
 import { piece } from '../data/pieces';
 
-interface Props { slug: string; }
-const p = piece(Astro.props.slug);
+interface Props { slug: string; trial?: boolean; }
+const { slug, trial = false } = Astro.props;
+const p = piece(slug);
 ---
-<dl class="facts">
+<dl class="facts" data-trial={trial ? 'facts' : undefined}>
   <div><dt>Category</dt><dd>{p.facts.category}</dd></div>
   <div><dt>Platforms</dt><dd>{p.facts.platforms}</dd></div>
   {p.facts.time && <div><dt>Time</dt><dd>{p.facts.time}</dd></div>}

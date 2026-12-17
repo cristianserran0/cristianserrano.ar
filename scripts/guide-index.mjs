@@ -48,6 +48,10 @@ function textOf(html) {
     .trim();
 }
 
+// What an experiment adds (data-trial) is hidden until it is chosen, and
+// repeats what the page says: not counted, not indexed.
+const TRIAL = /<(p|dl|figure|span)\b[^>]*\bdata-trial\b[\s\S]*?<\/\1>/gi;
+
 function pages(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
@@ -63,7 +67,7 @@ for (const file of pages(DIST)) {
   const html = fs.readFileSync(file, 'utf8'), slot = '<span id="reading-time"></span>';
   if (!html.includes(slot)) continue;
   const main = ((html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [])[1] || '')
-    .replace(/<(template|script|style|blockquote)\b[\s\S]*?<\/\1>/gi, ' ');
+    .replace(TRIAL, ' ').replace(/<(template|script|style|blockquote)\b[\s\S]*?<\/\1>/gi, ' ');
   const words = decode(main.replace(/<[^>]+>/g, ' ')).split(/\s+/).filter(Boolean).length;
   const mins = Math.ceil(words / 150);
   // (one minute is "1 min. read")
@@ -77,7 +81,7 @@ for (const file of pages(DIST)) {
   if (/<meta name="robots" content="noindex"/.test(html)) continue;   // the styleguide, 404
   // (a <template> is not on the page until a script puts it there: a
   //  piece's card on Home repeats what that piece's own page says)
-  const main = ((html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [])[1] || '').replace(/<template\b[\s\S]*?<\/template>/gi, '');
+  const main = ((html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [])[1] || '').replace(TRIAL, '').replace(/<template\b[\s\S]*?<\/template>/gi, '');
   if (!main) continue;
   const title = decode((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || route).trim();
   const parts = main.split(/<h2\b[^>]*>/i);

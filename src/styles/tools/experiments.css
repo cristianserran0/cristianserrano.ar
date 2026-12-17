@@ -50,3 +50,52 @@
     .experiments { top: calc(var(--header-height) - var(--space-2)); }
   }
 }
+
+/* ---- on trial: Home to a case study (data/experiments.ts, "opening") ----
+   Unlayered, so it wins over every layer while it is on trial. What only
+   the trial shows carries data-trial and is hidden otherwise. */
+:root:not([experiment-opening="details"]) [data-trial] { display: none; }
+
+[experiment-opening="details"] {
+  /* the tile: the image composed for both ends, the title, and one line */
+  .work-tile a > img:has(+ [data-trial="cover"]) { display: none; }
+  .work-tile img { object-position: center; }
+  .work-tile [data-trial="line"] {
+    font: var(--type-meta-small);
+    letter-spacing: var(--type-meta-small-tracking);
+    text-transform: none;
+    color: var(--text-default);
+    margin: var(--space-1) 0 0;
+  }
+
+  /* the page: title, short summary, client and years, facts, image */
+  .prose > header:has([data-trial]) {
+    & > figure:not([data-trial]),
+    & ~ #summary,
+    & ~ .facts { display: none; }
+
+    & h1 { margin-bottom: var(--space-6); }
+    & hgroup > p {
+      font: var(--type-body);
+      letter-spacing: var(--type-body-tracking);
+      color: var(--text-subtle);
+      margin-block: var(--space-6) 0;
+    }
+    & hgroup > p > br { display: none; }
+    & hgroup > p > small::before { content: " · "; }
+    & hgroup > [data-trial="summary"] {
+      font: var(--type-lead);
+      letter-spacing: var(--type-lead-tracking);
+      color: var(--text-default);
+      margin-block: var(--paragraph-gap) 0;
+    }
+    & hgroup > [data-trial="note"] {
+      font: var(--type-caption);
+      letter-spacing: var(--type-caption-tracking);
+      margin-block: var(--space-3) 0;
+    }
+    & .facts { margin-top: var(--space-8); }
+    & .facts dd { color: var(--text-subtle); }
+    & > [data-trial="cover"] { margin-block: var(--space-12) 0; }
+  }
+}
