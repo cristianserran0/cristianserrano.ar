@@ -150,15 +150,11 @@
     box-shadow: var(--shadow-sm);
   }
 
-  /* A figure drawn for both modes (PieceFigure.astro): the one for the
-     mode in force shows. No scheme on <html> means the system decides. */
+  /* A figure drawn for both modes (PieceFigure.astro). Its dark drawing is
+     on trial (styles/tools/experiments.css, "figures"); without it the
+     light one shows in both modes, on the light panel it was drawn for. */
   .prose picture[data-scheme="dark"] { display: none; }
-  [scheme="dark"] .prose picture[data-scheme="dark"] { display: inline; }
-  [scheme="dark"] .prose picture[data-scheme="light"] { display: none; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([scheme]) .prose picture[data-scheme="dark"] { display: inline; }
-    :root:not([scheme]) .prose picture[data-scheme="light"] { display: none; }
-  }
+  .prose picture[data-scheme="light"] img { color-scheme: light; }
 
   /* A wide figure runs past the text column, centred on it: as wide as
      the room between the menu and the controls allows, less a gutter on
