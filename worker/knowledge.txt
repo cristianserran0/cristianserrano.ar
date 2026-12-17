@@ -39,7 +39,7 @@ cristianserrano.ar, the website itself, which Cristian designed and built. Crist
 ## This site: layout, navigation and the CV
 - Wide screens: the menu sits in a panel on the left, the assistant and mode buttons in a strip on the right, and the content between them. Narrower: the menu becomes a bar along the top; pages that don't fit go behind a "more" button; on phones the menu becomes a drop-down.
 - The site's mark is a small blue diamond: the home page's icon in the menu, and the mark that closes each article.
-- The home page is his CV. "CV (PDF)", under its introduction, opens a two-page PDF of it, a shorter cut made to be sent or uploaded with an application: https://cristianserrano.ar/Cristian-Serrano-CV.pdf Each role shows the employer's logo; at Globant, each client's logo is a small circle on a fine line down from Globant's tile.
+- The home page is his CV. "See CV as PDF", under its introduction, opens a two-page PDF of it, a shorter cut made to be sent or uploaded with an application: https://cristianserrano.ar/Cristian-Serrano-CV.pdf Each role shows the employer's logo; at Globant, each client's logo is a small circle on a fine line down from Globant's tile.
 - Case study tiles go straight to the case study, which opens with a short summary and the facts. Back from a case study returns to where the visitor was, scrolled to the same place.
 
 ## This site: colour and depth
