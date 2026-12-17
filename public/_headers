@@ -26,22 +26,22 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Pages: kept for a minute without asking the server again, so one fetched
-# when the pointer rested on its link (prefetch, astro.config.mjs) opens at
-# once. A page can be up to a minute old after a deploy. Named one by one:
+# Pages: kept for five minutes without asking the server again, so one fetched
+# ahead (prefetch, astro.config.mjs) opens at once. A page can be up to five
+# minutes old after a deploy. Named one by one:
 # a rule for everything would add to the other Cache-Control rules here.
 /
-  Cache-Control: public, max-age=60, must-revalidate
+  Cache-Control: public, max-age=300, must-revalidate
 /about/
-  Cache-Control: public, max-age=60, must-revalidate
+  Cache-Control: public, max-age=300, must-revalidate
 /side-projects/
-  Cache-Control: public, max-age=60, must-revalidate
+  Cache-Control: public, max-age=300, must-revalidate
 /contact/
-  Cache-Control: public, max-age=60, must-revalidate
+  Cache-Control: public, max-age=300, must-revalidate
 /privacy/
-  Cache-Control: public, max-age=60, must-revalidate
+  Cache-Control: public, max-age=300, must-revalidate
 /work/*
-  Cache-Control: public, max-age=60, must-revalidate
+  Cache-Control: public, max-age=300, must-revalidate
 
 # Unhashed static files: one week
 /version.json

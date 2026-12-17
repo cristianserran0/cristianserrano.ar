@@ -4,13 +4,14 @@
    short summary, the facts, then the image, wide. The client is left out
    where it is the title. Plain page markup, styled by prose.css like any
    page's header. Everything here comes from src/data/pieces.ts. */
-import PieceImage from './PieceImage.astro';
 import PieceFacts from './PieceFacts.astro';
 import { piece } from '../data/pieces';
+import { heroOf } from '../data/hero';
 
 interface Props { slug: string; readingTime?: boolean; }
 const { slug, readingTime = false } = Astro.props;
 const p = piece(slug);
+const hero = await heroOf(p);
 ---
 <header>
   <hgroup>
@@ -21,6 +22,6 @@ const p = piece(slug);
   {p.note && <p class="note">{p.note}</p>}
   <PieceFacts slug={slug} />
   <figure class="wide">
-    <PieceImage src={p.hero} alt="" eager />
+    <img src={hero.src} width={hero.attributes.width} height={hero.attributes.height} alt="" loading="eager" fetchpriority="high" decoding="async">
   </figure>
 </header>

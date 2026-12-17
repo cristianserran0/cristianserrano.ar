@@ -322,9 +322,9 @@ numbers over adjectives.
   in the CSP. Any other inline script fails the build. The dev server serves
   `public/js/` as it is. A script only one page needs goes on that page or
   component, not in `Layout.astro`.
-- Links fetch their page when the pointer rests on them (`prefetch` in
-  `astro.config.mjs`). Not prerender: that would run the page and count a
-  visit nobody made. Pages are kept for a minute (`public/_headers`, where a
+- Links fetch their page once they are on screen (`prefetch` in
+  `astro.config.mjs`), and Home's tiles the case study's first image too. Not prerender: that would run the page and count a
+  visit nobody made. Pages are kept for five minutes (`public/_headers`, where a
   new page outside `/work/` needs its own lines), so the click asks nothing.
 - The year in the footer and on About, and "17+ years" on Home, are written by
   the build: deploy once after New Year and once after 1 June.

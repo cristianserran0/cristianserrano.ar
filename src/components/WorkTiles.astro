@@ -3,18 +3,23 @@
    of each position this way, from src/data/pieces.ts. `heading` is the
    tiles' heading level, so they sit right under the page's own headings.
    A tile is a plain link, straight to the case study: client, years, and
-   facts are in that page's header, not here. */
+   facts are in that page's header, not here.
+   The case study is fetched ahead once its tile has been on screen for a
+   moment: the page like any link's (`prefetch`, astro.config.mjs), and here
+   the image it opens with. Not on a slow connection or with data saving on. */
 import PieceImage from './PieceImage.astro';
 import { featured, href, type Piece } from '../data/pieces';
+import { heroOf } from '../data/hero';
 
 interface Props { heading?: 'h2' | 'h3' | 'h4'; eager?: boolean; pieces?: Piece[]; }
 const { heading = 'h2', eager = false, pieces = featured } = Astro.props;
 const H = heading;
+const heroes = await Promise.all(pieces.map(heroOf));
 ---
 <section class="projects">
   {pieces.map((p, i) => (
     <article class="work-tile" data-focus={p.coverFocus}>
-      <a href={href(p)}>
+      <a href={href(p)} data-opens-with={heroes[i].src}>
         <PieceImage src={p.cover} alt="" eager={eager && i < 2} />
         <H>{p.cardTitle ?? p.title}</H>
         {p.line && <p>{p.line}</p>}
@@ -22,3 +27,20 @@ const H = heading;
     </article>
   ))}
 </section>
+
+<script>
+  import { prefetch } from 'astro:prefetch';
+  const waiting = new Map<Element, number>();
+  const seen = new IntersectionObserver((tiles) => {
+    for (const { target, isIntersecting } of tiles) {
+      clearTimeout(waiting.get(target));
+      if (isIntersecting) waiting.set(target, window.setTimeout(() => {
+        seen.unobserve(target);
+        prefetch((target as HTMLElement).dataset.opensWith!);
+      }, 300));
+    }
+  });
+  const start = () => document.querySelectorAll('[data-opens-with]').forEach((a) => seen.observe(a));
+  // after the page's own images, which come first
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+</script>
