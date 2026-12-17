@@ -223,7 +223,7 @@ numbers over adjectives.
 - Text is one base per scheme at three strengths: light is the ink `#072664` at 100 / 85 / 66%, dark is white at 95 / 80 / 52% (Cristian's values, with light subtle at 66 rather than his 65: 65 fails on the canvas at 4.43:1). Dark surfaces are fixed
   neutral levels (canvas, base, modal, dropdown, tooltip: `--bg-*`, exact greys he chose); a level one
   step lighter failed contrast, so do not nudge them without the check.
-- Variable Inter (`public/fonts/inter/`), weights by role, not by size (2026-12-12, `tokens/type.css`): text 360 is what is read; ui 450 is what is pressed or operated (menu items, buttons, controls); medium 500 is a label over what it names; semibold 600 is headings, what is chosen (the current page, section, or chat, an option that is on, the title naming the one open), the primary button, and inline emphasis; bold 700 is the subtitle under a page's title and the capitals label. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
+- Variable Inter (`public/fonts/inter/`), weights by role, not by size (2026-12-12, `tokens/type.css`): text 360 is what is read; ui 450 is what is pressed or operated (menu items, buttons, controls); medium 500 is a label over what it names; semibold 600 is headings, what is chosen (the current page, section, or chat, an option that is on, the title naming the one open), the primary button, and inline emphasis; bold 700 is the capitals label. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
 - Page titles are 60px on every page, 44px on phones (where every step
   between 16px body and the title scales down on one curve, and nothing
   is under 14px: `tokens/type.css`, the last rule). Not smaller. (66px is
@@ -257,7 +257,16 @@ numbers over adjectives.
   `showModal()`. The script sets `hidden` and makes the panel `inert`.
   All of them fade in and out (in `modal.css`). Do not empty a modal's
   content on close, or it fades out empty.
-- **Cards that open** (case tiles, side projects): a plain link that also
+- **Case study tiles** (Home, `WorkTiles.astro`): image, title, one line; a
+  plain link straight to the page (since 2026-12-17; they opened a summary
+  dialog before).
+- **A case study's header** (`PieceHeader.astro`, all from `pieces.ts`): the
+  title with client, years, and reading time 4px under it; a summary of a
+  paragraph or two; the facts in three columns; the image. The blocks are
+  `--space-before-section` apart (64px, 40px on phones): do not tighten them.
+  The client is left out where it is the title. A fact's label is 14px,
+  subtle, sentence case; its value is body text.
+- **Cards that open** (side projects): a plain link that also
   opens a summary dialog (`public/js/piece-card.js`). Without script, or
   in a new tab, it goes straight to the target. Leaving closes the dialog,
   so coming back shows the page, not the dialog.

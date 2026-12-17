@@ -1,5 +1,5 @@
-/* A piece's card: its summary, opened from its tile on Home, with the
-   way to the full case study. A modal of the page (modal.css).
+/* A side project's summary, opened from its card (project-card.css), with
+   the way to the project or its case study. A modal of the page (modal.css).
 
    <div class="panel-modal page-modal" hidden>
      <dialog class="piece-card" open aria-modal="true" aria-labelledby="piece-card-title">
@@ -14,7 +14,7 @@
      </dialog>
    </div>
 
-   The content comes from the tile's <template> (WorkTiles.astro), put in
+   The content comes from the card's <template> (ProjectCards.astro), put in
    by public/js/piece-card.js. The title in the header; the image leads; then
    labels in secondary and what they name in primary.
 

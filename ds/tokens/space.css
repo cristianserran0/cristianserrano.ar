@@ -57,7 +57,6 @@
   --space-between-entries:   var(--space-12);   /* between CV entries */
   --space-after-section-title: var(--space-12); /* from a section title to its first CV entry */
   --space-before-subheading: var(--space-8);    /* above a subheading (h3) */
-  --space-header-figure:     var(--space-24);   /* around a case study's opening image */
 
   /* ---- named ---- */
   --gutter:         var(--space-8);    /* page edge to content */
@@ -174,7 +173,6 @@
       --space-between-entries:   var(--space-8);
       --space-after-section-title: var(--space-6);
       --space-before-subheading: var(--space-6);
-      --space-header-figure:     var(--space-12);
     }
   }
 } /* @layer tokens */

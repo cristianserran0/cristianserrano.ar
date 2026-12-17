@@ -1,16 +1,16 @@
-/* A piece's card: click a tile on Home (or a side project's card) and
-   its summary opens as a dialog over the page, with the link to the full
-   case study, or to the live project.
+/* A side project's card: click it and its summary opens as a dialog over
+   the page, with the link to the live project, or to its case study.
+   (A case study's tile on Home has none: it goes straight to the page.)
 
-   The tile is a plain link and stays one: a click with a modifier key, a
+   The link is a plain link and stays one: a click with a modifier key, a
    middle click, "open in new tab", or no script at all go straight to
-   the case study. Only a plain click opens the card.
+   its target. Only a plain click opens the card.
 
-   The card's content is the tile's own <template> (WorkTiles.astro), so
-   nothing about a piece is written here. It is a modal of the page
+   The card's content is in its own <template> (ProjectCards.astro), so
+   nothing about a project is written here. It is a modal of the page
    panel (ds/core/components/modal.css): the page goes inert while it is
    open, the guide does not. Escape, the header's close button and a click
-   on the backdrop close it, and focus goes back to the tile. */
+   on the backdrop close it, and focus goes back to the card. */
 (function () {
   var wrap = document.querySelector('[data-piece-modal]');
   var page = document.querySelector('.page');
@@ -41,20 +41,15 @@
     opener = null;
   }
 
-  // The "opening" experiment (data/experiments.ts): a case study's tile
-  // goes straight to the page.
-  function direct(link) { return (document.documentElement.getAttribute('experiment-opening') || '').indexOf('details') === 0 && !!link.closest('.work-tile'); }
-
   // tell assistive technology that these links open a dialog
-  Array.prototype.forEach.call(document.querySelectorAll('.work-tile > a, .project-card > a'), function (a) {
-    if (cardOf(a) && !direct(a)) a.setAttribute('aria-haspopup', 'dialog');
+  Array.prototype.forEach.call(document.querySelectorAll('.project-card > a'), function (a) {
+    if (cardOf(a)) a.setAttribute('aria-haspopup', 'dialog');
   });
 
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    var link = e.target.closest && e.target.closest('.work-tile > a, .project-card > a');
+    var link = e.target.closest && e.target.closest('.project-card > a');
     if (!link || !cardOf(link)) return;
-    if (direct(link)) return;
     e.preventDefault();
     open(link);
   });

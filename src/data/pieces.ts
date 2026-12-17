@@ -34,16 +34,15 @@ export interface Piece {
   client: string;
   years: string;
   label: string;
-  /* ON TRIAL (the "opening" experiment, WEB-17), DRAFTS. `line` goes under the
-     tile's title; `opening` is the short summary under the page's title,
-     with `note` in small type; `coverWide` is one image for both ends: whole
-     on the page, cropped from its left on the tile. */
+  /* Under the title on its tile. */
   line?: string;
-  opening?: string[];
+  /* The short summary under the page's title, a paragraph or two, with
+     `note` after it in small type. */
+  opening: string[];
   note?: string;
-  coverWide?: ImageMetadata;
   /* Wall image and first-screen image. A string is a file in public/. */
   cover: ImageMetadata | string;
+  coverFocus?: 'end';   /* the tile keeps the image's right edge whole, not its middle */
   hero: ImageMetadata | string;
   alt: string;
   /* The facts of the PROJECT, not of the position it belongs to (that is
@@ -70,9 +69,9 @@ export const pieces: Piece[] = [
       'I led Design as we built a platform from a group of separate products, and helped the company go from a house of brands to a branded house.',
       'Six websites are now one, the products share one name, and designers who worked apart work as one team.',
     ],
-    coverWide: justrelateCover,
-    cover: justrelateHero,
-    hero: justrelateHero,
+    cover: justrelateCover,
+    coverFocus: 'end',
+    hero: justrelateCover,
     alt: 'JustRelate Home, with Coworker open beside it',
     facts: { category: 'B2B, SaaS, AI, Design Leadership, Design Operations, Strategy', platforms: 'Web', role: 'Head of Design', time: '2 years' },
     featured: true,
@@ -155,6 +154,10 @@ export const pieces: Piece[] = [
     client: 'cristianserrano.ar',
     years: '2026',
     label: 'I designed this site as a small product: one token system behind every colour, type and space, and an assistant that answers from the site itself on a free AI model.',
+    opening: [
+      'My portfolio had grown the way most do: one stylesheet, values typed wherever they were needed, a page per project. I rebuilt it as a small product, the kind of system I\'d ask a team to build, and used it to work out how I want to design with an AI pair.',
+      'It\'s also the piece you\'re looking at: everything below is running on this page.',
+    ],
     cover: thisSiteHero,
     hero: thisSiteHero,
     alt: 'This site: the home page, with the assistant open beside it',
@@ -167,6 +170,9 @@ export const pieces: Piece[] = [
     client: 'Globant + Openbank',
     years: '2018',
     label: 'UX and visual design for the insurance products of Openbank, the digital bank of the Santander Group.',
+    opening: [
+      'I joined Globant to become part of a large-scale digital products design and development multidisciplinary team. I\'ve found myself working with Openbank, the 100% digital bank of the Santander Group. I was part of a group formed by hybrid (UX/UI) designers with focus on creating meaningful experiences on Insurance products, both for web and mobile platforms.',
+    ],
     cover: insurancesHero,
     hero: insurancesHero,
     alt: 'Openbank Insurances',
@@ -179,6 +185,10 @@ export const pieces: Piece[] = [
     client: 'FocusFreak',
     years: '2014 - 2015',
     label: 'Early product design for a virtual assistant platform, from the service’s conception to an MVP tested with real users.',
+    opening: [
+      'Virtstart is a virtual assistant platform by the startup FocusFreak. I have worked with the client since the service\'s conception. I was in charge of the usability, user flows, mockups and low, mid and high fidelity prototypes. I designed the landing page and the UI of the webapp.',
+      'Eventually I ended up leading the rest of the project, supervising the webapp development, craft of an MVP and beta testing with real users.',
+    ],
     cover: virtstartHero,
     hero: virtstartHero,
     alt: 'Virtstart',
@@ -196,6 +206,7 @@ export const pieces: Piece[] = [
     client: 'JustRelate',
     years: 'Dec 2024 – present',
     label: 'I reframed a suite of independent products as one platform, with JustRelate Home at its centre.',
+    opening: [],
     cover: justrelateHero,
     hero: justrelateHero,
     alt: 'Platform vision',
@@ -208,6 +219,7 @@ export const pieces: Piece[] = [
     client: 'JustRelate',
     years: 'Dec 2024 – present',
     label: 'I conceptualised JR Coworker, the AI layer on top of the JustRelate platform.',
+    opening: [],
     cover: justrelateHero,
     hero: justrelateHero,
     alt: 'JR Coworker',
@@ -220,6 +232,7 @@ export const pieces: Piece[] = [
     client: 'JustRelate',
     years: 'Dec 2024 – present',
     label: 'I turned designers working in silos into one team, and built DesignOps from scratch.',
+    opening: [],
     cover: justrelateHero,
     hero: justrelateHero,
     alt: 'Design team & DesignOps',
@@ -233,6 +246,7 @@ export const pieces: Piece[] = [
     client: 'JustRelate',
     years: 'Dec 2024 – present',
     label: '',
+    opening: [],
     cover: justrelateHero,
     hero: justrelateHero,
     alt: 'Brand refresh',

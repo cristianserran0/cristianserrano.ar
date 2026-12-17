@@ -6,7 +6,6 @@
    (components/Check.astro). One quote in the file is left out here until
    Cristian clears it. The detailed pages (_justrelate/) come later. */
 import Layout from '../../layouts/Layout.astro';
-import PieceFacts from '../../components/PieceFacts.astro';
 import PieceFigure from '../../components/PieceFigure.astro';
 import Check from '../../components/Check.astro';
 const jImgs = import.meta.glob('/src/assets/work/justrelate-head-of-design/*.png', { eager: true });
@@ -19,15 +18,6 @@ const jImg = (n) => (jImgs[`/src/assets/work/justrelate-head-of-design/${n}`] as
   description="Case study: JustRelate — how Cristian Serrano led Design as a group of separate products became one platform, with one name, one way in, and an AI coworker."
   readingTime={true}
 >
-
-  <section id="summary">
-    <article class="overview">
-      <p>I joined JustRelate in December 2024 as Head of Design. It had solid products and more than 4,000 customers, but the products had come from different companies, and it showed.</p>
-      <p>My job was to envision how to tie them together and help the company transition from a house of brands to a branded house.</p>
-    </article>
-  </section>
-
-  <PieceFacts slug="justrelate-head-of-design" />
 
   <hr>
 

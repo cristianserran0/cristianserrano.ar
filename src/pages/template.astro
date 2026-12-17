@@ -5,8 +5,9 @@
    A place to iterate on the case study design; not a real page: hidden
    from search engines and left out of the sitemap (astro.config.mjs).
 
-   Its order: title, client · year and reading time, the image, the
-   summary, the facts, then the story in sections.
+   Its order: title, client · year and reading time, a short summary, the
+   facts, the image (PieceHeader.astro), then the story in sections. The
+   old page had the image first; changed 2026-12-17.
 
    Its menu is a case study's: Back, the page's name, its sections
    (`sections`, Layout.astro).
@@ -28,25 +29,18 @@ import placeholder from '../assets/work/template/openbank-cover.png';
   <header>
     <hgroup>
       <h1>{'{Project title}'}</h1>
-      <p>{'{COMPANY/CLIENT} · {year}'}<br><small><span id="reading-time"></span> mins. read</small></p>
+      <p>{'{COMPANY/CLIENT} · {year}'} · <span id="reading-time"></span> mins. read</p>
     </hgroup>
+    <p>{'{Summary}'}</p>
+    <dl class="facts">
+      <div><dt>Category</dt><dd>{'{categories}'}</dd></div>
+      <div><dt>Platforms</dt><dd>{'{platforms}'}</dd></div>
+      <div><dt>Time</dt><dd>{'{time}'}</dd></div>
+    </dl>
     <figure class="wide">
       <Image src={placeholder} alt="" loading="eager" decoding="async" />
     </figure>
   </header>
-
-  <section id="summary">
-    <article class="overview">
-      <p>{'{Summary}'}</p>
-    </article>
-  </section>
-
-  <dl class="facts">
-    <div><dt>Category</dt><dd>{'{categories}'}</dd></div>
-    <div><dt>Platforms</dt><dd>{'{platforms}'}</dd></div>
-    <div><dt>Role</dt><dd>{'{roles}'}</dd></div>
-    <div><dt>Time</dt><dd>{'{time}'}</dd></div>
-  </dl>
 
   <hr>
 

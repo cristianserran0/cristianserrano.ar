@@ -1,6 +1,6 @@
 /* A side project as a card: one row -- its icon, its name over what it
    is -- that opens the project's summary as a dialog
-   (piece-card.js and piece-card.css, as a case study's tile does).
+   (piece-card.js and piece-card.css).
 
    <div class="project-cards">
      <article class="project-card">

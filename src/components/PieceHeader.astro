@@ -1,13 +1,9 @@
 ---
 /* The opening of a case study, as in the template (src/pages/template.astro):
-   the title, the client and years with the reading time under them, then
-   the image, wide. Plain page markup, styled by prose.css like any page's
-   header. The summary is the page's own (.overview); the facts follow it
-   (PieceFacts.astro). What carries data-trial is the "opening" experiment
-   (data/experiments.ts): a short summary, the facts, then the image. A
-   piece with no `opening` written uses its label there. What carries
-   data-repeats says the title again (JustRelate's client), and the trial
-   leaves it out. Everything here comes from src/data/pieces.ts. */
+   the title with the client, years, and reading time right under it, a
+   short summary, the facts, then the image, wide. The client is left out
+   where it is the title. Plain page markup, styled by prose.css like any
+   page's header. Everything here comes from src/data/pieces.ts. */
 import PieceImage from './PieceImage.astro';
 import PieceFacts from './PieceFacts.astro';
 import { piece } from '../data/pieces';
@@ -15,18 +11,16 @@ import { piece } from '../data/pieces';
 interface Props { slug: string; readingTime?: boolean; }
 const { slug, readingTime = false } = Astro.props;
 const p = piece(slug);
-const opening = p.opening ?? (p.label ? [p.label] : undefined);
 ---
 <header>
   <hgroup>
     <h1>{p.title}</h1>
-    <p><span data-repeats={p.client === p.title ? '' : undefined}>{p.client} · </span>{p.years}{readingTime && <>{" "}<br><small><span id="reading-time"></span> mins. read</small></>}</p>
-    {opening?.map((t) => <p data-trial="summary">{t}</p>)}
-    {p.note && <p data-trial="note">{p.note}</p>}
+    <p>{p.client !== p.title && `${p.client} · `}{p.years}{readingTime && <> · <span id="reading-time"></span> mins. read</>}</p>
   </hgroup>
+  {p.opening.map((t) => <p>{t}</p>)}
+  {p.note && <p class="note">{p.note}</p>}
+  <PieceFacts slug={slug} />
   <figure class="wide">
     <PieceImage src={p.hero} alt="" eager />
   </figure>
-  {opening && <PieceFacts slug={slug} trial />}
-  {opening && <figure class="wide" data-trial="cover"><PieceImage src={p.coverWide ?? p.hero} alt="" eager /></figure>}
 </header>

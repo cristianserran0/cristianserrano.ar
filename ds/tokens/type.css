@@ -16,7 +16,6 @@
    Text style    Used for                              Size/leading/weight
    ───────────   ───────────────────────────────────   ───────────────────
    display       page title (h1), on every page        60 / 1.2 / 600
-   subtitle      line under the page title             18 / 1.4 / 700
    lead          opening paragraphs (Home's too),
                  quotes                                18 / 1.6 / 295
    title         section heading (h2)                  32 / 1.4 / 600
@@ -115,8 +114,7 @@
        semibold  600  headings; what is chosen (the current page, section
                       or chat, an option that is on, the title naming the
                       one open); the primary button; inline emphasis
-       bold      700  the subtitle under a page's title, and the capitals
-                      label (overline) */
+       bold      700  the capitals label (overline) */
   --weight-text:     360;
   --weight-ui:       450;
   --weight-medium:   500;
@@ -126,8 +124,6 @@
   /* ---- text styles ---- */
   --type-display:              var(--weight-semibold) var(--font-size-60)/var(--leading-tight) var(--font-sans);
   --type-display-tracking:     -0.145rem;   /* the same proportion it had at 66px (-0.16rem) */
-  --type-subtitle:             var(--weight-bold) var(--font-size-18)/var(--leading-normal) var(--font-sans);
-  --type-subtitle-tracking:    -0.022rem;
   --type-lead:                 var(--weight-text) var(--font-size-18)/var(--leading-relaxed) var(--font-sans);
   --type-lead-tracking:        -0.015rem;
   --type-title:                var(--weight-semibold) var(--font-size-32)/var(--leading-normal) var(--font-sans);

@@ -51,79 +51,9 @@
   }
 }
 
-/* ---- on trial: Home to a case study (data/experiments.ts, "opening") ----
-   Unlayered, so it wins over every layer while it is on trial. What only
-   the trial shows carries data-trial and is hidden otherwise. */
-:root:not([experiment-opening^="details"]) [data-trial] { display: none; }
-
-[experiment-opening^="details"] {
-  /* the tile: the image composed for both ends, the title, and one line */
-  .work-tile a > img:has(+ [data-trial="cover"]) { display: none; }
-  .work-tile img { object-position: center; }
-  .work-tile [data-trial="cover"] img { object-position: right; }   /* JustRelate's: the chat at its right stays whole */
-  .work-tile [data-trial="line"] {
-    font: var(--type-meta-small);
-    letter-spacing: var(--type-meta-small-tracking);
-    text-transform: none;
-    color: var(--text-default);
-    margin: var(--space-1) 0 0;
-  }
-
-  /* the page: title with client and years right under it, short summary,
-     facts, image. One gap between the blocks, the one around a section. */
-  .prose > header:has([data-trial]) {
-    & > figure:not([data-trial]),
-    & ~ #summary,
-    & ~ .facts,
-    & [data-repeats] { display: none; }
-
-    & h1 { margin-bottom: var(--space-1); }
-    & hgroup > p {
-      font: var(--type-meta-small);
-      letter-spacing: var(--type-meta-small-tracking);
-      color: var(--text-subtle);
-      margin-block: 0;
-    }
-    & hgroup > p > br { display: none; }
-    & hgroup > p > small {
-      font: var(--type-meta-small);
-      letter-spacing: var(--type-meta-small-tracking);
-    }
-    & hgroup > p > small::before { content: " · "; }
-    & hgroup > [data-trial="summary"] {
-      font: var(--type-lead);
-      letter-spacing: var(--type-lead-tracking);
-      color: var(--text-default);
-      margin-block: var(--space-before-section) 0;
-    }
-    & hgroup > [data-trial="summary"] + [data-trial="summary"] { margin-top: var(--paragraph-gap); }
-    & hgroup > [data-trial="note"] {
-      font: var(--type-caption);
-      letter-spacing: var(--type-caption-tracking);
-      margin-block: var(--space-4) 0;
-    }
-    & .facts { margin-top: var(--space-before-section); }
-    & .facts dd { color: var(--text-subtle); }
-    & > [data-trial="cover"] { margin-block: var(--space-before-section) 0; }
-  }
-}
-/* three columns on every page, also where a fact is missing, so they
-   stand in the same places from one case study to the next */
-@container page (min-width: 501px) {
-  [experiment-opening^="details"] .prose > header .facts {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-/* the facts' text: the value stands out, or its label does */
-[experiment-opening="details-values"] .prose > header:has([data-trial]) .facts dd { color: var(--text-default); }
-[experiment-opening="details-labels"] .prose > header:has([data-trial]) .facts dt {
-  font: var(--type-item);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--type-item-tracking);
-  text-transform: none;
-  color: var(--text-strong);
-}
+/* ---- on trial: the labels of a case study's facts (data/experiments.ts, "labels") ---- */
+[experiment-labels="semibold"] .prose .facts dt { font-weight: var(--weight-semibold); }
+[experiment-labels="text"] .prose .facts dt { font-weight: var(--weight-text); }
 
 /* ---- on trial: figures in dark mode (data/experiments.ts, "figures") ----
    The drawing for the mode in force shows. No scheme on <html> means the
