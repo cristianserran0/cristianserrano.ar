@@ -145,7 +145,7 @@
     display: block;
     max-width: 100%;
     height: auto;
-    background-color: var(--fill-subtle);
+    background-color: var(--bg-modal);   /* a figure is one level up from the page; some are drawn without a panel, and this is it */
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
   }

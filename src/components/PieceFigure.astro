@@ -7,8 +7,11 @@
      <PieceFigure src={img} phone={imgPhone} alt="…" caption="…" wide />
 
    A diagram can also come in dark (`dark`, `darkPhone`): its colours are
-   the site's, so a light one is a bright block on a dark page. Screenshots
-   do not: they show the product as it was. Both are in the markup and
+   the site's, so a light one is a bright block on a dark page. A
+   screenshot in one stays as it was; what is around it changes. Such a
+   drawing has no panel of its own: it is exported see-through, and the
+   page paints the panel (prose.css). What needs a frame on it uses the
+   subtle fill. Both are in the markup and
    prose.css shows the one for the mode; the other is not displayed, so it
    is neither read aloud nor, being lazy, downloaded.
 
