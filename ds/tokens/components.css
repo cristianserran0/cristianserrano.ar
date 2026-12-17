@@ -24,7 +24,7 @@
   --entry-mark:        1rem;     /* 16px: the site's diamond on a logo tile (about 23px across its points) */
   --entry-gap:         var(--space-4);   /* between the logo column and the entry's content */
   --entry-role-gap:    var(--space-8);   /* between two roles under one logo */
-  --entry-node-y:      calc(var(--font-size-16) * var(--leading-normal) / 2);   /* the middle of a listed role's title line: half the height of one line of a listed role's header (its title, and the client under it) */
+  --entry-node-y:      calc(var(--leading-24) / 2);   /* the middle of a listed role's title line: half the height of one line of a listed role's header (its title, and the client under it) */
   --entry-rail-x:      calc(var(--entry-gap) + var(--entry-logo) / 2);   /* from the content column back to the middle of the logo column, where that line runs */
   --entry-stop:        2.5rem;   /* 40px: a client's logo, round, on the line down from its employer's logo (48px) */
   --timeline-width:    var(--border-hairline);   /* as fine as a tile's own outline */

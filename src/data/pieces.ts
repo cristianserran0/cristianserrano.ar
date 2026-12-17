@@ -73,7 +73,7 @@ export const pieces: Piece[] = [
     coverFocus: 'end',
     hero: justrelateCover,
     alt: 'JustRelate Home, with Coworker open beside it',
-    facts: { category: 'B2B, SaaS, AI, Design Leadership, Design Operations, Strategy', platforms: 'Web', role: 'Head of Design', time: '2 years' },
+    facts: { category: 'B2B, SaaS, AI, Strategy, Design Leadership, Design Operations', platforms: 'Web', role: 'Head of Design', time: '2 years' },
     featured: true,
   },
   {

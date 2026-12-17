@@ -213,6 +213,7 @@ numbers over adjectives.
   unlayered for that reason.
 - Spacing: one scale, `--space-N` (N × 4px), plus a few named values.
 - A text style is `--type-X` (a `font` shorthand) and `--type-X-tracking`.
+  Line heights are whole pixels (`--leading-26`), never ratios.
   The shorthand resets `font-style` and `font-weight`: set those after it.
 - Comments explain why, for a cold reader. Each component file opens with
   the markup it expects. Keep that current when you change markup.
