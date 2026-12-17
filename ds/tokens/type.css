@@ -15,31 +15,31 @@
 
    Text style    Used for                              Size/leading/weight
    ───────────   ───────────────────────────────────   ───────────────────
-   display       page title (h1), on every page        60 / 1.2 / 600
-   subtitle      line under the page title             18 / 1.4 / 700
-   lead          opening paragraphs (Home's too),
-                 quotes                                18 / 1.6 / 295
-   title         section heading (h2)                  32 / 1.4 / 600
-   title-small   heading of a list of entries (Home)   24 / 1.4 / 600
-   heading       sub-section heading (h3), tile title  22 / 1.4 / 500
-   subheading    h4                                    18 / 1.4 / 500
-   item          a piece's title under a position      16 / 1.4 / 500
-   body          paragraphs, list items                16 / 1.6 / 330
-   meta          aside inside a heading (dates)        18 / 1.4 / 295
-   meta-small    aside inside a subheading (places)    16 / 1.4 / 330
-   caption       figure captions, notes, footer,
-                 the guide's small print               13 / 1.4 / 300
-   overline      small uppercase label on imagery      13 / 1.4 / 700
-   label         navigation, controls                  16 / 1.4 / 500
-   label-small   controls on narrow screens            14 / 1.4 / 500
-   chat          assistant messages                    14 / 1.5 / 380
+   display       page title (h1), on every page        60 / 72 / 600
+   lead          opening paragraphs (Home's too)       18 / 28 / 360
+   title         section heading (h2)                  32 / 44 / 600
+   title-small   heading of a list of entries (Home)   24 / 34 / 600
+   heading       sub-section heading (h3)              22 / 30 / 600
+   subheading    h4                                    18 / 26 / 600
+   item          a piece's title under a position      16 / 24 / 450
+   body          paragraphs, list items                16 / 26 / 360
+   meta          aside inside a heading (dates)        18 / 26 / 360
+   meta-small    aside inside a subheading (places),
+                 the line under a case study's title   16 / 24 / 360
+   caption       figure captions, notes, footer        14 / 20 / 360
+   overline      small uppercase label on imagery      14 / 20 / 700
+   label         navigation, controls                  16 / 24 / 450
+   label-small   a label over what it names            14 / 20 / 500
+   chat          assistant messages                    16 / 24 / 360
+   fine          the line under the assistant's input  13 / 18 / 360
+   key           a shortcut's keys                     13 / 20 / 450
 
-   Interface text: picked by usage, line height set in px, no tracking.
-   ui            what a control or a message says      14 / 20px / 400
-   ui-small      small labels: segmented control       12 / 16px / 400
-   control       a button's label, a tooltip           14 / 20px / 500
-   control-large a button's label at md and lg         16 / 24px / 500
-   code          inline code and code blocks           13 / 1.35 / 500 mono
+   Interface text: picked by usage, no tracking.
+   ui            what a control or a message says      14 / 20 / 450
+   ui-small      small labels: segmented control       14 / 20 / 450
+   control       a button's label, a tooltip           14 / 20 / 450
+   control-large a button's label at md and lg         16 / 24 / 450
+   code          inline code and code blocks           14 / 20 / 450 mono
 
    Sizes are named by their pixel value at the default 16px root,
    so a new size slots in between without renaming the others.
@@ -95,15 +95,20 @@
   --font-size-60: 3.75rem;
   --font-size-66: 4.125rem;
 
-  --leading-tight:   1.2;
-  --leading-normal:  1.4;
-  --leading-medium:  1.5;
-  --leading-relaxed: 1.6;
-  --leading-code:    1.35;
-  /* interface text: line height as a length, named by its px value */
+  /* Line heights are whole pixels, named by their px value like the sizes.
+     As ratios (1.4, 1.6) they came out as fractions: 22.4px, 25.6px. */
   --leading-16: 1rem;
+  --leading-18: 1.125rem;
   --leading-20: 1.25rem;
   --leading-24: 1.5rem;
+  --leading-26: 1.625rem;
+  --leading-28: 1.75rem;
+  --leading-30: 1.875rem;
+  --leading-34: 2.125rem;
+  --leading-40: 2.5rem;
+  --leading-44: 2.75rem;
+  --leading-52: 3.25rem;
+  --leading-72: 4.5rem;
 
   /* Weights by role, not by size:
        text      360  what is read: paragraphs, captions, the assistant's
@@ -115,8 +120,7 @@
        semibold  600  headings; what is chosen (the current page, section
                       or chat, an option that is on, the title naming the
                       one open); the primary button; inline emphasis
-       bold      700  the subtitle under a page's title, and the capitals
-                      label (overline) */
+       bold      700  the capitals label (overline) */
   --weight-text:     360;
   --weight-ui:       450;
   --weight-medium:   500;
@@ -124,44 +128,42 @@
   --weight-bold:     700;
 
   /* ---- text styles ---- */
-  --type-display:              var(--weight-semibold) var(--font-size-60)/var(--leading-tight) var(--font-sans);
+  --type-display:              var(--weight-semibold) var(--font-size-60)/var(--leading-72) var(--font-sans);
   --type-display-tracking:     -0.145rem;   /* the same proportion it had at 66px (-0.16rem) */
-  --type-subtitle:             var(--weight-bold) var(--font-size-18)/var(--leading-normal) var(--font-sans);
-  --type-subtitle-tracking:    -0.022rem;
-  --type-lead:                 var(--weight-text) var(--font-size-18)/var(--leading-relaxed) var(--font-sans);
+  --type-lead:                 var(--weight-text) var(--font-size-18)/var(--leading-28) var(--font-sans);
   --type-lead-tracking:        -0.015rem;
-  --type-title:                var(--weight-semibold) var(--font-size-32)/var(--leading-normal) var(--font-sans);
+  --type-title:                var(--weight-semibold) var(--font-size-32)/var(--leading-44) var(--font-sans);
   --type-title-tracking:       -0.022rem;
-  --type-title-small:          var(--weight-semibold) var(--font-size-24)/var(--leading-normal) var(--font-sans);
+  --type-title-small:          var(--weight-semibold) var(--font-size-24)/var(--leading-34) var(--font-sans);
   --type-title-small-tracking: -0.022rem;
-  --type-heading:              var(--weight-semibold) var(--font-size-22)/var(--leading-normal) var(--font-sans);
+  --type-heading:              var(--weight-semibold) var(--font-size-22)/var(--leading-30) var(--font-sans);
   --type-heading-tracking:     -0.022rem;
-  --type-subheading:           var(--weight-semibold) var(--font-size-18)/var(--leading-normal) var(--font-sans);
+  --type-subheading:           var(--weight-semibold) var(--font-size-18)/var(--leading-26) var(--font-sans);
   --type-subheading-tracking:  -0.022rem;
-  --type-item:                 var(--weight-ui) var(--font-size-16)/var(--leading-normal) var(--font-sans);
+  --type-item:                 var(--weight-ui) var(--font-size-16)/var(--leading-24) var(--font-sans);
   --type-item-tracking:        -0.011rem;
-  --type-body:                 var(--weight-text) var(--font-size-16)/var(--leading-relaxed) var(--font-sans);
+  --type-body:                 var(--weight-text) var(--font-size-16)/var(--leading-26) var(--font-sans);
   --type-body-tracking:        -0.011rem;
-  --type-meta:                 var(--weight-text) var(--font-size-18)/var(--leading-normal) var(--font-sans);
+  --type-meta:                 var(--weight-text) var(--font-size-18)/var(--leading-26) var(--font-sans);
   --type-meta-tracking:        -0.015rem;
-  --type-meta-small:           var(--weight-text) var(--font-size-16)/var(--leading-normal) var(--font-sans);
+  --type-meta-small:           var(--weight-text) var(--font-size-16)/var(--leading-24) var(--font-sans);
   --type-meta-small-tracking:  -0.011rem;
-  --type-caption:              var(--weight-text) var(--font-size-14)/var(--leading-normal) var(--font-sans);
+  --type-caption:              var(--weight-text) var(--font-size-14)/var(--leading-20) var(--font-sans);
   --type-caption-tracking:     -0.0025rem;
   /* the two sizes under 14px: the assistant's line under its input (fine
      print), and a shortcut's keys -- a label of a label, beside 14px text */
   --type-key:                  var(--weight-ui) var(--font-size-13)/var(--leading-20) var(--font-sans);
   --type-key-tracking:         0;
-  --type-fine:                 var(--weight-text) var(--font-size-13)/var(--leading-normal) var(--font-sans);
+  --type-fine:                 var(--weight-text) var(--font-size-13)/var(--leading-18) var(--font-sans);
   --type-fine-tracking:        0;
-  --type-overline:             var(--weight-bold) var(--font-size-14)/var(--leading-normal) var(--font-sans);
+  --type-overline:             var(--weight-bold) var(--font-size-14)/var(--leading-20) var(--font-sans);
   --type-overline-tracking:    0.025rem;
   --type-overline-case:        uppercase;   /* a label is set in capitals; a rule takes it as its text-transform */
-  --type-label:                var(--weight-ui) var(--font-size-16)/var(--leading-normal) var(--font-sans);
+  --type-label:                var(--weight-ui) var(--font-size-16)/var(--leading-24) var(--font-sans);
   --type-label-tracking:       -0.011rem;
-  --type-label-small:          var(--weight-medium) var(--font-size-14)/var(--leading-normal) var(--font-sans);
+  --type-label-small:          var(--weight-medium) var(--font-size-14)/var(--leading-20) var(--font-sans);
   --type-label-small-tracking: -0.011rem;
-  --type-chat:                 var(--weight-text) var(--font-size-16)/var(--leading-medium) var(--font-sans);   /* the assistant's messages and input: body size */
+  --type-chat:                 var(--weight-text) var(--font-size-16)/var(--leading-24) var(--font-sans);   /* the assistant's messages and input: body size */
   --type-chat-tracking:        -0.011rem;
 
   /* interface text */
@@ -170,7 +172,7 @@
   --type-control:              var(--weight-ui) var(--font-size-14)/var(--leading-20) var(--font-sans);
   --type-control-large:        var(--weight-ui) var(--font-size-16)/var(--leading-24) var(--font-sans);
   --type-ui-tracking:          0;   /* one value for the four above */
-  --type-code:                 var(--weight-ui) var(--font-size-14)/var(--leading-code) var(--font-mono);
+  --type-code:                 var(--weight-ui) var(--font-size-14)/var(--leading-20) var(--font-mono);
   --type-code-tracking:        0;
 
   /* Inline emphasis inside any text style. */
@@ -190,30 +192,29 @@
    panel on a desktop is as narrow as a phone, and reads like one. */
 @container page (max-width: 500px) {
   main, .site-footer {
-    --type-display:          var(--weight-semibold) var(--font-size-44)/var(--leading-tight) var(--font-sans);
+    --type-display:          var(--weight-semibold) var(--font-size-44)/var(--leading-52) var(--font-sans);
     --type-display-tracking: -0.106rem;   /* the same proportion as at 60px */
-    --type-title:            var(--weight-semibold) var(--font-size-28)/var(--leading-normal) var(--font-sans);
-    --type-title-small:      var(--weight-semibold) var(--font-size-22)/var(--leading-normal) var(--font-sans);
-    --type-heading:          var(--weight-semibold) var(--font-size-20)/var(--leading-normal) var(--font-sans);
+    --type-title:            var(--weight-semibold) var(--font-size-28)/var(--leading-40) var(--font-sans);
+    --type-title-small:      var(--weight-semibold) var(--font-size-22)/var(--leading-30) var(--font-sans);
+    --type-heading:          var(--weight-semibold) var(--font-size-20)/var(--leading-28) var(--font-sans);
   }
 }
 
 /* Line height follows the column, not the component: long lines need
-   more room to find the next one. Reading text (body, lead, the assistant's)
-   is 1.6 in a wide column and 1.5 in a narrow one, about 60 characters
-   at 16px. Each panel decides by its own width -- the page (page-body)
-   and the assistant (.assistant) -- so a page squeezed beside a wide assistant
-   gets 1.5 and the widened assistant gets 1.6. By default the page is wide
-   (1.6, above) and the assistant narrow (1.5, above); these flip them. */
+   more room to find the next one. Body text and the assistant's are 26px
+   in a wide column and 24px in a narrow one, about 60 characters. Each
+   panel decides by its own width -- the page (page-body) and the assistant
+   (.assistant) -- so a page squeezed beside a wide assistant gets 24 and
+   the widened assistant gets 26. By default the page is wide (26, above)
+   and the assistant narrow (24, above); these flip them. */
 @container page (max-width: 559px) {
   main, .site-footer {
-    --type-lead: var(--weight-text) var(--font-size-18)/var(--leading-medium) var(--font-sans);
-    --type-body: var(--weight-text) var(--font-size-16)/var(--leading-medium) var(--font-sans);
+    --type-body: var(--weight-text) var(--font-size-16)/var(--leading-24) var(--font-sans);
   }
 }
 @container assistant (min-width: 560px) {
   .assistant > * {
-    --type-chat: var(--weight-text) var(--font-size-16)/var(--leading-relaxed) var(--font-sans);
+    --type-chat: var(--weight-text) var(--font-size-16)/var(--leading-26) var(--font-sans);
   }
 }
 

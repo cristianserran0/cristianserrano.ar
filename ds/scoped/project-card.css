@@ -1,19 +1,14 @@
 /* A side project as a card: one row -- its icon, its name over what it
-   is -- that opens the project's summary as a dialog
-   (piece-card.js and piece-card.css, as a case study's tile does).
+   is -- that goes to the project's case study.
 
    <div class="project-cards">
      <article class="project-card">
-       <a href>                          the case study, or the live project
+       <a href>                          the case study
          <span class="entry-logo">…</span>
          <span> <h3>Name</h3> <span>What it is</span> </span>
        </a>
-       <template data-piece-card> the summary </template>
      </article>
    </div>
-
-   The card is a plain link and stays one: without the script, or opened
-   in a new tab, it goes where the summary's button would.
 
    Level: scoped (the pages). One app uses it; it moves to core/ when a second does. */
 

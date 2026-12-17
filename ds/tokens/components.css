@@ -24,7 +24,7 @@
   --entry-mark:        1rem;     /* 16px: the site's diamond on a logo tile (about 23px across its points) */
   --entry-gap:         var(--space-4);   /* between the logo column and the entry's content */
   --entry-role-gap:    var(--space-8);   /* between two roles under one logo */
-  --entry-node-y:      calc(var(--font-size-16) * var(--leading-normal) / 2);   /* the middle of a listed role's title line: half the height of one line of a listed role's header (its title, and the client under it) */
+  --entry-node-y:      calc(var(--leading-24) / 2);   /* the middle of a listed role's title line: half the height of one line of a listed role's header (its title, and the client under it) */
   --entry-rail-x:      calc(var(--entry-gap) + var(--entry-logo) / 2);   /* from the content column back to the middle of the logo column, where that line runs */
   --entry-stop:        2.5rem;   /* 40px: a client's logo, round, on the line down from its employer's logo (48px) */
   --timeline-width:    var(--border-hairline);   /* as fine as a tile's own outline */
@@ -81,6 +81,12 @@
   --checkbox-mark-size: 0.875rem;  /* 14px */
   /* The marks, as masks: only their shape is used, the colour comes from
      the rule (--text-on-accent). A 14-unit drawing, 1.75 stroke. */
+  /* the arrow after a link that opens in a new tab (base.css): Solar's
+     "arrow-right-up", cut to its drawing, sized with the text it follows */
+  --new-tab-shape:       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 5 14 14'%3E%3Cpath d='M6 18L18 6M18 15V6H9' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --new-tab-size:        0.625em;   /* 10px in body text */
+  --new-tab-room:        0.875em;   /* the arrow and the 4px gap before it */
+  --new-tab-after:       0.12em;    /* on top of the word space, so in a sentence it stays with its link */
   --checkbox-mark:       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.4l2.6 2.6L11 4.4'/%3E%3C/svg%3E");
   --checkbox-mark-mixed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M3.5 7h7'/%3E%3C/svg%3E");
   /* radio and switch: built on the checkbox (see their files) */

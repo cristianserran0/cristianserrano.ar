@@ -1,9 +1,9 @@
 /* Long-form content. Elements are styled by what they are and where
    they sit -- no classes needed in the markup:
 
-     <header>  h1, then an <hgroup> subtitle or lead paragraphs
+     <header>  h1 (in an <hgroup> with a line under it), then lead paragraphs
      h2        section title          h3  heading      h4  subheading
-     small     an aside inside a heading or subtitle (dates, places)
+     small     an aside inside a heading (dates, places)
      p         body; inside the page header or .overview it is a lead
      figure    an image; .wide lets it bleed past the column
      dl.facts  the key facts of a project, as a grid
@@ -31,16 +31,14 @@
     object-fit: cover;
   }
 
+  /* A case study's title and its line (client, years, reading time) belong
+     together; then a short summary, the facts, and the image, each a
+     section's gap apart. */
+  .prose hgroup h1 { margin-bottom: var(--space-1); }
   .prose hgroup p {
-    font: var(--type-subtitle);
-    letter-spacing: var(--type-subtitle-tracking);
-    color: var(--text-strong);
-    margin-block: 0 var(--space-12);
-  }
-  .prose hgroup small {
-    font: var(--type-body);
-    letter-spacing: var(--type-body-tracking);
-    color: var(--text-subtle);
+    font: var(--type-meta-small);
+    letter-spacing: var(--type-meta-small-tracking);
+    margin: 0;
   }
 
   /* ---- headings ---- */
@@ -103,6 +101,7 @@
     letter-spacing: var(--type-lead-tracking);
     margin-top: var(--paragraph-gap);
   }
+  .prose > header > hgroup + p { margin-top: var(--space-before-section); }
 
   .prose .note {
     font: var(--type-caption);
@@ -137,18 +136,42 @@
     margin-block: var(--space-before-section);
   }
 
+  /* A ghost button that starts a line: it has no face until it is
+     hovered, so its icon, or its label if it has none, lines up with the
+     text, not its invisible edge. */
+  .prose p > .button[data-type="ghost"]:first-child {
+    margin-inline-start: calc(-1 * (var(--control-pad-sm) + var(--border-hairline)));
+  }
+  .prose p > .button[data-type="ghost"]:first-child:has(> span:first-child) {
+    margin-inline-start: calc(-1 * (var(--control-pad-sm) + var(--border-hairline) + var(--control-label-pad)));
+  }
+
   /* ---- figures ---- */
   .prose figure { margin-block: var(--space-8); }
-  .prose > header figure { margin-block: var(--space-header-figure); }
+  .prose > header figure { margin-block: var(--space-before-section) 0; }
 
   .prose figure img {
     display: block;
     max-width: 100%;
     height: auto;
-    background-color: var(--fill-subtle);
+    background-color: var(--bg-modal);   /* a figure is one level up from the page; some are drawn without a panel, and this is it */
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
   }
+
+  /* A figure whose content sits in windows or cards of its own (a
+     product's screens, logos): the panel is the subtle fill, so a white
+     card has an edge. The fill is see-through, so it is
+     laid over the colour above. */
+  .prose figure.framed img {
+    background-image: linear-gradient(var(--fill-subtle), var(--fill-subtle));
+  }
+
+  /* A figure drawn for both modes (PieceFigure.astro). Its dark drawing is
+     on trial (styles/tools/experiments.css, "figures"); without it the
+     light one shows in both modes, on the light panel it was drawn for. */
+  .prose picture[data-scheme="dark"] { display: none; }
+  .prose picture[data-scheme="light"] img { color-scheme: light; }
 
   /* A wide figure runs past the text column, centred on it: as wide as
      the room between the menu and the controls allows, less a gutter on
@@ -182,34 +205,31 @@
   }
 
   /* ---- key facts ---- */
-  /* as many equal columns as there are facts (two, three or four) */
-  /* A fact is a label and what it names: the label small and secondary,
-     the value primary -- not the heading and paragraph a plain dt and dd
-     are. */
+  /* A fact is a label and what it names: the label a step smaller and
+     secondary, the value set like body text -- not the heading and
+     paragraph a plain dt and dd are. */
   .prose .facts dt {
-    font: var(--type-overline);
-    letter-spacing: var(--type-overline-tracking);
-    text-transform: var(--type-overline-case);
+    font: var(--type-label-small);
+    letter-spacing: var(--type-label-small-tracking);
     color: var(--text-subtle);
     margin: 0;
     padding: 0;
   }
   .prose .facts dd {
-    font: var(--type-meta-small);
-    letter-spacing: var(--type-meta-small-tracking);
+    font: var(--type-body);
+    letter-spacing: var(--type-body-tracking);
     color: var(--text-default);
-    margin: var(--space-1) 0 0;
+    margin: var(--space-2) 0 0;
   }
+  /* Three columns, also where a fact is missing, so they stand in the same
+     places from one case study to the next. */
   .prose .facts {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: var(--space-8);
   }
+  .prose > header > .facts { margin-top: var(--space-before-section); }
   @container page (max-width: 500px) {
-    .prose .facts {
-      grid-auto-flow: row;
-      grid-template-columns: repeat(2, 1fr);
-    }
+    .prose .facts { grid-template-columns: repeat(2, 1fr); }
   }
 }

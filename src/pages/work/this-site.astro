@@ -6,7 +6,6 @@
    colours and type, the rest captured from the site (Before: the live
    site on 2026-12-02). */
 import Layout from '../../layouts/Layout.astro';
-import PieceFacts from '../../components/PieceFacts.astro';
 import PieceFigure from '../../components/PieceFigure.astro';
 const sImgs = import.meta.glob('/src/assets/work/this-site/*.png', { eager: true });
 const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
@@ -18,15 +17,6 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
   description="Case study: cristianserrano.ar designed as a small product -- one token system for colour, type, space and depth, an assistant that answers from the site itself on a free AI model, and a way of designing with an AI pair."
   readingTime={true}
 >
-
-  <section id="summary">
-    <article class="overview">
-      <p>My portfolio had grown the way most do: one stylesheet, values typed wherever they were needed, a page per project. I rebuilt it as a small product, the kind of system I'd ask a team to build, and used it to work out how I want to design with an AI pair.</p>
-      <p>It's also the piece you're looking at: everything below is running on this page.</p>
-    </article>
-  </section>
-
-  <PieceFacts slug="this-site" />
 
   <PieceFigure src={sImg("before-after.png")} phone={sImg("before-after-phone.png")} wide
     alt="The home page before, a single column of text under a row of links, and after: a side menu, the CV as the home page, and the assistant's panel open beside it."

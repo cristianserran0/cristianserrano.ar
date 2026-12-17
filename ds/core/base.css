@@ -33,6 +33,18 @@
     cursor: pointer;
   }
   a:hover { color: var(--link); }
+  /* A link that opens in a new tab says so with an arrow, wherever it is:
+     nothing to add in the markup. Its content is a word joiner, so the
+     arrow never falls alone onto the next line; after the slash, what a
+     screen reader says (where that is not supported, the first line holds). */
+  a[target="_blank"]::after {
+    content: "\2060";
+    content: "\2060" / " (opens in a new tab)";
+    padding-inline-start: var(--new-tab-room);
+    margin-inline-end: var(--new-tab-after);
+    background-color: currentColor;
+    mask: var(--new-tab-shape) right center / var(--new-tab-size) no-repeat;
+  }
 
   /* Text is --text-default. A title is --text-strong: a stronger
      default, not another colour. (What comes beside a default

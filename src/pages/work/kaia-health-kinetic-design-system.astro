@@ -5,7 +5,6 @@
    "Kaia - Case studies" (WEB-19): the diagrams redrawn there, the rest
    exported from the Kaia design system files. */
 import Layout from '../../layouts/Layout.astro';
-import PieceFacts from '../../components/PieceFacts.astro';
 import PieceFigure from '../../components/PieceFigure.astro';
 import Check from '../../components/Check.astro';
 const kImgs = import.meta.glob('/src/assets/work/kaia-health-kinetic-design-system/*.png', { eager: true });
@@ -18,16 +17,6 @@ const kImg = (n) => (kImgs[`/src/assets/work/kaia-health-kinetic-design-system/$
   description="Case study: Kinetic Design System at Kaia Health — how Cristian Serrano built a cross-platform design system that kept product teams shipping consistently even after two rounds of layoffs."
   readingTime={true}
 >
-
-  <section id="summary">
-    <article class="overview">
-      <p>I joined Kaia Health to help the product team scale without its flows and screens drifting further apart. There was a Figma library, but no developer library, no documentation and nobody looking after it. I started Kaia's Kinetic Design System (KDS) and led it: foundations, semantic tokens shared by design and code, and the components the products needed most.</p>
-      <p>Rather than wait for a finished system and migrate everything at once, we shipped the foundations first and moved the products over as we went, so the system gave value while we were still building it.</p>
-      <p>A year in, we had all the foundations, semantic tokens in design and code, and the <b>20% of components that covered 80% of our needs</b>. Then came two rounds of layoffs, which together took about half the company. With the system in place, our product, engineering and design teams were still able to keep up with the same volume of work.</p>
-    </article>
-  </section>
-
-  <PieceFacts slug="kaia-health-kinetic-design-system" />
 
   <hr>
 
@@ -189,7 +178,7 @@ const kImg = (n) => (kImgs[`/src/assets/work/kaia-health-kinetic-design-system/$
 
         <p>It has been a pleasure working alongside Cristian, and I look forward to seeing his continued growth and success in his career.</p>
 
-        <p><strong>&mdash; <a href="https://www.linkedin.com/in/mrgarriock/">Glenn Garriock</a>, Chief Design Officer @ Kaia Health.</strong></p>
+        <p><strong>&mdash; <a href="https://www.linkedin.com/in/mrgarriock/" target="_blank">Glenn Garriock</a>, Chief Design Officer @ Kaia Health.</strong></p>
       </blockquote>
     </article>
   </section>

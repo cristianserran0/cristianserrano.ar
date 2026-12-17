@@ -49,7 +49,7 @@
   document.addEventListener('scroll', onScroll, { capture: true, passive: true });
   window.addEventListener('load', depth);
 
-  // ---- clicks that say something: a case study, LinkedIn, email, contact, any other site ----
+  // ---- clicks that say something: a case study, LinkedIn, email, contact, the CV's PDF, any other site ----
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a) {
@@ -63,6 +63,7 @@
     else if (/^https?:/.test(href) && a.host !== location.host) where = 'site: ' + a.hostname;
     else if (a.pathname.indexOf('/work/') === 0) where = 'case study: ' + a.pathname;
     else if (a.pathname === '/contact/') where = 'contact';
+    else if (/-CV\.pdf$/.test(a.pathname)) where = 'cv';
     if (where) send({ type: 'click', detail: where });
   }, true);
 

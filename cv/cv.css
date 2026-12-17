@@ -1,0 +1,35 @@
+/* The CV's PDF (cv.html). Colours are the site's (ds/tokens/color.css);
+   sizes are its own, in points, because it is paper: the site's text
+   styles are made for a screen. */
+/* One file per weight, not the site's variable font: Chrome puts that one
+   in a PDF as drawings (Type 3), which some readers and application
+   systems handle badly. From @fontsource/inter, Latin only. */
+@font-face { font-family: Inter; font-weight: 400; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: Inter; font-weight: 500; src: url("fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: Inter; font-weight: 600; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@page { size: A4; margin: 15mm 18mm; }
+
+:root { color-scheme: light; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: none; }
+/* no ligatures: some readers turn them into one odd character */
+body { font: 400 10pt/14pt Inter, Arial, sans-serif; color: var(--text-default); font-variant-ligatures: none; hyphens: none; }
+
+h1 { font-size: 22pt; line-height: 27pt; font-weight: 600; color: var(--text-strong); }
+h1 + p { font-size: 11pt; line-height: 16pt; font-weight: 500; color: var(--text-strong); }
+h1 + p + p { margin-top: 3pt; }
+h2 { font-size: 13pt; line-height: 18pt; font-weight: 600; color: var(--text-strong); margin-bottom: 4pt; }
+h3 { font-size: 10.5pt; line-height: 15pt; font-weight: 600; color: var(--text-strong); }
+b { font-weight: 600; color: var(--text-strong); }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--mark); text-underline-offset: 2pt; }
+
+section { margin-top: 16pt; }
+article + article { margin-top: 10pt; }
+section > p + p { margin-top: 3pt; }
+ul { padding-left: 11pt; }
+article ul { margin-top: 2pt; }
+li::marker { color: var(--mark); }
+
+/* a role never splits from its first lines */
+h2, h3, h3 + p { break-after: avoid; }
+article, li, p { break-inside: avoid; }

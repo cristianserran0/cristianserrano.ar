@@ -22,4 +22,11 @@ export interface Experiment {
   options: { value: string; label: string }[];
 }
 
-export const experiments: Experiment[] = [];
+export const experiments: Experiment[] = [
+  /* WEB-17. The figures that have a dark drawing (PieceFigure.astro):
+     JustRelate's. Seen in dark mode only. */
+  { key: 'figures', label: 'Figures in dark mode', options: [
+    { value: 'light', label: 'Light, as drawn' },
+    { value: 'dark', label: 'Dark versions' },
+  ] },
+];

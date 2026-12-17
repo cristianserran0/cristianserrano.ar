@@ -1,22 +1,28 @@
 ---
 /* The opening of a case study, as in the template (src/pages/template.astro):
-   the title, the client and years with the reading time under them, then
-   the image, wide. Plain page markup, styled by prose.css like any page's
-   header. The summary is the page's own (.overview); the facts follow it
-   (PieceFacts.astro). Everything here comes from src/data/pieces.ts. */
-import PieceImage from './PieceImage.astro';
+   the title with the client, years, and reading time right under it, a
+   short summary, a link to the live thing if there is one, the facts, then the image, wide. The client is left out
+   where it is the title. Plain page markup, styled by prose.css like any
+   page's header. Everything here comes from src/data/pieces.ts. */
+import PieceFacts from './PieceFacts.astro';
 import { piece } from '../data/pieces';
+import { heroOf } from '../data/hero';
 
 interface Props { slug: string; readingTime?: boolean; }
 const { slug, readingTime = false } = Astro.props;
 const p = piece(slug);
+const hero = await heroOf(p);
 ---
 <header>
   <hgroup>
-    <h1>{p.title}</h1>
-    <p>{p.client} · {p.years}{readingTime && <><br><small><span id="reading-time"></span> mins. read</small></>}</p>
+    <h1>{p.heading ?? p.title}</h1>
+    <p>{p.client !== p.title && `${p.client} · `}{p.years}{readingTime && <> · <span id="reading-time"></span> mins. read</>}</p>
   </hgroup>
+  {p.opening.map((t) => <p>{t}</p>)}
+  {p.note && <p class="note">{p.note}</p>}
+  {p.live && <p><a class="button" data-type="ghost" href={p.live.href} target="_blank"><span>{p.live.text}</span></a></p>}
+  <PieceFacts slug={slug} />
   <figure class="wide">
-    <PieceImage src={p.hero} alt="" eager />
+    <img src={hero.src} width={hero.attributes.width} height={hero.attributes.height} alt="" loading="eager" fetchpriority="high" decoding="async">
   </figure>
 </header>

@@ -5,8 +5,9 @@
    A place to iterate on the case study design; not a real page: hidden
    from search engines and left out of the sitemap (astro.config.mjs).
 
-   Its order: title, client · year and reading time, the image, the
-   summary, the facts, then the story in sections.
+   Its order: title, client · year and reading time, a short summary, the
+   facts, the image (PieceHeader.astro), then the story in sections. The
+   old page had the image first; changed 2026-12-17.
 
    Its menu is a case study's: Back, the page's name, its sections
    (`sections`, Layout.astro).
@@ -28,25 +29,18 @@ import placeholder from '../assets/work/template/openbank-cover.png';
   <header>
     <hgroup>
       <h1>{'{Project title}'}</h1>
-      <p>{'{COMPANY/CLIENT} · {year}'}<br><small><span id="reading-time"></span> mins. read</small></p>
+      <p>{'{COMPANY/CLIENT} · {year}'} · <span id="reading-time"></span> mins. read</p>
     </hgroup>
+    <p>{'{Summary}'}</p>
+    <dl class="facts">
+      <div><dt>Category</dt><dd>{'{categories}'}</dd></div>
+      <div><dt>Platforms</dt><dd>{'{platforms}'}</dd></div>
+      <div><dt>Time</dt><dd>{'{time}'}</dd></div>
+    </dl>
     <figure class="wide">
       <Image src={placeholder} alt="" loading="eager" decoding="async" />
     </figure>
   </header>
-
-  <section id="summary">
-    <article class="overview">
-      <p>{'{Summary}'}</p>
-    </article>
-  </section>
-
-  <dl class="facts">
-    <div><dt>Category</dt><dd>{'{categories}'}</dd></div>
-    <div><dt>Platforms</dt><dd>{'{platforms}'}</dd></div>
-    <div><dt>Role</dt><dd>{'{roles}'}</dd></div>
-    <div><dt>Time</dt><dd>{'{time}'}</dd></div>
-  </dl>
 
   <hr>
 
@@ -55,7 +49,7 @@ import placeholder from '../assets/work/template/openbank-cover.png';
 
     <article>
       <h3>What is it</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
       <figure>
         <Image src={placeholder} alt="" loading="lazy" decoding="async" />
         <figcaption>Image caption.</figcaption>
@@ -64,17 +58,17 @@ import placeholder from '../assets/work/template/openbank-cover.png';
 
     <article>
       <h3>Problem definition</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
     </article>
 
     <article>
       <h3>Objectives</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
     </article>
 
     <article>
       <h3>Team</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
       <figure>
         <Image src={placeholder} alt="" loading="lazy" decoding="async" />
         <figcaption>Image caption.</figcaption>
@@ -96,17 +90,17 @@ import placeholder from '../assets/work/template/openbank-cover.png';
         <figcaption>Image caption.</figcaption>
       </figure>
       <h3>What is it</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
     </article>
 
     <article>
       <h3>Objectives</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
     </article>
 
     <article>
       <h3>Team</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
       <figure>
         <Image src={placeholder} alt="" loading="lazy" decoding="async" />
         <figcaption>Image caption.</figcaption>
@@ -124,7 +118,7 @@ import placeholder from '../assets/work/template/openbank-cover.png';
 
     <article>
       <h3>What is it</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
       <figure class="wide">
         <Image src={placeholder} alt="" loading="lazy" decoding="async" />
         <figcaption>Image caption.</figcaption>
@@ -133,12 +127,12 @@ import placeholder from '../assets/work/template/openbank-cover.png';
 
     <article>
       <h3>Objectives</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
     </article>
 
     <article>
       <h3>Team</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
       <figure>
         <Image src={placeholder} alt="" loading="lazy" decoding="async" />
         <figcaption>Image caption.</figcaption>
@@ -156,7 +150,7 @@ import placeholder from '../assets/work/template/openbank-cover.png';
 
     <article>
       <h3>What is it</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
       <figure class="wide">
         <Image src={placeholder} alt="" loading="lazy" decoding="async" />
         <figcaption>Image caption.</figcaption>
@@ -165,12 +159,12 @@ import placeholder from '../assets/work/template/openbank-cover.png';
 
     <article>
       <h3>Objectives</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
     </article>
 
     <article>
       <h3>Team</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
       <figure>
         <Image src={placeholder} alt="" loading="lazy" decoding="async" />
         <figcaption>Image caption.</figcaption>
@@ -188,7 +182,7 @@ import placeholder from '../assets/work/template/openbank-cover.png';
 
     <article>
       <h3>Learnings</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
       <figure class="wide">
         <Image src={placeholder} alt="" loading="lazy" decoding="async" />
         <figcaption>Image caption.</figcaption>
@@ -197,12 +191,12 @@ import placeholder from '../assets/work/template/openbank-cover.png';
 
     <article>
       <h3>Next steps</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
     </article>
 
     <article>
       <h3>Team</h3>
-      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality">Assertive Logician</a> type of personality.</p>
+      <p>Design isn't just my job, my role, or something that I’m good at. Being a designer is something that I just am, it’s about the way I see the world. I'm curious by nature and I often find myself thinking about how everything around me works, and how can I make it better. Weirdly enough, this kind of correlates to the fact that I seem to have an <a href="https://www.16personalities.com/intp-personality" target="_blank">Assertive Logician</a> type of personality.</p>
       <figure>
         <Image src={placeholder} alt="" loading="lazy" decoding="async" />
         <figcaption>Image caption.</figcaption>

@@ -108,13 +108,16 @@ its code and its AI assistant are part of what is being shown.
 | `ds/` | the design system (WEB-42), on its way to its own repo. `tokens/`: every value. `core/`: what any app can use (`base`, `prose`, `components/`, and `shell/`: the page's layout, the app shell, the navigation). `scoped/`: built to the same rules but used by one app today (entry, work tile, the cards, the end mark, and analytics' own parts); each file says which app in its opening comment ("Level: scoped (…)") and moves to `core/` when a second app needs it, or when Cristian decides. The system reads nothing from the apps |
 | `src/styles/` | `index.css`, the one entry, which imports the system's files, the assistant's stylesheet, and the tools' in the order the cascade needs (do not reorder); `tools/` (experiments, checks, review checks, the styleguide's frames) |
 | `src/assistant/assistant.css` | the assistant's own stylesheet, kept with the assistant; it reads the system's tokens, and `check:assistant` fails if one is not defined |
-| `scripts/` | `check-tokens`, `check-contrast`, `check-assistant` (the app imports nothing from the site, and every token its styles read is defined; `--tokens` lists them: the ones it shares with the site and its own), `snapshot`, `guide-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
+| `cv/` | the CV's PDF (`public/Cristian-Serrano-CV.pdf`, the "See CV as PDF" button on Home; it opens in a new tab, never forces a download): `cv.html`, a shorter cut of the CV, two pages, written so application systems can read it (its opening comment has the rules); `cv.css`, in points; static Inter files, because a variable font goes into a PDF as drawings. `npm run cv` prints it with Chrome, and the PDF is committed |
+| `scripts/` | `check-tokens`, `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `check-contrast`, `check-assistant` (the app imports nothing from the site, and every token its styles read is defined; `--tokens` lists them: the ones it shares with the site and its own), `snapshot`, `guide-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 
 The CV's text is written in `src/components/CvExperience.astro` and
 `CvMore.astro`, not in data; Home reads it, and `/cv/` redirects to Home. JustRelate's
-case study pages are kept under `src/pages/work/_justrelate*` (the
-underscore keeps them out of the build) until WEB-17.
+general case study is `work/justrelate-head-of-design` (WEB-17, a draft on
+alpha, drawn first in Cristian's Figma file "JustRelate - Case studies");
+its detailed pages are kept under `src/pages/work/_justrelate/` (the
+underscore keeps them out of the build) until they are written.
 
 ## 2. How we work
 
@@ -211,6 +214,7 @@ numbers over adjectives.
   unlayered for that reason.
 - Spacing: one scale, `--space-N` (N × 4px), plus a few named values.
 - A text style is `--type-X` (a `font` shorthand) and `--type-X-tracking`.
+  Line heights are whole pixels (`--leading-26`), never ratios.
   The shorthand resets `font-style` and `font-weight`: set those after it.
 - Comments explain why, for a cold reader. Each component file opens with
   the markup it expects. Keep that current when you change markup.
@@ -221,7 +225,7 @@ numbers over adjectives.
 - Text is one base per scheme at three strengths: light is the ink `#072664` at 100 / 85 / 66%, dark is white at 95 / 80 / 52% (Cristian's values, with light subtle at 66 rather than his 65: 65 fails on the canvas at 4.43:1). Dark surfaces are fixed
   neutral levels (canvas, base, modal, dropdown, tooltip: `--bg-*`, exact greys he chose); a level one
   step lighter failed contrast, so do not nudge them without the check.
-- Variable Inter (`public/fonts/inter/`), weights by role, not by size (2026-12-12, `tokens/type.css`): text 360 is what is read; ui 450 is what is pressed or operated (menu items, buttons, controls); medium 500 is a label over what it names; semibold 600 is headings, what is chosen (the current page, section, or chat, an option that is on, the title naming the one open), the primary button, and inline emphasis; bold 700 is the subtitle under a page's title and the capitals label. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
+- Variable Inter (`public/fonts/inter/`), weights by role, not by size (2026-12-12, `tokens/type.css`): text 360 is what is read; ui 450 is what is pressed or operated (menu items, buttons, controls); medium 500 is a label over what it names; semibold 600 is headings, what is chosen (the current page, section, or chat, an option that is on, the title naming the one open), the primary button, and inline emphasis; bold 700 is the capitals label. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
 - Page titles are 60px on every page, 44px on phones (where every step
   between 16px body and the title scales down on one curve, and nothing
   is under 14px: `tokens/type.css`, the last rule). Not smaller. (66px is
@@ -251,14 +255,26 @@ numbers over adjectives.
   `aria-label`, drawn in the top layer and placed where there is room, so no
   panel cuts it. `data-tooltip="start|end|top"` is a preference, not a fix for
   clipping. `data-tooltip-text` is for a name too long to show.
+- **Another site, or a file, opens in a new tab** (`target="_blank"`; the
+  assistant's links do it themselves, `stream.ts`); this site's pages and
+  email never do. Such a link draws its own arrow (`base.css`): never add one
+  by hand.
 - **Modals:** `.panel-modal` wrapper with a `<dialog open>` inside, never
   `showModal()`. The script sets `hidden` and makes the panel `inert`.
   All of them fade in and out (in `modal.css`). Do not empty a modal's
   content on close, or it fades out empty.
-- **Cards that open** (case tiles, side projects): a plain link that also
-  opens a summary dialog (`public/js/piece-card.js`). Without script, or
-  in a new tab, it goes straight to the target. Leaving closes the dialog,
-  so coming back shows the page, not the dialog.
+- **Case study tiles** (Home, `WorkTiles.astro`): image, title, one line; a
+  plain link straight to the page (since 2026-12-17; they opened a summary
+  dialog before).
+- **A case study's header** (`PieceHeader.astro`, all from `pieces.ts`): the
+  title with client, years, and reading time 4px under it; a summary of a
+  paragraph or two; the facts in three columns; the image. The blocks are
+  `--space-before-section` apart (64px, 40px on phones): do not tighten them.
+  The client is left out where it is the title. A fact's label is 14px,
+  subtle, sentence case; its value is body text.
+- **Side project cards** (`ProjectCards.astro`): a plain link to the project's
+  case study (since 2026-12-17; they opened a summary dialog before). A
+  `live` in `pieces.ts` links the running thing from that page's header.
 - **Back from a case study** returns to the page it was opened from, scrolled
   where you left it, with the same "See more" open (`public/js/back-position.js`).
   Typed address: Back goes Home.
@@ -302,8 +318,20 @@ numbers over adjectives.
 
 ### Things that bit us
 
-- `/js/*` is served `no-cache` on purpose: unhashed scripts were once
-  cached for a week and visitors ran stale code.
+- Unhashed scripts were once cached for a week and visitors ran stale code;
+  then, served `no-cache`, all 15 were checked with the server on every page
+  change. Since 2026-12-17 the build (`scripts/page-scripts.mjs`) joins the
+  head's `defer` scripts from `public/js/` into one file, names every script
+  by its content, and writes `appearance-init.js` into the page with its hash
+  in the CSP. Any other inline script fails the build. The dev server serves
+  `public/js/` as it is. A script only one page needs goes on that page or
+  component, not in `Layout.astro`.
+- Links fetch their page once they are on screen (`prefetch` in
+  `astro.config.mjs`), and Home's tiles the case study's first image too. Not prerender: that would run the page and count a
+  visit nobody made. Pages are kept for five minutes (`public/_headers`, where a
+  new page outside `/work/` needs its own lines), so the click asks nothing.
+- The year in the footer and on About, and "17+ years" on Home, are written by
+  the build: deploy once after New Year and once after 1 June.
 - The dev server can serve stale CSS after editing an imported stylesheet
   (a flash, transitions replaying). `astro.config.mjs` has a dev-only fix;
   if it still happens, restart the server. The built site is unaffected.
@@ -322,7 +350,7 @@ Run before every commit:
 
 ```
 npm run check     # tokens + contrast (CONTRAST_WORST=--text-subtle npm run check:contrast prints one text's lowest ratio on each background)
-npm run build     # tokens again, the assistant's imports, astro build, guide index
+npm run build     # tokens again, the assistant's imports, the CV's PDF is current, astro build, guide index, page scripts
 ```
 
 Passing looks like:

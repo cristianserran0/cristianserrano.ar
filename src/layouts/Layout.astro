@@ -231,28 +231,28 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
     <!-- Hold the first paint until the guide is rebuilt (see the end of the
          page), so a page change never shows it half-built. -->
     <link rel="expect" href="#guide-ready" blocking="render">
+    {/* The build joins this run of scripts into one file the browser keeps,
+         and writes appearance-init.js, above, into the page
+         (scripts/page-scripts.mjs). */}
     <script defer is:inline src="/js/header-behaviour.js"></script>
-    <script defer is:inline src="/js/seniority.js"></script>
-    {readingTime && <script defer is:inline src="/js/reading-time-estimation.js"></script>}
-    <script defer is:inline src="/js/current-year.js"></script>
     <script defer is:inline src="/js/appearance.js"></script>
     <script defer is:inline src="/js/tooltip.js"></script>
     <script defer is:inline src="/js/side-nav.js"></script>
     <script defer is:inline src="/js/nav-overflow.js"></script>
     <script defer is:inline src="/js/scrollbar.js"></script>
-    <script defer is:inline src="/js/piece-card.js"></script>
     <script defer is:inline src="/js/back-position.js"></script>
-    <!-- alpha only: reloads by itself when a new build is up (the script checks the address) -->
-    <script defer is:inline src="/js/alpha-refresh.js"></script>
+    {/* alpha only: reloads by itself when a new build is up */}
+    {process.env.WORKERS_CI_BRANCH === 'alpha' && <script defer is:inline src="/js/alpha-refresh.js"></script>}
     <script defer is:inline src="/js/visits.js"></script>
     {/* The assistant's chat: a React app, bundled by the build into hashed
-         files (never inlined: the CSP). A module, so it runs after the page
-         is parsed and after assistant-shell.js at the end of <body>. */}
+         files (never inlined: the CSP). assistant-shell.js, at the end of <body>,
+         starts it without waiting for the scripts above. */}
     <script>
       import { mount } from '../assistant/main';
       import { site } from '../data/assistant-site';
       mount(site);
     </script>
+    {import.meta.env.DEV && readingTime && <script defer is:inline src="/js/reading-time-estimation.js"></script>}
     {import.meta.env.DEV && <script defer is:inline src="/js/review.js"></script>}
   </head>
 
@@ -418,27 +418,11 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
         <footer class="site-footer">
           <p>Made with <span class="love">♥</span> en La Plata <span class="emoji" role="img" aria-label="argentina">🇦🇷</span> und München <span class="emoji" role="img" aria-label="deutschland">🇩🇪</span>.</p>
-          <p>&copy;<span class="current-year">{new Date().getFullYear()}</span> Cristian Serrano · <a href="/privacy/">Privacy</a></p>
+          <p>&copy;{new Date().getFullYear()} Cristian Serrano · <a href="/privacy/">Privacy</a></p>
         </footer>
       </div>
       </div>
 
-    </div>
-
-    <!-- A piece's card: the summary a tile on Home opens. A modal of the
-         page panel, so it is the page's sibling, not inside it (the page
-         scrolls). Filled from the tile's own template by piece-card.js. -->
-    <div class="panel-modal page-modal" data-piece-modal hidden>
-      <dialog class="piece-card" open aria-modal="true" aria-labelledby="piece-card-title">
-        <!-- its title is the card's, put in by piece-card.js -->
-        <header class="modal-header">
-          <h2 id="piece-card-title" data-piece-title></h2>
-          <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-piece-close aria-label="Close">
-            <Icon name="close" />
-          </button>
-        </header>
-        <div data-piece-slot></div>
-      </dialog>
     </div>
 
     <aside class="assistant" id="assistant" aria-label="Assistant">

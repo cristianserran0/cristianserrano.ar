@@ -133,6 +133,7 @@ export async function analytics(req, env) {
          (SELECT COUNT(*) FROM v) AS visits,
          (SELECT COUNT(*) FROM v WHERE origin IN ('cv', 'letter', 'pdf')) AS documents,
          (SELECT SUM(touched) FROM v) AS touched,
+         (SELECT COUNT(DISTINCT visit) FROM events WHERE type = 'click' AND detail = 'cv' AND at >= ?1) AS cv,
          (SELECT COUNT(*) FROM events WHERE type = 'view' AND at >= ?1) AS views,
          (SELECT COUNT(*) FROM questions WHERE at >= ?1) AS questions,
          (SELECT COUNT(DISTINCT COALESCE(chat, visit)) FROM questions WHERE at >= ?1) AS chats,

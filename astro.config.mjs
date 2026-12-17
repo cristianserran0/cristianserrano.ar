@@ -71,6 +71,12 @@ export default defineConfig({
   // with a 301 on Cloudflare; these do the same on the dev server, and
   // leave a small redirect page in the build as a fallback.
   redirects: { '/cv/': '/', '/work/': '/' },
+  // A page is fetched once a link to it is on screen, so it is there by the
+  // click (phones have no pointer to rest on a link). Only its HTML, about
+  // 20 KB, and nothing in it runs: a page not opened is not a visit
+  // (public/js/visits.js). A case study's first image: WorkTiles.astro.
+  // The dev server builds each page when asked, so there it waits for the pointer.
+  prefetch: { prefetchAll: true, defaultStrategy: process.argv.includes('dev') ? 'hover' : 'viewport' },
   integrations: [sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/analytics') && !page.includes('/template') && !page.includes('/assistant-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
   vite: {
     plugins: [freshStyles, reviewAnswers],

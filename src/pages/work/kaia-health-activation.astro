@@ -5,7 +5,6 @@
    page of his Figma file "Kaia - Case studies": the diagrams redrawn there,
    the screens exported from the Central product and Kaia COPD EU files. */
 import Layout from '../../layouts/Layout.astro';
-import PieceFacts from '../../components/PieceFacts.astro';
 import PieceFigure from '../../components/PieceFigure.astro';
 import Check from '../../components/Check.astro';
 const aImgs = import.meta.glob('/src/assets/work/kaia-health-activation/*.png', { eager: true });
@@ -18,17 +17,6 @@ const aImg = (n) => (aImgs[`/src/assets/work/kaia-health-activation/${n}`] as an
   description="Case study: onboarding and activation at Kaia Health — how Cristian Serrano redesigned the journey from sign-up to first session in two markets, after a first attempt had lowered activation."
   readingTime={true}
 >
-
-  <section id="summary">
-    <article class="overview">
-      <p>At Kaia, most contracts are paid when a member does their first activity, and 40% of the people who finished onboarding never did. As the designer on the Growth team, I worked on closing that gap.</p>
-      <p>Our first attempt added screens to lead people from onboarding into their first session. Onboarding completion didn't move, but activation dropped by about a fifth, and we rolled it back. Taking it apart, and talking to members, showed it was never really about time: people didn't see enough value in the therapy to do even one exercise.</p>
-      <p>The second time, I zoomed out to the whole journey, from landing page to first session, in both markets, and made the value of the therapy show at every step. Together with simpler, shorter steps, that raised activation by <b>25%</b>, and left us with one way in that worked in every market, which made new markets far easier to open.</p>
-      <p class="note"><i>The figures in this case study are illustrative, not Kaia's actual numbers.</i></p>
-    </article>
-  </section>
-
-  <PieceFacts slug="kaia-health-activation" />
 
   <hr>
 

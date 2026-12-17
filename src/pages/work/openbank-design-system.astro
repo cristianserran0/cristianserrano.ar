@@ -1,6 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import PieceFacts from '../../components/PieceFacts.astro';
 import { Image } from 'astro:assets';
 const oImgs = import.meta.glob('/src/assets/work/openbank-design-system/*.{png,jpg,jpeg}', { eager: true });
 const oImg = (n) => (oImgs[`/src/assets/work/openbank-design-system/${n}`] as any)?.default;
@@ -12,16 +11,6 @@ const oImg = (n) => (oImgs[`/src/assets/work/openbank-design-system/${n}`] as an
   description="Case study: Openbank Design System — how Cristian Serrano led the design and development of Openbank Guidelines, a React-based design system, via Globant."
   readingTime={true}
 >
-
-  <section id="summary">
-    <article class="overview">
-      <p>I took the lead in the making of a design system for Openbank, the Openbank Design Guidelines, to achieve cross-platform, cross-product consistency and both to accelerate internal production times and to minimize production risks between teams working across several time zones.</p>
-      <p>After gaining buy-in from management through a PoC, we put together a team of designers and developers to map and refine/redefine elements and components based on our own approach to Atomic design. We held weekly design review meetings with the bank's stakeholders to gain insight into our client's needs and to be on the same page regarding the latest iterations of the Design language.</p>
-      <p>By being part of this initiative I gained invaluable knowledge about banking, e-commerce, fintech, and insurtech industries, and became a Design System and DesignOps touchstone inside the company.</p>
-    </article>
-  </section>
-
-  <PieceFacts slug="openbank-design-system" />
 
   <hr>
 
@@ -76,7 +65,7 @@ const oImg = (n) => (oImgs[`/src/assets/work/openbank-design-system/${n}`] as an
 
       <figure>
         <Image src={oImg("prioritizing.png")} alt="Hand-drawn chart with axes running from simple to complex and from frequent to rare. Dashed curves divide it into three zones, P1 for frequent and simple components, P2 in the middle, and P3 for rare and complex ones." loading="lazy" decoding="async" />
-        <figcaption>From <a href="https://uxdesign.cc/workshop-how-to-prioritize-your-design-system-components-744aa99f07d7">Workshop: how to prioritize your design system components?</a> by Audrey Hacq.</figcaption>
+        <figcaption>From <a href="https://uxdesign.cc/workshop-how-to-prioritize-your-design-system-components-744aa99f07d7" target="_blank">Workshop: how to prioritize your design system components?</a> by Audrey Hacq.</figcaption>
       </figure>
     </article>
 

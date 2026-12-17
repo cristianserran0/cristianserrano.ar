@@ -575,4 +575,12 @@
     window.addEventListener('resize', function () { if (isOpen()) fit(); });
     if (isOpen()) fit();
   }
+
+  // ---- start the app now ----
+  // Its tag in the head is deferred, so it would wait its turn behind the
+  // page's other scripts. With a chat open the panel stood empty meanwhile.
+  // Asking for the same module here runs it as soon as it is in, which
+  // from the cache is at once; the tag then finds it already run.
+  var app = document.querySelector('script[type="module"][src*="Layout.astro"]');
+  if (app) import(app.src).catch(function () {});   // the tag is still there to try
 })();

@@ -1,45 +1,46 @@
 ---
-/* Pieces as tiles: an image and a title. Home lists the pieces of each
-   position this way, from src/data/pieces.ts. `heading` is the tiles'
-   heading level, so they sit right under the page's own headings.
-   `titleOnly` leaves out the client · years line and the label: under a
-   position both would repeat what the position already says.
-
-   Each tile also carries its CARD, in a <template>: the piece's summary
-   (image, client and years, the one-sentence label, the facts) and the
-   link to the full case study. A click on the tile opens it as a dialog
-   over the page (public/js/piece-card.js, ds/scoped/piece-card.css).
-   The tile stays a plain link: without the script, or opened in a new
-   tab, it goes straight to the case study. */
+/* Pieces as tiles: an image, a title, and one line. Home lists the pieces
+   of each position this way, from src/data/pieces.ts. `heading` is the
+   tiles' heading level, so they sit right under the page's own headings.
+   A tile is a plain link, straight to the case study: client, years, and
+   facts are in that page's header, not here.
+   The case study is fetched ahead once its tile has been on screen for a
+   moment: the page like any link's (`prefetch`, astro.config.mjs), and here
+   the image it opens with. Not on a slow connection or with data saving on. */
 import PieceImage from './PieceImage.astro';
 import { featured, href, type Piece } from '../data/pieces';
+import { heroOf } from '../data/hero';
 
-interface Props { heading?: 'h2' | 'h3' | 'h4'; eager?: boolean; pieces?: Piece[]; titleOnly?: boolean; }
-const { heading = 'h2', eager = false, pieces = featured, titleOnly = false } = Astro.props;
+interface Props { heading?: 'h2' | 'h3' | 'h4'; eager?: boolean; pieces?: Piece[]; }
+const { heading = 'h2', eager = false, pieces = featured } = Astro.props;
 const H = heading;
+const heroes = await Promise.all(pieces.map(heroOf));
 ---
 <section class="projects">
   {pieces.map((p, i) => (
-    <article class="work-tile" data-detail={titleOnly ? 'title' : undefined}>
-      <a href={href(p)}>
+    <article class="work-tile" data-focus={p.coverFocus}>
+      <a href={href(p)} data-opens-with={heroes[i].src}>
         <PieceImage src={p.cover} alt="" eager={eager && i < 2} />
-        <H>{titleOnly && p.cardTitle ? p.cardTitle : p.title}</H>
+        <H>{p.cardTitle ?? p.title}</H>
+        {p.line && <p>{p.line}</p>}
       </a>
-      {!titleOnly && <p>{p.client} · {p.years}</p>}
-      {!titleOnly && <p>{p.label}</p>}
-      <template data-piece-card data-title={p.title}>
-        <figure><PieceImage src={p.hero} alt="" /></figure>
-        <p class="piece-card-meta">{p.client} · {p.years}</p>
-        <p>{p.label}</p>
-        <dl class="facts">
-          {p.facts.time && <div><dt>Time</dt><dd>{p.facts.time}</dd></div>}
-          <div><dt>Platforms</dt><dd>{p.facts.platforms}</dd></div>
-          <div><dt>Category</dt><dd>{p.facts.category}</dd></div>
-        </dl>
-        <div>
-          <a class="button" href={href(p)}><span>Read the full case study</span></a>
-        </div>
-      </template>
     </article>
   ))}
 </section>
+
+<script>
+  import { prefetch } from 'astro:prefetch';
+  const waiting = new Map<Element, number>();
+  const seen = new IntersectionObserver((tiles) => {
+    for (const { target, isIntersecting } of tiles) {
+      clearTimeout(waiting.get(target));
+      if (isIntersecting) waiting.set(target, window.setTimeout(() => {
+        seen.unobserve(target);
+        prefetch((target as HTMLElement).dataset.opensWith!);
+      }, 300));
+    }
+  });
+  const start = () => document.querySelectorAll('[data-opens-with]').forEach((a) => seen.observe(a));
+  // after the page's own images, which come first
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+</script>

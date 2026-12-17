@@ -50,3 +50,17 @@
     .experiments { top: calc(var(--header-height) - var(--space-2)); }
   }
 }
+
+/* ---- on trial: figures in dark mode (data/experiments.ts, "figures") ----
+   The drawing for the mode in force shows. No scheme on <html> means the
+   system decides. */
+[experiment-figures="dark"][scheme="dark"] .prose {
+  & picture[data-scheme="dark"] { display: inline; }
+  & picture[data-scheme="light"] { display: none; }
+}
+@media (prefers-color-scheme: dark) {
+  [experiment-figures="dark"]:not([scheme]) .prose {
+    & picture[data-scheme="dark"] { display: inline; }
+    & picture[data-scheme="light"] { display: none; }
+  }
+}

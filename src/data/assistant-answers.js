@@ -27,25 +27,27 @@ export const Q = {
 };
 
 const HOME = { title: 'Home', path: '/' };
+const JUSTRELATE = { title: 'JustRelate', path: '/work/justrelate-head-of-design/' };
 const KINETIC = { title: 'Kinetic Design System', path: '/work/kaia-health-kinetic-design-system/' };
 const ACTIVATION = { title: 'Onboarding and activation', path: '/work/kaia-health-activation/' };
 const OPENBANK = { title: 'Openbank Design System', path: '/work/openbank-design-system/' };
 const SBA = { title: 'Google Small Business Advisors', path: '/work/google-small-business-advisors/' };
 const SITE = { title: 'This site', path: '/work/this-site/' };
+const TEST = { title: 'Einbürgerungstest simulator', path: '/work/einbuergerungstest/' };
 const VIRTSTART = { title: 'Virtstart', path: '/work/focusfreak-virtstart/' };
 
 const lines = (...l) => l.join('\n');
 
 // ---- asked from any page ----
 const general = {
-  [Q.ai]: { read: [HOME, SITE], md: lines(
+  [Q.ai]: { read: [JUSTRELATE, SITE], md: lines(
     'Cristian has designed AI at work and on his own: **JR Coworker** at JustRelate, and the assistant you are using now.',
     '',
     '- **JR Coworker**, at JustRelate: he led its creation and development. It is a multi-level AI assistant that helps people through the whole experience: from the website, through the platform, and into specific products.',
     '- **This site’s assistant**: it stays quiet until asked, knows the page and section you are reading, and answers from the site’s own text. It runs on a free plan and never bills.',
     '- **Designing with an AI pair**: he rebuilt this site with Claude Code as his pair for the code, the checks, and the tests, while he directed the design and made the calls.',
     '',
-    'He also lists **AI and conversational patterns** among his UX skills. How the assistant is made is in [This site](/work/this-site/).') },
+    'He also lists **AI and conversational patterns** among his UX skills. Coworker’s part is in [JustRelate](/work/justrelate-head-of-design/), and how this assistant is made is in [This site](/work/this-site/).') },
 
   [Q.systems]: { read: [HOME, KINETIC, OPENBANK], md: lines(
     'Cristian has built design systems from the ground up at **Kaia Health** and for **Openbank**, and rebuilt this site as one.',
@@ -60,16 +62,16 @@ const general = {
     '- [Openbank Design System](/work/openbank-design-system/), through Globant: from a proof of concept on buttons to a system the bank bought.',
     '- [This site](/work/this-site/): one source for every value, enforced by a build check.') },
 
-  [Q.led]: { read: [HOME, KINETIC], md: lines(
+  [Q.led]: { read: [HOME, JUSTRELATE, KINETIC], md: lines(
     'Cristian has built and led design teams at **JustRelate** and **Kaia Health**, and led a design system team for **Openbank** through Globant.',
     '',
     '- **JustRelate**, Head of Design since December 2024: he built and led the design team, up to **8 designers** at its peak (11 people over his tenure), reporting directly to the CEO.',
     '- **Kaia Health**, 2021–2024: he led the Kinetic Design System with a senior designer and four developers, then moved into a lead role over three product designers, a brand designer, and a marketing designer, looking after rituals, tools, and hiring.',
     '- **Openbank**, through Globant, 2018–2019: he led a team of developers, designers, and analysts building the Openbank Guidelines design system.',
     '',
-    'The Kaia Health part is told in [Kinetic Design System](/work/kaia-health-kinetic-design-system/); the rest is in his [CV](/).') },
+    'The JustRelate part is told in [JustRelate](/work/justrelate-head-of-design/), and the Kaia Health part in [Kinetic Design System](/work/kaia-health-kinetic-design-system/); the rest is in his [CV](/).') },
 
-  [Q.now]: { read: [HOME], md: lines(
+  [Q.now]: { read: [HOME, JUSTRELATE], md: lines(
     'Cristian is **Head of Design at JustRelate**, in Munich, since December 2024, and is **looking for his next role**.',
     '',
     'At JustRelate he:',
@@ -78,11 +80,32 @@ const general = {
     '- **Envisioned JustRelate as one platform** around JR Home, to unify the whole product offering: 8+ products from 5 companies.',
     '- **Led JR Coworker**, a multi-level AI assistant, from the website through the platform into specific products.',
     '',
+    'The whole story is in [JustRelate](/work/justrelate-head-of-design/).',
+    '',
     'He can start soon: his notice period is **two weeks**, and his German work permit is valid until late 2028. The quickest way to reach him is [LinkedIn](https://www.linkedin.com/in/cristianserrano).') },
 };
 
 // ---- asked on a case study: what is special about it, and his role ----
 const pieces = {
+  [JUSTRELATE.path]: { page: JUSTRELATE,
+    special: lines(
+      'It is the story of separate products, from different companies, becoming one platform.',
+      '',
+      '- **The problem**: six websites, separate ways to get in touch and log in, and four levels of names between the company and what it sold.',
+      '- **Names people understand**: products named after what they help you do, all under JustRelate’s mark. Scrivito became JustRelate Web Builder, for example.',
+      '- **One way in**: one website, one login, and one place to work, Home. People manage their work there, and make things in builders.',
+      '- **Coworker**: the AI layer for the platform, which does the work beside the person asking, with the same levels of access.',
+      '',
+      'The approach held when etracker joined later: it became JustRelate Analytics, under the same rules.'),
+    role: lines(
+      'Cristian is **Head of Design** at JustRelate, since December 2024.',
+      '',
+      '- **Team**: up to 8 designers, who had been working apart',
+      '- **Reporting to**: the CEO',
+      '- **Platform**: web',
+      '',
+      'His job was to envision how to tie the products together, and to help the company go from a house of brands to a branded house. Design went first: one Figma organisation, one design system, a weekly sync, and a new structure for the team.') },
+
   [KINETIC.path]: { page: KINETIC,
     special: lines(
       'Kinetic gave value while it was still being built, and that is what kept Kaia’s teams at their pace through two rounds of layoffs.',
@@ -178,6 +201,16 @@ const pieces = {
       'Early on he owned the whole process of taking an element into the system: discovery, ideation, validation, execution, documentation, and publishing. Once the process was polished he handed audits, library work, and documentation to other designers, and kept ideation and validation.',
       '',
       'It later led him to start a Design System Initiative inside Globant and to mentor other senior designers.') },
+
+  [TEST.path]: { page: TEST,
+    special: lines(
+      'It has every question of the official catalogue for the German citizenship test, and it treats **practising** and **the exam** as two different things.',
+      '',
+      '- **Practice**: in German, with the English under each question at a switch. The questions you get wrong come back.',
+      '- **The exam**: 33 questions in 60 minutes, as in the real test. No tutor, and no result until you hand it in.',
+      '- **The tutor**: this site’s assistant, adapted. It explains an answer once you have given yours, and only gives a hint before.'),
+    role: lines(
+      'Cristian **designed and built it**, with Claude Code as his pair for the code, to practise for the test himself. It is a side project from 2026, and free to use: the link is at the top of [its page](/work/einbuergerungstest/).') },
 
   [SITE.path]: { page: SITE,
     special: lines(
