@@ -4,6 +4,7 @@
    short summary, a link to the live thing if there is one, the facts, then the image, wide. The client is left out
    where it is the title. Plain page markup, styled by prose.css like any
    page's header. Everything here comes from src/data/pieces.ts. */
+import Icon from './Icon.astro';
 import PieceFacts from './PieceFacts.astro';
 import { piece } from '../data/pieces';
 import { heroOf } from '../data/hero';
@@ -20,7 +21,7 @@ const hero = await heroOf(p);
   </hgroup>
   {p.opening.map((t) => <p>{t}</p>)}
   {p.note && <p class="note">{p.note}</p>}
-  {p.live && <p><a href={p.live.href} target="_blank">{p.live.text}</a></p>}
+  {p.live && <p><a class="button" data-type="ghost" href={p.live.href} target="_blank"><Icon name="app" /><span>{p.live.text}</span></a></p>}
   <PieceFacts slug={slug} />
   <figure class="wide">
     <img src={hero.src} width={hero.attributes.width} height={hero.attributes.height} alt="" loading="eager" fetchpriority="high" decoding="async">
