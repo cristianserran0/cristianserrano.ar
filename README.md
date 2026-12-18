@@ -17,4 +17,8 @@ npm run check      # tokens and contrast
 npm run build      # the checks, then the site into dist/
 ```
 
+## Licence
+
+The code is MIT (`LICENSE`). The writing, images, and CV are not: all rights reserved (`LICENSE-content`). Company logos belong to their owners, Inter is under the SIL Open Font License, and the icons are Solar under CC BY 4.0.
+
 Built with Claude Code: Cristian decides and directs, Claude Code writes most of the code, and how they work together is written in [CLAUDE.md](CLAUDE.md).
