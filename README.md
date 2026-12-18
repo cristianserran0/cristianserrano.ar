@@ -17,4 +17,4 @@ npm run check      # tokens and contrast
 npm run build      # the checks, then the site into dist/
 ```
 
-Built with Claude Code. How we work on it is written in [CLAUDE.md](CLAUDE.md).
+Built with Claude Code: Cristian decides and directs, Claude Code writes most of the code, and how they work together is written in [CLAUDE.md](CLAUDE.md).

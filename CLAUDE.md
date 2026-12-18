@@ -1,7 +1,9 @@
 # CLAUDE.md
 
 How Cristian and Claude pair on this repo, for any session. Written 2026-11-28
-from a long local session; where something was not verified it says so.
+from a long local session and last reviewed 2026-12-18; where something was
+not verified it says so. `README.md` is for visitors to the repository; this
+file is for pairing.
 
 ## 1. What this is
 
@@ -38,7 +40,8 @@ its code and its AI assistant are part of what is being shown.
   site as configuration from `src/data/assistant-site.ts`.
 - **Visits** (WEB-22, `worker/visits.js`, `public/js/visits.js`): page
   views, scroll depth, clicks, "See more", the assistant's questions with their
-  answers and ratings, kept in D1 (EU). No cookies: a visit is a daily hash
+  answers and ratings, and the country of the visit (the code only, never the
+  city), kept in D1 (EU). No cookies: a visit is a daily hash
   of a secret salt, IP and browser. Bots and Do Not Track / GPC are skipped.
   `?r=<tag>` on a link Cristian sends with an application records the tag,
   then leaves the address. `/analytics/` shows it all, for Cristian only, behind
@@ -95,7 +98,7 @@ its code and its AI assistant are part of what is being shown.
 
 | Path | What |
 |---|---|
-| `src/pages/` | `index` (Home, which is the CV with "See more"), `about`, `side-projects`, `contact`, `cv` (same content, all open; not in the menu), `work/*` (case studies), `template` (case study template, noindex), `styleguide` (noindex), `assistant-patterns` (every block of an assistant answer, streamed through the real assistant; noindex), `404` |
+| `src/pages/` | `index` (Home, which is the CV with "See more"), `about`, `side-projects`, `contact`, `work/*` (case studies), `template` (case study template, noindex), `styleguide` (noindex), `assistant-patterns` (every block of an assistant answer, streamed through the real assistant; noindex), `404`; `_cv` is the earlier CV page, kept out of the build (`/cv/` goes to Home through `public/_redirects`) |
 | `src/data/profile.json` | his role and one-line summary, said once: page titles, descriptions, structured data; the build checks `public/llms.txt` agrees |
 | `src/data/pieces.ts` | every case study: title, client, label, images, facts. One source for tiles, cards, the guide, structured data |
 | `src/data/positions.ts` | the side projects |
@@ -104,7 +107,7 @@ its code and its AI assistant are part of what is being shown.
 | `src/data/assistant-site.ts` | this site's side of the app, the one file: the blank state's topics (also drawn by `Layout.astro`), the written answers, the cards, the icons, the links an answer may carry. The Worker's counterpart is `worker/this-site.js` |
 | `public/js/assistant-shell.js` | the assistant's panel without the chat: open and close, shortcuts, its width, the reader's place, go links. Runs before the first paint and does not wait for the app; the panel's markup in `Layout.astro` is what shows until the app has loaded, and must look the same as what the app draws (a build of both was compared pixel for pixel: keep it so when either changes) |
 | `src/layouts/Layout.astro` | the shell: side menu / top bar, guide panel, modals, scripts |
-| `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `WorkTiles`, `Icon` |
+| `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `PieceFigure`, `WorkTiles`, `Check`, `Icon` |
 | `ds/` | the design system (WEB-42), on its way to its own repo. `tokens/`: every value. `core/`: what any app can use (`base`, `prose`, `components/`, and `shell/`: the page's layout, the app shell, the navigation). `scoped/`: built to the same rules but used by one app today (entry, work tile, the cards, the end mark, and analytics' own parts); each file says which app in its opening comment ("Level: scoped (…)") and moves to `core/` when a second app needs it, or when Cristian decides. The system reads nothing from the apps |
 | `src/styles/` | `index.css`, the one entry, which imports the system's files, the assistant's stylesheet, and the tools' in the order the cascade needs (do not reorder); `tools/` (experiments, checks, review checks, the styleguide's frames) |
 | `src/assistant/assistant.css` | the assistant's own stylesheet, kept with the assistant; it reads the system's tokens, and `check:assistant` fails if one is not defined |
@@ -114,10 +117,13 @@ its code and its AI assistant are part of what is being shown.
 
 The CV's text is written in `src/components/CvExperience.astro` and
 `CvMore.astro`, not in data; Home reads it, and `/cv/` redirects to Home. JustRelate's
-general case study is `work/justrelate-head-of-design` (WEB-17, a draft on
-alpha, drawn first in Cristian's Figma file "JustRelate - Case studies");
-its detailed pages are kept under `src/pages/work/_justrelate/` (the
-underscore keeps them out of the build) until they are written.
+general case study is `work/justrelate-head-of-design` (live since
+2026-12-18, WEB-17; drawn first in Cristian's Figma file "JustRelate - Case
+studies"). Its four detailed pages are kept under `src/pages/work/_justrelate/`
+(the underscore keeps them out of the build) until they are written: three
+hold draft text from an earlier version, with older product names than the
+live page's (Audiences, Automations, Analytics), and brand refresh is only a
+placeholder.
 
 ## 2. How we work
 
@@ -138,7 +144,8 @@ then `alpha` to `beta`.
 - **Anything to `master`**: it publishes the live site. Confirm even when
   he says "ship". Merge normally, not squashed (the commits should count on
   his contribution graph).
-- **Commit or push only when he asks.** Do not commit as you go.
+- **Finished work is committed and pushed to `alpha` without asking** (since
+  2026-12-12). Beta and master need his word. Do not commit half-done work.
 - Deleting or overwriting his content, and anything outward-facing.
 - **Wording in `src/pages` does not change unless he asks.** Markup may.
   If a pattern needs new words, say exactly which words you added.
@@ -146,7 +153,8 @@ then `alpha` to `beta`.
 
 ### Commits
 
-One commit per "ship", covering everything since the last. Subject: a
+One commit per finished change; a merge to beta or master is one merge commit
+listing what it brings. Subject: a
 plain sentence fragment saying what changed, no prefix
 (`CV with employer logos and Globant's clients on a line; side project cards`).
 Body: a short bullet list by area. End with the Co-Authored-By line your
@@ -264,8 +272,7 @@ numbers over adjectives.
   All of them fade in and out (in `modal.css`). Do not empty a modal's
   content on close, or it fades out empty.
 - **Case study tiles** (Home, `WorkTiles.astro`): image, title, one line; a
-  plain link straight to the page (since 2026-12-17; they opened a summary
-  dialog before).
+  plain link straight to the page.
 - **A case study's header** (`PieceHeader.astro`, all from `pieces.ts`): the
   title with client, years, and reading time 4px under it; a summary of a
   paragraph or two; the facts in three columns; the image. The blocks are
@@ -273,8 +280,8 @@ numbers over adjectives.
   The client is left out where it is the title. A fact's label is 14px,
   subtle, sentence case; its value is body text.
 - **Side project cards** (`ProjectCards.astro`): a plain link to the project's
-  case study (since 2026-12-17; they opened a summary dialog before). A
-  `live` in `pieces.ts` links the running thing from that page's header.
+  case study. A `live` in `pieces.ts` adds a ghost button ("Open the app",
+  with the new-tab arrow) to that page's header.
 - **Back from a case study** returns to the page it was opened from, scrolled
   where you left it, with the same "See more" open (`public/js/back-position.js`).
   Typed address: Back goes Home.
@@ -357,10 +364,11 @@ Passing looks like:
 
 ```
 ✓ every value comes from tokens
+✓ self-test: fixtures caught 13/13 violations, 0 false positives
 ✓ self-test: 2 appearances × 217 roles all resolved by the browser
 ✓ every pair passes
 [build] Complete!
-✓ guide index: 11 pages, 47 sections -> dist/guide/pages.json, dist/llms-full.txt
+✓ guide index: 12 pages, 64 sections -> dist/guide/pages.json, dist/llms-full.txt
 ```
 
 (The role, page and section counts change as the site does.)
@@ -382,16 +390,18 @@ Passing looks like:
 - Cloudflare builds every branch on push. Wrangler runs `npm run build`
   itself (`build.command`), so the dashboard build command stays empty.
 - `master` → live at **cristianserrano.ar**. Every other branch → a preview
-  URL. Alpha's was last recorded as
-  `alpha-cristianserrano-ar.cristianserrano.workers.dev` (not re-verified
-  on 2026-11-28; confirm in the Cloudflare dashboard).
+  URL: `alpha-cristianserrano-ar.cristianserrano.workers.dev` and
+  `beta-cristianserrano-ar.cristianserrano.workers.dev` (checked 2026-12-18).
+  `/version.json` on any of them says which commit it is serving. The live
+  site no longer answers on its own `workers.dev` address.
 - Previews do not inherit bindings; the `previews` block in
   `wrangler.jsonc` declares the AI, rate limit and database again for them.
   Previews write to their own database (`cristianserrano-ar-preview`), so
   testing never counts as a visit; their `/analytics/` stays closed.
 - **Database:** D1 `cristianserrano-ar` (live) and
   `cristianserrano-ar-preview`, tables in `migrations/`. A new migration
-  goes to the live one with `npm run db:migrate`. The preview one is only in
+  goes to the live one with `npm run db:migrate`, **before** the merge to master that needs it (a column
+  added first leaves the old code working). The preview one is only in
   the `previews` block, which `wrangler d1` can't see: apply it with a
   temporary config naming that database (`-c`). A cron trigger every day
   deletes records older than three months (`forget()`), because
@@ -414,6 +424,9 @@ Known issues:
 
 - A preview deploy once failed with "asset upload failed: unknown API
   error". Pushing again fixed it.
+- For about a minute after a deploy Cloudflare mixes the old and the new
+  version (a 404 on a new page, or the old HTML). Wait and retry before
+  suspecting the build.
 - Workers AI retires models. If the guide stops answering, check the
   Worker's logs and the model list, then change `MODEL` in
   `worker/this-site.js` (the comment there records how the current one was chosen).
@@ -423,7 +436,8 @@ Known issues:
 ## 6. Open items
 
 Open work is tracked in Linear, team **Website** (issues `WEB-n`), not
-here. Read and write it through the MCP server `linear` (Cristian's own
+here. Every issue about this site belongs to the project **cristianserrano.ar**
+(Dibs, in the same team, is a separate app). Read and write it through the MCP server `linear` (Cristian's own
 account). A second server, `linear-claude`, is the member "Claude": a job
 on Cristian's Mac (`~/claude-jobs/linear/run.py`, every minute) picks up
 issues assigned to Claude and `@claude` mentions in team Website. Runs it
