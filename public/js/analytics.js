@@ -26,9 +26,9 @@
      their headers, the chart its baseline. */
   var note = null;
   function say(text) { return note || text; }
-  var NOTHING = { totals: {}, daily: [], origins: [], originPages: [], pages: [], more: [], questions: [] };
+  var NOTHING = { totals: {}, daily: [], origins: [], originPages: [], countries: [], countryPages: [], originCountries: [], pages: [], more: [], questions: [] };
   // while fetching: every part draws its skeleton (skeleton.css)
-  var LOADING = { totals: null, daily: null, origins: null, originPages: [], pages: null, more: null, questions: null };
+  var LOADING = { totals: null, daily: null, origins: null, originPages: [], countries: null, countryPages: [], originCountries: [], pages: null, more: null, questions: null };
   function bone(short) {
     var b = el('span', 'skeleton', '\u00a0');
     b.setAttribute('aria-hidden', 'true');
@@ -46,6 +46,22 @@
   // where a visit came from, as I'd say it
   var DOCS = { cv: 'CV', letter: 'Cover letters', pdf: 'Portfolio PDF', direct: 'Direct' };
   function origin(o) { return DOCS[o] || o.replace(/^www\./, ''); }
+  // a country's name from its two-letter code, in English (WEB-70)
+  var NAMES = window.Intl && Intl.DisplayNames ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
+  function country(c) {
+    if (!c) return 'Unknown';
+    try { return NAMES ? NAMES.of(c) : c; } catch (e) { return c; }
+  }
+  // a row that opens to the lines under it (Origins, Countries)
+  function opens(label, lines) {
+    if (!lines.length) return label;
+    var det = el('details', 'analytics-more');
+    det.appendChild(el('summary', null, label));
+    var ul = el('ul');
+    lines.forEach(function (l) { ul.appendChild(el('li', null, l)); });
+    det.appendChild(ul);
+    return det;
+  }
 
   /* A list. Each column: { label, value: key or function, number,
      newest (sorts newest first), sort: key or function giving what to
@@ -248,20 +264,28 @@
   // ---- where they came from ----
   function origins(d) {
     var read = {};
-    d.originPages.forEach(function (p) { (read[p.origin] = read[p.origin] || []).push(p); });
+    d.originPages.forEach(function (p) { (read[p.origin] = read[p.origin] || []).push(p.path + ' · ' + p.visits); });
+    // then the countries its visits came from
+    d.originCountries.forEach(function (c) { (read[c.origin] = read[c.origin] || []).push(country(c.country) + ' · ' + c.visits); });
     table('origins', d.origins, [
       { label: 'Origin', sort: function (r) { return origin(r.origin); }, value: function (r) {
-        var pages = read[r.origin] || [];
-        if (!pages.length) return origin(r.origin);
-        var det = el('details', 'analytics-more');
-        det.appendChild(el('summary', null, origin(r.origin)));
-        var ul = el('ul');
-        pages.forEach(function (p) { ul.appendChild(el('li', null, p.path + ' · ' + p.visits)); });
-        det.appendChild(ul);
-        return det;
+        return opens(origin(r.origin), read[r.origin] || []);
       } },
       { label: 'Visits', sort: 'visits', number: true, value: 'visits' },
       { label: 'Got in touch', sort: 'touched', number: true, value: function (r) { return r.touched || 0; } },
+    ], { col: 1, dir: 'descending' }, 'No visits in ' + lastDays(days) + '.');
+  }
+
+  // ---- where they were (WEB-70): Unknown sorts last either way ----
+  function countries(d) {
+    var read = {};
+    d.countryPages.forEach(function (p) { (read[p.country] = read[p.country] || []).push(p.path + ' · ' + p.visits); });
+    table('countries', d.countries, [
+      { label: 'Country', sort: function (r) { return r.country ? country(r.country) : null; }, value: function (r) {
+        return opens(country(r.country), read[r.country] || []);
+      } },
+      { label: 'Visits', sort: function (r) { return r.country ? r.visits : null; }, number: true, value: 'visits' },
+      { label: 'Got in touch', sort: function (r) { return r.country ? r.touched || 0 : null; }, number: true, value: function (r) { return r.touched || 0; } },
     ], { col: 1, dir: 'descending' }, 'No visits in ' + lastDays(days) + '.');
   }
 
@@ -374,6 +398,7 @@
     var head = el('p', 'analytics-chat-head');
     head.appendChild(el('span', null, stamp(first.at)));
     if (first.origin) head.appendChild(el('span', null, 'from ' + origin(first.origin)));
+    if (first.country) head.appendChild(el('span', null, country(first.country)));
     var on = el('span', null, 'on ');
     var link = el('a', null, pageName(first.path) + (first.heading && first.heading !== 'intro' ? ' · ' + first.heading : ''));
     link.href = first.path || '/';
@@ -425,6 +450,7 @@
     cards(d.totals);
     chart(d.daily);
     origins(d);
+    countries(d);
     reading(d);
     chats(d.questions);
   }

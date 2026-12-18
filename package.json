@@ -22,15 +22,15 @@
     "db:migrate": "wrangler d1 migrations apply cristianserrano-ar --remote"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/sitemap": "^3.7.8",
     "astro": "latest",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "wrangler": "^4.170.0"
+    "wrangler": "^4.173.1"
   },
   "overrides": {
     "css-what": "^8.1.0"

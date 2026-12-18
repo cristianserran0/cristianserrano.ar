@@ -98,7 +98,7 @@ its code and its AI assistant are part of what is being shown.
 | `src/pages/` | `index` (Home, which is the CV with "See more"), `about`, `side-projects`, `contact`, `cv` (same content, all open; not in the menu), `work/*` (case studies), `template` (case study template, noindex), `styleguide` (noindex), `assistant-patterns` (every block of an assistant answer, streamed through the real assistant; noindex), `404` |
 | `src/data/profile.json` | his role and one-line summary, said once: page titles, descriptions, structured data; the build checks `public/llms.txt` agrees |
 | `src/data/pieces.ts` | every case study: title, client, label, images, facts. One source for tiles, cards, the guide, structured data |
-| `src/data/positions.ts` | the side projects (its `positions` list fed the earlier Home and is unused) |
+| `src/data/positions.ts` | the side projects |
 | `src/data/experiments.ts` | options on trial in the Experiments menu (section 3) |
 | `src/assistant/` | the assistant's chat, a React app that knows nothing of this site: `main.tsx` (the entry: takes over the panel and carries across what was typed), `Assistant.tsx` (the components), `store.ts` (the state and the chats), `stream.ts` (streaming, pacing, markdown), `data.ts` (messages, cards, the offline sentence), `config.ts` (what a site gives it). It imports nothing from outside its folder; the build fails if it does (`check:assistant`) |
 | `src/data/assistant-site.ts` | this site's side of the app, the one file: the blank state's topics (also drawn by `Layout.astro`), the written answers, the cards, the icons, the links an answer may carry. The Worker's counterpart is `worker/this-site.js` |
