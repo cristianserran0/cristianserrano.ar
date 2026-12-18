@@ -45,6 +45,9 @@ export async function event(req, env, ctx) {
   try { body = await req.json(); } catch { return json(400, { error: 'body' }); }
   const list = (Array.isArray(body.events) ? body.events : [body]).slice(0, 20);
   const visit = await visitOf(req, env);
+  // the country only (WEB-70); XX is unknown, T1 is Tor
+  const cc = req.cf && req.cf.country;
+  const country = typeof cc === 'string' && /^[A-Z]{2}$/.test(cc) && cc !== 'XX' && cc !== 'T1' ? cc : null;
   const rows = [];
   for (const e of list) {
     if (!e || !TYPES.has(e.type)) continue;
@@ -52,8 +55,8 @@ export async function event(req, env, ctx) {
     if (!path || path[0] !== '/') continue;
     const ref = typeof e.ref === 'string' && /^[a-z0-9-]{1,40}$/.test(e.ref) ? e.ref : null;
     const referrer = typeof e.referrer === 'string' && /^[a-z0-9.-]{1,100}$/i.test(e.referrer) ? e.referrer.toLowerCase() : null;
-    rows.push(env.DB.prepare('INSERT INTO events (visit, type, path, ref, referrer, detail) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(visit, e.type, path, e.type === 'view' ? ref : null, e.type === 'view' ? referrer : null, clip(String(e.detail ?? ''), 200)));
+    rows.push(env.DB.prepare('INSERT INTO events (visit, type, path, ref, referrer, country, detail) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(visit, e.type, path, e.type === 'view' ? ref : null, e.type === 'view' ? referrer : null, e.type === 'view' ? country : null, clip(String(e.detail ?? ''), 200)));
   }
   if (rows.length) ctx.waitUntil(env.DB.batch(rows).catch((err) => console.error('visits: events not saved', err)));
   return noContent();
@@ -126,9 +129,10 @@ export async function analytics(req, env) {
   // email, LinkedIn or Contact.
   const VISITS = `SELECT visit,
       COALESCE(MAX(ref), MAX(referrer), 'direct') AS origin,
+      MAX(country) AS country,
       MAX(type = 'click' AND detail IN ('email', 'linkedin', 'contact')) AS touched
     FROM events WHERE at >= ?1 GROUP BY visit`;
-  const [totals, daily, origins, originPages, pages, more, questions] = await Promise.all([
+  const [totals, daily, origins, originPages, countries, countryPages, originCountries, pages, more, questions] = await Promise.all([
     q(`WITH v AS (${VISITS}) SELECT
          (SELECT COUNT(*) FROM v) AS visits,
          (SELECT COUNT(*) FROM v WHERE origin IN ('cv', 'letter', 'pdf')) AS documents,
@@ -147,6 +151,14 @@ export async function analytics(req, env) {
     q(`WITH v AS (${VISITS}) SELECT v.origin, e.path, COUNT(DISTINCT e.visit) AS visits
          FROM v JOIN events e ON e.visit = v.visit AND e.type = 'view' AND e.at >= ?1
          GROUP BY v.origin, e.path ORDER BY visits DESC`, since),
+    // where visits were, what each country's visits read, and each origin's countries (WEB-70)
+    q(`WITH v AS (${VISITS}) SELECT country, COUNT(*) AS visits, SUM(touched) AS touched
+         FROM v GROUP BY country ORDER BY visits DESC`, since),
+    q(`WITH v AS (${VISITS}) SELECT v.country, e.path, COUNT(DISTINCT e.visit) AS visits
+         FROM v JOIN events e ON e.visit = v.visit AND e.type = 'view' AND e.at >= ?1
+         GROUP BY v.country, e.path ORDER BY visits DESC`, since),
+    q(`WITH v AS (${VISITS}) SELECT origin, country, COUNT(*) AS visits
+         FROM v GROUP BY origin, country ORDER BY visits DESC`, since),
     // pages, and how many of their visits read to the end
     q(`SELECT path, SUM(type = 'view') AS views, COUNT(DISTINCT CASE WHEN type = 'view' THEN visit END) AS visits,
          COUNT(DISTINCT CASE WHEN type = 'scroll' AND detail = '100' THEN visit END) AS ended
@@ -155,10 +167,10 @@ export async function analytics(req, env) {
          FROM events WHERE type = 'more' AND at >= ? GROUP BY path, detail ORDER BY opened DESC LIMIT 30`, since),
     // each question with where its visitor came from, for the chat's header
     q(`WITH v AS (${VISITS}) SELECT q.id, COALESCE(q.chat, q.visit) AS chat, q.at, q.path, q.heading, q.question,
-         q.answer, q.outcome, q.rating, q.reasons, q.note, v.origin
+         q.answer, q.outcome, q.rating, q.reasons, q.note, v.origin, v.country
          FROM questions q LEFT JOIN v ON v.visit = q.visit WHERE q.at >= ?1 ORDER BY q.at LIMIT 500`, since),
   ]);
-  return json(200, { days, since, totals: totals[0], daily, origins, originPages, pages, more, questions });
+  return json(200, { days, since, totals: totals[0], daily, origins, originPages, countries, countryPages, originCountries, pages, more, questions });
 }
 
 /* Cloudflare Access puts a signed token on every request it lets through
