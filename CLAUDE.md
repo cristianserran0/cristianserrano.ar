@@ -113,6 +113,7 @@ its code and its AI assistant are part of what is being shown.
 | `src/assistant/assistant.css` | the assistant's own stylesheet, kept with the assistant; it reads the system's tokens, and `check:assistant` fails if one is not defined |
 | `cv/` | the CV's PDF (`public/Cristian-Serrano-CV.pdf`, the "See CV as PDF" button on Home; it opens in a new tab, never forces a download): `cv.html`, a shorter cut of the CV, two pages, written so application systems can read it (its opening comment has the rules); `cv.css`, in points; static Inter files, because a variable font goes into a PDF as drawings. `npm run cv` prints it with Chrome, and the PDF is committed |
 | `scripts/` | `check-tokens`, `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `check-contrast`, `check-assistant` (the app imports nothing from the site, and every token its styles read is defined; `--tokens` lists them: the ones it shares with the site and its own), `snapshot`, `guide-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
+| `LICENSE`, `LICENSE-content` | the code is MIT; the writing, images, and CV are all rights reserved, and logos, Inter, and the Solar icons are others' (2019-2026, from the first commit). Keep the README's licence section and these two agreeing |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 
 The CV's text is written in `src/components/CvExperience.astro` and

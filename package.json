@@ -2,6 +2,7 @@
   "name": "cristian-portfolio",
   "type": "module",
   "version": "1.0.0",
+  "license": "MIT",
   "scripts": {
     "dev": "astro dev",
     "build": "npm run check:tokens && npm run check:assistant && npm run check:cv && astro build && node scripts/guide-index.mjs && node scripts/page-scripts.mjs",
