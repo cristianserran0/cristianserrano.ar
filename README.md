@@ -1,0 +1,20 @@
+# cristianserrano.ar
+
+The portfolio of Cristian Serrano, a product designer: <https://cristianserrano.ar>.
+The site is also a piece of the portfolio, so its design system, code, and AI assistant are meant to be read.
+
+- **Pages:** Astro, static output. Small vanilla scripts, no framework on the pages.
+- **Design system:** `ds/`. Every value is a token in `ds/tokens/`, and the build fails if a stylesheet uses anything else.
+- **Assistant:** `src/assistant/` is a React app that imports nothing from the site; the Worker side is `worker/assistant.js`. It answers from the site's own text.
+- **Worker:** `worker/` on Cloudflare. It serves the files and runs `/api/*` and `/mcp`.
+- **Analytics:** private, cookie-free, in Cloudflare D1, behind Cloudflare Access. No third-party analytics.
+- **Cost:** nothing. Everything runs on free plans.
+
+```
+npm install
+npm run dev        # the site, at localhost:4321
+npm run check      # tokens and contrast
+npm run build      # the checks, then the site into dist/
+```
+
+Built with Claude Code. How we work on it is written in [CLAUDE.md](CLAUDE.md).
