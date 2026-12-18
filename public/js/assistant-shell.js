@@ -143,19 +143,19 @@
   // (ds/core/shell/shell.css). While the page panel's edge moves, its text may
   // rewrap; keepPlace runs on every frame of the movement, so the
   // paragraph being read stays where it is the whole way, not only at the end.
-  function setOpen(open, from) {
+  function setOpen(open, from, restored) {
     if (open === isOpen()) return;
     var anchor = readingAnchor();
     open ? d.setAttribute('assistant', 'open') : d.removeAttribute('assistant');
     holdPlace(anchor);
-    store(local, 'assistant', open ? 'open' : 'closed');   // 'closed' outlasts the default (appearance-init.js)
+    if (!restored) store(local, 'assistant', open ? 'open' : 'closed');   // 'closed' outlasts the default (appearance-init.js)
     toggles.forEach(function (t) { nameToggle(t, open); });
     fitViewport();
     if (open) {
       if (shell.opened) shell.opened();   // the app: its "jump to the end" button may be due
       // On touch screens focusing the box would pop up the keyboard
       // and shove everything again; there it waits for a tap.
-      if (!touch.matches) focusInput();
+      if (!touch.matches && !restored) focusInput();
     } else if (panel.contains(document.activeElement)) {
       var back = from || toggles.filter(function (t) { return t.offsetParent; })[0];
       if (back) back.focus({ preventScroll: true });
@@ -203,6 +203,17 @@
   toggles.forEach(function (t) {
     nameToggle(t, isOpen());
     t.addEventListener('click', function () { setOpen(!isOpen(), t); });
+  });
+  // Back or Forward can bring a page out of the browser's memory exactly as
+  // it was left, without running appearance-init.js again, so the panel
+  // would keep the state it had when the visitor went away, not the one
+  // they chose since on another page. The stored choice is read again, by
+  // the same rule as at first paint (open unless closed, and never on a
+  // phone). Nothing is stored: this only follows what was stored.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    var want = window.matchMedia('(min-width: 664px)').matches && read(local, 'assistant') !== 'closed';
+    setOpen(want, null, true);
   });
   // The Close button is the page's own until the app draws its own: one
   // listener on the panel serves both.
