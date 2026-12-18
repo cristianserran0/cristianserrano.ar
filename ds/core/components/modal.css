@@ -49,26 +49,6 @@
     pointer-events: none;   /* while it fades out, clicks go to the page again */
   }
 
-  /* The page's modal. The page is the scroller, so its modal cannot sit
-     inside it: it is a sibling, fixed, with the page's own edges and
-     corners -- the window while the page is alone (and on a phone), the
-     floating panel's while the guide is open (the same values as
-     shell.css gives the page). The script makes the page inert meanwhile. */
-  .page-modal {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-page-modal);
-    align-items: safe center;
-    overflow: hidden auto;
-    overscroll-behavior: contain;
-  }
-  @media (min-width: 664px) {
-    [assistant="open"] .page-modal {
-      inset: var(--frame-gap);
-      right: calc(var(--assistant-size) + 2 * var(--frame-gap));
-      border-radius: var(--radius-panel);
-    }
-  }
   @starting-style { .panel-modal { opacity: 0; } }
 
   .panel-modal dialog {

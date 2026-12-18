@@ -31,8 +31,7 @@
       background: var(--bg-canvas-top) linear-gradient(var(--bg-canvas-top), var(--bg-canvas-bottom)) fixed;
     }
 
-    /* The panel's shape: its four edges and its corners, moving together.
-       (A modal of the page takes the same shape: .page-modal, modal.css.) */
+    /* The panel's shape: its four edges and its corners, moving together. */
     .page,
     body::before {
       position: fixed;

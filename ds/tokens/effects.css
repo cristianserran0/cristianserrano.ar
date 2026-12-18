@@ -112,7 +112,6 @@
   --z-panel-shadow: 190;   /* both panels' shadows, drawn beneath both panels */
   --z-scrim:     195;      /* phones: the backdrop over the page, under the guide sliding in */
   --z-assistant: 200;      /* the panels: the page (guide open) and the guide, one plane */
-  --z-page-modal: 205;     /* a modal of the page panel: over the panel, under the handle beside it */
   --z-resizer:   210;   /* the handle between the panels, over both edges */
   --z-skip:      400;   /* the skip link, over everything while it has focus */
 }
