@@ -1,0 +1,25 @@
+# The checks `CLAUDE.md` asks for before every commit, run on every push and
+# pull request, so a change that breaks one shows on the commit. Cloudflare
+# builds the site on its own; this only reports. The contrast check needs
+# Chrome, which GitHub's Ubuntu machines have.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
