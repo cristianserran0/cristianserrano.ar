@@ -2,7 +2,7 @@
 
    Every icon-only button gets one, with nothing to add: the tooltip IS
    its aria-label, shown on hover and on keyboard focus. So a button
-   cannot be left without one. It is drawn by public/js/tooltip.js, in the
+   cannot be left without one. It is drawn by ds/behaviour/tooltip.js, in the
    top layer, so no panel can cut it, and placed where there is room:
 
      data-tooltip          on anything else that should show its aria-label

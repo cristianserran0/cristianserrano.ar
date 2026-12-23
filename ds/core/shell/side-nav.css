@@ -34,6 +34,9 @@
    The mark is the blue diamond on a page of the site, and Back on a case
    study -- in both places. The menu's contents are the same in both:
    the pages of the site, or the index of the case study (side-nav.js).
+   The header's buttons carry [data-nav-action], so side-nav.js moves
+   them with the menu when it changes place; the one marked [data-nav-top]
+   stays on top of the pile while it does. Scripts are ds/behaviour/.
    Never both menus at once. */
 
 @layer layout {

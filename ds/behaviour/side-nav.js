@@ -190,11 +190,11 @@
 })();
 
 /* The menu moves between the side and the top when the page panel
-   crosses the "side" width (a window resize, the guide opening). Without
+   crosses the "side" width (a window resize, a side panel opening). Without
    help the two layouts simply swap. Here each thing travels from where it
    was to where it now is: Back, each page's item (the side
    item and the bar's item are two elements, matched by where they lead),
-   and the Guide and Display buttons. What has no counterpart -- a case
+   and the header's action buttons (marked [data-nav-action]). What has no counterpart -- a case
    study's index, the drop-down's button -- fades in.
 
    Never diagonally. The move has two steps: first the things gather into
@@ -210,7 +210,7 @@
 
    A pile is not a blob: as things gather they fade away under the one on
    top, and fade back as they spread. On top stay the first page's item
-   and the Guide button (styles: [data-pile-top], side-nav.css). */
+   and the action marked [data-nav-top] (styles: [data-pile-top], side-nav.css). */
 (function () {
   var frame = document.querySelector('.page-frame');
   var side = document.querySelector('.side-nav');
@@ -224,9 +224,7 @@
     function add(key, el) { if (el) list.push({ key: key, el: el }); }
     Array.prototype.forEach.call(document.querySelectorAll('.side-nav a.button, .site-nav > a.button'), function (el) { add('mark', el); });
     Array.prototype.forEach.call(document.querySelectorAll('.side-nav .menu:not([data-page-index]) .menu-item, .site-links .menu-item'), function (el) { add('page:' + el.getAttribute('href'), el); });
-    add('display', document.querySelector('.site-actions [data-scheme-cycle]'));
-    add('guide', document.querySelector('.site-actions [data-assistant-toggle]'));
-    add('experiments', document.querySelector('.site-actions [data-experiments-toggle]'));
+    Array.prototype.forEach.call(document.querySelectorAll('.site-actions [data-nav-action]'), function (el, i) { add('action:' + i, el); });
     Array.prototype.forEach.call(document.querySelectorAll('.side-nav [data-page-index], .site-nav .menu-trigger'), function (el, i) { add('only:' + i, el); });
     // the content itself: it shifts sideways when the menu's panel comes or goes
     add('content:main', document.querySelector('.page-body > main'));
@@ -235,7 +233,7 @@
   }
   // Where a thing is, measured from the PANEL, not the window: the menu
   // from the panel's left edge, the two controls from its right. While
-  // the guide opens the panel's right edge is itself moving, and measured
+  // a side panel opens the panel's right edge is itself moving, and measured
   // from the window the controls would seem to have come from further
   // right every frame -- they flew in from the edge and settled.
   var panel = document.querySelector('.page');
@@ -243,7 +241,7 @@
     var r = t.el.getBoundingClientRect();
     if (!(r.width > 0 && r.height > 0)) return null;
     var p = panel.getBoundingClientRect();
-    var fromRight = t.key === 'display' || t.key === 'guide' || t.key === 'experiments';
+    var fromRight = t.key.indexOf('action:') === 0;
     var top = r.top;
     // How far down the content sits is read from its first piece -- the
     // title -- not from its box: the room
@@ -262,7 +260,7 @@
   function mode() { return getComputedStyle(side).display !== 'none' ? 'side' : 'top'; }
 
   // Only a change the visitor causes is animated. While a page is still
-  // loading its layout can settle in steps (styles arriving, the guide's
+  // loading its layout can settle in steps (styles arriving, a side panel's
   // width being restored), and that must not play as a move: nothing is
   // animated until the page has loaded and stood still for a moment.
   var armed = false;
@@ -276,8 +274,8 @@
   if (document.readyState === 'complete') arm(); else window.addEventListener('load', arm);
 
   // What stays on top of its pile: the first page (the site's own item)
-  // over the other pages, and Guide over Display.
-  var TOPS = '.side-nav .menu:not([data-page-index]) li:first-child .menu-item, .site-links li:first-child .menu-item, .site-actions [data-assistant-toggle]';
+  // over the other pages, and the action marked [data-nav-top] over the others.
+  var TOPS = '.side-nav .menu:not([data-page-index]) li:first-child .menu-item, .site-links li:first-child .menu-item, .site-actions [data-nav-top]';
 
   var last = mode(), before = snapshot();
   new ResizeObserver(function () {

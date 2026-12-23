@@ -148,7 +148,7 @@
     var anchor = readingAnchor();
     open ? d.setAttribute('assistant', 'open') : d.removeAttribute('assistant');
     holdPlace(anchor);
-    if (!restored) store(local, 'assistant', open ? 'open' : 'closed');   // 'closed' outlasts the default (appearance-init.js)
+    if (!restored) store(local, 'assistant', open ? 'open' : 'closed');   // 'closed' outlasts the default (site-init.js)
     toggles.forEach(function (t) { nameToggle(t, open); });
     fitViewport();
     if (open) {
@@ -205,7 +205,7 @@
     t.addEventListener('click', function () { setOpen(!isOpen(), t); });
   });
   // Back or Forward can bring a page out of the browser's memory exactly as
-  // it was left, without running appearance-init.js again, so the panel
+  // it was left, without running site-init.js again, so the panel
   // would keep the state it had when the visitor went away, not the one
   // they chose since on another page. The stored choice is read again, by
   // the same rule as at first paint (open unless closed, and never on a

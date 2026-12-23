@@ -108,7 +108,7 @@ its code and its AI assistant are part of what is being shown.
 | `public/js/assistant-shell.js` | the assistant's panel without the chat: open and close, shortcuts, its width, the reader's place, go links. Runs before the first paint and does not wait for the app; the panel's markup in `Layout.astro` is what shows until the app has loaded, and must look the same as what the app draws (a build of both was compared pixel for pixel: keep it so when either changes) |
 | `src/layouts/Layout.astro` | the shell: side menu / top bar, guide panel, modals, scripts |
 | `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `PieceFigure`, `WorkTiles`, `Check`, `Icon` |
-| `ds/` | the design system (WEB-42), on its way to its own repo. `tokens/`: every value. `core/`: what any app can use (`base`, `prose`, `components/`, and `shell/`: the page's layout, the app shell, the navigation). `scoped/`: built to the same rules but used by one app today (entry, work tile, the cards, the end mark, and analytics' own parts); each file says which app in its opening comment ("Level: scoped (…)") and moves to `core/` when a second app needs it, or when Cristian decides. The system reads nothing from the apps |
+| `ds/` | the design system (WEB-42), on its way to its own repo. `tokens/`: every value. `behaviour/`: the scripts the system's components need (tooltip, mode button, side menu and its travelling marker, overflow, scrollbar, header, `appearance-init`); they know nothing of this site, and are served at `/js/` beside the site's own by a small integration in `astro.config.mjs`. What belongs to this site is in `public/js/` (`site-init.js`: the assistant's open state and width, the Experiments trial). Header buttons that travel with the menu carry `data-nav-action`, the one that stays on top `data-nav-top`. `core/`: what any app can use (`base`, `prose`, `components/`, and `shell/`: the page's layout, the app shell, the navigation). `scoped/`: built to the same rules but used by one app today (entry, work tile, the cards, the end mark, and analytics' own parts); each file says which app in its opening comment ("Level: scoped (…)") and moves to `core/` when a second app needs it, or when Cristian decides. The system reads nothing from the apps |
 | `src/styles/` | `index.css`, the one entry, which imports the system's files, the assistant's stylesheet, and the tools' in the order the cascade needs (do not reorder); `tools/` (experiments, checks, review checks, the styleguide's frames) |
 | `src/assistant/assistant.css` | the assistant's own stylesheet, kept with the assistant; it reads the system's tokens, and `check:assistant` fails if one is not defined |
 | `cv/` | the CV's PDF (`public/Cristian-Serrano-CV.pdf`, the "See CV as PDF" button on Home; it opens in a new tab, never forces a download): `cv.html`, a shorter cut of the CV, two pages, written so application systems can read it (its opening comment has the rules); `cv.css`, in points; static Inter files, because a variable font goes into a PDF as drawings. `npm run cv` prints it with Chrome, and the PDF is committed |
@@ -260,7 +260,7 @@ numbers over adjectives.
   once). Disney's is the one exception (a plain "D" mark). No employer:
   the site's diamond on white. Employer tiles have a subtle outline and a
   resting shadow; client circles have the shadow only.
-- **Tooltips** (`public/js/tooltip.js`, `components/tooltip.css`): a control's
+- **Tooltips** (`ds/behaviour/tooltip.js`, `components/tooltip.css`): a control's
   `aria-label`, drawn in the top layer and placed where there is room, so no
   panel cuts it. `data-tooltip="start|end|top"` is a preference, not a fix for
   clipping. `data-tooltip-text` is for a name too long to show.
@@ -329,9 +329,9 @@ numbers over adjectives.
 - Unhashed scripts were once cached for a week and visitors ran stale code;
   then, served `no-cache`, all 15 were checked with the server on every page
   change. Since 2026-12-17 the build (`scripts/page-scripts.mjs`) joins the
-  head's `defer` scripts from `public/js/` into one file, names every script
-  by its content, and writes `appearance-init.js` into the page with its hash
-  in the CSP. Any other inline script fails the build. The dev server serves
+  head's `defer` scripts from `public/js/` and `ds/behaviour/` into one file, names every script
+  by its content, and writes `appearance-init.js` and `site-init.js` into the page with their
+  hashes in the CSP. Any other inline script fails the build. The dev server serves
   `public/js/` as it is. A script only one page needs goes on that page or
   component, not in `Layout.astro`.
 - Links fetch their page once they are on screen (`prefetch` in

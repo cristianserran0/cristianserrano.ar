@@ -12,7 +12,7 @@
    </div>
 
    Not for visitors: the button exists only where <html experiments> is
-   set, which appearance-init.js does everywhere except on the live
+   set, which public/js/site-init.js does everywhere except on the live
    address. */
 
 @layer components {

@@ -59,6 +59,33 @@ const reviewAnswers = {
   },
 };
 
+/* The design system's scripts (ds/behaviour/) are served at /js/, beside the
+   site's own (public/js/), so a page names both the same way. The dev server
+   answers for them; the build copies them into dist/js/, where
+   scripts/page-scripts.mjs joins and names them. The folder holds nothing
+   but the system's scripts, so there is no name that can clash with the
+   site's. */
+const behaviour = path.resolve('ds/behaviour');
+const systemScripts = {
+  name: 'system-scripts',
+  hooks: {
+    'astro:server:setup': ({ server }) => {
+      server.middlewares.use('/js/', (req, res, next) => {
+        const file = path.join(behaviour, path.basename((req.url || '').split('?')[0]));
+        if (!file.endsWith('.js') || !fs.existsSync(file)) return next();
+        res.setHeader('content-type', 'text/javascript');
+        res.setHeader('cache-control', 'no-cache');
+        res.end(fs.readFileSync(file));
+      });
+    },
+    'astro:build:done': ({ dir }) => {
+      const to = path.join(dir.pathname, 'js');
+      fs.mkdirSync(to, { recursive: true });
+      for (const name of fs.readdirSync(behaviour)) if (name.endsWith('.js')) fs.copyFileSync(path.join(behaviour, name), path.join(to, name));
+    },
+  },
+};
+
 export default defineConfig({
   // The real address: canonical links, sharing tags, structured data and
   // the sitemap are all built from it. (Not www.: that redirects here.)
@@ -77,7 +104,7 @@ export default defineConfig({
   // (public/js/visits.js). A case study's first image: WorkTiles.astro.
   // The dev server builds each page when asked, so there it waits for the pointer.
   prefetch: { prefetchAll: true, defaultStrategy: process.argv.includes('dev') ? 'hover' : 'viewport' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/analytics') && !page.includes('/template') && !page.includes('/assistant-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
+  integrations: [systemScripts, sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/analytics') && !page.includes('/template') && !page.includes('/assistant-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
   vite: {
     plugins: [freshStyles, reviewAnswers],
     // A small script would be written into the page itself, and the

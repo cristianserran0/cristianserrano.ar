@@ -213,7 +213,7 @@
   }
 }
 
-/* While a page is loading (<html loading>, appearance-init.js) the shell
+/* While a page is loading (<html loading>, ds/behaviour/appearance-init.js) the shell
    does not animate. Its panels are transitioned so that opening the guide
    moves them; but a page that receives its styles in steps -- the dev
    server delivers the stylesheet in pieces -- would otherwise play its

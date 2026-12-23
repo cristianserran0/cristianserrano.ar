@@ -221,6 +221,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          "system" stores nothing and sets no attribute: :root carries
          color-scheme: light dark, so the OS is followed natively and live. -->
     <script is:inline src="/js/appearance-init.js"></script>
+    <script is:inline src="/js/site-init.js"></script>
 
     <!-- The upright Inter file, asked for at once rather than after the
          styles are read, so it is usually in place for the first paint
@@ -232,10 +233,11 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          page), so a page change never shows it half-built. -->
     <link rel="expect" href="#guide-ready" blocking="render">
     {/* The build joins this run of scripts into one file the browser keeps,
-         and writes appearance-init.js, above, into the page
+         and writes appearance-init.js and site-init.js, above, into the page
          (scripts/page-scripts.mjs). */}
     <script defer is:inline src="/js/header-behaviour.js"></script>
     <script defer is:inline src="/js/appearance.js"></script>
+    <script defer is:inline src="/js/experiments.js"></script>
     <script defer is:inline src="/js/tooltip.js"></script>
     <script defer is:inline src="/js/side-nav.js"></script>
     <script defer is:inline src="/js/nav-overflow.js"></script>
@@ -309,20 +311,20 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
                 <span class="checks-count" data-checks-count hidden></span>
               </button>
             )}
-            {/* Versions on trial (data/experiments.ts). Not on the live site: shown only where <html experiments> is set (appearance-init.js). */}
+            {/* Versions on trial (data/experiments.ts). Not on the live site: shown only where <html experiments> is set (site-init.js). */}
             {experiments.length
-              ? <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-experiments-toggle popovertarget="experiments" aria-label="Experiments">
+              ? <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-experiments-toggle popovertarget="experiments" aria-label="Experiments">
                   <Icon name="flask" twin />
                 </button>
-              : <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-experiments-toggle aria-disabled="true" aria-label="No ongoing experiments">
+              : <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-experiments-toggle aria-disabled="true" aria-label="No ongoing experiments">
                   <Icon name="flask" />
                 </button>}
-            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-scheme-cycle aria-label="Mode: system">
+            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-scheme-cycle aria-label="Mode: system">
               <Icon name="system" data-mode="system" />
               <Icon name="dark" data-mode="dark" />
               <Icon name="light" data-mode="light" />
             </button>
-            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-toggle aria-controls="assistant" aria-expanded="false" aria-label="Ask AI">
+            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-nav-top data-assistant-toggle aria-controls="assistant" aria-expanded="false" aria-label="Ask AI">
               <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 2.25Q9.5 6.5 13.75 8 9.5 9.5 8 13.75 6.5 9.5 2.25 8 6.5 6.5 8 2.25Z"/></svg>
             </button>
           </div>
