@@ -213,7 +213,7 @@
                 caption, a group label, a placeholder, fine print. In light
                 it is as low as still passes 4.5:1 on the canvas and on a
                 row, hovered or chosen: 0.65 does not
-                (scripts/check-contrast.mjs says where it may not go). */
+                (ds/scripts/check-contrast.mjs says where it may not go). */
   --text-strong:  light-dark( var(--ink),                          rgb(from var(--white) r g b / 0.95) );
   --text-default: light-dark( rgb(from var(--ink) r g b / 0.85),   rgb(from var(--white) r g b / 0.80) );
   --text-subtle:  light-dark( rgb(from var(--ink) r g b / 0.66),   rgb(from var(--white) r g b / 0.52) );

@@ -1,7 +1,7 @@
 /* Render snapshot: what every page LOOKS like, independent of its markup.
  *
- *   node scripts/snapshot.mjs save    <file>   record the built site (dist/)
- *   node scripts/snapshot.mjs compare <file>   diff the built site against it
+ *   node ds/scripts/snapshot.mjs save    <file>   record the built site (dist/)
+ *   node ds/scripts/snapshot.mjs compare <file>   diff the built site against it
  *
  * Renders each page of dist/ in headless Chrome at two widths and both
  * schemes, and records, in document order:
@@ -20,7 +20,7 @@ import { execFile } from 'child_process';
 
 const [mode, file] = process.argv.slice(2);
 if (!['save', 'compare'].includes(mode) || !file) {
-  console.error('usage: node scripts/snapshot.mjs save|compare <file>');
+  console.error('usage: node ds/scripts/snapshot.mjs save|compare <file>');
   process.exit(2);
 }
 

@@ -72,7 +72,7 @@
      is a chip inside the sentence; a <pre> is code on its own. Never a
      sign that something can be clicked. Inline code is accent text on
      the input fill: checked on a panel only, it is not for overlays
-     (scripts/check-contrast.mjs). */
+     (ds/scripts/check-contrast.mjs). */
   code,
   pre {
     font: var(--type-code);

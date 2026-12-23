@@ -9,8 +9,13 @@
  *     be var(--type-*) / var(--weight-*))
  *   - no z-index literals
  * And in components/pages: no <style> blocks and no style="" attributes --
- * styling lives in src/styles, and a strict CSP (style-src 'self') would
+ * styling lives in a stylesheet, and a strict CSP (style-src 'self') would
  * block both anyway.
+ *
+ * What it reads: the system's own folder (the one above this script), and
+ * every folder named on the command line, which is an app's own source:
+ *   node ds/scripts/check-tokens.mjs src
+ * The app's stylesheets and components are held to the same rules.
  *
  * Self-tests first, on fixtures with a known answer, so the gate cannot pass
  * by silently matching nothing.
@@ -18,11 +23,12 @@
 import fs from 'fs';
 import path from 'path';
 
-// The system (ds/), the tools' styles (src/styles/), and the assistant's
-// own stylesheet (src/assistant/). Values
+// The system's folder, and the apps' (named on the command line). Values
 // live in the system's token files only.
-const STYLES = ['ds', 'src/styles', 'src/assistant'];
-const TOKENS = path.join('ds', 'tokens');
+const SYSTEM = path.relative('.', path.resolve(import.meta.dirname, '..')) || '.';
+const APPS = process.argv.slice(2);
+const ROOTS = [SYSTEM, ...APPS];
+const TOKENS = path.join(SYSTEM, 'tokens');
 
 const COLOUR_FN = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
 const HEX = /#[0-9a-f]{3,8}\b/i;
@@ -104,7 +110,7 @@ const walk = (d, ext) => fs.readdirSync(d, { withFileTypes: true }).flatMap(f =>
   return f.isDirectory() ? walk(p, ext) : ext.includes(path.extname(p)) ? [p] : [];
 });
 
-const sheets = STYLES.flatMap(d => walk(d, ['.css'])).filter(f => !f.startsWith(TOKENS + path.sep));
+const sheets = ROOTS.flatMap(d => walk(d, ['.css'])).filter(f => !f.startsWith(TOKENS + path.sep));
 const tokenFiles = walk(TOKENS, ['.css']);
 if (!sheets.length || !tokenFiles.length) {
   console.error(`SELF-TEST FAILED: found ${sheets.length} stylesheets and ${tokenFiles.length} token files`);
@@ -116,15 +122,16 @@ for (const f of sheets)
   for (const [n, why, line] of lint(fs.readFileSync(f, 'utf8')))
     problems.push(`  ${f}:${n}  ${why}\n      ${line.trim()}`);
 
-for (const f of walk('src', ['.astro'])) {
+const components = ROOTS.flatMap(d => walk(d, ['.astro']));
+for (const f of components) {
   fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
-    if (/<style[\s>]/.test(line)) problems.push(`  ${f}:${i + 1}  <style> block; styles belong in src/styles`);
-    if (/\sstyle=/.test(line)) problems.push(`  ${f}:${i + 1}  style="" attribute; styles belong in src/styles`);
+    if (/<style[\s>]/.test(line)) problems.push(`  ${f}:${i + 1}  <style> block; styles belong in a stylesheet`);
+    if (/\sstyle=/.test(line)) problems.push(`  ${f}:${i + 1}  style="" attribute; styles belong in a stylesheet`);
   });
 }
 
 console.log(`✓ self-test: fixtures caught 13/13 violations, 0 false positives`);
-console.log(`checked ${sheets.length} stylesheets and ${walk('src', ['.astro']).length} components against ${tokenFiles.length} token files`);
+console.log(`checked ${sheets.length} stylesheets and ${components.length} components against ${tokenFiles.length} token files`);
 if (problems.length) {
   console.error(`\n${problems.length} value(s) outside tokens/:\n` + problems.join('\n'));
   process.exit(1);

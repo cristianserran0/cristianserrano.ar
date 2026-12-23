@@ -33,7 +33,7 @@
 
    Not built: a destructive variant. Nothing on the site removes
    anything, and the danger colour is not used for text here
-   (scripts/check-contrast.mjs). */
+   (ds/scripts/check-contrast.mjs). */
 
 @layer components {
   .button {
