@@ -11,11 +11,12 @@ import path from 'node:path';
    on every page load. So when any other stylesheet changes, the entry
    file is marked as changed too, which makes the server rebuild its copy. */
 const entry = path.resolve('src/styles/index.css');
+const dsRoot = fs.realpathSync('node_modules/ds') + path.sep;
 const freshStyles = {
   name: 'fresh-styles',
   apply: 'serve',
   handleHotUpdate({ file }) {
-    if (file.endsWith('.css') && (file.includes('/src/styles/') || file.includes('/ds/') || file.includes('/src/assistant/')) && path.resolve(file) !== entry) {
+    if (file.endsWith('.css') && (file.includes('/src/styles/') || file.startsWith(dsRoot) || file.includes('/src/assistant/')) && path.resolve(file) !== entry) {
       const now = new Date();
       fs.utimesSync(entry, now, now);
     }
@@ -65,7 +66,7 @@ const reviewAnswers = {
    scripts/page-scripts.mjs joins and names them. The folder holds nothing
    but the system's scripts, so there is no name that can clash with the
    site's. */
-const behaviour = path.resolve('ds/behaviour');
+const behaviour = path.join(dsRoot, 'behaviour');
 const systemScripts = {
   name: 'system-scripts',
   hooks: {
@@ -114,6 +115,8 @@ export default defineConfig({
     // script in Layout.astro; no page uses a React component, so Astro's
     // React integration is not needed, only the JSX compiled.
     esbuild: { jsx: 'automatic' },
+    // the system's Icon.astro is a component: compiled with the site
+    ssr: { noExternal: ['ds'] },
     build: { assetsInlineLimit: (file) => (/\.(m?js|tsx?)$/.test(file) ? false : undefined) },
   },
   build: {
