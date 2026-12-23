@@ -53,10 +53,11 @@
     gap: var(--space-1);
     margin-inline-start: auto;
   }
-  /* The Assistant button is always the outermost: rightmost in a bar, on top
-     in the column (side-nav.css reverses it). It outranks any button that
-     moves itself forward, like Checks (checks.css). */
-  .site-actions [data-assistant-toggle] { order: 2; }
+  /* The button marked [data-nav-top] (the assistant's here) is always the
+     outermost: rightmost in a bar, on top in the column (side-nav.css
+     reverses it). It outranks any button that moves itself forward, like
+     Checks (checks.css). */
+  .site-actions [data-nav-top] { order: 2; }
 
   .site-nav [aria-current="page"] {
     color: var(--link);

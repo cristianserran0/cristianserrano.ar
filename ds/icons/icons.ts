@@ -1,4 +1,4 @@
-/* The site's icons: Solar, by 480 Design, under CC BY 4.0
+/* The system's icons: Solar, by 480 Design, under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/). Only the ones in use,
    copied from the set as drawn: 24-unit drawings, each in outline
    ("linear" in Solar) and, where the set has one, filled ("bold").
@@ -6,12 +6,12 @@
 
    Keys are the site's names for them, so a different drawing can be
    swapped in without touching the pages. Drawn through
-   src/components/Icon.astro; the guide's script gets the few it needs as
-   data (Layout.astro).
+   ds/core/components/Icon.astro; the assistant and the guide's script get
+   the ones they need as data (Layout.astro, assistant-site.ts).
 
-   These are NOT from the set and stay the site's own drawings: the
-   diamond (the site's mark), the four-point star (the guide's), and the
-   icons of context taken to the assistant: "text-ask" (lines of text with
+   These are NOT from the set and are the system's own drawings (the
+   site's diamond and the four-point star are not icons, and stay in the
+   pages): the icons of context taken to the assistant: "text-ask" (lines of text with
    the small star: selected text), "answer" (a speech bubble: an earlier
    answer), and "control" (a pointer: a button or link); "pin" (a pushpin: a
    table's first column kept in view); "check" (a tick: yes, in a

@@ -9,7 +9,7 @@ import Layout from '../layouts/Layout.astro';
 import profile from '../data/profile.json';   // the role and summary, said once for every page (and llms.txt, checked at build)
 import CvExperience from '../components/CvExperience.astro';
 import CvMore from '../components/CvMore.astro';
-import Icon from '../components/Icon.astro';
+import Icon from '../../ds/core/components/Icon.astro';
 /* whole years since June 2009, as of this build */
 const now = new Date();
 const years = now.getFullYear() - 2009 - (now.getMonth() < 5 ? 1 : 0);

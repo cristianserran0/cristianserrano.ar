@@ -8,7 +8,7 @@
    page with starters(). At build time there is no page to read, so the
    room and the case studies are empty there and only starters() is used. */
 
-import { icons } from './icons';
+import { icons } from '../../ds/icons/icons';
 // @ts-ignore: plain JavaScript, shared with the Worker
 import { Q, written } from './assistant-answers.js';
 import { type Config, type Option, type Specimen, type Written } from '../assistant/config';
