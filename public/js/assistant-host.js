@@ -23,14 +23,19 @@
   if (!app) return;
   var host = window.AssistantHost = { pending: false };
   var toggles = Array.prototype.slice.call(document.querySelectorAll('[data-assistant-toggle]'));
-  var local = window.localStorage, session = window.sessionStorage;
-  function store(area, k, v) { try { v === null ? area.removeItem(k) : area.setItem(k, v); } catch (e) {} }
+  var session = window.sessionStorage;
   function read(area, k) { try { return area.getItem(k); } catch (e) { return null; } }
   var here = location.pathname.replace(/\/?$/, '/');
   function staticInput() { return app.querySelector('.assistant-prompt-input textarea'); }
   function focusInput() {
     if (host.focusInput) host.focusInput();
     else { var i = staticInput(); if (i) i.focus({ preventScroll: true }); }
+  }
+
+  // a length token of <html>, in px
+  function rootPx(token) {
+    var v = getComputedStyle(d).getPropertyValue(token).trim();
+    return v.endsWith('rem') ? parseFloat(v) * parseFloat(getComputedStyle(d).fontSize) : parseFloat(v);
   }
 
   // ---- before the app arrives ----
@@ -161,7 +166,7 @@
     return byId;
   }
   function reveal(target) {
-    cancelAnimationFrame(holding);   // the move replaces keeping the place (holdPlace)
+    space.letGo();   // the move replaces keeping the place
     for (var p = target.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });

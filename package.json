@@ -27,7 +27,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
     "astro": "latest",
-    "csds": "git+https://github.com/cristianserran0/design-system.git#v0.3.0",
+    "csds": "git+https://github.com/cristianserran0/design-system.git#v0.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
