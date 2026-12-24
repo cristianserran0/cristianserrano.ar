@@ -26,7 +26,7 @@
     gap: var(--space-12) var(--space-8);
     margin-block: var(--space-before-section) var(--space-8);
   }
-  @container content (max-width: 500px) {
+  @container content (width < 520px) {
     .projects {
       grid-template-columns: 1fr;
       gap: var(--space-8);
