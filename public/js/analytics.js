@@ -1,5 +1,5 @@
 /* /analytics/ (Activity): reads /api/analytics (worker/visits.js) and fills the
-   page (src/pages/analytics.astro, ds/scoped/analytics.css). Built with
+   page (src/pages/analytics.astro, csds/scoped/analytics.css). Built with
    DOM nodes and textContent only: what visitors typed is shown, never run.
 
    The days control asks again without reloading the page and keeps the
@@ -305,7 +305,7 @@
   }
 
   /* ---- Chats: one card per conversation, newest first ----
-     A chat is one conversation in the panel (its id from src/assistant/);
+     A chat is one conversation in the assistant (its id from src/assistant/);
      questions from before chats had ids are grouped by visit.
      - Header: when it started, where that visitor came from, and the page
        it was asked on (a link). A 👎 or an unanswered question shows there

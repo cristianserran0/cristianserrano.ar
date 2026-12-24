@@ -1,7 +1,7 @@
 /* The pages' own scripts, made ready to be kept by the browser.
  *
  * In the source they are small files in public/js/ (the site's) and
- * ds/behaviour/ (the design system's, copied to dist/js/ by astro.config.mjs),
+ * csds/behaviour/ (the design system's, copied to dist/js/ by astro.config.mjs),
  * each named by a tag
  * (Layout.astro), and the dev server serves them as they are. Served that
  * way on the site, every page change asked the server about each of them

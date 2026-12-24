@@ -7,7 +7,7 @@
 (function () {
   if (!/^alpha-/.test(location.hostname)) return;
   var KEY = 'alpha-refresh';
-  var page = document.querySelector('.page');
+  var page = document.querySelector('[data-app="main"]');
   function scroller() {
     return page && getComputedStyle(page).overflowY === 'auto' ? page : (document.scrollingElement || document.documentElement);
   }

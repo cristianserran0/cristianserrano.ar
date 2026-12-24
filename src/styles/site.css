@@ -1,0 +1,35 @@
+/* What only this site has, at the level of the page: its closing lines and
+   the grid of case studies. */
+
+@layer layout {
+  /* ---- site footer ---- */
+  .site-footer {
+    max-width: var(--content-max);
+    margin-inline: auto;
+    padding: var(--space-8) calc(var(--gutter) + var(--space-4)) var(--space-3);
+    text-align: center;
+  }
+  /* two lines, 8px apart; the footer's padding is all the room around them */
+  .site-footer p {
+    font: var(--type-caption);
+    letter-spacing: var(--type-caption-tracking);
+    color: var(--text-subtle);
+    margin-block: 0;
+  }
+  .site-footer p + p { margin-top: var(--space-2); }
+  .site-footer .love { color: var(--mark); }
+
+  /* ---- grid of projects ---- */
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-12) var(--space-8);
+    margin-block: var(--space-before-section) var(--space-8);
+  }
+  @container content (max-width: 500px) {
+    .projects {
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+    }
+  }
+}

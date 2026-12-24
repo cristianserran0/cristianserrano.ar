@@ -92,7 +92,7 @@ export const guide = assistant({
   model: MODEL,
   vision: VISION,
   a2aNote: A2A_NOTE,
-  // The questions the panel offers have their answers written ahead
+  // The questions the assistant offers have their answers written ahead
   // (src/data/assistant-answers.js): no model call, none of the allowance.
   // Not when the visitor pointed at parts of the page: that goes to the model.
   quick: ({ question, page }) => {
@@ -110,7 +110,7 @@ export const guide = assistant({
     return (stream, outcome) => (row ? keepQuestion(env, ctx, { ...row, outcome }, stream) : stream);
   },
   mock: {
-    // "long" in the question: a reply taller than the panel, to try the scroll model.
+    // "long" in the question: a reply taller than the assistant, to try the scroll model.
     answer: (question) => {
       const text = `Here's a **mock answer**, streamed in uneven bursts like the real model, to "${question.slice(0, 60)}".\n\nCristian has led design systems at:\n- **Kaia Health**, the Kinetic Design System\n- **Openbank**, through Globant\n\nSee [the work](/work/) for the full stories, or ask something else.`;
       return /\blong\b/i.test(question) ? [1, 2, 3, 4, 5].map((n) => `**Part ${n}.** ` + text).join('\n\n') : text;

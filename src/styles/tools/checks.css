@@ -70,7 +70,7 @@
     }
   }
   /* Wide, where the controls stand in a column on the right: this button
-     goes up, under the Assistant button only (layout.css), so its menu opens
+     goes up, under the Assistant button only (app.css), so its menu opens
      near the top and has the height of the window to scroll in. (The
      column is reversed: the highest order is drawn first.) */
   @container header (min-width: 1100px) {
@@ -78,7 +78,7 @@
   }
   /* Phones: the button sits mid-bar, so the menu takes the bar's width
      instead of hanging off its button. */
-  /* phones: the height said outright, as the page menu's (side-nav.css) */
+  /* phones: the height said outright, as the page menu's (nav.css) */
   @media (max-width: 663px) {
     .checks { top: calc(var(--header-height) - var(--space-2)); }
   }

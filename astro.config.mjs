@@ -11,7 +11,7 @@ import path from 'node:path';
    on every page load. So when any other stylesheet changes, the entry
    file is marked as changed too, which makes the server rebuild its copy. */
 const entry = path.resolve('src/styles/index.css');
-const dsRoot = fs.realpathSync('node_modules/ds') + path.sep;
+const dsRoot = fs.realpathSync('node_modules/csds') + path.sep;
 const freshStyles = {
   name: 'fresh-styles',
   apply: 'serve',
@@ -60,7 +60,7 @@ const reviewAnswers = {
   },
 };
 
-/* The design system's scripts (ds/behaviour/) are served at /js/, beside the
+/* The design system's scripts (csds/behaviour/) are served at /js/, beside the
    site's own (public/js/), so a page names both the same way. The dev server
    answers for them; the build copies them into dist/js/, where
    scripts/page-scripts.mjs joins and names them. The folder holds nothing
@@ -116,7 +116,7 @@ export default defineConfig({
     // React integration is not needed, only the JSX compiled.
     esbuild: { jsx: 'automatic' },
     // the system's Icon.astro is a component: compiled with the site
-    ssr: { noExternal: ['ds'] },
+    ssr: { noExternal: ['csds'] },
     build: { assetsInlineLimit: (file) => (/\.(m?js|tsx?)$/.test(file) ? false : undefined) },
   },
   build: {

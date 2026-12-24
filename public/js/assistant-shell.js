@@ -1,33 +1,33 @@
-/* The assistant's panel, without the chat (WEB-36).
+/* The assistant's app, without the chat (WEB-36).
 
-   The chat inside the panel is a React app (src/assistant/), which takes
+   The chat inside the assistant is a React app (src/assistant/), which takes
    a moment to arrive. This small script does not wait for it: it runs the
-   panel itself -- open and close, the header's button, the shortcut keys,
-   the reader's place in the page, the panel's width, the phone's
+   app itself -- open and close, the header's button, the shortcut keys,
+   the reader's place in the page, the assistant's width, the phone's
    keyboard -- and moves the page when the assistant takes the visitor
    somewhere (go links). It offers all of that to the app as
    window.AssistantShell; the app fills in shell.focusInput, shell.escape
    and shell.specimen when it mounts.
 
-   Until the app has mounted, the panel shows the markup the page came
+   Until the app has mounted, the assistant shows the markup the page came
    with (Layout.astro), which looks the same. What is typed there is kept:
    the app reads the input on arrival, and a question sent in the meantime
    (shell.pending: true for what is in the input, or a picked topic's
    question) is asked as soon as it can be.
 
    It stays silent until the visitor opens it: nothing is said, stored or
-   advanced while the panel is closed. */
+   advanced while the assistant is closed. */
 (function () {
   var d = document.documentElement;
-  var panel = document.getElementById('assistant');
-  if (!panel) return;
+  var app = document.getElementById('assistant');
+  if (!app) return;
   var shell = window.AssistantShell = { pending: false };
   var toggles = Array.prototype.slice.call(document.querySelectorAll('[data-assistant-toggle]'));
   var local = window.localStorage, session = window.sessionStorage;
   function store(area, k, v) { try { v === null ? area.removeItem(k) : area.setItem(k, v); } catch (e) {} }
   function read(area, k) { try { return area.getItem(k); } catch (e) { return null; } }
   var here = location.pathname.replace(/\/?$/, '/');
-  function staticInput() { return panel.querySelector('.assistant-composer textarea'); }
+  function staticInput() { return app.querySelector('.assistant-prompt-input textarea'); }
   function focusInput() {
     if (shell.focusInput) shell.focusInput();
     else { var i = staticInput(); if (i) i.focus({ preventScroll: true }); }
@@ -41,7 +41,7 @@
   try {
     var current = read(session, 'agent-current');
     var open = current && (JSON.parse(read(session, 'agent-chats')) || []).filter(function (c) { return c.id === current; })[0];
-    var blank = panel.querySelector('.assistant-empty'), first = staticInput();
+    var blank = app.querySelector('.assistant-empty'), first = staticInput();
     if (open && open.messages && open.messages.length) {
       if (blank) blank.hidden = true;
       if (first) first.placeholder = first.getAttribute('data-placeholder-chat') || first.placeholder;
@@ -49,16 +49,16 @@
   } catch (e) {}
   // Enter in the page's own input, or its Send: remembered, and asked by
   // the app when it mounts (which then handles both itself).
-  panel.addEventListener('keydown', function (e) {
+  app.addEventListener('keydown', function (e) {
     if (shell.focusInput || e.target !== staticInput()) return;
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     e.preventDefault();
     if (e.target.value.trim()) shell.pending = true;
   });
-  panel.addEventListener('submit', function (e) { if (!shell.focusInput) { e.preventDefault(); shell.pending = true; } });
+  app.addEventListener('submit', function (e) { if (!shell.focusInput) { e.preventDefault(); shell.pending = true; } });
   // A topic picked from the blank state: its question, for the app to ask.
-  panel.addEventListener('click', function (e) {
-    var b = !shell.focusInput && e.target.closest && e.target.closest('.assistant-options button[data-q]');
+  app.addEventListener('click', function (e) {
+    var b = !shell.focusInput && e.target.closest && e.target.closest('.assistant-proposals button[data-q]');
     if (b) shell.pending = b.getAttribute('data-q');
   });
 
@@ -70,19 +70,19 @@
     : { createHTML: function (s) { return s; } };
 
   // ---- open / close ----
-  // The page panel narrowing can rewrap the text, so the reader's place is
+  // The portfolio narrowing can rewrap the text, so the reader's place is
   // kept by ELEMENT, not by scroll number: note the element at the top of
   // the reading area, and keep it exactly where it was.
-  var page = document.querySelector('.page');
-  var header = document.querySelector('.site-header');
+  var page = document.querySelector('[data-app="main"]');
+  var header = document.querySelector('.app-header');
   var touch = window.matchMedia('(pointer: coarse)');
-  function panelScrolls() { return page && getComputedStyle(page).overflowY === 'auto'; }
-  function scrollTop() { return panelScrolls() ? page.scrollTop : window.pageYOffset; }
-  function scrollTo(y) { if (panelScrolls()) page.scrollTop = y; else window.scrollTo(0, y); }
+  function appScrolls() { return page && getComputedStyle(page).overflowY === 'auto'; }
+  function scrollTop() { return appScrolls() ? page.scrollTop : window.pageYOffset; }
+  function scrollTo(y) { if (appScrolls()) page.scrollTop = y; else window.scrollTo(0, y); }
 
   var READABLE = 'main h1, main h2, main h3, main h4, main p, main li, main dt, main dd, main figure, main blockquote, main .work-tile';
   function readingAnchor() {
-    var line = (panelScrolls() ? page.getBoundingClientRect().top : 0) + (header ? header.offsetHeight : 0);
+    var line = (appScrolls() ? page.getBoundingClientRect().top : 0) + (header ? header.offsetHeight : 0);
     var nodes = document.querySelectorAll(READABLE);
     for (var i = 0; i < nodes.length; i++) {
       var r = nodes[i].getBoundingClientRect();
@@ -99,7 +99,7 @@
   // The Worker looks the section's text up in its own index of the site
   // (scripts/guide-index.mjs); only the path and the heading are sent.
   function lookingAt() {
-    var line = (panelScrolls() ? page.getBoundingClientRect().top : 0) + (header ? header.offsetHeight : 0) + 40;
+    var line = (appScrolls() ? page.getBoundingClientRect().top : 0) + (header ? header.offsetHeight : 0) + 40;
     var heading = 'intro';
     document.querySelectorAll('main h2').forEach(function (h) {
       if (h.getBoundingClientRect().top <= line) heading = h.textContent.trim().replace(/\s+/g, ' ');
@@ -107,8 +107,8 @@
     return { path: here, heading: heading };
   }
 
-  function isOpen() { return d.getAttribute('assistant') === 'open'; }
-  // The header's button says what it will do: "Ask AI" while the panel is
+  function isOpen() { return d.getAttribute('beside') === 'open'; }
+  // The header's button says what it will do: "Ask AI" while the assistant is
   // closed, "Close AI" while it is open (its name is its tooltip).
   function nameToggle(t, open) {
     t.setAttribute('aria-expanded', String(open));
@@ -117,7 +117,7 @@
   }
 
   // ---- shortcuts (components/shortcut.css) ----
-  // ⌘K / Ctrl + K asks: it opens the panel and puts the cursor in the
+  // ⌘K / Ctrl + K asks: it opens the assistant and puts the cursor in the
   // input (or only the cursor, if it is open). Escape closes it (below).
   // A control that has one shows its keys in its tooltip, in the
   // visitor's platform's notation, and names them with aria-keyshortcuts.
@@ -139,14 +139,14 @@
     if (!isOpen()) setOpen(true);
     focusInput();
   });
-  // Opening and closing is just the attribute: CSS moves the real panels
-  // (ds/core/shell/shell.css). While the page panel's edge moves, its text may
+  // Opening and closing is just the attribute: CSS moves the real apps
+  // (csds/core/workspace/workspace.css). While the portfolio's edge moves, its text may
   // rewrap; keepPlace runs on every frame of the movement, so the
   // paragraph being read stays where it is the whole way, not only at the end.
   function setOpen(open, from, restored) {
     if (open === isOpen()) return;
     var anchor = readingAnchor();
-    open ? d.setAttribute('assistant', 'open') : d.removeAttribute('assistant');
+    open ? d.setAttribute('beside', 'open') : d.removeAttribute('beside');
     holdPlace(anchor);
     if (!restored) store(local, 'assistant', open ? 'open' : 'closed');   // 'closed' outlasts the default (site-init.js)
     toggles.forEach(function (t) { nameToggle(t, open); });
@@ -156,45 +156,45 @@
       // On touch screens focusing the box would pop up the keyboard
       // and shove everything again; there it waits for a tap.
       if (!touch.matches && !restored) focusInput();
-    } else if (panel.contains(document.activeElement)) {
+    } else if (app.contains(document.activeElement)) {
       var back = from || toggles.filter(function (t) { return t.offsetParent; })[0];
       if (back) back.focus({ preventScroll: true });
     }
   }
-  /* Phones: the panel fills the screen, but with the keyboard up iOS
+  /* Phones: the assistant fills the screen, but with the keyboard up iOS
      shows only part of it (the visual viewport) and slides the page under
-     it. While open there, the panel is sized and placed to exactly that
+     it. While open there, the assistant is sized and placed to exactly that
      visible part, so the input sits right above the keyboard and nothing
      shows below it. Inline sizes are CSSOM, which the CSP allows. */
   var phone = window.matchMedia('(max-width: 663px)');
   var vv = window.visualViewport;
   function fitViewport() {
     if (!vv || !phone.matches || !isOpen()) {
-      panel.style.top = panel.style.height = panel.style.bottom = '';
+      app.style.top = app.style.height = app.style.bottom = '';
       return;
     }
-    panel.style.top = vv.offsetTop + 'px';
-    panel.style.bottom = 'auto';
-    panel.style.height = vv.height + 'px';
+    app.style.top = vv.offsetTop + 'px';
+    app.style.bottom = 'auto';
+    app.style.height = vv.height + 'px';
   }
   if (vv) {
     vv.addEventListener('resize', fitViewport);
     vv.addEventListener('scroll', fitViewport);
   }
   if (phone.addEventListener) phone.addEventListener('change', fitViewport);
-  fitViewport();   // a panel kept open from the last visit
+  fitViewport();   // an app kept open from the last visit
 
   var holding = 0;
-  // The panel's duration in ms. The built stylesheet may write 300ms as
+  // The assistant's duration in ms. The built stylesheet may write 300ms as
   // .3s, so the unit is read, not assumed.
-  function panelMs() {
-    var v = getComputedStyle(d).getPropertyValue('--duration-panel').trim();
+  function appMs() {
+    var v = getComputedStyle(d).getPropertyValue('--duration-app').trim();
     return (parseFloat(v) || 0) * (/ms$/.test(v) ? 1 : /s$/.test(v) ? 1000 : 1);
   }
   function holdPlace(anchor) {
     cancelAnimationFrame(holding);
     if (!anchor) return;
-    var until = performance.now() + panelMs() + 50;
+    var until = performance.now() + appMs() + 50;
     (function frame(now) {
       keepPlace(anchor);
       if (now < until) holding = requestAnimationFrame(frame);
@@ -205,7 +205,7 @@
     t.addEventListener('click', function () { setOpen(!isOpen(), t); });
   });
   // Back or Forward can bring a page out of the browser's memory exactly as
-  // it was left, without running site-init.js again, so the panel
+  // it was left, without running site-init.js again, so the assistant
   // would keep the state it had when the visitor went away, not the one
   // they chose since on another page. The stored choice is read again, by
   // the same rule as at first paint (open unless closed, and never on a
@@ -216,11 +216,11 @@
     setOpen(want, null, true);
   });
   // The Close button is the page's own until the app draws its own: one
-  // listener on the panel serves both.
-  panel.addEventListener('click', function (e) {
+  // listener on the assistant serves both.
+  app.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('[data-assistant-close]')) setOpen(false);
   });
-  shortcut(panel.querySelector('[data-assistant-close]'), KEYS.close);
+  shortcut(app.querySelector('[data-assistant-close]'), KEYS.close);
 
   // ---- taking the visitor somewhere: go links (the assistant's one action) ----
   // A place is a page, or a page's section by its heading: /#skills is
@@ -246,7 +246,7 @@
   function goTo(href) {
     var u = new URL(href, location.href);
     if (u.origin !== location.origin) return;
-    // On a phone the panel covers the page: close it, or the move happens
+    // On a phone the assistant covers the page: close it, or the move happens
     // out of sight (and the next page would open with it covering again).
     if (phone.matches) setOpen(false);
     var samePage = u.pathname.replace(/\/?$/, '/') === location.pathname.replace(/\/?$/, '/');
@@ -274,11 +274,11 @@
   });
 
   // The browser restores the window's scroll on reload and Back, but not a
-  // panel's. Do it ourselves -- only then; a fresh visit starts at the top.
+  // app's. Do it ourselves -- only then; a fresh visit starts at the top.
   var KEY = 'guide-scroll:' + location.pathname;
   window.addEventListener('pagehide', function () { store(session, KEY, String(scrollTop())); });
   var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-  if (nav && (nav.type === 'reload' || nav.type === 'back_forward') && panelScrolls()) {
+  if (nav && (nav.type === 'reload' || nav.type === 'back_forward') && appScrolls()) {
     var saved = +read(session, KEY);
     if (saved) scrollTo(saved);
   }
@@ -412,7 +412,7 @@
     document.addEventListener('click', picking.click, true);
     document.addEventListener('keydown', picking.key, true);
     if (byKeyboard) {
-      var top = (panelScrolls() ? page.getBoundingClientRect().top : 0) + (header ? header.offsetHeight : 0);
+      var top = (appScrolls() ? page.getBoundingClientRect().top : 0) + (header ? header.offsetHeight : 0);
       var first = parts.filter(function (el) { return el.getBoundingClientRect().bottom > top + 40; })[0] || parts[0];
       if (first) first.focus({ preventScroll: true });
     }
@@ -488,28 +488,28 @@
     });
   })();
 
-  shell.setOpen = setOpen; shell.isOpen = isOpen; shell.panelMs = panelMs; shell.goTo = goTo;
+  shell.setOpen = setOpen; shell.isOpen = isOpen; shell.appMs = appMs; shell.goTo = goTo;
   shell.lookingAt = lookingAt; shell.iconHTML = function (s) { return iconPolicy.createHTML(s); };
   shell.closeKeys = function (control) { shortcut(control, KEYS.close); };
 
-  // ---- resizing the panel (ds/core/shell/shell.css, "resizing the guide") ----
-  // Drag the handle between the panels, or focus it and use the arrow keys
+  // ---- resizing the assistant (csds/core/workspace/workspace.css, "resizing") ----
+  // Drag the handle between the apps, or focus it and use the arrow keys
   // (Shift for bigger steps, Home/End for the limits); double-click resets.
   // The width is a custom property on <html>, set through the CSSOM (which
   // the CSP allows), remembered like the other display preferences, and
-  // kept between the panel's minimum and what leaves the page its minimum.
-  var resizer = document.querySelector('.panel-resizer');
+  // kept between the assistant's minimum and what leaves the page its minimum.
+  var resizer = document.querySelector('.app-separator');
   if (resizer) {
     var rootPx = function (name) {
       var v = getComputedStyle(d).getPropertyValue(name).trim();
       return v.endsWith('rem') ? parseFloat(v) * parseFloat(getComputedStyle(d).fontSize) : parseFloat(v);
     };
     var limits = function () {
-      var min = rootPx('--assistant-min');
-      var max = window.innerWidth - rootPx('--panel-min') - 3 * rootPx('--frame-gap');
+      var min = rootPx('--beside-min');
+      var max = window.innerWidth - rootPx('--main-min') - 3 * rootPx('--frame-gap');
       return { min: min, max: Math.max(min, max) };
     };
-    var width = function () { return panel.getBoundingClientRect().width; };
+    var width = function () { return app.getBoundingClientRect().width; };
     var describe = function (w) {
       var l = limits();
       resizer.setAttribute('aria-valuemin', String(Math.round(l.min)));
@@ -519,7 +519,7 @@
     var setWidth = function (w, save) {
       var l = limits();
       w = Math.round(Math.min(l.max, Math.max(l.min, w)));
-      d.style.setProperty('--assistant-width', w + 'px');
+      d.style.setProperty('--beside-width', w + 'px');
       describe(w);
       if (save) store(local, 'assistant-width', String(w));
     };
@@ -528,11 +528,11 @@
     // stylesheet's default, which may follow the window: it must be left
     // alone, not measured and pinned (measuring it at load also raced
     // the stylesheet and pinned whatever width it had at that instant).
-    var chosen = function () { return d.style.getPropertyValue('--assistant-width') !== ''; };
+    var chosen = function () { return d.style.getPropertyValue('--beside-width') !== ''; };
     var fit = function () { if (chosen()) setWidth(width(), false); else describe(width()); };
     var reset = function () {
       var a = readingAnchor();
-      d.style.removeProperty('--assistant-width');
+      d.style.removeProperty('--beside-width');
       store(local, 'assistant-width', null);
       keepPlace(a);
       describe(width());
@@ -552,7 +552,7 @@
       if (x !== drag.x) drag.moved = true;
       cancelAnimationFrame(drag.frame);
       drag.frame = requestAnimationFrame(function () {
-        setWidth(drag.w + (drag.x - x), false);   // the panel is on the right: left = wider
+        setWidth(drag.w + (drag.x - x), false);   // the assistant is on the right: left = wider
         keepPlace(drag.anchor);                    // the paragraph you were on stays put
       });
     });
@@ -589,9 +589,9 @@
 
   // ---- start the app now ----
   // Its tag in the head is deferred, so it would wait its turn behind the
-  // page's other scripts. With a chat open the panel stood empty meanwhile.
+  // page's other scripts. With a chat open the assistant stood empty meanwhile.
   // Asking for the same module here runs it as soon as it is in, which
   // from the cache is at once; the tag then finds it already run.
-  var app = document.querySelector('script[type="module"][src*="Layout.astro"]');
-  if (app) import(app.src).catch(function () {});   // the tag is still there to try
+  var chat = document.querySelector('script[type="module"][src*="Layout.astro"]');
+  if (chat) import(chat.src).catch(function () {});   // the tag is still there to try
 })();
