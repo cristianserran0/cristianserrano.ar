@@ -134,6 +134,9 @@ export default defineConfig({
     ssr: { noExternal: ['csds', 'assistant'] },
     // one React, also when the assistant is linked to its own clone (npm run assistant:link)
     resolve: { dedupe: ['react', 'react-dom'] },
+    // The dev server prepares packages in advance. The assistant is source, so
+    // it is left as it is, and React, which only it imports, is named here.
+    optimizeDeps: { exclude: ['assistant'], include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime'] },
     build: { assetsInlineLimit: (file) => (/\.(m?js|tsx?)$/.test(file) ? false : undefined) },
   },
   build: {
