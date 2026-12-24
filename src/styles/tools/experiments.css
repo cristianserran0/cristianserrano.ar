@@ -12,7 +12,7 @@
    </div>
 
    Not for visitors: the button exists only where <html experiments> is
-   set, which appearance-init.js does everywhere except on the live
+   set, which public/js/site-init.js does everywhere except on the live
    address. */
 
 @layer components {
@@ -45,7 +45,7 @@
       right: anchor(right);
     }
   }
-  /* phones: the height said outright, as the page menu's (side-nav.css) */
+  /* phones: the height said outright, as the page menu's (nav.css) */
   @media (max-width: 663px) {
     .experiments { top: calc(var(--header-height) - var(--space-2)); }
   }

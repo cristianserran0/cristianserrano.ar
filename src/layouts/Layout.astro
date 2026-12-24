@@ -2,8 +2,8 @@
 import '../styles/index.css';
 import profile from '../data/profile.json';
 import PieceHeader from '../components/PieceHeader.astro';
-import Icon from '../components/Icon.astro';
-import { icons } from '../data/icons';
+import Icon from 'csds/core/components/Icon.astro';
+import { icons } from 'csds/icons/icons';
 import { piece as getPiece, featured, href, aboutCristian } from '../data/pieces';
 import { specimens } from '../data/assistant-specimens';
 import { starters } from '../data/assistant-site';
@@ -39,7 +39,7 @@ interface Props {
 const pathname = Astro.url.pathname;
 const { title, description, readingTime = false, noindex = false, brief = false, sharePortrait = false, piece, sections = false, moreSpecimens = {} } = Astro.props;
 const current = piece ? getPiece(piece) : undefined;
-/* The menu lists this page's sections (side-nav.js fills it in), under
+/* The menu lists this page's sections (nav.js fills it in), under
    the page's own name: a piece's title, or the page title's first part. */
 const index = !!current || sections;
 const indexTitle = current ? current.title : title.split(' - ')[0];
@@ -52,7 +52,7 @@ const nav = [
   { href: '/contact/', label: 'Contact', current: pathname.startsWith('/contact') },
 ];
 
-/* The menu: the pages of the site, each with its icon (src/data/icons.ts). */
+/* The menu: the pages of the site, each with its icon (csds/icons/icons.ts). */
 const menu = [
   { href: '/', label: 'Cristian Serrano', current: pathname === '/', icon: 'home' },
   { href: '/about/', label: 'About', current: pathname.startsWith('/about'), icon: 'about' },
@@ -221,10 +221,11 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          "system" stores nothing and sets no attribute: :root carries
          color-scheme: light dark, so the OS is followed natively and live. -->
     <script is:inline src="/js/appearance-init.js"></script>
+    <script is:inline src="/js/site-init.js"></script>
 
     <!-- The upright Inter file, asked for at once rather than after the
          styles are read, so it is usually in place for the first paint
-         (see ds/tokens/type.css). -->
+         (see csds/tokens/type.css). -->
     <link rel="preload" href="/fonts/inter/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" href="/favicon.png" sizes="16x16 32x32">
     <script type="application/json" id="guide-data" set:html={JSON.stringify(guide)} />
@@ -232,12 +233,13 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          page), so a page change never shows it half-built. -->
     <link rel="expect" href="#guide-ready" blocking="render">
     {/* The build joins this run of scripts into one file the browser keeps,
-         and writes appearance-init.js, above, into the page
+         and writes appearance-init.js and site-init.js, above, into the page
          (scripts/page-scripts.mjs). */}
     <script defer is:inline src="/js/header-behaviour.js"></script>
     <script defer is:inline src="/js/appearance.js"></script>
+    <script defer is:inline src="/js/experiments.js"></script>
     <script defer is:inline src="/js/tooltip.js"></script>
-    <script defer is:inline src="/js/side-nav.js"></script>
+    <script defer is:inline src="/js/nav.js"></script>
     <script defer is:inline src="/js/nav-overflow.js"></script>
     <script defer is:inline src="/js/scrollbar.js"></script>
     <script defer is:inline src="/js/back-position.js"></script>
@@ -261,11 +263,11 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          straight to the page's content. Hidden until it has focus. -->
     <a class="skip-link" href="#content">Skip to content</a>
     <!-- tabindex -1: focusable by script, not in the Tab order; see
-         header-behaviour.js (keyboard scrolling of the panel). -->
-    <div class="page" tabindex="-1">
+         header-behaviour.js (keyboard scrolling of the assistant). -->
+    <div data-app="main" class="portfolio" tabindex="-1">
 
-      <header class="site-header nav-visible">
-        <nav class="site-nav" aria-label="Site">
+      <header class="app-header nav-visible">
+        <nav class="nav-bar" aria-label="Site">
           {/* The top bar (when the menu has no space of its own): a mark,
               then the menu. Home: the pages inline (the first one carries the diamond) where
               they fit, a drop-down on phones. A case study: Back, and
@@ -276,7 +278,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
               </a>
             : null}
           {!index && (
-            <ul class="menu site-links">
+            <ul class="menu nav-links">
               {menu.map((item) => (
                 <li>
                   <a class="menu-item" href={item.href} aria-current={item.current ? 'page' : undefined}>
@@ -290,7 +292,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
           {/* The pages that do not fit in the row, behind one button
               (nav-overflow.js decides which; hidden until it has). */}
           {!index && (
-            <button type="button" class="button site-more" data-type="ghost" data-has-text="false" data-tooltip="start" popovertarget="more-menu" aria-label="More pages" hidden>
+            <button type="button" class="button nav-more" data-type="ghost" data-has-text="false" data-tooltip="start" popovertarget="more-menu" aria-label="More pages" hidden>
               <Icon name="more" filled />
             </button>
           )}
@@ -301,7 +303,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
             <Icon name="chevron-down" />
           </button>
 
-          <div class="site-actions">
+          <div class="app-actions">
             {/* Review checks still waiting for an answer (dev server only; components/Check.astro) */}
             {import.meta.env.DEV && (
               <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-checks-toggle popovertarget="checks" aria-label="Checks">
@@ -309,20 +311,20 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
                 <span class="checks-count" data-checks-count hidden></span>
               </button>
             )}
-            {/* Versions on trial (data/experiments.ts). Not on the live site: shown only where <html experiments> is set (appearance-init.js). */}
+            {/* Versions on trial (data/experiments.ts). Not on the live site: shown only where <html experiments> is set (site-init.js). */}
             {experiments.length
-              ? <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-experiments-toggle popovertarget="experiments" aria-label="Experiments">
+              ? <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-experiments-toggle popovertarget="experiments" aria-label="Experiments">
                   <Icon name="flask" twin />
                 </button>
-              : <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-experiments-toggle aria-disabled="true" aria-label="No ongoing experiments">
+              : <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-experiments-toggle aria-disabled="true" aria-label="No ongoing experiments">
                   <Icon name="flask" />
                 </button>}
-            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-scheme-cycle aria-label="Mode: system">
+            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-scheme-cycle aria-label="Mode: system">
               <Icon name="system" data-mode="system" />
               <Icon name="dark" data-mode="dark" />
               <Icon name="light" data-mode="light" />
             </button>
-            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-toggle aria-controls="assistant" aria-expanded="false" aria-label="Ask AI">
+            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-nav-top data-assistant-toggle aria-controls="assistant" aria-expanded="false" aria-label="Ask AI">
               <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 2.25Q9.5 6.5 13.75 8 9.5 9.5 8 13.75 6.5 9.5 2.25 8 6.5 6.5 8 2.25Z"/></svg>
             </button>
           </div>
@@ -384,8 +386,8 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
 </header>
 
-      <div class="page-frame">
-        <nav class="side-nav" aria-label={index ? 'On this page' : 'Menu'}>
+      <div class="app-frame">
+        <nav class="nav-rail" aria-label={index ? 'On this page' : 'Menu'}>
           <div>
             {index ? (
               <>
@@ -410,8 +412,8 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
             )}
           </div>
         </nav>
-      <div class="page-body">
-        <main class="prose" id="content" tabindex="-1" data-brief={brief || undefined}>
+      <div class="app-body">
+        <main data-content class="prose" id="content" tabindex="-1" data-brief={brief || undefined}>
           {piece && <PieceHeader slug={piece} readingTime={readingTime} />}
           <slot />
         </main>
@@ -425,7 +427,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
     </div>
 
-    <aside class="assistant" id="assistant" aria-label="Assistant">
+    <aside data-app="beside" class="assistant" id="assistant" aria-label="Assistant">
       <header class="assistant-header">
         <!-- The title is the chat's: its first question, "New chat" while
              it is empty, and nothing at all before there is any chat. It
@@ -477,8 +479,8 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
         <section class="assistant-empty" aria-labelledby="guide-empty-title">
           <span class="assistant-mark" aria-hidden="true"></span>
           <h3 id="guide-empty-title" data-empty-title>{blank.title}</h3>
-          <ul class="assistant-options" data-empty-options>
-            {blank.options.map((o) => (
+          <ul class="assistant-proposals" data-proposals>
+            {blank.proposals.map((o) => (
               <li>
                 <button type="button" data-q={o.q}>
                   <span>{o.icon === 'sparkle'
@@ -496,7 +498,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
         </button>
       </div>
 
-      <form class="assistant-composer">
+      <form class="assistant-prompt-input">
         <!-- The parts of the page the visitor pointed at (the target button
              below), each a chip with its ×. The page itself always goes
              with a question and has no chip. Filled by the app. -->
@@ -530,9 +532,9 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
       </form>
       <p class="assistant-disclaimer">AI can make mistakes. Check what matters.</p>
 
-      <!-- Feedback on an answer. A modal of THIS panel only: its backdrop
-           covers the guide, never the page. See ds/core/components/modal.css. -->
-      <div class="panel-modal" data-feedback hidden>
+      <!-- Feedback on an answer. A modal of this app only: its backdrop
+           covers the guide, never the page. See csds/core/components/modal.css. -->
+      <div class="app-modal" data-feedback hidden>
         <dialog open aria-modal="true" aria-labelledby="feedback-title">
           <form>
             <header class="modal-header">
@@ -553,13 +555,13 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
     <!-- The handle between the page and the guide: drag (or arrow keys)
          to resize the guide. Wide screens with the guide open only. -->
-    <div class="panel-resizer" role="separator" aria-orientation="vertical"
+    <div class="app-separator" role="separator" aria-orientation="vertical"
          aria-label="Resize the assistant" aria-controls="assistant" tabindex="0"></div>
 
-    <!-- Not deferred: it runs here, before the first paint, so the panel
+    <!-- Not deferred: it runs here, before the first paint, so the assistant
          works when the page appears (open, close, its width, the shortcut
          keys). The marker after it releases the render block set in <head>.
-         The chat inside the panel is the React app loaded in <head>
+         The chat inside the assistant is the React app loaded in <head>
          (src/assistant/), which takes over when it arrives. -->
     <!-- The selection's menu: on selected text of the page or of an answer,
          Copy it, or take it to the assistant as context ("Ask about this":

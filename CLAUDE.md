@@ -53,10 +53,10 @@ its code and its AI assistant are part of what is being shown.
   reads better. "Agent" is kept free for agents that may come: it stays only in the A2A
   protocol's own names, the stored chats' keys (`agent-chats`,
   `agent-kept`, `agent-current`: renaming them would drop visitors'
-  chats), and the `agent` event type in the database. A panel on every page
+  chats), and the `agent` event type in the database. An app beside every page
   (`src/assistant/`, `public/js/assistant-shell.js`,
   `src/assistant/assistant.css`). Every question, typed or picked from
-  the empty panel's cards, goes to `/api/ask`. The questions the panel
+  the empty assistant's cards, goes to `/api/ask`. The questions the assistant
   itself offers (the cards, the two on each case study, and the follow-ups
   under an answer) have their answers written ahead in
   `src/data/assistant-answers.js`: the Worker sends those down the same
@@ -103,16 +103,17 @@ its code and its AI assistant are part of what is being shown.
 | `src/data/pieces.ts` | every case study: title, client, label, images, facts. One source for tiles, cards, the guide, structured data |
 | `src/data/positions.ts` | the side projects |
 | `src/data/experiments.ts` | options on trial in the Experiments menu (section 3) |
-| `src/assistant/` | the assistant's chat, a React app that knows nothing of this site: `main.tsx` (the entry: takes over the panel and carries across what was typed), `Assistant.tsx` (the components), `store.ts` (the state and the chats), `stream.ts` (streaming, pacing, markdown), `data.ts` (messages, cards, the offline sentence), `config.ts` (what a site gives it). It imports nothing from outside its folder; the build fails if it does (`check:assistant`) |
+| `src/assistant/` | the assistant's chat, a React app that knows nothing of this site: `main.tsx` (the entry: takes over the assistant's markup and carries across what was typed), `Assistant.tsx` (the components), `store.ts` (the state and the chats), `stream.ts` (streaming, pacing, markdown), `data.ts` (messages, cards, the offline sentence), `config.ts` (what a site gives it). It imports nothing from outside its folder; the build fails if it does (`check:assistant`) |
 | `src/data/assistant-site.ts` | this site's side of the app, the one file: the blank state's topics (also drawn by `Layout.astro`), the written answers, the cards, the icons, the links an answer may carry. The Worker's counterpart is `worker/this-site.js` |
-| `public/js/assistant-shell.js` | the assistant's panel without the chat: open and close, shortcuts, its width, the reader's place, go links. Runs before the first paint and does not wait for the app; the panel's markup in `Layout.astro` is what shows until the app has loaded, and must look the same as what the app draws (a build of both was compared pixel for pixel: keep it so when either changes) |
-| `src/layouts/Layout.astro` | the shell: side menu / top bar, guide panel, modals, scripts |
-| `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `PieceFigure`, `WorkTiles`, `Check`, `Icon` |
-| `ds/` | the design system (WEB-42), on its way to its own repo. `tokens/`: every value. `core/`: what any app can use (`base`, `prose`, `components/`, and `shell/`: the page's layout, the app shell, the navigation). `scoped/`: built to the same rules but used by one app today (entry, work tile, the cards, the end mark, and analytics' own parts); each file says which app in its opening comment ("Level: scoped (…)") and moves to `core/` when a second app needs it, or when Cristian decides. The system reads nothing from the apps |
+| `public/js/assistant-shell.js` | the assistant's app without the chat: open and close, shortcuts, its width, the reader's place, go links. Runs before the first paint and does not wait for the app; the markup in `Layout.astro` is what shows until the app has loaded, and must look the same as what the app draws (a build of both was compared pixel for pixel: keep it so when either changes) |
+| `src/layouts/Layout.astro` | the workspace: the portfolio (nav, content), the assistant beside it, modals, scripts |
+| `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `PieceFigure`, `WorkTiles`, `Check` (`Icon` is the system's: `csds/core/components/Icon.astro`) |
+| `node_modules/csds/` | the design system (WEB-42), its own public repo `cristianserran0/design-system`; the package is `csds` (both were called `ds` until 2026-12-24, and the local clone's folder still is), installed from a tag pinned in `package.json` (`git+https`, so CI needs no keys; the lockfile must say `git+https` too, not `git+ssh`). Since 2026-12-23 it is not in this repo; paths written `csds/…` in comments and here mean inside that package. To change it: `npm run ds:link` points `node_modules/csds` at the clone in `~/Documents/GitHub/ds` (a change there shows at once), commit and tag there (`CHANGELOG.md`, `package.json` version), push the tag, `npm run ds:unlink`, then `npm install "csds@git+https://github.com/cristianserran0/design-system.git#<tag>"` (changing the tag in `package.json` alone leaves the lockfile on the old commit), and check the lockfile's `resolved` has the new commit and starts `git+https`, not `git+ssh`. `tokens/`: every value. `behaviour/`: the scripts the system's components need (tooltip, mode button, side menu and its travelling marker, overflow, scrollbar, header, `appearance-init`); they know nothing of this site, and are served at `/js/` beside the site's own by a small integration in `astro.config.mjs`. What belongs to this site is in `public/js/` (`site-init.js`: the assistant's open state and width, the Experiments trial). Header buttons that travel with the menu carry `data-nav-action`, the one that stays on top `data-nav-top`. `icons/`: the icon set as data (`icons.ts`: Solar, CC BY 4.0, plus six drawings of its own), read by `Icon.astro`, the assistant's React `Icon` and the guide's script. `core/`: what any app can use (`base`, `prose`, `components/`, and `workspace/`: the apps on screen, and their navigation; the names are in its `STRUCTURE.md`). `scoped/`: built to the same rules but used by one app today (entry, work tile, the cards, the end mark, and analytics' own parts); each file says which app in its opening comment ("Level: scoped (…)") and moves to `core/` when a second app needs it, or when Cristian decides. The system reads nothing from the apps |
 | `src/styles/` | `index.css`, the one entry, which imports the system's files, the assistant's stylesheet, and the tools' in the order the cascade needs (do not reorder); `tools/` (experiments, checks, review checks, the styleguide's frames) |
 | `src/assistant/assistant.css` | the assistant's own stylesheet, kept with the assistant; it reads the system's tokens, and `check:assistant` fails if one is not defined |
 | `cv/` | the CV's PDF (`public/Cristian-Serrano-CV.pdf`, the "See CV as PDF" button on Home; it opens in a new tab, never forces a download): `cv.html`, a shorter cut of the CV, two pages, written so application systems can read it (its opening comment has the rules); `cv.css`, in points; static Inter files, because a variable font goes into a PDF as drawings. `npm run cv` prints it with Chrome, and the PDF is committed |
-| `scripts/` | `check-tokens`, `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `check-contrast`, `check-assistant` (the app imports nothing from the site, and every token its styles read is defined; `--tokens` lists them: the ones it shares with the site and its own), `snapshot`, `guide-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
+| `csds/scripts/` | the system's checks, which find the system by where they sit: `check-tokens` (the system's folder, plus the app folders named on the command line: `node node_modules/csds/scripts/check-tokens.mjs src public/js`; it also lists tokens nothing reads, which is a report, not a failure), `check-contrast` (reads the system's colour tokens), `snapshot` (renders an app's `dist/`) |
+| `scripts/` | this site's own: `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `check-assistant` (the app imports nothing from the site, and every token its styles read is defined; `--tokens` lists them: the ones it shares with the site and its own), `guide-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
 | `LICENSE`, `LICENSE-content` | the code is MIT; the writing, images, and CV are all rights reserved, and logos, Inter, and the Solar icons are others' (2019-2026, from the first commit). Keep the README's licence section and these two agreeing |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 
@@ -183,7 +184,7 @@ session is told to use.
   speak about him and get labels through `aboutCristian()` in `pieces.ts`,
   which swaps a leading "I " for "Cristian ", so keep a label's first
   person to its first word.
-- **The assistant is reactive.** It is open by default beside the page (664px and up, where both panels fit at their 320px minimums: 8 + 320 + 8 + 320 + 8; closed stays closed, kept in localStorage), but it never speaks first. It never greets, suggests or pops up on its
+- **The assistant is reactive.** It is open by default beside the page (664px and up, where both apps fit at their 320px minimums: 8 + 320 + 8 + 320 + 8; closed stays closed, kept in localStorage), but it never speaks first. It never greets, suggests or pops up on its
   own. New assistant features go behind an explicit action.
 - **Before building or changing an assistant answer pattern** (a block
   an answer can hold: a table, cards, a chart, a question back), read
@@ -211,7 +212,7 @@ numbers over adjectives.
 
 - **HTML says what things are, CSS decides how they look.** A class may
   only name what something IS (`.entry`, `.work-tile`), never a look.
-- **Every value lives in `ds/tokens/`.** Outside it, rules use
+- **Every value lives in `csds/tokens/`.** Outside it, rules use
   `var()` only: no colours, lengths, durations, easings, z-indexes, and no
   custom properties declared. Type only through `--type-*` text styles
   (plus `--weight-*`). No `<style>` blocks, no `style=""` (the CSP would
@@ -234,7 +235,7 @@ numbers over adjectives.
 - Text is one base per scheme at three strengths: light is the ink `#072664` at 100 / 85 / 66%, dark is white at 95 / 80 / 52% (Cristian's values, with light subtle at 66 rather than his 65: 65 fails on the canvas at 4.43:1). Dark surfaces are fixed
   neutral levels (canvas, base, modal, dropdown, tooltip: `--bg-*`, exact greys he chose); a level one
   step lighter failed contrast, so do not nudge them without the check.
-- Variable Inter (`public/fonts/inter/`), weights by role, not by size (2026-12-12, `tokens/type.css`): text 360 is what is read; ui 450 is what is pressed or operated (menu items, buttons, controls); medium 500 is a label over what it names; semibold 600 is headings, what is chosen (the current page, section, or chat, an option that is on, the title naming the one open), the primary button, and inline emphasis; bold 700 is the capitals label. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
+- Variable Inter (`public/fonts/inter/`), weights by role, not by size (2026-12-12, `tokens/type.css`): text 360 is what is read; ui 450 is what is pressed or operated (menu items, buttons, controls); medium 500 is a label over what it names; semibold 600 is headings, what is chosen (the current page, section, or chat, an option that is on, the title naming the one open), the primary button, and inline emphasis. Body is 16px everywhere, and so is the assistant's text; nothing is under 14px at any width, except the assistant's fine print under its input (13px, `--type-fine`).
 - Page titles are 60px on every page, 44px on phones (where every step
   between 16px body and the title scales down on one curve, and nothing
   is under 14px: `tokens/type.css`, the last rule). Not smaller. (66px is
@@ -260,16 +261,16 @@ numbers over adjectives.
   once). Disney's is the one exception (a plain "D" mark). No employer:
   the site's diamond on white. Employer tiles have a subtle outline and a
   resting shadow; client circles have the shadow only.
-- **Tooltips** (`public/js/tooltip.js`, `components/tooltip.css`): a control's
+- **Tooltips** (`csds/behaviour/tooltip.js`, `components/tooltip.css`): a control's
   `aria-label`, drawn in the top layer and placed where there is room, so no
-  panel cuts it. `data-tooltip="start|end|top"` is a preference, not a fix for
+  app cuts it. `data-tooltip="start|end|top"` is a preference, not a fix for
   clipping. `data-tooltip-text` is for a name too long to show.
 - **Another site, or a file, opens in a new tab** (`target="_blank"`; the
   assistant's links do it themselves, `stream.ts`); this site's pages and
   email never do. Such a link draws its own arrow (`base.css`): never add one
   by hand.
-- **Modals:** `.panel-modal` wrapper with a `<dialog open>` inside, never
-  `showModal()`. The script sets `hidden` and makes the panel `inert`.
+- **Modals:** `.app-modal` wrapper with a `<dialog open>` inside, never
+  `showModal()`. The script sets `hidden` and makes the rest of that app `inert`.
   All of them fade in and out (in `modal.css`). Do not empty a modal's
   content on close, or it fades out empty.
 - **Case study tiles** (Home, `WorkTiles.astro`): image, title, one line; a
@@ -287,7 +288,7 @@ numbers over adjectives.
   where you left it, with the same "See more" open (`public/js/back-position.js`).
   Typed address: Back goes Home.
 - **The Assistant button** is always the outermost header button: rightmost in a
-  bar, on top in the column (`layout.css`).
+  bar, on top in the column (`app.css`).
 - **Review checks** (drafts): a fact still to confirm is a
   `<Check id="…">question?</Check>` (`components/Check.astro`), never a
   `[CHECK]` note in the text. On the dev server Cristian answers Yes / No /
@@ -318,7 +319,7 @@ numbers over adjectives.
   blue is the only accent).
 - Decorative logos are `aria-hidden` with empty `alt`.
 - Dialogs: focus moves in on open and returns to the opener on close;
-  Escape closes; the panel behind is inert.
+  Escape closes; the app behind is inert.
 - Reduced motion is handled once, in `tokens/effects.css`. Components do
   not add their own blocks.
 - Reading order in the markup is the order to be read aloud; layout may
@@ -329,9 +330,9 @@ numbers over adjectives.
 - Unhashed scripts were once cached for a week and visitors ran stale code;
   then, served `no-cache`, all 15 were checked with the server on every page
   change. Since 2026-12-17 the build (`scripts/page-scripts.mjs`) joins the
-  head's `defer` scripts from `public/js/` into one file, names every script
-  by its content, and writes `appearance-init.js` into the page with its hash
-  in the CSP. Any other inline script fails the build. The dev server serves
+  head's `defer` scripts from `public/js/` and `csds/behaviour/` into one file, names every script
+  by its content, and writes `appearance-init.js` and `site-init.js` into the page with their
+  hashes in the CSP. Any other inline script fails the build. The dev server serves
   `public/js/` as it is. A script only one page needs goes on that page or
   component, not in `Layout.astro`.
 - Links fetch their page once they are on screen (`prefetch` in

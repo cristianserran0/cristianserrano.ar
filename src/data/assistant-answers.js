@@ -1,5 +1,5 @@
 /* The assistant's written answers to the questions it offers: the topics
-   on the blank panel (on every page), the two on each case study, and
+   on the empty assistant (on every page), the two on each case study, and
    "What is Cristian doing now?".
 
    A suggested question is asked far more often than any other, and its
