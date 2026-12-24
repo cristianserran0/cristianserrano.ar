@@ -31,6 +31,8 @@ const cv = home.sections.map((s) => ({
   title: s.heading === 'intro' ? 'His CV' : `His CV: ${s.heading}`, text: s.text,
   path: '/', at: s.heading === 'intro' ? '/' : `/#${site.slug(s.heading)}`, page: 'CV',
 }));
+// and the summary's facts: his notice period and work permit are on no page
+const summary = { ...site.facts, path: '/llms.txt' };
 
 const talk = (before, or) => `${before} [LinkedIn](https://www.linkedin.com/in/cristianserrano) ${or} cristianserrano@outlook.com.`;
 export const checkFit = skill(CHECK_FIT, {
@@ -39,7 +41,7 @@ export const checkFit = skill(CHECK_FIT, {
   input: { name: 'job_description', description: 'The job description, pasted as text' },
   when: forFit,
   answer: 'evidence',
-  facts: cv,
+  facts: [...cv, summary],
   say: {
     en: {
       open: 'Here’s what the role asks for, with what the site says about each, word for word.',

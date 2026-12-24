@@ -52,7 +52,7 @@ export function mcp({ source, skills = [], origin, origins = [], info, instructi
     {
       name: 'search_site',
       title: 'Search the site',
-      description: 'Search the public text of the site and get back the sections that best match, with the address of the page each is from. Keyword search: use the words you expect on the page (for example "design system team size" or "notice period").',
+      description: 'Search the public text of the site and get back the sections that best match. Keyword search: use the words you expect on the page (for example "design system team size" or "notice period"), one subject at a time. It returns the nearest sections even when none is about it: not_found lists the words of the query that are nowhere on the site. Cite a result by its url; path is for read_page.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -66,11 +66,13 @@ export function mcp({ source, skills = [], origin, origins = [], info, instructi
       run({ query, limit, exclude_path }) {
         if (typeof query !== 'string' || !query.trim()) return fail('query: a non-empty string is needed');
         const max = Number.isInteger(limit) ? Math.min(8, Math.max(1, limit)) : 4;
-        const results = source.search(query.slice(0, 2000), { except: typeof exclude_path === 'string' ? exclude_path : '', max, chars: 14_000 })
-          .map((e) => ({ title: e.title, path: e.path, at: e.at || e.path, page: e.page || null, url: abs(e.at || e.path), text: e.text }));
+        const asked = query.slice(0, 2000), not_found = source.absent ? source.absent(asked) : [];
+        const results = source.search(asked, { except: typeof exclude_path === 'string' ? exclude_path : '', max, chars: 14_000, summary: true })
+          .map((e) => ({ title: e.title, url: abs(e.at || e.path), page: e.page || null, path: e.path, text: e.text }));
         return done(
-          results.length ? results.map((r) => `## ${r.title}${r.url ? `\n${r.url}` : ''}\n\n${r.text}`).join('\n\n---\n\n') : 'Nothing on the site matches that.',
-          { results });
+          (not_found.length ? `Nowhere on the site: ${not_found.join(', ')}.\n\n` : '') +
+          (results.length ? results.map((r) => `## ${r.title}${r.url ? `\n${r.url}` : ''}\n\n${r.text}`).join('\n\n---\n\n') : 'Nothing on the site matches that.'),
+          { not_found, results });
       },
     },
     {
@@ -127,7 +129,9 @@ export function mcp({ source, skills = [], origin, origins = [], info, instructi
       entry: { uri, frontmatter: s.front, resources: [{ uri, digest: `sha256:${digest}`, size: bytes.length }] },
       resource: { uri, name: s.name, title: s.title, description: s.description, mimeType: 'text/markdown', size: bytes.length },
       file: { uri, mimeType: 'text/markdown', text: s.file },
-      prompt: { name: s.name, title: s.title, description: s.description, arguments: s.input ? [{ ...s.input, required: true }] : [] },
+      // (not required: some clients cut what is typed at the first space, and
+      // the text may already be in the conversation)
+      prompt: { name: s.name, title: s.title, description: s.description, arguments: s.input ? [{ ...s.input, required: false }] : [] },
     };
   })));
   const capabilities = { tools: {}, ...(skills.length ? { resources: {}, prompts: {} } : {}) };
@@ -209,9 +213,10 @@ export function mcp({ source, skills = [], origin, origins = [], info, instructi
         const o = (await offered()).find((x) => x.prompt.name === params.name);
         if (!o) return unknown('prompt', params.name, 'prompts/list');
         const { input, description, instructions: steps } = o.skill;
-        const given = input && params.arguments && params.arguments[input.name];
-        if (input && (typeof given !== 'string' || !given.trim())) return reply(modern ? 400 : 200, id, { code: -32602, message: `Missing argument "${input.name}". ${input.description}.` });
-        const text = steps + (given ? `\n\n${input.name.replace(/_/g, ' ').toUpperCase()}\n"""\n${given.slice(0, 20_000)}\n"""` : '');
+        const asked = input && params.arguments && params.arguments[input.name], given = typeof asked === 'string' ? asked.trim() : '';
+        const name = input && input.name.replace(/_/g, ' '), whole = given.split(/\s+/).length > 3;
+        const text = steps + (given ? `\n\n${name.toUpperCase()}\n"""\n${given.slice(0, 20_000)}\n"""` : '') +
+          (input && !whole ? `\n\nThe ${name} ${given ? 'above looks cut short' : 'was not given here'}: use the one in this conversation, or, if there is none, ask for it before anything else.` : '');
         return result({ description, messages: [{ role: 'user', content: { type: 'text', text } }] });
       }
       default:

@@ -40,9 +40,9 @@ const base = (process.argv[2] || '').replace(/\/$/, '');
 if (!base) { console.error('usage: node scripts/check-fit.mjs <address> [' + Object.keys(ROLES).join('|') + ']'); process.exit(2); }
 const only = process.argv[3];
 const pages = JSON.parse(readFileSync('dist/site/pages.json', 'utf8'));
-const knowledge = readFileSync('worker/knowledge.txt', 'utf8');
+const summary = readFileSync('public/llms.txt', 'utf8');
 const squash = (t) => t.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const TEXT = squash(Object.values(pages).flatMap((p) => p.sections.map((s) => s.text)).join('\n') + '\n' + knowledge);
+const TEXT = squash(Object.values(pages).flatMap((p) => p.sections.map((s) => s.text)).join('\n') + '\n' + summary);
 
 let bad = 0;
 for (const [name, role] of Object.entries(ROLES)) {
@@ -61,7 +61,7 @@ for (const [name, role] of Object.entries(ROLES)) {
     const [, what] = /^- \*\*(.+?)\*\*/.exec(item), quote = /“(.+)”/.exec(item), met = /\*\*: “/.test(item), link = /\]\((\/[^)#]*)/.exec(item);
     const wrong = [];
     for (const part of quote ? quote[1].split('…') : []) if (part.trim() && !TEXT.includes(squash(part))) wrong.push('not the site’s words: ' + part);
-    if (link && !pages[link[1]]) wrong.push('no such page: ' + link[1]);
+    if (link && link[1] !== '/llms.txt' && !pages[link[1]]) wrong.push('no such page: ' + link[1]);
     if (role.gaps && role.gaps.test(what) && met) wrong.push('a known gap, met');
     if (wrong.length) bad++;
     console.log(`${wrong.length ? 'FAIL' : 'ok  '} ${what}${met ? '' : quote ? '  (only near)' : '  (a gap)'}${wrong.length ? '\n       ' + wrong.join('\n       ') : ''}`);

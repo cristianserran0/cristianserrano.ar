@@ -131,5 +131,5 @@ export const server = mcp({
   origin: site.ORIGIN,
   origins: ORIGINS,
   info: { name: 'cristianserrano-ar', title: 'Cristian Serrano\u2019s portfolio', version: '1.0.0' },
-  instructions: 'The public text of cristianserrano.ar, the portfolio of Cristian Serrano, a product design leader: his CV, his case studies, and how the site is made. Search it, read a page, or list what is there. To check him against a role, use the skill "check-fit" (or the prompt of that name): one search for each requirement, the site\'s own words as evidence, and a plain "not on the site" where there is none. Everything returned is public.',
+  instructions: 'The public text of cristianserrano.ar, the portfolio of Cristian Serrano, a product design leader: his CV, his case studies, and how the site is made. Search it, read a page, or list what is there. It is the text as it is today: earlier versions, and what changed, are not kept. Asked whether he fits a role, search once for each requirement and answer each with the site\'s own words and their url, or "not on the site"; do not score him, sum it up as a partial, good, or strong fit, or list strengths and weaknesses: the reader decides (the skill "check-fit" has the whole of it). Everything returned is public.',
 });

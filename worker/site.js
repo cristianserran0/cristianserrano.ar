@@ -40,6 +40,13 @@ export const glance = EXTRA_ENTRIES.find((e) => e.title.startsWith('Cristian at 
 // assistant's, which finds the heading on arrival).
 export const slug = (h) => h.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+/* The summary's own facts (llms.txt, "About": role, location, notice, work
+   permit). The assistant always has them; anyone else has to find them. */
+export const facts = {
+  path: null, at: '/llms.txt', page: 'Summary', title: 'Cristian at a glance: role, location, availability, notice period, work permit, visa',
+  text: (/^## About\n+([\s\S]*?)(?=\n## |$(?![\s\S]))/m.exec(SUMMARY) || [])[1]?.trim() || '',
+};
+
 /* A page by its short name: "Home", "About", or its title without the
    site's name. */
 const SHORT = { '/': 'Home', '/about/': 'About', '/contact/': 'Contact' };
@@ -94,6 +101,7 @@ const ENTRIES = [
     text,
   })))),
   ...EXTRA_ENTRIES.filter((e) => e !== glance),
+  facts,
 ];
 const STOP = new Set('a an and are as at be but by can did do does for from had has have he his how i if in is it its me my of on or so tell that the their them then there they this to was we were what when where which who why will with would you your about also just more some than very'.split(' '));
 const terms = (s) => (s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').match(/[a-z0-9]+/g) || [])
@@ -126,8 +134,9 @@ const ALSO = {
     page, title, text }, `at` the address of the section itself, and path and
     page null for an entry of knowledge.txt.
     `except` leaves one page out (the one a reader is already on); `max`
-    and `chars` bound what comes back. */
-export function search(question, { except = '', max = FOUND_MAX, chars = FOUND_CHARS } = {}) {
+    and `chars` bound what comes back; `summary` lets the summary's facts in,
+    for a reader who does not have them. */
+export function search(question, { except = '', max = FOUND_MAX, chars = FOUND_CHARS, summary = false } = {}) {
   const asked = terms(String(question || ''));
   const q = [...new Set([...asked, ...asked.flatMap((t) => ALSO[t] || [])])];
   if (!q.length) return [];
@@ -140,7 +149,7 @@ export function search(question, { except = '', max = FOUND_MAX, chars = FOUND_C
       s += idf * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * d.len / AVG));
     }
     return { i, s };
-  }).filter((x) => x.s > 0 && ENTRIES[x.i].path !== except)
+  }).filter((x) => x.s > 0 && ENTRIES[x.i].path !== except && (summary || ENTRIES[x.i] !== facts))
     .sort((a, b) => b.s - a.s);
   const picked = [];
   let total = 0;
@@ -151,4 +160,14 @@ export function search(question, { except = '', max = FOUND_MAX, chars = FOUND_C
     picked.push(e); total += e.text.length;
   }
   return picked;
+}
+
+// Every word there is, for absent(): whole, since the search's five letters
+// take "automotive" for "automation".
+const WORDS = [...new Set(ENTRIES.flatMap((e) => `${e.title} ${e.text}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').match(/[a-z0-9]+/g) || []))];
+/** The words of a query that are nowhere on the site, in any ending. */
+export function absent(query) {
+  const asked = String(query || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').match(/[a-z0-9]+/g) || [];
+  return [...new Set(asked)].filter((w) => w.length > 2 && !STOP.has(w))
+    .filter((w) => { const stem = w.slice(0, Math.max(4, w.length - 3)); return !WORDS.some((x) => x.startsWith(stem)); });
 }
