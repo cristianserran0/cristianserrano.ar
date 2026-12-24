@@ -50,4 +50,33 @@ r = await post('[{"jsonrpc":"2.0","id":1,"method":"ping"}]'); ok('batch refused'
 r = await post('{nope'); ok('parse error', r.s === 400 && r.j.error.code === -32700);
 r = await post({ jsonrpc: '2.0', id: 16, method: 'ping' }, { origin: 'https://evil.example' }); ok('foreign Origin is 403', r.s === 403);
 r = await post({ jsonrpc: '2.0', id: 17, method: 'ping' }, { origin: 'https://cristianserrano.ar' }); ok('own Origin allowed', r.s === 200);
+
+// ---- skills (worker/skills.js): the extension, and the same as a prompt ----
+const EXT = 'io.modelcontextprotocol/skills';
+const modern = (id, method, params = {}, name) => post({ jsonrpc: '2.0', id, method, params: { ...params, _meta: M } }, H(method, name));
+r = await modern(30, 'server/discover');
+ok('discover declares skills, resources, and prompts', r.j.result.capabilities.extensions?.[EXT] && r.j.result.capabilities.resources && r.j.result.capabilities.prompts);
+r = await modern(31, 'skills/list');
+const entry = r.j.result?.skills?.[0];
+ok('skills/list', r.s === 200 && r.j.result.resultType === 'complete' && r.j.result.ttlMs > 0 && entry.frontmatter.name === 'check-fit' && !!entry.frontmatter.description, r.j.result.skills.map((s) => s.uri).join(', '));
+r = await modern(32, 'skills/get', { uri: entry.uri });
+ok('skills/get gives the same entry', JSON.stringify(r.j.result.skill) === JSON.stringify(entry));
+r = await modern(33, 'resources/read', { uri: entry.uri }, entry.uri);
+const file = r.j.result.contents[0].text, bytes = new TextEncoder().encode(file);
+const digest = 'sha256:' + Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex');
+ok('the file is the one its entry describes', entry.resources.length === 1 && entry.resources[0].size === bytes.length && entry.resources[0].digest === digest && file.startsWith('---\nname: check-fit\n'), bytes.length + ' bytes');
+r = await modern(34, 'skills/get', { uri: 'skill://nope/SKILL.md' });
+ok('unknown skill is -32602, and says where the names are', r.j.error.code === -32602 && r.j.error.message.includes('skills/list'));
+r = await modern(35, 'resources/read', { uri: 'file:///etc/passwd' });
+ok('unknown resource is -32602', r.j.error.code === -32602);
+r = await modern(36, 'prompts/list');
+ok('prompts/list', r.j.result.prompts[0].name === 'check-fit' && r.j.result.prompts[0].arguments[0].required === true);
+r = await modern(37, 'prompts/get', { name: 'check-fit', arguments: { job_description: 'A designer who juggles.' } }, 'check-fit');
+ok('prompts/get holds the skill and the job', r.j.result.messages[0].content.text.includes('Never score him') && r.j.result.messages[0].content.text.includes('who juggles') && r.j.result.resultType === 'complete');
+r = await modern(38, 'prompts/get', { name: 'check-fit' }, 'check-fit');
+ok('prompts/get without the job says what is needed', r.j.error.code === -32602 && r.j.error.message.includes('job_description'));
+r = await post({ jsonrpc: '2.0', id: 39, method: 'prompts/list' }, { 'mcp-protocol-version': '2025-06-18' });
+ok('legacy prompts/list', r.s === 200 && r.j.result.prompts.length === 1 && !('resultType' in r.j.result));
+r = await modern(40, 'tools/call', { name: 'search_site', arguments: { query: 'led the design team up to 8 designers' } }, 'search_site');
+ok('a result links to its section', r.j.result.structuredContent.results.some((x) => /#/.test(x.url || '')), r.j.result.structuredContent.results.map((x) => x.url).join(' '));
 process.exit(failed ? 1 : 0);

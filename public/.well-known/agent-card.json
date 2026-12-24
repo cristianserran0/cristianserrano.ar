@@ -37,6 +37,18 @@
         "Where has he built design systems?",
         "Where has he led teams?"
       ]
+    },
+    {
+      "id": "check-fit",
+      "name": "Check the fit",
+      "description": "Goes through a job description, one requirement at a time, and answers each with the website's own words and a link to them, or says it is not on the site. Send the job description as text.",
+      "tags": [
+        "hiring",
+        "job description"
+      ],
+      "examples": [
+        "Check how Cristian fits this role: …"
+      ]
     }
   ]
 }

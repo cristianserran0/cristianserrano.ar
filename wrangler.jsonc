@@ -35,6 +35,8 @@
   },
   "build": { "command": "npm run build" },
   "main": "worker/index.js",
+  // A skill's SKILL.md (worker/skills/) is imported as text, as .txt files are.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

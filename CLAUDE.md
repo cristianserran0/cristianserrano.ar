@@ -23,8 +23,8 @@ its code and its AI assistant are part of what is being shown.
   `message/send`, described by `public/.well-known/agent-card.json`; no
   Origin check, rate-limited, not recorded), `/mcp` (the site's text for
   other AI tools: a Model Context Protocol server with three read-only
-  tools, `search_site`, `read_page`, `list_pages`; it calls no model; not
-  recorded).
+  tools, `search_site`, `read_page`, `list_pages`, and a skill, `check-fit`; it
+  calls no model; not recorded).
 - **The assistant and the site are two things** (WEB-32). In the Worker:
   `site.js` is what the site knows (search, read, list) and nothing about
   chat; `assistant/server/assistant.js` is the assistant's server side and knows nothing
@@ -38,6 +38,19 @@ its code and its AI assistant are part of what is being shown.
   assistant on another tool; this site does not use it. The same line
   runs through the browser: `assistant/app/` is the app and takes this
   site as configuration from `src/data/assistant-site.ts`.
+- **Skills** (WEB-89, since 2026-12-25): the app writes how to do one task, the
+  assistant uses it, and MCP offers it to others. Each is a `SKILL.md` in
+  `worker/skills/` (the Agent Skills format), put to use in `worker/skills.js`.
+  There is one, `check-fit`. It is picked in code (the page names it, or its
+  `when`), never by the model. Its answer is made of evidence: the model picks
+  sentences, `assistant/server/skills.js` looks them up in the site's pages and
+  shows the site's own sentence with a link, or "Not stated. The closest is:",
+  or that it wasn't found. `/mcp` offers it as a skill (`skills/list`,
+  `skills/get`, `resources/read`; few apps read these yet) and as a prompt.
+  After a change to it, to the model, or to its prompt: `node
+  scripts/check-fit.mjs <address> [ai|lead|brand|short]`, one real question
+  each. How to write an answer on any site is `assistant/server/writing.js`;
+  only what is about this site stays in `this-site.js`.
 - **Visits** (WEB-22, `worker/visits.js`, `public/js/visits.js`): page
   views, scroll depth, clicks, "See more", the assistant's questions with their
   answers and ratings, and the country of the visit (the code only, never the
@@ -114,7 +127,7 @@ its code and its AI assistant are part of what is being shown.
 | `src/styles/` | `index.css`, the one entry, which imports the system's files, the assistant's stylesheet, and the tools' in the order the cascade needs (do not reorder); `tools/` (experiments, checks, review checks, the styleguide's frames) |
 | `cv/` | the CV's PDF (`public/Cristian-Serrano-CV.pdf`, the "See CV as PDF" button on Home; it opens in a new tab, never forces a download): `cv.html`, a shorter cut of the CV, two pages, written so application systems can read it (its opening comment has the rules); `cv.css`, in points; static Inter files, because a variable font goes into a PDF as drawings. `npm run cv` prints it with Chrome, and the PDF is committed |
 | `csds/scripts/` | the system's checks, which find the system by where they sit: `check-tokens` (the system's folder, plus the app folders named on the command line: `node node_modules/csds/scripts/check-tokens.mjs src public/js`; it also lists tokens nothing reads, which is a report, not a failure), `check-contrast` (reads the system's colour tokens), `snapshot` (renders an app's `dist/`) |
-| `scripts/` | this site's own: `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `site-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
+| `scripts/` | this site's own: `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `site-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`), `check-fit` (the fit check on four roles with known gaps; each spends one real question) |
 | `LICENSE`, `LICENSE-content` | the code is MIT; the writing, images, and CV are all rights reserved, and logos, Inter, and the Solar icons are others' (2019-2026, from the first commit). Keep the README's licence section and these two agreeing |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 

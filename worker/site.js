@@ -87,6 +87,8 @@ function cut(text) {
 const ENTRIES = [
   ...Object.entries(PAGES).flatMap(([path, p]) => p.sections.flatMap((s) => cut(s.text).map((text, n, all) => ({
     path,
+    // the section's own address, where it has one
+    at: s.heading === 'intro' ? path : `${path}#${slug(s.heading)}`,
     page: name(path),
     title: (s.heading === 'intro' ? `${p.title} (${path})` : `${p.title} (${path}): ${s.heading}`) + (all.length > 1 ? ` (part ${n + 1} of ${all.length})` : ''),
     text,
@@ -120,8 +122,9 @@ const ALSO = {
   track: ['priva', 'recor'], cooki: ['priva'], save: ['priva', 'recor'], saved: ['priva', 'recor'], store: ['priva', 'recor'], data: ['priva', 'recor'], gdpr: ['priva'], delet: ['priva'],
 };
 
-/** The entries that best match a question, best first: each { path,
-    page, title, text }, path and page null for an entry of knowledge.txt.
+/** The entries that best match a question, best first: each { path, at,
+    page, title, text }, `at` the address of the section itself, and path and
+    page null for an entry of knowledge.txt.
     `except` leaves one page out (the one a reader is already on); `max`
     and `chars` bound what comes back. */
 export function search(question, { except = '', max = FOUND_MAX, chars = FOUND_CHARS } = {}) {

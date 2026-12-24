@@ -161,7 +161,7 @@
     var text = fit.querySelector('textarea').value.trim();
     if (!text || !controls) return;
     if (chatting()) controls.newChat();
-    if (controls.ask('Check how Cristian fits this role:\n\n' + text.slice(0, 11000)) !== false) close();
+    if (controls.ask('Check how Cristian fits this role:\n\n' + text.slice(0, 11000), 'check-fit') !== false) close();
   });
 
   // ---- agent: the invitation ----
