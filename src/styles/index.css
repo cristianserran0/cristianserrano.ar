@@ -34,6 +34,7 @@
 @import "csds/core/workspace/app.css";
 @import "./site.css";
 @import "csds/core/workspace/workspace.css";
+@import "csds/core/workspace/parts.css";
 @import "csds/core/components/icon.css";
 @import "csds/core/components/button.css";
 @import "csds/core/components/chip.css";
@@ -54,6 +55,7 @@
 @import "csds/scoped/end-mark.css";
 @import "csds/core/components/appearance.css";
 @import "../assistant/assistant.css";
+@import "./agentic.css";
 @import "csds/core/components/popup.css";
 @import "./tools/experiments.css";
 @import "csds/core/components/modal.css";

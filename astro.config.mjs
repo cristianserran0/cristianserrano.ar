@@ -87,6 +87,16 @@ const systemScripts = {
   },
 };
 
+/* /agentic/ is a first pass (WEB-88): on the previews, not on the live site. */
+const previewsOnly = {
+  name: 'previews-only',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      if (process.env.WORKERS_CI_BRANCH === 'master') fs.rmSync(path.join(dir.pathname, 'agentic'), { recursive: true, force: true });
+    },
+  },
+};
+
 export default defineConfig({
   // The real address: canonical links, sharing tags, structured data and
   // the sitemap are all built from it. (Not www.: that redirects here.)
@@ -105,7 +115,7 @@ export default defineConfig({
   // (public/js/visits.js). A case study's first image: WorkTiles.astro.
   // The dev server builds each page when asked, so there it waits for the pointer.
   prefetch: { prefetchAll: true, defaultStrategy: process.argv.includes('dev') ? 'hover' : 'viewport' },
-  integrations: [systemScripts, sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/analytics') && !page.includes('/template') && !page.includes('/assistant-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
+  integrations: [systemScripts, previewsOnly, sitemap({ filter: (page) => !page.includes('/styleguide') && !page.includes('/agentic') && !page.includes('/analytics') && !page.includes('/template') && !page.includes('/assistant-patterns') && !page.includes('/work/justrelate/') && !page.includes('/privacy') && !page.includes('/work/openbank-insurances') })],
   vite: {
     plugins: [freshStyles, reviewAnswers],
     // A small script would be written into the page itself, and the

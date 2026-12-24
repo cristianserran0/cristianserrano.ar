@@ -1,0 +1,121 @@
+/* /agentic/ (src/layouts/Agentic.astro): what only that workspace has. Its
+   rail, content, and panel are the system's (core/workspace/parts.css).
+
+   HOME AND CHAT are one place. Before anything is asked the assistant's
+   empty screen takes most of the height and the sections follow it; once a
+   chat is open it takes all of it, and the sections are gone. */
+
+@layer components {
+  .agentic h1 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline-start: var(--space-2);
+    font: var(--type-control);
+    letter-spacing: var(--type-ui-tracking);
+    font-weight: var(--weight-semibold);
+    color: var(--text-strong);
+  }
+
+  .agentic main { display: flex; flex-direction: column; }
+  .agentic .assistant {
+    flex: none;
+    height: 74%;
+    min-height: min-content;   /* a low window: never less than what it holds */
+  }
+  /* narrow, the questions are stacked over the input and need the height */
+  @container app (width < 664px) {
+    .agentic .assistant { height: 92%; }
+  }
+  .agentic main:has(.assistant-empty[hidden]) {
+    overflow: hidden;
+    & .assistant { height: 100%; }
+    & .agentic-sections { display: none; }
+  }
+  /* with no chat open there is nothing for the chat's header to say */
+  .agentic main:has(.assistant-empty:not([hidden])) .assistant-header { visibility: hidden; }
+
+  .agentic .agentic-sections { flex: none; }
+  .agentic-sections section { scroll-margin-top: var(--space-4); }
+  .agentic-sections section:first-child > h2 { margin-top: 0; }
+
+  .agentic .button[hidden] { display: none; }
+
+  /* (unseen, not gone, with no chat in it: the assistant asks whether there
+     is a rail to draw in) */
+  [data-chats]:not(:has(li)) { visibility: hidden; }
+  [data-chats] .menu-label { padding-inline: var(--control-pad-sm); }
+  [data-chats] .menu-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---- the agents: a card each, opening in the panel ---- */
+  .agents {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+  }
+  .agents li { margin: 0; }
+  .agents button {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-1);
+    width: 100%;
+    height: 100%;
+    padding: var(--space-4);
+    border: var(--border-hairline) solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-modal);
+    color: var(--text-default);
+    font: var(--type-ui);
+    letter-spacing: var(--type-ui-tracking);
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--duration-interaction) var(--ease-standard),
+                border-color var(--duration-interaction) var(--ease-standard);
+  }
+  .agents .icon { width: var(--icon-size-large); height: var(--icon-size-large); margin-bottom: var(--space-2); color: var(--mark); }
+  .agents strong { font: var(--type-label); letter-spacing: var(--type-label-tracking); font-weight: var(--weight-semibold); color: var(--text-strong); }
+  .agents span { color: var(--text-subtle); }
+  @media (hover: hover) {
+    .agents button:hover { border-color: var(--border-default); background: var(--state-hovered-tint); }
+  }
+  .agents button:active { background: var(--state-pressed-tint); }
+  /* less than the full column: a row each, the icon beside its words */
+  @container content (width < 736px) {
+    .agents { grid-template-columns: 1fr; }
+    .agents button { grid-template-columns: auto 1fr; column-gap: var(--space-3); }
+    .agents .icon { grid-row: span 2; }
+  }
+
+  /* ---- in the panel ---- */
+  .agentic iframe {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: none;
+  }
+  .agent {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-4) var(--space-6);
+    overflow-y: auto;
+  }
+  .agentic :is(iframe, .agent)[hidden] { display: none; }
+  .agent > .button { align-self: flex-start; }
+  .agent-draft {
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    background: var(--fill-subtle);
+    color: var(--text-default);
+    font: var(--type-ui);
+    letter-spacing: var(--type-ui-tracking);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .agent-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .agent-address { display: flex; gap: var(--space-1); }
+}

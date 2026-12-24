@@ -15,7 +15,10 @@
     // Under 664px the assistant covers the page, so a page never loads with it
     // open there, even if it was left open: the visitor lands in the
     // portfolio and opens it from the button.
-    if (matchMedia('(min-width: 664px)').matches && a !== 'closed') d.setAttribute('beside', 'open');
+    // Nor inside another page's panel (/agentic/): that page has the assistant.
+    var framed = window.self !== window.top;
+    if (framed) d.setAttribute('framed', '');
+    if (!framed && !d.hasAttribute('alone') && matchMedia('(min-width: 664px)').matches && a !== 'closed') d.setAttribute('beside', 'open');
     localStorage.removeItem('guide-type'); localStorage.removeItem('guide-measure');   // choices the guide no longer offers
     localStorage.removeItem('assistant-full');   // the assistant's full-width snap, a trial that is over
     localStorage.removeItem('guide-feedback');   // ratings were kept here before the Worker kept them (WEB-22)
