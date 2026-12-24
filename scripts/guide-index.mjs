@@ -51,7 +51,7 @@ function textOf(html) {
 
 // A figure drawn for both modes is in the markup twice (PieceFigure.astro),
 // with one description: the light one's is kept.
-const DARK = /<picture\b[^>]*\bdata-scheme="dark"[\s\S]*?<\/picture>/gi;
+const DARK = /<span class="drawing"[^>]*\bdata-scheme="dark"[\s\S]*?<\/span>|<img\b[^>]*\bdata-room="narrow"[^>]*>/gi;
 
 function pages(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
