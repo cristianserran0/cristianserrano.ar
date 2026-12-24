@@ -282,7 +282,7 @@ ${text}
       const text = String((out && (out.response ?? out.choices?.[0]?.message?.content)) || '').trim().slice(0, MAX_CHARS);
       return json(200, { text });
     } catch (e) {
-      console.log('image read failed', e && e.message);
+      console.error('assistant: the screenshot could not be read:', e && e.message);
       return json(502, { error: 'model' });
     }
   }

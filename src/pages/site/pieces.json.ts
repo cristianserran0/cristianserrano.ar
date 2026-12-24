@@ -1,4 +1,4 @@
-/* The featured pieces as plain data, for the guide's AI (worker/index.js).
+/* The featured pieces as plain data, for the assistant's AI (worker/index.js).
    Generated from src/data/pieces.ts at build time, so it never drifts. */
 import { featured, aboutCristian } from '../../data/pieces';
 

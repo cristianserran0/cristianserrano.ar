@@ -62,7 +62,7 @@ const menu = [
 /* The page you are on, as a menu item (Home when on none of them, e.g. the styleguide). */
 const here = menu.find((item) => item.current) || menu[0];
 
-/* What the guide needs to know about the room the visitor is in, and the
+/* What the assistant needs to know about the room the visitor is in, and the
    featured pieces it can name. Data, not code: a JSON block the CSP allows. */
 const room = current
   ? { kind: 'piece', slug: current.slug, title: current.title, client: current.client, years: current.years,
@@ -71,17 +71,17 @@ const room = current
   : pathname.startsWith('/contact') ? { kind: 'contact' }
   : pathname === '/' ? { kind: 'home' }
   : { kind: 'other' };
-/* The icons the guide's script draws itself (its options, the rating
+/* The icons the assistant's script draws itself (its options, the rating
    thumbs), handed over as data with the rest. */
-const guideIcons = Object.fromEntries(['about', 'arrow-right', 'layers', 'people', 'like', 'dislike', 'copy', 'success', 'danger'].map((n) => [n, icons[n]]));
+const assistantIcons = Object.fromEntries(['about', 'arrow-right', 'layers', 'people', 'like', 'dislike', 'copy', 'success', 'danger'].map((n) => [n, icons[n]]));
 /* Each case study's opening image, small, for the cards under an answer
    that links to it (src/assistant/). 96px: a 48px thumbnail at 2x. */
 const thumbs = Object.fromEntries(await Promise.all(featured.map(async (p) => [p.slug,
   typeof p.hero === 'string' ? p.hero : (await getImage({ src: p.hero, width: 96, height: 96, fit: 'cover', format: 'webp' })).src])));
 // The assistant's blank state, drawn into the page (below) as the app will draw it.
 const blank = starters(room.kind === 'piece' ? (room as { title: string }).title : undefined);
-const guide = {
-  icons: guideIcons,
+const assistantData = {
+  icons: assistantIcons,
   room,
   specimens: { ...specimens, ...moreSpecimens },   // written answers for testing the assistant (data/assistant-specimens.ts), and a page's own
   pieces: featured.map((p) => ({ slug: p.slug, title: p.title, client: p.client, years: p.years, label: aboutCristian(p.label), role: p.facts.role, category: p.facts.category, href: href(p), thumb: thumbs[p.slug] })),
@@ -228,10 +228,10 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          (see csds/tokens/type.css). -->
     <link rel="preload" href="/fonts/inter/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" href="/favicon.png" sizes="16x16 32x32">
-    <script type="application/json" id="guide-data" set:html={JSON.stringify(guide)} />
-    <!-- Hold the first paint until the guide is rebuilt (see the end of the
+    <script type="application/json" id="assistant-data" set:html={JSON.stringify(assistantData)} />
+    <!-- Hold the first paint until the assistant is rebuilt (see the end of the
          page), so a page change never shows it half-built. -->
-    <link rel="expect" href="#guide-ready" blocking="render">
+    <link rel="expect" href="#assistant-ready" blocking="render">
     {/* The build joins this run of scripts into one file the browser keeps,
          and writes appearance-init.js and site-init.js, above, into the page
          (scripts/page-scripts.mjs). */}
@@ -247,7 +247,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
     {process.env.WORKERS_CI_BRANCH === 'alpha' && <script defer is:inline src="/js/alpha-refresh.js"></script>}
     <script defer is:inline src="/js/visits.js"></script>
     {/* The assistant's chat: a React app, bundled by the build into hashed
-         files (never inlined: the CSP). assistant-shell.js, at the end of <body>,
+         files (never inlined: the CSP). assistant-host.js, at the end of <body>,
          starts it without waiting for the scripts above. */}
     <script>
       import { mount } from '../assistant/main';
@@ -427,7 +427,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
     </div>
 
-    <aside data-app="beside" class="assistant" id="assistant" aria-label="Assistant">
+    <aside data-app="beside" data-remember="assistant" class="assistant" id="assistant" aria-label="Assistant">
       <header class="assistant-header">
         <!-- The title is the chat's: its first question, "New chat" while
              it is empty, and nothing at all before there is any chat. It
@@ -448,18 +448,18 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
           <p class="assistant-chats-status" role="status"></p>
         </div>
         <div class="assistant-actions">
-          <button type="button" class="button" data-type="ghost" data-has-text="false" popovertarget="guide-menu" aria-label="More options">
+          <button type="button" class="button" data-type="ghost" data-has-text="false" popovertarget="assistant-menu" aria-label="More options">
             <Icon name="more" filled />
           </button>
           <!-- More options, for the open chat: rename it, keep it for the next
                visit, and delete it. A dropdown (ds: dropdown.css), a native
                popover: no script to open, close or dismiss it. -->
-          <div class="dropdown" id="guide-menu" popover>
+          <div class="dropdown" id="assistant-menu" popover>
             <header class="dropdown-title"><strong>New chat</strong><small>Not kept</small></header>
             <div class="menu-separator" role="separator"></div>
             <ul class="menu">
               <li><button type="button" class="menu-item" data-assistant-rename disabled><Icon name="pen" twin /><span>Rename chat</span></button></li>
-              <li><button type="button" class="menu-item" data-guide-keep aria-pressed="false"><Icon name="bookmark" twin /><span>Keep this chat<small>for your next visit</small></span><Icon name="check" data-mark /></button></li>
+              <li><button type="button" class="menu-item" data-assistant-keep aria-pressed="false"><Icon name="bookmark" twin /><span>Keep this chat<small>for your next visit</small></span><Icon name="check" data-mark /></button></li>
               <li class="menu-separator" role="separator"></li>
               <li><button type="button" class="menu-item" data-tone="danger" data-assistant-clear disabled><Icon name="trash" /><span>Delete chat<small>It can’t be brought back.</small></span></button></li>
             </ul>
@@ -474,11 +474,11 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
         <!-- The blank state: until the first question, a title and the
              questions that fit the page (src/data/assistant-site.ts). Drawn here
              so it is there before the app has loaded; the app draws the same
-             markup when it takes over, and assistant-shell.js remembers a
+             markup when it takes over, and assistant-host.js remembers a
              question picked in the meantime (data-q). -->
-        <section class="assistant-empty" aria-labelledby="guide-empty-title">
+        <section class="assistant-empty" aria-labelledby="assistant-empty-title">
           <span class="assistant-mark" aria-hidden="true"></span>
-          <h3 id="guide-empty-title" data-empty-title>{blank.title}</h3>
+          <h3 id="assistant-empty-title" data-empty-title>{blank.title}</h3>
           <ul class="assistant-proposals" data-proposals>
             {blank.proposals.map((o) => (
               <li>
@@ -517,7 +517,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
             <Icon name="paperclip" />
           </button>
           <input type="file" accept="image/png, image/jpeg, image/webp" hidden data-attach-file />
-          <!-- Point at a part of the page, to ask about it (assistant-shell.js, "picking"). -->
+          <!-- Point at a part of the page, to ask about it (assistant-host.js, "picking"). -->
           <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="start" aria-label="Pick from the page" aria-pressed="false" data-pick>
             <Icon name="target" twin />
           </button>
@@ -533,9 +533,9 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
       <p class="assistant-disclaimer">AI can make mistakes. Check what matters.</p>
 
       <!-- Feedback on an answer. A modal of this app only: its backdrop
-           covers the guide, never the page. See csds/core/components/modal.css. -->
+           covers the assistant, never the page. See csds/core/components/modal.css. -->
       <div class="app-modal" data-feedback hidden>
-        <dialog open aria-modal="true" aria-labelledby="feedback-title">
+        <dialog open aria-labelledby="feedback-title">
           <form>
             <header class="modal-header">
               <h3 id="feedback-title" data-feedback-title>What went wrong?</h3>
@@ -553,8 +553,8 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
       </div>
     </aside>
 
-    <!-- The handle between the page and the guide: drag (or arrow keys)
-         to resize the guide. Wide screens with the guide open only. -->
+    <!-- The handle between the two apps: drag (or arrow keys) to resize
+         them. Wide screens with the assistant open only. -->
     <div class="app-separator" role="separator" aria-orientation="vertical"
          aria-label="Resize the assistant" aria-controls="assistant" tabindex="0"></div>
 
@@ -565,7 +565,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          (src/assistant/), which takes over when it arrives. -->
     <!-- The selection's menu: on selected text of the page or of an answer,
          Copy it, or take it to the assistant as context ("Ask about this":
-         a chip in its input). Placed at the selection by assistant-shell.js
+         a chip in its input). Placed at the selection by assistant-host.js
          ("the selection's menu"); 664px and up. -->
     <div class="selection-menu" role="toolbar" aria-label="Selected text" data-selection-menu>
       <button type="button" class="button" data-type="ghost" data-size="sm" data-selection-copy>
@@ -575,7 +575,8 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
         <Icon name="text-ask" /><span>Ask about this</span>
       </button>
     </div>
-    <script is:inline src="/js/assistant-shell.js"></script>
-    <span id="guide-ready" hidden></span>
+    <script is:inline src="/js/workspace.js"></script>
+    <script is:inline src="/js/assistant-host.js"></script>
+    <span id="assistant-ready" hidden></span>
   </body>
 </html>

@@ -1,12 +1,12 @@
 /* The pieces: one entry per case study, written once and read everywhere
    -- Home (under their position, src/data/positions.ts), each piece's
-   opening and its card on Home, and the guide (also as plain data
-   for its AI: /guide/pieces.json).
+   opening and its card on Home, and the assistant (also as plain data
+   for its AI: /site/pieces.json).
 
    `label` is one sentence, FIRST person like the rest of the site
    ("I built…"), or with no subject at all. DRAFTS, adapted from each
    page's meta description -- rewrite them in your own words.
-   The guide and the search-engine data talk ABOUT Cristian, so they take
+   The assistant and the search-engine data talk ABOUT Cristian, so they take
    the label through aboutCristian() below: "I built…" -> "Cristian built…".
 
    Order matters: it is the order the featured pieces are listed in,
@@ -57,7 +57,7 @@ export interface Piece {
              yet, never filled with the position's dates
        role  the part played in it. Not shown in the facts: the label says
              it better ("as the only designer assigned to it full time").
-             Kept for the guide and for search engines. */
+             Kept for the assistant and for search engines. */
   facts: { category: string; platforms: string; role: string; time?: string };
   featured: boolean;
 }
@@ -289,7 +289,7 @@ export function piece(slug: string): Piece {
 
 export const href = (p: Piece) => `/work/${p.slug}/`;
 
-/* A label as someone else would say it: for the guide, which speaks about
+/* A label as someone else would say it: for the assistant, which speaks about
    Cristian, and for structured data. Only a leading "I " changes, so keep
    a label's first person to its first word. */
 export const aboutCristian = (label: string) => label.replace(/^I /, 'Cristian ');

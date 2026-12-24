@@ -48,13 +48,13 @@ its code and its AI assistant are part of what is being shown.
   Cloudflare Access. Google Analytics and etracker are gone; do not add
   third-party analytics back.
 - **The Assistant** (called the Guide until 2026-11-30, then the Agent
-  until 2026-12-09; some file names and identifiers still say `guide`).
+  until 2026-12-09; stored chats and the database keep older names).
   In documentation and reference text, "AI assistant" is fine where it
   reads better. "Agent" is kept free for agents that may come: it stays only in the A2A
   protocol's own names, the stored chats' keys (`agent-chats`,
   `agent-kept`, `agent-current`: renaming them would drop visitors'
   chats), and the `agent` event type in the database. An app beside every page
-  (`src/assistant/`, `public/js/assistant-shell.js`,
+  (`src/assistant/`, `public/js/assistant-host.js`,
   `src/assistant/assistant.css`). Every question, typed or picked from
   the empty assistant's cards, goes to `/api/ask`. The questions the assistant
   itself offers (the cards, the two on each case study, and the follow-ups
@@ -65,7 +65,7 @@ its code and its AI assistant are part of what is being shown.
   else calls Workers AI (free plan, rate-limited, never billed). Preview
   deploys spend the same daily allowance as the live site: test the model
   with three or four questions, not twenty. The Worker knows what the visitor is
-  reading from `dist/guide/pages.json`, built by `scripts/guide-index.mjs`
+  reading from `dist/site/pages.json`, built by `scripts/site-index.mjs`
   after each build. `public/llms.txt` is the assistant's summary of
   Cristian, sent with every question, with the whole page the visitor is
   on. Beyond that the assistant has a knowledge base: every section of every
@@ -80,7 +80,7 @@ its code and its AI assistant are part of what is being shown.
   lets them point at parts of it (a section, an article under a heading, a
   figure with a caption; Shift picks several, five at most); each is a chip
   in the input. Only names are sent; the Worker finds them in its own text.
-  664px and up. The picking itself is in `assistant-shell.js`.
+  664px and up. The picking itself is in `assistant-host.js`.
   The picker also takes what the index cannot look up: an earlier answer,
   a control (a button or link, by its name), and the parts of a page kept
   out of the index; these go as their own text, cut at 600 characters. What
@@ -100,20 +100,20 @@ its code and its AI assistant are part of what is being shown.
 |---|---|
 | `src/pages/` | `index` (Home, which is the CV with "See more"), `about`, `side-projects`, `contact`, `work/*` (case studies), `template` (case study template, noindex), `styleguide` (noindex), `assistant-patterns` (every block of an assistant answer, streamed through the real assistant; noindex), `404`; `_cv` is the earlier CV page, kept out of the build (`/cv/` goes to Home through `public/_redirects`) |
 | `src/data/profile.json` | his role and one-line summary, said once: page titles, descriptions, structured data; the build checks `public/llms.txt` agrees |
-| `src/data/pieces.ts` | every case study: title, client, label, images, facts. One source for tiles, cards, the guide, structured data |
+| `src/data/pieces.ts` | every case study: title, client, label, images, facts. One source for tiles, cards, the assistant, structured data |
 | `src/data/positions.ts` | the side projects |
 | `src/data/experiments.ts` | options on trial in the Experiments menu (section 3) |
 | `src/assistant/` | the assistant's chat, a React app that knows nothing of this site: `main.tsx` (the entry: takes over the assistant's markup and carries across what was typed), `Assistant.tsx` (the components), `store.ts` (the state and the chats), `stream.ts` (streaming, pacing, markdown), `data.ts` (messages, cards, the offline sentence), `config.ts` (what a site gives it). It imports nothing from outside its folder; the build fails if it does (`check:assistant`) |
 | `src/data/assistant-site.ts` | this site's side of the app, the one file: the blank state's topics (also drawn by `Layout.astro`), the written answers, the cards, the icons, the links an answer may carry. The Worker's counterpart is `worker/this-site.js` |
-| `public/js/assistant-shell.js` | the assistant's app without the chat: open and close, shortcuts, its width, the reader's place, go links. Runs before the first paint and does not wait for the app; the markup in `Layout.astro` is what shows until the app has loaded, and must look the same as what the app draws (a build of both was compared pixel for pixel: keep it so when either changes) |
+| `public/js/assistant-host.js` | the portfolio's side of the assistant, without the chat: its button and shortcuts, what the visitor is looking at, picking parts of the page, go links, and what is typed before the app has loaded. Opening, closing, and resizing are the system's (`csds/behaviour/workspace.js`, joined with this one into a file by the build). Runs before the first paint and does not wait for the app; the markup in `Layout.astro` is what shows until then, and must look the same as what the app draws (a build of both was compared pixel for pixel: keep it so when either changes) |
 | `src/layouts/Layout.astro` | the workspace: the portfolio (nav, content), the assistant beside it, modals, scripts |
 | `src/components/` | `CvExperience`, `CvMore`, `EntryMore`, `ProjectCards`, `Logo`, `PieceHeader`, `PieceFacts`, `PieceImage`, `PieceFigure`, `WorkTiles`, `Check` (`Icon` is the system's: `csds/core/components/Icon.astro`) |
-| `node_modules/csds/` | the design system (WEB-42), its own public repo `cristianserran0/design-system`; the package is `csds` (both were called `ds` until 2026-12-24, and the local clone's folder still is), installed from a tag pinned in `package.json` (`git+https`, so CI needs no keys; the lockfile must say `git+https` too, not `git+ssh`). Since 2026-12-23 it is not in this repo; paths written `csds/…` in comments and here mean inside that package. To change it: `npm run ds:link` points `node_modules/csds` at the clone in `~/Documents/GitHub/ds` (a change there shows at once), commit and tag there (`CHANGELOG.md`, `package.json` version), push the tag, `npm run ds:unlink`, then `npm install "csds@git+https://github.com/cristianserran0/design-system.git#<tag>"` (changing the tag in `package.json` alone leaves the lockfile on the old commit), and check the lockfile's `resolved` has the new commit and starts `git+https`, not `git+ssh`. `tokens/`: every value. `behaviour/`: the scripts the system's components need (tooltip, mode button, side menu and its travelling marker, overflow, scrollbar, header, `appearance-init`); they know nothing of this site, and are served at `/js/` beside the site's own by a small integration in `astro.config.mjs`. What belongs to this site is in `public/js/` (`site-init.js`: the assistant's open state and width, the Experiments trial). Header buttons that travel with the menu carry `data-nav-action`, the one that stays on top `data-nav-top`. `icons/`: the icon set as data (`icons.ts`: Solar, CC BY 4.0, plus six drawings of its own), read by `Icon.astro`, the assistant's React `Icon` and the guide's script. `core/`: what any app can use (`base`, `prose`, `components/`, and `workspace/`: the apps on screen, and their navigation; the names are in its `STRUCTURE.md`). `scoped/`: built to the same rules but used by one app today (entry, work tile, the cards, the end mark, and analytics' own parts); each file says which app in its opening comment ("Level: scoped (…)") and moves to `core/` when a second app needs it, or when Cristian decides. The system reads nothing from the apps |
+| `node_modules/csds/` | the design system (WEB-42), its own public repo `cristianserran0/design-system`; the package is `csds` (both were called `ds` until 2026-12-24, and the local clone's folder still is), installed from a tag pinned in `package.json` (`git+https`, so CI needs no keys; the lockfile must say `git+https` too, not `git+ssh`). Since 2026-12-23 it is not in this repo; paths written `csds/…` in comments and here mean inside that package. To change it: `npm run csds:link` points `node_modules/csds` at the clone in `~/Documents/GitHub/ds` (a change there shows at once), commit and tag there (`CHANGELOG.md`, `package.json` version), push the tag, `npm run csds:unlink`, then `npm install "csds@git+https://github.com/cristianserran0/design-system.git#<tag>"` (changing the tag in `package.json` alone leaves the lockfile on the old commit), and check the lockfile's `resolved` has the new commit and starts `git+https`, not `git+ssh`. `tokens/`: every value. `behaviour/`: the scripts the system's components need (tooltip, mode button, side menu and its travelling marker, overflow, scrollbar, header, `appearance-init`); they know nothing of this site, and are served at `/js/` beside the site's own by a small integration in `astro.config.mjs`. What belongs to this site is in `public/js/` (`site-init.js`: the assistant's open state and width, the Experiments trial). Header buttons that travel with the menu carry `data-nav-action`, the one that stays on top `data-nav-top`. `icons/`: the icon set as data (`icons.ts`: Solar, CC BY 4.0, plus six drawings of its own), read by `Icon.astro`, the assistant's React `Icon` and the guide's script. `core/`: what any app can use (`base`, `prose`, `components/`, and `workspace/`: the apps on screen, and their navigation; the names are in its `STRUCTURE.md`). `scoped/`: built to the same rules but used by one app today (entry, work tile, the cards, the end mark, and analytics' own parts); each file says which app in its opening comment ("Level: scoped (…)") and moves to `core/` when a second app needs it, or when Cristian decides. The system reads nothing from the apps |
 | `src/styles/` | `index.css`, the one entry, which imports the system's files, the assistant's stylesheet, and the tools' in the order the cascade needs (do not reorder); `tools/` (experiments, checks, review checks, the styleguide's frames) |
 | `src/assistant/assistant.css` | the assistant's own stylesheet, kept with the assistant; it reads the system's tokens, and `check:assistant` fails if one is not defined |
 | `cv/` | the CV's PDF (`public/Cristian-Serrano-CV.pdf`, the "See CV as PDF" button on Home; it opens in a new tab, never forces a download): `cv.html`, a shorter cut of the CV, two pages, written so application systems can read it (its opening comment has the rules); `cv.css`, in points; static Inter files, because a variable font goes into a PDF as drawings. `npm run cv` prints it with Chrome, and the PDF is committed |
 | `csds/scripts/` | the system's checks, which find the system by where they sit: `check-tokens` (the system's folder, plus the app folders named on the command line: `node node_modules/csds/scripts/check-tokens.mjs src public/js`; it also lists tokens nothing reads, which is a report, not a failure), `check-contrast` (reads the system's colour tokens), `snapshot` (renders an app's `dist/`) |
-| `scripts/` | this site's own: `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `check-assistant` (the app imports nothing from the site, and every token its styles read is defined; `--tokens` lists them: the ones it shares with the site and its own), `guide-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
+| `scripts/` | this site's own: `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `check-assistant` (the app imports nothing from the site, and every token its styles read is defined; `--tokens` lists them: the ones it shares with the site and its own), `site-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`) |
 | `LICENSE`, `LICENSE-content` | the code is MIT; the writing, images, and CV are all rights reserved, and logos, Inter, and the Solar icons are others' (2019-2026, from the first commit). Keep the README's licence section and these two agreeing |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 
@@ -180,7 +180,7 @@ session is told to use.
   has been wrong more than once (specificity, layers, selectors).
 - **No explaining copy.** No line under a heading saying what the section
   is. He called that "too AI".
-- **First person on pages** ("I built…"). The guide and structured data
+- **First person on pages** ("I built…"). The assistant and structured data
   speak about him and get labels through `aboutCristian()` in `pieces.ts`,
   which swaps a leading "I " for "Cristian ", so keep a label's first
   person to its first word.
@@ -348,7 +348,7 @@ numbers over adjectives.
   matches nothing.
 - An undefined `var()` passes the token check. Grep after removing a token.
   (`check:assistant` catches it for the assistant's stylesheet only.)
-- `scripts/guide-index.mjs` strips `<template>` content. Anything rendered
+- `scripts/site-index.mjs` strips `<template>` content. Anything rendered
   twice in the markup would otherwise be indexed twice.
 - Hand-written contrast parsers gave false passes twice; the check now
   reads computed values from a real browser. Do not replace it with parsing.
@@ -359,7 +359,7 @@ Run before every commit:
 
 ```
 npm run check     # tokens + contrast (CONTRAST_WORST=--text-subtle npm run check:contrast prints one text's lowest ratio on each background)
-npm run build     # tokens again, the assistant's imports, the CV's PDF is current, astro build, guide index, page scripts
+npm run build     # tokens again, the assistant's imports, the CV's PDF is current, astro build, site index, page scripts
 ```
 
 Passing looks like:
@@ -370,7 +370,7 @@ Passing looks like:
 ✓ self-test: 2 appearances × 217 roles all resolved by the browser
 ✓ every pair passes
 [build] Complete!
-✓ guide index: 12 pages, 64 sections -> dist/guide/pages.json, dist/llms-full.txt
+✓ site index: 12 pages, 64 sections -> dist/site/pages.json, dist/llms-full.txt
 ```
 
 (The role, page and section counts change as the site does.)
@@ -429,7 +429,7 @@ Known issues:
 - For about a minute after a deploy Cloudflare mixes the old and the new
   version (a 404 on a new page, or the old HTML). Wait and retry before
   suspecting the build.
-- Workers AI retires models. If the guide stops answering, check the
+- Workers AI retires models. If the assistant stops answering, check the
   Worker's logs and the model list, then change `MODEL` in
   `worker/this-site.js` (the comment there records how the current one was chosen).
 - The repo was renamed to `cristianserran0/cristianserrano.ar`; a local

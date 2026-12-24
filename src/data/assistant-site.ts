@@ -17,10 +17,10 @@ interface Piece { slug: string; title: string; client: string; years: string; la
 interface Room { kind: string; title?: string; label?: string; facts?: { role: string; time?: string; platforms: string } }
 
 // The room the visitor is in and the featured case studies: the
-// #guide-data block Layout.astro writes.
+// #assistant-data block Layout.astro writes.
 let data: { room: Room; pieces: Piece[]; specimens?: Record<string, Specimen> } = { room: { kind: 'other' }, pieces: [] };
 if (typeof document !== 'undefined') {
-  try { data = JSON.parse(document.getElementById('guide-data')!.textContent || ''); } catch { /* no data: the assistant still answers through the AI */ }
+  try { data = JSON.parse(document.getElementById('assistant-data')!.textContent || ''); } catch { /* no data: the assistant still answers through the AI */ }
 }
 const room = data.room;
 const pieces = data.pieces;

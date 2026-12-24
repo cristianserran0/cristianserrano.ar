@@ -86,7 +86,7 @@ export const A2A_NOTE = `
 THE ASKER
 Another AI agent is asking, through the A2A protocol, not a visitor on the website. Write every link to this site as a whole address, starting https://cristianserrano.ar/ (for example https://cristianserrano.ar/work/openbank-design-system/). The rules above still hold.`;
 
-export const guide = assistant({
+export const siteAssistant = assistant({
   system: SYSTEM,
   sources: [site],
   model: MODEL,

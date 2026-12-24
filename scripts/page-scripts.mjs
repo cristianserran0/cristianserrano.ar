@@ -10,6 +10,8 @@
  *   - the run of `defer` scripts in the head becomes one file, in the same
  *     order. Each keeps to itself: an error in one is reported and the next
  *     still runs, as when they were separate;
+ *   - scripts in a row in the body become one file too (workspace.js, then
+ *     the assistant's own part of the page), named after the last;
  *   - every other script gets a file of its own;
  *   - both are named by their content and live in /_astro/, which the
  *     browser keeps for good (public/_headers). A changed script is a new
@@ -29,6 +31,7 @@ const DIST = 'dist', INLINE = ['appearance-init', 'site-init'];
 const sha = (text, as) => createHash('sha256').update(text).digest(as);
 const source = (name) => fs.readFileSync(path.join(DIST, 'js', name + '.js'), 'utf8');
 const small = (code) => transformSync(code, { minify: true, target: 'es2020' }).code.trim();
+const joined = (names) => small(names.map((n) => `try {\n${source(n)}\n} catch (e) { reportError(e); }`).join('\n'));
 const fail = (why) => { console.error('✗ page scripts: ' + why); process.exit(1); };
 
 const made = new Map();
@@ -51,10 +54,13 @@ for (const page of pages) {
   const [head, ...rest] = before.split('</head>');
   let html = [head.replace(/<script defer src="\/js\/([\w-]+)\.js"><\/script>/g, (tag, name) => { names.push(name); return names.length === 1 ? '<!--site-scripts-->' : ''; }), ...rest].join('</head>')
     .replace(/<script src="\/js\/([\w-]+)\.js"><\/script>/g, (tag, name) => INLINE.includes(name) ? `<script>${inline[name]}</script>` : tag)
+    .replace(/(?:<script src="\/js\/[\w-]+\.js"><\/script>\s*){2,}/g, (run) => {
+      const scripts = [...run.matchAll(/\/js\/([\w-]+)\.js/g)].map((m) => m[1]);
+      return `<script src="${file(scripts.at(-1), joined(scripts))}"></script>\n`;
+    })
     .replace(/<script( defer)? src="\/js\/([\w-]+)\.js"><\/script>/g, (tag, defer = '', name) => `<script${defer} src="${file(name, small(source(name)))}"></script>`);
   if (names.length) {
-    const code = small(names.map((n) => `try {\n${source(n)}\n} catch (e) { reportError(e); }`).join('\n'));
-    html = html.replace('<!--site-scripts-->', () => `<script defer src="${file('site', code)}"></script>`);
+    html = html.replace('<!--site-scripts-->', () => `<script defer src="${file('site', joined(names))}"></script>`);
   }
   if (html.includes('/js/')) fail(`${page} still points at /js/`);
   // the one script written into a page is the one the policy lets through

@@ -9,7 +9,7 @@
     // dropped, so nobody is left on a colour they cannot change back.)
     localStorage.removeItem('temperature'); localStorage.removeItem('accent');
     // The assistant is open unless the visitor closed it: open by default
-    // where it is an app beside the page (664px and up, assistant-shell.js
+    // where it is an app beside the page (664px and up, assistant-host.js
     // `wide`).
     var a = localStorage.getItem('assistant');
     // Under 664px the assistant covers the page, so a page never loads with it

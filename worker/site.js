@@ -7,9 +7,9 @@
    with search() and read(); this is the one for this site.
 
    The text comes from the build, never from a request:
-   - dist/guide/pages.json: every page, cut into sections at its h2
-     headings (scripts/guide-index.mjs, after each build);
-   - dist/guide/pieces.json: the case studies, from src/data/pieces.ts;
+   - dist/site/pages.json: every page, cut into sections at its h2
+     headings (scripts/site-index.mjs, after each build);
+   - dist/site/pieces.json: the case studies, from src/data/pieces.ts;
    - public/llms.txt: the summary of Cristian;
    - worker/knowledge.txt: what is true but not written on the pages (how
      the site is made, an at-a-glance for recruiters), one entry per "## "
@@ -19,8 +19,8 @@
 
 import SUMMARY from '../public/llms.txt';
 import EXTRA from './knowledge.txt';
-import PIECES from '../dist/guide/pieces.json';
-import PAGES from '../dist/guide/pages.json';
+import PIECES from '../dist/site/pieces.json';
+import PAGES from '../dist/site/pages.json';
 
 export const ORIGIN = 'https://cristianserrano.ar';
 export const summary = SUMMARY;

@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run check:tokens && npm run check:assistant && npm run check:cv && astro build && node scripts/guide-index.mjs && node scripts/page-scripts.mjs",
+    "build": "npm run check:tokens && npm run check:assistant && npm run check:cv && astro build && node scripts/site-index.mjs && node scripts/page-scripts.mjs",
     "preview": "astro preview",
     "check:tokens": "node node_modules/csds/scripts/check-tokens.mjs src public/js",
     "check:contrast": "node node_modules/csds/scripts/check-contrast.mjs",
@@ -13,8 +13,8 @@
     "snapshot:save": "node node_modules/csds/scripts/snapshot.mjs save .snapshot.json",
     "snapshot:compare": "node node_modules/csds/scripts/snapshot.mjs compare .snapshot.json",
     "check": "npm run check:tokens && npm run check:contrast",
-    "ds:link": "rm -rf node_modules/csds && ln -s ../../ds node_modules/csds",
-    "ds:unlink": "rm -rf node_modules/csds && npm ci",
+    "csds:link": "rm -rf node_modules/csds && ln -s ../../ds node_modules/csds",
+    "csds:unlink": "rm -rf node_modules/csds && npm ci",
     "cv": "node scripts/cv.mjs",
     "check:cv": "node scripts/cv.mjs --check",
     "logo": "node scripts/logo.mjs",
@@ -27,7 +27,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
     "astro": "latest",
-    "csds": "git+https://github.com/cristianserran0/design-system.git#v0.2.3",
+    "csds": "git+https://github.com/cristianserran0/design-system.git#v0.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -15,7 +15,7 @@
    - POST /mcp                   the site's text, for other AI tools (MCP)
    - POST /api/event, /api/feedback; GET /api/analytics   visits */
 
-import { guide, server, ORIGINS } from './this-site.js';
+import { siteAssistant, server, ORIGINS } from './this-site.js';
 import { json } from './assistant.js';
 import { event, feedback, analytics, forget } from './visits.js';
 
@@ -24,8 +24,8 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/mcp') return server(req, env);
     if (url.pathname === '/api/analytics') return req.method === 'GET' ? analytics(req, env) : json(405, { error: 'method' });
-    if (url.pathname === '/api/a2a') return req.method === 'POST' ? guide.a2a(req, env) : json(405, { error: 'method' });
-    const route = { '/api/ask': guide.ask, '/api/image': guide.image, '/api/event': event, '/api/feedback': feedback }[url.pathname];
+    if (url.pathname === '/api/a2a') return req.method === 'POST' ? siteAssistant.a2a(req, env) : json(405, { error: 'method' });
+    const route = { '/api/ask': siteAssistant.ask, '/api/image': siteAssistant.image, '/api/event': event, '/api/feedback': feedback }[url.pathname];
     if (!route) return env.ASSETS.fetch(req);
     if (req.method !== 'POST') return json(405, { error: 'method' });
     // Only this site may call these, so nobody else spends the allowance
@@ -34,7 +34,7 @@ export default {
     // the header, so the visit record also has a per-visitor rate limit.
     const origin = req.headers.get('origin') || '';
     if (!ORIGINS.some((re) => re.test(origin))) return json(403, { error: 'origin' });
-    if (route !== guide.ask && env.RECORDS) {
+    if (route !== siteAssistant.ask && env.RECORDS) {
       const { success } = await env.RECORDS.limit({ key: req.headers.get('cf-connecting-ip') || 'unknown' });
       if (!success) return json(429, { error: 'rate' });
     }

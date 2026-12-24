@@ -20,7 +20,7 @@
   "workers_dev": false,
   "preview_urls": true,
   // `wrangler preview` builds each non-master branch. Previews don't
-  // inherit bindings, so the guide's AI and rate limit are declared again
+  // inherit bindings, so the assistant's AI and rate limit are declared again
   // here (with their own rate-limit counter).
   "previews": {
     "ai": { "binding": "AI" },
