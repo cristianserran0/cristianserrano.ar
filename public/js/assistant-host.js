@@ -1,19 +1,17 @@
-/* The assistant's app, without the chat (WEB-36).
+/* The portfolio's side of its assistant (WEB-36).
 
-   The chat inside the assistant is a React app (src/assistant/), which takes
-   a moment to arrive. This small script does not wait for it: it runs the
-   app itself -- open and close, the header's button, the shortcut keys,
-   the reader's place in the page, the assistant's width, the phone's
-   keyboard -- and moves the page when the assistant takes the visitor
-   somewhere (go links). It offers all of that to the app as
-   window.AssistantHost; the app fills in host.focusInput, host.escape
-   and host.specimen when it mounts.
+   The assistant is an app of its own (src/assistant/), and this is what the
+   page does for it, as src/assistant/host.ts lists: says what the visitor is
+   looking at, takes them somewhere, follows its links, lets them point at a
+   part of the page, and closes it. It also has what the assistant knows
+   nothing of: the header's button, the shortcut keys, and the menu on
+   selected text.
 
-   Until the app has mounted, the assistant shows the markup the page came
-   with (Layout.astro), which looks the same. What is typed there is kept:
-   the app reads the input on arrival, and a question sent in the meantime
-   (host.pending: true for what is in the input, or a picked topic's
-   question) is asked as soon as it can be.
+   It does not wait for the app: it runs at the end of the page, before the
+   first paint. src/data/assistant-start.ts starts the app with
+   window.AssistantHost when it arrives and hands back its controls (ready).
+   Until then the first screen, drawn into the page, is looked after by
+   src/assistant/waiting.js.
 
    It stays silent until the visitor opens it: nothing is said, stored or
    advanced while the assistant is closed. */
@@ -21,15 +19,13 @@
   var d = document.documentElement;
   var app = document.getElementById('assistant');
   if (!app) return;
-  var host = window.AssistantHost = { pending: false };
+  var controls = null;   // the app's, once it has loaded
   var toggles = Array.prototype.slice.call(document.querySelectorAll('[data-assistant-toggle]'));
-  var session = window.sessionStorage;
-  function read(area, k) { try { return area.getItem(k); } catch (e) { return null; } }
   var here = location.pathname.replace(/\/?$/, '/');
-  function staticInput() { return app.querySelector('.assistant-prompt-input textarea'); }
   function focusInput() {
-    if (host.focusInput) host.focusInput();
-    else { var i = staticInput(); if (i) i.focus({ preventScroll: true }); }
+    if (controls) return controls.focus();
+    var input = app.querySelector('.assistant-prompt-input textarea');
+    if (input) input.focus({ preventScroll: true });
   }
 
   // a length token of <html>, in px
@@ -38,38 +34,9 @@
     return v.endsWith('rem') ? parseFloat(v) * parseFloat(getComputedStyle(d).fontSize) : parseFloat(v);
   }
 
-  // ---- before the app arrives ----
-  // A chat is open from an earlier page: the blank state would show for a
-  // moment in its place, so it is hidden until the app draws the chat.
-  // The input then says what it says in a chat (in the blank state, under
-  // the topics, it says "Something else…").
-  try {
-    var current = read(session, 'agent-current');
-    var open = current && (JSON.parse(read(session, 'agent-chats')) || []).filter(function (c) { return c.id === current; })[0];
-    var blank = app.querySelector('.assistant-empty'), first = staticInput();
-    if (open && open.messages && open.messages.length) {
-      if (blank) blank.hidden = true;
-      if (first) first.placeholder = first.getAttribute('data-placeholder-chat') || first.placeholder;
-    }
-  } catch (e) {}
-  // Enter in the page's own input, or its Send: remembered, and asked by
-  // the app when it mounts (which then handles both itself).
-  app.addEventListener('keydown', function (e) {
-    if (host.focusInput || e.target !== staticInput()) return;
-    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
-    e.preventDefault();
-    if (e.target.value.trim()) host.pending = true;
-  });
-  app.addEventListener('submit', function (e) { if (!host.focusInput) { e.preventDefault(); host.pending = true; } });
-  // A topic picked from the blank state: its question, for the app to ask.
-  app.addEventListener('click', function (e) {
-    var b = !host.focusInput && e.target.closest && e.target.closest('.assistant-proposals button[data-q]');
-    if (b) host.pending = b.getAttribute('data-q');
-  });
-
   // Trusted Types (public/_headers): raw HTML only through this named
   // policy, and only for the site's own icons, never anything a visitor or
-  // the model wrote. The app draws its icons through it.
+  // the model wrote. The assistant draws its icons through it.
   var iconPolicy = window.trustedTypes && window.trustedTypes.createPolicy
     ? window.trustedTypes.createPolicy('icons', { createHTML: function (s) { return s; } })
     : { createHTML: function (s) { return s; } };
@@ -85,7 +52,7 @@
   space.onChange(function (change) {
     toggles.forEach(function (t) { nameToggle(t, change.open); });
     if (change.open) {
-      if (host.opened) host.opened();   // the app: its "jump to the end" button may be due
+      if (controls) controls.shown();   // its "jump to the end" button may be due
       // On touch screens focusing the box would pop up the keyboard
       // and shove everything again; there it waits for a tap.
       if (!touch.matches && !change.restored) focusInput();
@@ -143,12 +110,11 @@
     nameToggle(t, isOpen());
     t.addEventListener('click', function () { setOpen(!isOpen(), t); });
   });
-  // The Close button is the page's own until the app draws its own: one
-  // listener on the assistant serves both.
+  // The first screen's Close button, until the app has taken over.
   app.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('[data-assistant-close]')) setOpen(false);
+    if (!controls && e.target.closest && e.target.closest('[data-assistant-close]')) setOpen(false);
   });
-  shortcut(app.querySelector('[data-assistant-close]'), KEYS.close);
+  shortcut(app.querySelector('[data-assistant-close]'), KEYS.close);   // the first screen's
 
   // ---- taking the visitor somewhere: go links (the assistant's one action) ----
   // A place is a page, or a page's section by its heading: /#skills is
@@ -197,20 +163,22 @@
   document.querySelectorAll('[data-assistant-specimen]').forEach(function (b) {
     b.addEventListener('click', function () {
       var s = specimens[b.getAttribute('data-assistant-specimen')];
-      if (s && host.specimen) host.specimen(s, b);
+      if (!s || !controls) return;
+      setOpen(true, b);
+      controls.play(s);
     });
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (host.escape && host.escape()) return;   // the app's own innermost layer closes first
+    if (controls && controls.escape()) return;   // the app's own innermost layer closes first
     if (isOpen()) setOpen(false);
   });
 
   // Pages kept out of search engines are not in the assistant's index:
   // nothing of them is sent with a question but what the visitor picks or
   // selects there, as its own text.
-  host.indexed = !document.querySelector('meta[name="robots"][content*="noindex"]');
+  var indexed = !document.querySelector('meta[name="robots"][content*="noindex"]');
 
   // ---- picking a part of the page (the target button in the input) ----
   // The visitor points at a part of the page to ask about it. What can be
@@ -268,7 +236,7 @@
       var where = el.closest('#assistant') ? 'in the assistant' : 'in the site\u2019s header';
       return { heading: '', part: '', kind: 'control', label: nameOf(el), quote: '\u201c' + nameOf(el) + '\u201d, ' + where };
     }
-    if (!host.indexed) {
+    if (!indexed) {
       var title = textOf(el.matches('figure') ? el.querySelector('figcaption') : el.querySelector('h1, h2, h3, h4'));
       return { heading: '', part: '', kind: 'part', label: title || textOf(el).slice(0, 60), quote: cut(readable(el)) };
     }
@@ -302,7 +270,7 @@
   // with Shift held: that part is taken and the picking goes on, so
   // several can be picked in one go. byKeyboard: the button was
   // pressed with a key, so the first part in view takes the focus.
-  host.pick = function (done, byKeyboard) {
+  function pick(done, byKeyboard) {
     if (picking) { endPick(null); return; }
     var parts = Array.prototype.filter.call(document.querySelectorAll(PICKABLE + ', ' + ANSWER), function (el) { return pickable(el) === el; });
     picking = {
@@ -335,12 +303,13 @@
       var first = parts.filter(function (el) { return el.getBoundingClientRect().bottom > top + 40; })[0] || parts[0];
       if (first) first.focus({ preventScroll: true });
     }
-  };
+  }
+
 
   // ---- the selection's menu ----
   // Selected text of the page, or of an answer, gets a small menu at its
   // start: Copy, and "Ask about this", which hands the text to the app
-  // (host.onQuote, set when it mounts) to go with the next question as a
+  // (controls.quote) to go with the next question as a
   // chip. It shows when the selecting ends, never while dragging, and not
   // on phones, which have their own menu for selected text.
   var menu = document.querySelector('[data-selection-menu]');
@@ -365,10 +334,10 @@
       if (!first) return hide();
       copyLabel.textContent = said.copy;
       // no room for another piece of context: the button says so
-      var room = !host.canQuote || host.canQuote();
-      askIt.hidden = !host.onQuote;
+      var full = controls && controls.full(), room = !full;
+      askIt.hidden = !controls;
       askIt.setAttribute('aria-disabled', room ? 'false' : 'true');
-      askLabel.textContent = room ? said.ask : host.quoteFull || said.ask;
+      askLabel.textContent = full || said.ask;
       // above the selection's first line, from its start; under its last
       // line when there is no room above; always inside the window
       var gap = rootPx('--space-2'), w = menu.offsetWidth, h = menu.offsetHeight;
@@ -398,18 +367,40 @@
       }, hide);
     });
     askIt.addEventListener('click', function () {
-      if (askIt.getAttribute('aria-disabled') === 'true' || !host.onQuote) return;
+      if (askIt.getAttribute('aria-disabled') === 'true' || !controls) return;
       var quote = text.length > QUOTE ? text.slice(0, QUOTE) + '…' : text;
       hide();
       window.getSelection().removeAllRanges();
       if (!isOpen()) setOpen(true);
-      host.onQuote(quote);
+      controls.quote(quote);
     });
   })();
 
-  host.setOpen = setOpen; host.isOpen = isOpen; host.ms = space.ms; host.goTo = goTo;
-  host.lookingAt = lookingAt; host.iconHTML = function (s) { return iconPolicy.createHTML(s); };
-  host.closeKeys = function (control) { shortcut(control, KEYS.close); };
+  // ---- what the assistant may ask of this page (src/assistant/host.ts) ----
+  window.AssistantHost = {
+    element: app,
+    ready: function (c) { controls = c; },
+    host: {
+      // A page kept out of search engines is not in the assistant's index.
+      lookingAt: function () { return indexed ? lookingAt() : null; },
+      goTo: goTo,
+      // A go link on this page: the move again. Any other, on a phone, where
+      // the assistant covers the page: it slides away first, then the page goes.
+      follow: function (href, link) {
+        var u = new URL(href, location.href);
+        if (link.go && u.pathname.replace(/\/?$/, '/') === here) { goTo(href); return true; }
+        if (!phone.matches || !isOpen()) return false;
+        setOpen(false);
+        setTimeout(function () { location.assign(href); }, space.ms());
+        return true;
+      },
+      pick: pick,
+      close: function () { setOpen(false); },
+      closeKeys: keysShown ? KEYS.close : undefined,
+      recorded: function () { return !!(window.Visits && window.Visits.on); },
+      html: function (svg) { return iconPolicy.createHTML(svg); },
+    },
+  };
 
   // ---- start the app now ----
   // Its tag in the head is deferred, so it would wait its turn behind the

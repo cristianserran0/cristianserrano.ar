@@ -67,13 +67,17 @@ const reviewAnswers = {
    but the system's scripts, so there is no name that can clash with the
    site's. */
 const behaviour = path.join(dsRoot, 'behaviour');
+const served = {
+  ...Object.fromEntries(fs.readdirSync(behaviour).filter((f) => f.endsWith('.js')).map((f) => [f, path.join(behaviour, f)])),
+  'assistant-waiting.js': path.resolve('src/assistant/waiting.js'),   // the assistant's, for its first screen
+};
 const systemScripts = {
   name: 'system-scripts',
   hooks: {
     'astro:server:setup': ({ server }) => {
       server.middlewares.use('/js/', (req, res, next) => {
-        const file = path.join(behaviour, path.basename((req.url || '').split('?')[0]));
-        if (!file.endsWith('.js') || !fs.existsSync(file)) return next();
+        const file = served[path.basename((req.url || '').split('?')[0])];
+        if (!file) return next();
         res.setHeader('content-type', 'text/javascript');
         res.setHeader('cache-control', 'no-cache');
         res.end(fs.readFileSync(file));
@@ -82,7 +86,7 @@ const systemScripts = {
     'astro:build:done': ({ dir }) => {
       const to = path.join(dir.pathname, 'js');
       fs.mkdirSync(to, { recursive: true });
-      for (const name of fs.readdirSync(behaviour)) if (name.endsWith('.js')) fs.copyFileSync(path.join(behaviour, name), path.join(to, name));
+      for (const [name, file] of Object.entries(served)) fs.copyFileSync(file, path.join(to, name));
     },
   },
 };

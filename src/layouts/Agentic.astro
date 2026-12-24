@@ -6,9 +6,12 @@
 import '../styles/index.css';
 import Icon from 'csds/core/components/Icon.astro';
 import { assistantData } from '../data/assistant-data';
+import { site, starters } from '../data/assistant-site';
+import { firstScreen } from '../assistant/first';
 
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
+const first = firstScreen({ ...site, blank: starters() });
 const nav = [
   { href: '#home', label: 'Home', icon: 'home' },
   { href: '#agents', label: 'Agents', icon: 'control' },
@@ -33,9 +36,7 @@ const nav = [
     <script defer is:inline src="/js/tooltip.js"></script>
     <script defer is:inline src="/js/visits.js"></script>
     <script>
-      import { mount } from '../assistant/main';
-      import { site } from '../data/assistant-site';
-      mount(site);
+      import '../data/assistant-start';
     </script>
   </head>
   <body>
@@ -65,7 +66,7 @@ const nav = [
         </nav>
 
         <main id="home" tabindex="-1">
-          <div data-app="embedded" class="assistant" id="assistant" role="region" aria-label="Assistant"></div>
+          <div data-app="embedded" class="assistant" id="assistant" role="region" aria-label="Assistant" data-waiting set:html={first} />
           <div class="app-body agentic-sections">
             <div data-content class="prose"><slot /></div>
           </div>
@@ -82,6 +83,7 @@ const nav = [
         </aside>
       </div>
     </div>
+    <script is:inline src="/js/assistant-waiting.js"></script>
     <script is:inline src="/js/agentic.js"></script>
   </body>
 </html>

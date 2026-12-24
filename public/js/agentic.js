@@ -1,10 +1,9 @@
 /* /agentic/ (src/layouts/Agentic.astro): the workspace where the assistant's
-   app is the main one. This is its side of the assistant, as assistant-host.js
-   is the portfolio's: it offers window.AssistantHost, and the app fills in
-   focusInput, escape, ask, and newChat when it mounts.
+   app is the main one. This is what that page does for it
+   (src/assistant/host.ts), as assistant-host.js is the portfolio's.
 
    What differs from the portfolio: a page opens in the panel instead of
-   taking the visitor away (show), the chats are drawn in the rail (rail), and
+   taking the visitor away (follow), the chats are drawn in the rail, and
    there is nothing to close or to pick from, so neither is offered.
 
    The agents write and the visitor sends: the invitation is made here, in the
@@ -82,30 +81,32 @@
   panel.querySelector('[data-panel-close]').addEventListener('click', close);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (host.escape && host.escape()) return;   // the assistant's own dialog first
+    if (controls && controls.escape()) return;   // the assistant's own dialog first
     close();
   });
 
-  // ---- the assistant's host ----
-  var host = window.AssistantHost = {
-    pending: false,
-    indexed: true,
-    rail: parts.querySelector('[data-chats]'),
-    show: show,
-    goTo: show,
-    ms: function () { return 0; },
-    iconHTML: function (s) { return iconPolicy.createHTML(s); },
-    closeKeys: function () {},
-    // The surface in front is what "this" means: the page in the panel, at
-    // the section in view, or else Home.
-    lookingAt: function () {
-      var page = pageOf();
-      if (!page) return { path: '/', heading: 'intro' };
-      var heading = 'intro';
-      page.querySelectorAll('main h2').forEach(function (h) {
-        if (h.getBoundingClientRect().top <= 96) heading = h.textContent.trim().replace(/\s+/g, ' ');
-      });
-      return { path: page.location.pathname.replace(/\/?$/, '/'), heading: heading };
+  // ---- what the assistant may ask of this page (src/assistant/host.ts) ----
+  var controls = null;
+  window.AssistantHost = {
+    element: document.getElementById('assistant'),
+    ready: function (c) { controls = c; },
+    host: {
+      // The surface in front is what "this" means: the page in the panel, at
+      // the section in view, or else Home.
+      lookingAt: function () {
+        var page = pageOf();
+        if (!page) return { path: '/', heading: 'intro' };
+        var heading = 'intro';
+        page.querySelectorAll('main h2').forEach(function (h) {
+          if (h.getBoundingClientRect().top <= 96) heading = h.textContent.trim().replace(/\s+/g, ' ');
+        });
+        return { path: page.location.pathname.replace(/\/?$/, '/'), heading: heading };
+      },
+      goTo: show,
+      follow: function (href) { show(href); return true; },
+      rail: parts.querySelector('[data-chats]'),
+      recorded: function () { return !!(window.Visits && window.Visits.on); },
+      html: function (svg) { return iconPolicy.createHTML(svg); },
     },
   };
 
@@ -113,7 +114,7 @@
   main.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a || e.defaultPrevented || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    if (a.origin !== location.origin || a.closest('#assistant')) return;   // the assistant's own: it calls show()
+    if (a.origin !== location.origin || a.closest('#assistant')) return;   // the assistant's own: follow, above
     e.preventDefault();
     show(a.pathname + a.hash);
   });
@@ -129,7 +130,7 @@
   links.forEach(function (link) {
     link.addEventListener('click', function (e) {
       e.preventDefault();
-      if (chatting() && host.newChat) host.newChat();   // the chat stays in the list
+      if (chatting() && controls) controls.newChat();   // the chat stays in the list
       requestAnimationFrame(function () {
         var to = link.hash === '#home' ? null : document.querySelector(link.hash);
         var top = to ? to.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 16 : 0;
@@ -158,9 +159,9 @@
   fit.addEventListener('submit', function (e) {
     e.preventDefault();
     var text = fit.querySelector('textarea').value.trim();
-    if (!text || !host.ask) return;
-    if (chatting()) host.newChat();
-    if (host.ask('Check how Cristian fits this role:\n\n' + text.slice(0, 11000)) !== false) close();
+    if (!text || !controls) return;
+    if (chatting()) controls.newChat();
+    if (controls.ask('Check how Cristian fits this role:\n\n' + text.slice(0, 11000)) !== false) close();
   });
 
   // ---- agent: the invitation ----
