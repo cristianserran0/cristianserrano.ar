@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "npm run check:tokens && npm run check:assistant && npm run check:cv && astro build && node scripts/guide-index.mjs && node scripts/page-scripts.mjs",
     "preview": "astro preview",
-    "check:tokens": "node node_modules/ds/scripts/check-tokens.mjs src",
+    "check:tokens": "node node_modules/ds/scripts/check-tokens.mjs src public/js",
     "check:contrast": "node node_modules/ds/scripts/check-contrast.mjs",
     "check:assistant": "node scripts/check-assistant.mjs",
     "snapshot:save": "node node_modules/ds/scripts/snapshot.mjs save .snapshot.json",
@@ -27,7 +27,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
     "astro": "latest",
-    "ds": "git+https://github.com/cristianserran0/ds.git#v0.1.0",
+    "ds": "git+https://github.com/cristianserran0/csds.git#v0.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
