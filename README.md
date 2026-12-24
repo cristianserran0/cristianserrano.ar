@@ -4,7 +4,7 @@ The portfolio of Cristian Serrano, a product designer: <https://cristianserrano.
 The site is also a piece of the portfolio, so its design system, code, and AI assistant are meant to be read.
 
 - **Pages:** Astro, static output. Small vanilla scripts, no framework on the pages.
-- **Design system:** [`cristianserran0/csds`](https://github.com/cristianserran0/csds), installed from a tag. Every value is a token in its `tokens/`, and the build fails if a stylesheet uses anything else.
+- **Design system:** [`cristianserran0/design-system`](https://github.com/cristianserran0/design-system), installed from a tag. Every value is a token in its `tokens/`, and the build fails if a stylesheet uses anything else.
 - **Assistant:** `src/assistant/` is a React app that imports nothing from the site; the Worker side is `worker/assistant.js`. It answers from the site's own text.
 - **Worker:** `worker/` on Cloudflare. It serves the files and runs `/api/*` and `/mcp`.
 - **Analytics:** private, cookie-free, in Cloudflare D1, behind Cloudflare Access. No third-party analytics.
