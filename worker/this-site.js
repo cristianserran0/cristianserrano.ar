@@ -1,12 +1,12 @@
 /* This site's assistant and this site's MCP server: the general parts
-   (worker/assistant.js, worker/mcp.js) given what is this site's -- its
+   (the package "assistant", worker/mcp.js) given what is this site's -- its
    rules, its model, its knowledge (worker/site.js), its record of
    questions (worker/visits.js). worker/index.js routes requests to them.
 
    Another site would write its own file like this one and keep the rest. */
 
 import * as site from './site.js';
-import { assistant } from './assistant.js';
+import { assistant } from 'assistant/server/assistant.js';
 import { mcp } from './mcp.js';
 import { written } from '../src/data/assistant-answers.js';
 import { keepQuestion, questionId, chatId, visitOf, isBot } from './visits.js';

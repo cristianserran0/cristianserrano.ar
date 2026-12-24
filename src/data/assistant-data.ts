@@ -11,7 +11,7 @@ import { specimens } from './assistant-specimens';
    thumbs), handed over as data with the rest. */
 const assistantIcons = Object.fromEntries(['about', 'arrow-right', 'layers', 'people', 'like', 'dislike', 'copy', 'success', 'danger'].map((n) => [n, icons[n]]));
 /* Each case study's opening image, small, for the cards under an answer
-   that links to it (src/assistant/). 96px: a 48px thumbnail at 2x. */
+   that links to it (the package assistant). 96px: a 48px thumbnail at 2x. */
 const thumbs = Object.fromEntries(await Promise.all(featured.map(async (p) => [p.slug,
   typeof p.hero === 'string' ? p.hero : (await getImage({ src: p.hero, width: 96, height: 96, fit: 'cover', format: 'webp' })).src])));
 

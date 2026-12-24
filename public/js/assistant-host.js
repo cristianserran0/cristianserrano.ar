@@ -1,7 +1,7 @@
 /* The portfolio's side of its assistant (WEB-36).
 
-   The assistant is an app of its own (src/assistant/), and this is what the
-   page does for it, as src/assistant/host.ts lists: says what the visitor is
+   The assistant is an app of its own (the package assistant), and this is what the
+   page does for it, as assistant/app/host.ts lists: says what the visitor is
    looking at, takes them somewhere, follows its links, lets them point at a
    part of the page, and closes it. It also has what the assistant knows
    nothing of: the header's button, the shortcut keys, and the menu on
@@ -11,7 +11,7 @@
    first paint. src/data/assistant-start.ts starts the app with
    window.AssistantHost when it arrives and hands back its controls (ready).
    Until then the first screen, drawn into the page, is looked after by
-   src/assistant/waiting.js.
+   assistant/app/waiting.js.
 
    It stays silent until the visitor opens it: nothing is said, stored or
    advanced while the assistant is closed. */
@@ -185,7 +185,7 @@
   // picked is what the assistant's index knows: the top of the page, a
   // section (its h2), and inside one an article under its heading or a
   // figure with a caption. Only names are sent ({ heading, part }); the
-  // Worker finds them in its own text of the page (worker/assistant.js).
+  // Worker finds them in its own text of the page (the package assistant, server/).
   // While picking, <html picking> (assistant.css) and the part pointed at
   // carries data-pick-over. A click or Enter picks (with Shift, picks
   // and goes on); Escape, the button again, or a click anywhere else
@@ -376,7 +376,7 @@
     });
   })();
 
-  // ---- what the assistant may ask of this page (src/assistant/host.ts) ----
+  // ---- what the assistant may ask of this page (assistant/app/host.ts) ----
   window.AssistantHost = {
     element: app,
     ready: function (c) { controls = c; },

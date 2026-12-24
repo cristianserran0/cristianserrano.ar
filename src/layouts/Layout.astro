@@ -6,7 +6,7 @@ import Icon from 'csds/core/components/Icon.astro';
 import { piece as getPiece, aboutCristian } from '../data/pieces';
 import { assistantData } from '../data/assistant-data';
 import { site, starters } from '../data/assistant-site';
-import { firstScreen } from '../assistant/first';
+import { firstScreen } from 'assistant/app/first';
 import { getImage } from 'astro:assets';
 import ogDefault from '../assets/og/default.png';
 import portraitSource from '../assets/cristian-serrano.jpg';
@@ -413,7 +413,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
     </div>
 
-    <!-- Its first screen, drawn by the assistant's own components (src/assistant/
+    <!-- Its first screen, drawn by the assistant's own components (the package assistant
          first.tsx): there with the page, and the same as what the app draws when
          it takes over. -->
     <aside data-app="beside" data-remember="assistant" class="assistant" id="assistant" aria-label="Assistant" data-waiting>
@@ -428,7 +428,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
     <!-- Not deferred: it runs here, before the first paint, so the assistant
          works when the page appears (open, close, its width, the shortcut
          keys). The marker after it releases the render block set in <head>.
-         The assistant is the React app loaded in <head> (src/assistant/),
+         The assistant is the React app loaded in <head> (the package assistant),
          which takes over its first screen when it arrives. -->
     <!-- The selection's menu: on selected text of the page or of an answer,
          Copy it, or take it to the assistant as context ("Ask about this":

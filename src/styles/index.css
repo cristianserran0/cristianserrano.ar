@@ -54,7 +54,7 @@
 @import "csds/scoped/entry.css";
 @import "csds/scoped/end-mark.css";
 @import "csds/core/components/appearance.css";
-@import "../assistant/assistant.css";
+@import "assistant/app/assistant.css";
 @import "./agentic.css";
 @import "csds/core/components/popup.css";
 @import "./tools/experiments.css";

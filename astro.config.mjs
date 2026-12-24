@@ -12,11 +12,12 @@ import path from 'node:path';
    file is marked as changed too, which makes the server rebuild its copy. */
 const entry = path.resolve('src/styles/index.css');
 const dsRoot = fs.realpathSync('node_modules/csds') + path.sep;
+const assistantRoot = fs.realpathSync('node_modules/assistant') + path.sep;
 const freshStyles = {
   name: 'fresh-styles',
   apply: 'serve',
   handleHotUpdate({ file }) {
-    if (file.endsWith('.css') && (file.includes('/src/styles/') || file.startsWith(dsRoot) || file.includes('/src/assistant/')) && path.resolve(file) !== entry) {
+    if (file.endsWith('.css') && (file.includes('/src/styles/') || file.startsWith(dsRoot) || file.startsWith(assistantRoot)) && path.resolve(file) !== entry) {
       const now = new Date();
       fs.utimesSync(entry, now, now);
     }
@@ -69,7 +70,7 @@ const reviewAnswers = {
 const behaviour = path.join(dsRoot, 'behaviour');
 const served = {
   ...Object.fromEntries(fs.readdirSync(behaviour).filter((f) => f.endsWith('.js')).map((f) => [f, path.join(behaviour, f)])),
-  'assistant-waiting.js': path.resolve('src/assistant/waiting.js'),   // the assistant's, for its first screen
+  'assistant-waiting.js': path.join(assistantRoot, 'app/waiting.js'),   // the assistant's, for its first screen
 };
 const systemScripts = {
   name: 'system-scripts',
@@ -125,12 +126,14 @@ export default defineConfig({
     // A small script would be written into the page itself, and the
     // Content-Security-Policy (script-src 'self') blocks inline scripts:
     // scripts are always files.
-    // The assistant's chat is a React app (src/assistant/), loaded by a
+    // The assistant's chat is a React app (the package "assistant"), loaded by a
     // script in Layout.astro; no page uses a React component, so Astro's
     // React integration is not needed, only the JSX compiled.
     esbuild: { jsx: 'automatic' },
-    // the system's Icon.astro is a component: compiled with the site
-    ssr: { noExternal: ['csds'] },
+    // the system's Icon.astro and the assistant's app are source: compiled with the site
+    ssr: { noExternal: ['csds', 'assistant'] },
+    // one React, also when the assistant is linked to its own clone (npm run assistant:link)
+    resolve: { dedupe: ['react', 'react-dom'] },
     build: { assetsInlineLimit: (file) => (/\.(m?js|tsx?)$/.test(file) ? false : undefined) },
   },
   build: {

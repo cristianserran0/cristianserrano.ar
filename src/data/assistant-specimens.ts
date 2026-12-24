@@ -3,7 +3,7 @@
    assistant plays one, streamed like the AI's, from the buttons on
    /assistant-patterns/ or when "assistant patterns: short" or "assistant patterns:
    full" is typed into it, on any page. The browser does it all
-   (src/assistant/); the Worker is never called. Handed over in the
+   (the package assistant); the Worker is never called. Handed over in the
    #assistant-data block (Layout.astro). */
 export type Specimen = { question: string; read: { title: string; path: string }[]; answer: string; suggestions?: string[] };
 

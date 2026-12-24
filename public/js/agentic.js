@@ -1,6 +1,6 @@
 /* /agentic/ (src/layouts/Agentic.astro): the workspace where the assistant's
    app is the main one. This is what that page does for it
-   (src/assistant/host.ts), as assistant-host.js is the portfolio's.
+   (assistant/app/host.ts), as assistant-host.js is the portfolio's.
 
    What differs from the portfolio: a page opens in the panel instead of
    taking the visitor away (follow), the chats are drawn in the rail, and
@@ -85,7 +85,7 @@
     close();
   });
 
-  // ---- what the assistant may ask of this page (src/assistant/host.ts) ----
+  // ---- what the assistant may ask of this page (assistant/app/host.ts) ----
   var controls = null;
   window.AssistantHost = {
     element: document.getElementById('assistant'),

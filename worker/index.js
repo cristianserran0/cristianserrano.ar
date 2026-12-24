@@ -5,7 +5,7 @@
    This file is only the routes. Behind them, four things that know
    nothing of each other, put together in worker/this-site.js:
    - worker/site.js       what the site knows: search, read, list
-   - worker/assistant.js  the assistant's server side, for any site
+   - the package "assistant"  the assistant's server side, for any site
    - worker/mcp.js        an MCP server over any such source
    - worker/visits.js     the record of visits (WEB-22)
 
@@ -16,7 +16,7 @@
    - POST /api/event, /api/feedback; GET /api/analytics   visits */
 
 import { siteAssistant, server, ORIGINS } from './this-site.js';
-import { json } from './assistant.js';
+import { json } from 'assistant/server/assistant.js';
 import { event, feedback, analytics, forget } from './visits.js';
 
 export default {
