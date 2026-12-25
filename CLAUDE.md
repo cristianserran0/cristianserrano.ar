@@ -21,7 +21,9 @@ its code and its AI assistant are part of what is being shown.
   `/api/event` and `/api/feedback` (visits), `/api/analytics` (read by `/analytics/`),
   `/api/a2a` (the assistant for other agents: Agent2Agent JSON-RPC
   `message/send`, described by `public/.well-known/agent-card.json`; no
-  Origin check, rate-limited, not recorded), `/mcp` (the site's text for
+  Origin check, rate-limited, not recorded; a message sent again with its
+  `messageId` within ten minutes gets the first answer from Cloudflare's cache,
+  `assistant/server/once.js`), `/mcp` (the site's text for
   other AI tools: a Model Context Protocol server with three read-only
   tools, `search_site`, `read_page`, `list_pages`, and a skill, `check-fit`; it
   calls no model; not recorded).
@@ -133,7 +135,7 @@ its code and its AI assistant are part of what is being shown.
 | `src/styles/` | `index.css`, the one entry, which imports the system's files, the assistant's stylesheet, and the tools' in the order the cascade needs (do not reorder); `tools/` (experiments, checks, review checks, the styleguide's frames) |
 | `cv/` | the CV's PDF (`public/Cristian-Serrano-CV.pdf`, the "See CV as PDF" button on Home; it opens in a new tab, never forces a download): `cv.html`, a shorter cut of the CV, two pages, written so application systems can read it (its opening comment has the rules); `cv.css`, in points; static Inter files, because a variable font goes into a PDF as drawings. `npm run cv` prints it with Chrome, and the PDF is committed |
 | `csds/scripts/` | the system's checks, which find the system by where they sit: `check-tokens` (the system's folder, plus the app folders named on the command line: `node node_modules/csds/scripts/check-tokens.mjs src public/js`; it also lists tokens nothing reads, which is a report, not a failure), `check-contrast` (reads the system's colour tokens), `snapshot` (renders an app's `dist/`). With `--json` they answer as data; exit code 1 is violations, 2 is "could not run". Beside them, `csds/mcp/server.mjs` is the system's own MCP server, local and read-only (`list_components`, `get_component`, `check_snippet`): `claude mcp add csds -- node node_modules/csds/mcp/server.mjs` |
-| `scripts/` | this site's own: `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `site-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`), `check-fit` (the fit check on four roles with known gaps; each spends one real question) |
+| `scripts/` | this site's own: `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `site-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`), `check-fit` (the fit check on four roles with known gaps; each spends one real question), `check-a2a` (`/api/a2a`: what it refuses, and that a retry is answered once; one real question) |
 | `LICENSE`, `LICENSE-content` | the code is MIT; the writing, images, and CV are all rights reserved, and logos, Inter, and the Solar icons are others' (2019-2026, from the first commit). Keep the README's licence section and these two agreeing |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 

@@ -24,7 +24,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/mcp') return server(req, env);
     if (url.pathname === '/api/analytics') return req.method === 'GET' ? analytics(req, env) : json(405, { error: 'method' });
-    if (url.pathname === '/api/a2a') return req.method === 'POST' ? siteAssistant.a2a(req, env) : json(405, { error: 'method' });
+    if (url.pathname === '/api/a2a') return req.method === 'POST' ? siteAssistant.a2a(req, env, ctx) : json(405, { error: 'method' });
     const route = { '/api/ask': siteAssistant.ask, '/api/image': siteAssistant.image, '/api/event': event, '/api/feedback': feedback }[url.pathname];
     if (!route) return env.ASSETS.fetch(req);
     if (req.method !== 'POST') return json(405, { error: 'method' });

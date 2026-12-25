@@ -1,7 +1,7 @@
 {
   "protocolVersion": "0.3.0",
   "name": "Cristian Serrano's assistant",
-  "description": "Answers questions about Cristian Serrano, a product design leader: his work, case studies, CV, and how his website is built. It answers only from what his website says.",
+  "description": "Answers questions about Cristian Serrano, a product design leader: his work, case studies, CV, and how his website is built. It answers only from what his website says. If a call times out, send the same message again with the same messageId: within ten minutes you get the first answer.",
   "url": "https://cristianserrano.ar/api/a2a",
   "preferredTransport": "JSONRPC",
   "version": "1.0.0",
