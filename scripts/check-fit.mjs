@@ -53,7 +53,7 @@ WE'D LOVE TO MEET YOU IF
 OUR OFFER
 Hybrid working and an employee discount.` },
   // what he told the assistant that no page says, and what is close at most (2026-12-25)
-  ish: { known: /XR/, gaps: /React|analytics|motion|commerce|XR/i, has: [/usability/i, /accessib|WCAG/i, /performance reviews/i, /equivalent|degree/i], text: `Lead Product Designer
+  ish: { known: /XR/, gaps: /React|analytics|motion|commerce|XR/i, has: [/usability/i, /accessib|WCAG/i, /performance reviews/i, /equivalent|degree/i, /marketplace/i, /design operations|DesignOps/i], text: `Lead Product Designer
 Requirements:
 - Experience running usability tests
 - Accessibility (WCAG)
@@ -63,6 +63,8 @@ Requirements:
 - Motion design
 - E-commerce experience
 - Design degree or equivalent working experience
+- Marketplace experience
+- Design operations
 - XR interaction design` },
   // the one Cristian found on 2026-12-25: the B2C work and the results missed
   consumer: { known: /French/, gaps: /marketplace operations|French/i, not: /100|community|million/i, has: [/years/i, /consumer|B2C/i, /impact|outcome/i, /cross.functional/i, /design system/i, /A\/B|experiment/i, /AI/], text: `Head of Product Design, Customer Experience
