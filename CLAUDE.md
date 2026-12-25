@@ -466,10 +466,9 @@ Known issues:
 Open work is tracked in Linear, team **Website** (issues `WEB-n`), not
 here. Every issue about this site belongs to the project **cristianserrano.ar**
 (Dibs, in the same team, is a separate app). Read and write it through the MCP server `linear` (Cristian's own
-account). A second server, `linear-claude`, is the member "Claude": a job
-on Cristian's Mac (`~/claude-jobs/linear/run.py`, every minute) picks up
-issues assigned to Claude and `@claude` mentions in team Website. Runs it
-starts commit on the issue's own branch and never push. Case study work
+account). A second server, `linear-claude`, is the member "Claude". The job
+that picked up its issues and `@claude` mentions was removed on 2026-12-25,
+so nothing answers them. Case study work
 carries the label **Kaia** where it is about Kaia Health. Before starting something, look for its issue; when something is
 left unfinished, file or update one (check for an existing issue first).
 
