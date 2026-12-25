@@ -48,17 +48,17 @@ its code and its AI assistant are part of what is being shown.
   requirement the model copies a sentence of the site and says it in its own
   words; `assistant/server/skills.js` shows those words, with a source (a chip,
   `csds/core/components/source.css`), only if the copy is on the site, is about
-  the requirement, and says as much. The rest is listed as not on his site. The
+  the requirement, and says as much. The rest is listed as worth double-checking with him (Cristian, 2026-12-25: what the site doesn't say is a question for him, not a lack). The
   answer opens with a verdict, good or poor and plainly (Cristian, 2026-12-25:
   "don't be timid"), worked out in code from what was found (`level`), never by
   the model. That verdict stands for the whole chat: "so is he a good fit?"
   (`again` in `worker/skills.js`) gets it once more in code, and any other question
-  after it is told it. After the verdict comes the model's own view in two sentences: judgement, so it may hold no name, number, or praise that hides a gap (`view` in `assistant/server/skills.js`). Its rules are strict on facts and loose on words: a sentence that means the same counts, and one the words can't confirm is "close", not missing. A strong fit needs 70% shown outright. Character traits in an ad are not counted (`leave`), nor what the company says of itself. The words an ad uses for what the site calls something else are
+  after it is told it. After the verdict comes the model's own view in two sentences: judgement, so it may hold no name, number, or praise that hides a gap (`view` in `assistant/server/skills.js`). Its rules are strict on facts and loose on words: a sentence that means the same counts, and one the words can't confirm is "close", not missing. What isn't found counts half, as a close one does, and a known gap (`lacks` in `worker/skills.js`: other languages, German above B1, far larger teams, car and device interfaces, XR, 3D for the web) counts nothing and is listed as "Known gaps" (Cristian, 2026-12-25); `partly` there holds what comes close at most (React, analytics, motion, e-commerce); so a strong fit is 70% shown, a good one 40%, and a poor one less than a quarter. Character traits in an ad are not counted (`leave`), nor what the company says of itself. The words an ad uses for what the site calls something else are
   `alike` in `worker/skills.js`: a requirement wrongly missed is usually fixed
   there. No quotations: he finds a source reads better. `/mcp` offers it as a skill (`skills/list`,
   `skills/get`, `resources/read`; few apps read these yet) and as a prompt.
   After a change to it, to the model, or to its prompt: `node
-  scripts/check-fit.mjs <address> [ai|lead|brand|short|consumer]`, one real question
+  scripts/check-fit.mjs <address> [ai|lead|brand|short|own|consumer]`, one real question
   each. How to write an answer on any site is `assistant/server/writing.js`;
   only what is about this site stays in `this-site.js`.
 - **Visits** (WEB-22, `worker/visits.js`, `public/js/visits.js`): page
@@ -90,7 +90,7 @@ its code and its AI assistant are part of what is being shown.
   with three or four questions, not twenty. The Worker knows what the visitor is
   reading from `dist/site/pages.json`, built by `scripts/site-index.mjs`
   after each build. `public/llms.txt` is the assistant's summary of
-  Cristian, sent with every question, with the whole page the visitor is
+  Cristian (also the place for work he did that no page tells: the fit check can cite it), sent with every question, with the whole page the visitor is
   on. Beyond that the assistant has a knowledge base: every section of every
   page plus `worker/knowledge.txt` (what's true but not on the pages: an
   at-a-glance for recruiters, how the site is made). The Worker searches
@@ -137,7 +137,7 @@ its code and its AI assistant are part of what is being shown.
 | `src/styles/` | `index.css`, the one entry, which imports the system's files, the assistant's stylesheet, and the tools' in the order the cascade needs (do not reorder); `tools/` (experiments, checks, review checks, the styleguide's frames) |
 | `cv/` | the CV's PDF (`public/Cristian-Serrano-CV.pdf`, the "See CV as PDF" button on Home; it opens in a new tab, never forces a download): `cv.html`, a shorter cut of the CV, two pages, written so application systems can read it (its opening comment has the rules); `cv.css`, in points; static Inter files, because a variable font goes into a PDF as drawings. `npm run cv` prints it with Chrome, and the PDF is committed |
 | `csds/scripts/` | the system's checks, which find the system by where they sit: `check-tokens` (the system's folder, plus the app folders named on the command line: `node node_modules/csds/scripts/check-tokens.mjs src public/js`; it also lists tokens nothing reads, which is a report, not a failure), `check-contrast` (reads the system's colour tokens), `snapshot` (renders an app's `dist/`). With `--json` they answer as data; exit code 1 is violations, 2 is "could not run". Beside them, `csds/mcp/server.mjs` is the system's own MCP server, local and read-only (`list_components`, `get_component`, `check_snippet`): `claude mcp add csds -- node node_modules/csds/mcp/server.mjs` |
-| `scripts/` | this site's own: `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `site-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`), `check-fit` (the fit check on five roles whose gaps and strengths are known; each spends one real question), `check-a2a` (`/api/a2a`: what it refuses, and that a retry is answered once; one real question) |
+| `scripts/` | this site's own: `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `site-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`), `check-fit` (the fit check on six roles whose gaps and strengths are known; each spends one real question), `check-a2a` (`/api/a2a`: what it refuses, and that a retry is answered once; one real question) |
 | `LICENSE`, `LICENSE-content` | the code is MIT; the writing, images, and CV are all rights reserved, and logos, Inter, and the Solar icons are others' (2019-2026, from the first commit). Keep the README's licence section and these two agreeing |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
 

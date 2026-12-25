@@ -13,7 +13,18 @@ Cristian Serrano is a product design leader who focuses on making the complex si
 - **Location**: Munich, Germany
 - **Availability**: two weeks' notice; a German work permit valid until late 2028 (a new employer only confirms the employment, no visa sponsorship needed)
 - **Experience**: 17+ years in product design, design systems, and design operations
+- **Education**: He studied Visual Communication Design at Universidad Nacional de La Plata, from 2006 to 2013
 - **Specialities**: Product Design, Design Systems, Design Operations, Design Leadership, AI Product Design, SaaS
+- **Prototyping**: Prototypes are an everyday part of his work, so the case studies hardly mention them. He made low, mid, and high-fidelity prototypes for Virtstart (FocusFreak), and prototypes with Google, through Globant. Today he also prototypes in code, with AI tools.
+- **Branding and marketing**: At JustRelate he worked on the new branding, its marketing applications, the website redesign based on it, and the design system. As a freelancer, for 8 years, he worked mostly on branding and identity.
+- **Workshops**: He facilitated workshops at Kaia Health, with designers and engineers, on the design system: one day in 2022 and two days in 2023. With Google, through Globant, he facilitated a service blueprint workshop with the entire team.
+- **User research**: He conducted user interviews for Orion Wi-Fi, with Google through Globant, and interviewed stakeholders and engineers at Kaia Health. He ran usability tests through Globant, at Kaia Health, and at JustRelate.
+- **Accessibility**: He has covered accessibility (WCAG) as good practice in all his work since Openbank, in 2018.
+- **Managing people**: At JustRelate he did performance reviews and career levels for the design team.
+- **Front-end code**: He writes HTML, CSS, and Sass, and some JavaScript. He works with React only through Claude Code.
+- **Product analytics**: He works on product analytics together with product managers, helping to work out what the data means.
+- **Motion**: He designs motion for microinteractions in his products, and made a couple of motion design projects earlier in his career.
+- **E-commerce**: Explorations and small engagements only, through Globant.
 - **Industries**: B2B SaaS, at JustRelate (customer engagement) and, in the US, at Kaia Health (digital health, through employers, while in Germany it was a DiGA, on prescription); B2B at Google, through Globant: Orion Wi-Fi and, for small and medium businesses, Small Business Advisors; B2C in banking (Openbank) and streaming (Disney / FOX Play), also through Globant
 - **LinkedIn**: https://www.linkedin.com/in/cristianserrano
 - **Website**: https://www.cristianserrano.ar

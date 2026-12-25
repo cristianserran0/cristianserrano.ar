@@ -70,7 +70,7 @@ export const specimens: Record<string, Specimen> = {
       '- **Leading a design team**: He built and led the design team, up to 8 designers at its peak. [^CV](/#experience)',
       '- **Regulated healthcare software**: Not quite, but close: Kaia Health’s apps deliver digital therapy for chronic pain. [^Kinetic Design System](/work/kaia-health-kinetic-design-system/#context)',
       '',
-      'Not on his site: API design. Ask him about anything that’s missing or unclear, on [LinkedIn](https://www.linkedin.com/in/cristianserrano) or at cristianserrano@outlook.com.',
+      '**Worth double-checking with him:** API design. You can reach him on [LinkedIn](https://www.linkedin.com/in/cristianserrano) or at cristianserrano@outlook.com.',
     ].join('\n'),
   },
   // three tables in one answer: one inside the text's column, one wider than it, and one with
