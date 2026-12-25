@@ -64,7 +64,7 @@ for (const [name, role] of Object.entries(ROLES)) {
     const name = /^- \*\*(.+?)\*\*/.exec(item)[1], said = item.slice(item.indexOf('**:') + 3);
     const from = /\[\^[^\]]+\]\(([^)#]+)[^)]*\)\s*$/.exec(said);
     if (!from) fail('no source: ' + name);
-    else if (!pages[from[1]]) fail('not a page: ' + from[1]);
+    else if (!pages[from[1]] && from[1] !== '/llms.txt') fail('not a page: ' + from[1]);
     for (const q of said.matchAll(/“([^”]+)”/g)) if (!TEXT.includes(squash(q[1]))) fail('not on the site: ' + q[1]);
     for (const n of said.replace(/\([^)]*\)\s*$/, '').match(/\d[\d.,]*\d|\d/g) || []) if (!TEXT.includes(squash(n))) fail('a number that is not on the site: ' + n);
     if (role.gaps && role.gaps.test(name) && !/^ Not quite/.test(said)) fail('a known gap, met: ' + item);
