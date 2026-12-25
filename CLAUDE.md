@@ -51,7 +51,9 @@ its code and its AI assistant are part of what is being shown.
   the requirement, and says as much. The rest is listed as not on his site. The
   answer opens with a verdict, good or poor and plainly (Cristian, 2026-12-25:
   "don't be timid"), worked out in code from what was found (`level`), never by
-  the model. The words an ad uses for what the site calls something else are
+  the model. That verdict stands for the whole chat: "so is he a good fit?"
+  (`again` in `worker/skills.js`) gets it once more in code, and any other question
+  after it is told it. Character traits in an ad are not counted (`leave`). The words an ad uses for what the site calls something else are
   `alike` in `worker/skills.js`: a requirement wrongly missed is usually fixed
   there. No quotations: he finds a source reads better. `/mcp` offers it as a skill (`skills/list`,
   `skills/get`, `resources/read`; few apps read these yet) and as a prompt.
