@@ -255,6 +255,10 @@ gets one, and so does anything left open or waiting on Cristian.
   The shorthand resets `font-style` and `font-weight`: set those after it.
 - Comments explain why, for a cold reader. Each component file opens with
   the markup it expects. Keep that current when you change markup.
+- When to use a component, and when not, is `RULES` in that same opening
+  comment (csds README): must or should, each with why, a number as a token,
+  and the check's code in brackets where one can tell. Written once: the MCP
+  server and `check_snippet` read it from there.
 
 ### Colour and type
 
@@ -338,6 +342,8 @@ gets one, and so does anything left open or waiting on Cristian.
   current behaviour. `?experiment=KEY:VALUE` sets one, `KEY:base` clears.
   When he picks: make the winner the rule, rerun the checks, delete the
   entry and its styles.
+  One entry is a scenario, not a trial: `chats:many` fills the list of chats
+  to its 20 (`many-chats.ts`), never stored.
 
 ### Accessibility
 
