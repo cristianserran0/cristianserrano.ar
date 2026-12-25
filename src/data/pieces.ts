@@ -96,7 +96,7 @@ export const pieces: Piece[] = [
     cover: kaiaCover,
     hero: kaiaHero,
     alt: 'Kinetic Design System',
-    facts: { category: 'Start-up, Design Systems, Design Operations, Product Design', platforms: 'Web, iOS, Android', role: 'Product Designer, Design System Manager, Design Operations Lead', time: '2 years' },
+    facts: { category: 'B2B SaaS (US), DiGA (Germany), Start-up, Design Systems, Design Operations, Product Design', platforms: 'Web, iOS, Android', role: 'Product Designer, Design System Manager, Design Operations Lead', time: '2 years' },
     featured: true,
   },
   {
@@ -116,7 +116,7 @@ export const pieces: Piece[] = [
     cover: kaiaActivationHero,
     hero: kaiaActivationHero,
     alt: 'Five screens of the Kaia app onboarding: sign-in, an introduction, a question about pain, a summary of the program and basic information.',
-    facts: { category: 'Health tech, Growth, Product Design', platforms: 'iOS, Android, Web', role: 'Product Designer, Growth' },
+    facts: { category: 'B2B SaaS (US), DiGA (Germany), Health tech, Growth, Product Design', platforms: 'iOS, Android, Web', role: 'Product Designer, Growth' },
     featured: true,
   },
   {
