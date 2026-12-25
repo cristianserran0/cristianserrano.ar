@@ -43,7 +43,7 @@ const general = {
   [Q.ai]: { read: [JUSTRELATE, SITE], md: lines(
     'Cristian has designed AI at work and on his own: **JR Coworker** at JustRelate, and the assistant you are using now.',
     '',
-    '- **JR Coworker**, at JustRelate: he led its creation and development. It is a multi-level AI assistant that helps people through the whole experience: from the website, through the platform, and into specific products.',
+    '- **JR Coworker**, at JustRelate: he led its creation. It is an AI agent that does work across the platform, with the same access as the person asking.',
     '- **This site’s assistant**: it stays quiet until asked, knows the page and section you are reading, and answers from the site’s own text. It runs on a free plan and never bills.',
     '- **Designing with an AI pair**: he rebuilt this site with Claude Code as his pair for the code, the checks, and the tests, while he directed the design and made the calls.',
     '',
@@ -78,7 +78,7 @@ const general = {
     '',
     '- **Built and led the design team**, up to 8 designers at its peak, reporting directly to the CEO.',
     '- **Envisioned JustRelate as one platform** around JR Home, to unify the whole product offering: 8+ products from 5 companies.',
-    '- **Led JR Coworker**, a multi-level AI assistant, from the website through the platform into specific products.',
+    '- **Led JR Coworker**, an AI agent that does work across the platform.',
     '',
     'The whole story is in [JustRelate](/work/justrelate-head-of-design/).',
     '',
@@ -142,7 +142,7 @@ const pieces = {
       '3. **What it really was**: “I don’t have time” meant people didn’t see enough value in the therapy. A value problem, not a time problem.',
       '4. **Zooming out**: he redesigned the whole way in, from landing page to first session, in both markets, so the value shows at every step.',
       '',
-      '**Activation rose by 25%**, with one journey that works in every market. The figures in this case study are illustrative, not Kaia’s actual numbers.'),
+      '**Activation rose by 25%**, with one journey that works in every market. The figures in this case study are approximate.'),
     role: lines(
       'Cristian was the **designer on Kaia’s Growth team**.',
       '',

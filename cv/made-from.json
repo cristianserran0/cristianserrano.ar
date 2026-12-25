@@ -1,6 +1,6 @@
 {
-  "src/components/CvExperience.astro": "9b8fbad528ebc208",
-  "src/components/CvMore.astro": "04c6e7b05d5a4a0d",
-  "cv/cv.html": "955be23a14d85683",
+  "src/components/CvExperience.astro": "5d7946b04e3145d9",
+  "src/components/CvMore.astro": "5b3b7ba383d48b68",
+  "cv/cv.html": "f1e168b9f070bc9f",
   "cv/cv.css": "c4395b3bd01fb2dd"
 }
