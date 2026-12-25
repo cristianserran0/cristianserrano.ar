@@ -105,6 +105,19 @@ const PARTLY = [
   [/\be-?commerce\b/i, /\b(?:consumer|B2C)\b/i],
 ];
 export const partly = (item) => PARTLY.some(([is, unless]) => is.test(item) && !(unless && unless.test(item)));
+/* "Degree or equivalent working experience": most ads that name a degree say so,
+   and his years meet it in full (Cristian, 2026-12-25). */
+const DEGREE = /\b(?:degree|bachelor\w*|master[’']?s|diploma|(?:higher|formal|university) education|studium|hochschul\w*|abschluss|ausbildung|licenciatura|título|grado)\b/iu;
+const EQUIVALENT = /\b(?:equivalent|comparable|equal|similar|relevant|practical|work(?:ing)?|professional)\b[^.;\n]{0,40}\bexperience\b|\bor (?:an? )?(?:equivalent|comparable)\b|\b(?:vergleichbar\w*|gleichwertig\w*|entsprechend\w*)\b|\bexperiencia (?:\p{L}+ )?equivalente\b|\bo equivalente\b/iu;
+const YEARS = {
+  en: 'He has 17+ years of experience in product design, design systems, and design operations, and studied Visual Communication Design.',
+  de: 'Er hat über 17 Jahre Erfahrung in Produktdesign, Designsystemen und Design Operations und hat Visual Communication Design studiert.',
+  es: 'Tiene más de 17 años de experiencia en diseño de producto, sistemas de diseño y design operations, y estudió Diseño en Comunicación Visual.',
+};
+export function meets(item, line = '', lang = 'en') {
+  const asked = [item, line].some((t) => DEGREE.test(t) && EQUIVALENT.test(t) && /\b(?:or|oder|o)\b/i.test(t));
+  return DEGREE.test(item) && asked ? { text: YEARS[lang] || YEARS.en, page: 'CV', path: '/' } : null;
+}
 export const checkFit = skill(CHECK_FIT, {
   title: 'Check the fit',
   // for the MCP server's prompt: what the person has to give
@@ -117,6 +130,7 @@ export const checkFit = skill(CHECK_FIT, {
   // lists it in spite of the skill's first step.
   leave: /\b(?:empath\w*|passionate|passion|proactive|self.?starter|self.?motivated|team player|curious|curiosity|humble|humility|positive attitude|can.do|hands.on mentality|detail.oriented|attention to detail|enthusias\w*|resilien\w*|ambitious)\b/i,
   lacks,
+  meets,
   partly,
   again: (q) => AGAIN.test(q.trim()),
   // Clients of Globant, his employer: he worked with them, never at or for them.
