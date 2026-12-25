@@ -126,7 +126,7 @@ its code and its AI assistant are part of what is being shown.
 | `node_modules/csds/` | the design system (WEB-42), its own public repo `cristianserran0/design-system`; the package is `csds` (both were called `ds` until 2026-12-24, and the local clone's folder still is), installed from a tag pinned in `package.json` (`git+https`, so CI needs no keys; the lockfile must say `git+https` too, not `git+ssh`). Since 2026-12-23 it is not in this repo; paths written `csds/…` in comments and here mean inside that package. To change it: `npm run csds:link` points `node_modules/csds` at the clone in `~/Documents/GitHub/ds` (a change there shows at once), commit and tag there (`CHANGELOG.md`, `package.json` version), push the tag, `npm run csds:unlink`, then `npm install "csds@git+https://github.com/cristianserran0/design-system.git#<tag>"` (changing the tag in `package.json` alone leaves the lockfile on the old commit), and check the lockfile's `resolved` has the new commit and starts `git+https`, not `git+ssh`. `tokens/`: every value. `behaviour/`: the scripts the system's components need (tooltip, mode button, side menu and its travelling marker, overflow, scrollbar, header, `appearance-init`); they know nothing of this site, and are served at `/js/` beside the site's own by a small integration in `astro.config.mjs`. What belongs to this site is in `public/js/` (`site-init.js`: the assistant's open state and width, the Experiments trial). Header buttons that travel with the menu carry `data-nav-action`, the one that stays on top `data-nav-top`. `icons/`: the icon set as data (`icons.ts`: Solar, CC BY 4.0, plus six drawings of its own), read by `Icon.astro`, the assistant's React `Icon` and the guide's script. `core/`: what any app can use (`base`, `prose`, `components/`, and `workspace/`: the apps on screen, and their navigation; the names are in its `STRUCTURE.md`). `scoped/`: built to the same rules but used by one app today (entry, work tile, the cards, the end mark, and analytics' own parts); each file says which app in its opening comment ("Level: scoped (…)") and moves to `core/` when a second app needs it, or when Cristian decides. The system reads nothing from the apps |
 | `src/styles/` | `index.css`, the one entry, which imports the system's files, the assistant's stylesheet, and the tools' in the order the cascade needs (do not reorder); `tools/` (experiments, checks, review checks, the styleguide's frames) |
 | `cv/` | the CV's PDF (`public/Cristian-Serrano-CV.pdf`, the "See CV as PDF" button on Home; it opens in a new tab, never forces a download): `cv.html`, a shorter cut of the CV, two pages, written so application systems can read it (its opening comment has the rules); `cv.css`, in points; static Inter files, because a variable font goes into a PDF as drawings. `npm run cv` prints it with Chrome, and the PDF is committed |
-| `csds/scripts/` | the system's checks, which find the system by where they sit: `check-tokens` (the system's folder, plus the app folders named on the command line: `node node_modules/csds/scripts/check-tokens.mjs src public/js`; it also lists tokens nothing reads, which is a report, not a failure), `check-contrast` (reads the system's colour tokens), `snapshot` (renders an app's `dist/`) |
+| `csds/scripts/` | the system's checks, which find the system by where they sit: `check-tokens` (the system's folder, plus the app folders named on the command line: `node node_modules/csds/scripts/check-tokens.mjs src public/js`; it also lists tokens nothing reads, which is a report, not a failure), `check-contrast` (reads the system's colour tokens), `snapshot` (renders an app's `dist/`). With `--json` they answer as data; exit code 1 is violations, 2 is "could not run". Beside them, `csds/mcp/server.mjs` is the system's own MCP server, local and read-only (`list_components`, `get_component`, `check_snippet`): `claude mcp add csds -- node node_modules/csds/mcp/server.mjs` |
 | `scripts/` | this site's own: `cv` (the CV's PDF; `check:cv`, in the build, fails when the CV's words on Home changed and the PDF was not made again), `site-index`, `logo`, `check-mcp` (the MCP server's protocol cases, against a running Worker: `node scripts/check-mcp.mjs <address>/mcp`), `check-fit` (the fit check on four roles with known gaps; each spends one real question) |
 | `LICENSE`, `LICENSE-content` | the code is MIT; the writing, images, and CV are all rights reserved, and logos, Inter, and the Solar icons are others' (2019-2026, from the first commit). Keep the README's licence section and these two agreeing |
 | `public/_headers` | security headers and caching (CSP is strict: `style-src 'self'`) |
@@ -360,8 +360,8 @@ numbers over adjectives.
   if it still happens, restart the server. The built site is unaffected.
 - Pseudo-elements are not allowed inside `:is()`; such a rule silently
   matches nothing.
-- An undefined `var()` passes the token check. Grep after removing a token.
-  (`check:assistant` catches it for the assistant's stylesheet only.)
+- An undefined `var()` fails silently in a browser. Since csds 0.5.0 the token
+  check catches it in stylesheets; a name put together in a script it cannot see.
 - `scripts/site-index.mjs` strips `<template>` content. Anything rendered
   twice in the markup would otherwise be indexed twice.
 - Hand-written contrast parsers gave false passes twice; the check now
@@ -380,7 +380,7 @@ Passing looks like:
 
 ```
 ✓ every value comes from tokens
-✓ self-test: fixtures caught 13/13 violations, 0 false positives
+✓ self-test: fixtures caught 14/14 violations, 0 false positives
 ✓ self-test: 2 appearances × 217 roles all resolved by the browser
 ✓ every pair passes
 [build] Complete!
