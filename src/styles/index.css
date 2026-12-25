@@ -54,6 +54,7 @@
 @import "csds/scoped/work-tile.css";
 @import "csds/scoped/entry.css";
 @import "csds/scoped/end-mark.css";
+@import "csds/scoped/find-bar.css";
 @import "csds/core/components/appearance.css";
 @import "assistant/app/assistant.css";
 @import "./agentic.css";
