@@ -1,5 +1,6 @@
-/* This site's side of the assistant: everything the app in src/assistant/
-   is given (src/assistant/config.ts says what each part is for). The app
+/* This site's side of the assistant: everything the assistant (the package
+   "assistant", its own repository)
+   is given (config.ts in the package says what each part is for). The app
    knows nothing of Cristian or of these pages; this file is where it
    learns. The Worker's counterpart is worker/this-site.js.
 
@@ -8,19 +9,19 @@
    page with starters(). At build time there is no page to read, so the
    room and the case studies are empty there and only starters() is used. */
 
-import { icons } from './icons';
+import { icons } from 'csds/icons/icons';
 // @ts-ignore: plain JavaScript, shared with the Worker
 import { Q, written } from './assistant-answers.js';
-import { type Config, type Option, type Specimen, type Written } from '../assistant/config';
+import { type Config, type Proposal, type Specimen, type Written } from 'assistant/app/config';
 
 interface Piece { slug: string; title: string; client: string; years: string; label: string; role: string; category: string; href: string; thumb?: string }
 interface Room { kind: string; title?: string; label?: string; facts?: { role: string; time?: string; platforms: string } }
 
 // The room the visitor is in and the featured case studies: the
-// #guide-data block Layout.astro writes.
+// #assistant-data block Layout.astro writes.
 let data: { room: Room; pieces: Piece[]; specimens?: Record<string, Specimen> } = { room: { kind: 'other' }, pieces: [] };
 if (typeof document !== 'undefined') {
-  try { data = JSON.parse(document.getElementById('guide-data')!.textContent || ''); } catch { /* no data: the assistant still answers through the AI */ }
+  try { data = JSON.parse(document.getElementById('assistant-data')!.textContent || ''); } catch { /* no data: the assistant still answers through the AI */ }
 }
 const room = data.room;
 const pieces = data.pieces;
@@ -35,14 +36,14 @@ const Q_SPECIAL: string = Q.special, Q_ROLE: string = Q.role;
 const Q_AI: string = Q.ai, Q_SYSTEMS: string = Q.systems, Q_LED: string = Q.led;
 
 /** `piece`: the title of the case study the visitor is on, if they are on one. */
-export function starters(piece?: string): { title: string; options: Option[] } {
+export function starters(piece?: string): { title: string; proposals: Proposal[] } {
   if (piece) {
-    return { title: 'Curious about ' + piece + '?', options: [
+    return { title: 'Curious about ' + piece + '?', proposals: [
       { q: Q_SPECIAL, icon: 'sparkle' },
       { q: Q_ROLE, icon: 'about' },
     ] };
   }
-  return { title: 'What would you like to know?', options: [
+  return { title: 'What would you like to know?', proposals: [
     { q: Q_AI, icon: 'sparkle' },
     { q: Q_SYSTEMS, icon: 'layers' },
     { q: Q_LED, icon: 'people' },
@@ -84,7 +85,7 @@ const FALLBACK = 'Without the AI I only know a few things: Cristian’s work, hi
 /** What the assistant can say without the AI. */
 function answer(q: string): Written {
   const t = q.trim();
-  // the questions the panel offers: the same answers the Worker sends
+  // the questions the assistant offers: the same answers the Worker sends
   const ready = written(t, location.pathname);
   if (ready) return ready;
   if (room.kind === 'piece' && room.facts) {

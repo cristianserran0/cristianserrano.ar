@@ -13,10 +13,10 @@
    on the way BACK (the browser's back button, or a Back arrow).
    Arriving any other way starts at the top.
 
-   On wide screens the page scrolls inside its panel (.page), which a
+   On wide screens the page scrolls inside the main app, which a
    browser does not put back by itself; on phones the window scrolls. */
 (function () {
-  var page = document.querySelector('.page');
+  var page = document.querySelector('[data-app="main"]');
   var here = location.pathname;
   function scroller() {
     return page && getComputedStyle(page).overflowY === 'auto' ? page : (document.scrollingElement || document.documentElement);

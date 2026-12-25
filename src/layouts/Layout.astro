@@ -2,11 +2,11 @@
 import '../styles/index.css';
 import profile from '../data/profile.json';
 import PieceHeader from '../components/PieceHeader.astro';
-import Icon from '../components/Icon.astro';
-import { icons } from '../data/icons';
-import { piece as getPiece, featured, href, aboutCristian } from '../data/pieces';
-import { specimens } from '../data/assistant-specimens';
-import { starters } from '../data/assistant-site';
+import Icon from 'csds/core/components/Icon.astro';
+import { piece as getPiece, aboutCristian } from '../data/pieces';
+import { assistantData } from '../data/assistant-data';
+import { site, starters } from '../data/assistant-site';
+import { firstScreen } from 'assistant/app/first';
 import { getImage } from 'astro:assets';
 import ogDefault from '../assets/og/default.png';
 import portraitSource from '../assets/cristian-serrano.jpg';
@@ -39,7 +39,7 @@ interface Props {
 const pathname = Astro.url.pathname;
 const { title, description, readingTime = false, noindex = false, brief = false, sharePortrait = false, piece, sections = false, moreSpecimens = {} } = Astro.props;
 const current = piece ? getPiece(piece) : undefined;
-/* The menu lists this page's sections (side-nav.js fills it in), under
+/* The menu lists this page's sections (nav.js fills it in), under
    the page's own name: a piece's title, or the page title's first part. */
 const index = !!current || sections;
 const indexTitle = current ? current.title : title.split(' - ')[0];
@@ -52,7 +52,7 @@ const nav = [
   { href: '/contact/', label: 'Contact', current: pathname.startsWith('/contact') },
 ];
 
-/* The menu: the pages of the site, each with its icon (src/data/icons.ts). */
+/* The menu: the pages of the site, each with its icon (csds/icons/icons.ts). */
 const menu = [
   { href: '/', label: 'Cristian Serrano', current: pathname === '/', icon: 'home' },
   { href: '/about/', label: 'About', current: pathname.startsWith('/about'), icon: 'about' },
@@ -62,7 +62,7 @@ const menu = [
 /* The page you are on, as a menu item (Home when on none of them, e.g. the styleguide). */
 const here = menu.find((item) => item.current) || menu[0];
 
-/* What the guide needs to know about the room the visitor is in, and the
+/* What the assistant needs to know about the room the visitor is in, and the
    featured pieces it can name. Data, not code: a JSON block the CSP allows. */
 const room = current
   ? { kind: 'piece', slug: current.slug, title: current.title, client: current.client, years: current.years,
@@ -71,21 +71,9 @@ const room = current
   : pathname.startsWith('/contact') ? { kind: 'contact' }
   : pathname === '/' ? { kind: 'home' }
   : { kind: 'other' };
-/* The icons the guide's script draws itself (its options, the rating
-   thumbs), handed over as data with the rest. */
-const guideIcons = Object.fromEntries(['about', 'arrow-right', 'layers', 'people', 'like', 'dislike', 'copy', 'success', 'danger'].map((n) => [n, icons[n]]));
-/* Each case study's opening image, small, for the cards under an answer
-   that links to it (src/assistant/). 96px: a 48px thumbnail at 2x. */
-const thumbs = Object.fromEntries(await Promise.all(featured.map(async (p) => [p.slug,
-  typeof p.hero === 'string' ? p.hero : (await getImage({ src: p.hero, width: 96, height: 96, fit: 'cover', format: 'webp' })).src])));
-// The assistant's blank state, drawn into the page (below) as the app will draw it.
-const blank = starters(room.kind === 'piece' ? (room as { title: string }).title : undefined);
-const guide = {
-  icons: guideIcons,
-  room,
-  specimens: { ...specimens, ...moreSpecimens },   // written answers for testing the assistant (data/assistant-specimens.ts), and a page's own
-  pieces: featured.map((p) => ({ slug: p.slug, title: p.title, client: p.client, years: p.years, label: aboutCristian(p.label), role: p.facts.role, category: p.facts.category, href: href(p), thumb: thumbs[p.slug] })),
-};
+// The assistant's first screen, drawn into the page (below) by its own components.
+const first = firstScreen({ ...site, blank: starters(room.kind === 'piece' ? (room as { title: string }).title : undefined) }, { close: true, pick: true });
+const forAssistant = assistantData(room, moreSpecimens);
 
 /* ---- search and sharing ----
    One address per page, from the site's real address (astro.config.mjs
@@ -221,23 +209,25 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          "system" stores nothing and sets no attribute: :root carries
          color-scheme: light dark, so the OS is followed natively and live. -->
     <script is:inline src="/js/appearance-init.js"></script>
+    <script is:inline src="/js/site-init.js"></script>
 
     <!-- The upright Inter file, asked for at once rather than after the
          styles are read, so it is usually in place for the first paint
-         (see ds/tokens/type.css). -->
+         (see csds/tokens/type.css). -->
     <link rel="preload" href="/fonts/inter/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/png" href="/favicon.png" sizes="16x16 32x32">
-    <script type="application/json" id="guide-data" set:html={JSON.stringify(guide)} />
-    <!-- Hold the first paint until the guide is rebuilt (see the end of the
+    <script type="application/json" id="assistant-data" set:html={JSON.stringify(forAssistant)} />
+    <!-- Hold the first paint until the assistant is rebuilt (see the end of the
          page), so a page change never shows it half-built. -->
-    <link rel="expect" href="#guide-ready" blocking="render">
+    <link rel="expect" href="#assistant-ready" blocking="render">
     {/* The build joins this run of scripts into one file the browser keeps,
-         and writes appearance-init.js, above, into the page
+         and writes appearance-init.js and site-init.js, above, into the page
          (scripts/page-scripts.mjs). */}
     <script defer is:inline src="/js/header-behaviour.js"></script>
     <script defer is:inline src="/js/appearance.js"></script>
+    <script defer is:inline src="/js/experiments.js"></script>
     <script defer is:inline src="/js/tooltip.js"></script>
-    <script defer is:inline src="/js/side-nav.js"></script>
+    <script defer is:inline src="/js/nav.js"></script>
     <script defer is:inline src="/js/nav-overflow.js"></script>
     <script defer is:inline src="/js/scrollbar.js"></script>
     <script defer is:inline src="/js/back-position.js"></script>
@@ -245,12 +235,10 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
     {process.env.WORKERS_CI_BRANCH === 'alpha' && <script defer is:inline src="/js/alpha-refresh.js"></script>}
     <script defer is:inline src="/js/visits.js"></script>
     {/* The assistant's chat: a React app, bundled by the build into hashed
-         files (never inlined: the CSP). assistant-shell.js, at the end of <body>,
+         files (never inlined: the CSP). assistant-host.js, at the end of <body>,
          starts it without waiting for the scripts above. */}
     <script>
-      import { mount } from '../assistant/main';
-      import { site } from '../data/assistant-site';
-      mount(site);
+      import '../data/assistant-start';
     </script>
     {import.meta.env.DEV && readingTime && <script defer is:inline src="/js/reading-time-estimation.js"></script>}
     {import.meta.env.DEV && <script defer is:inline src="/js/review.js"></script>}
@@ -261,11 +249,11 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
          straight to the page's content. Hidden until it has focus. -->
     <a class="skip-link" href="#content">Skip to content</a>
     <!-- tabindex -1: focusable by script, not in the Tab order; see
-         header-behaviour.js (keyboard scrolling of the panel). -->
-    <div class="page" tabindex="-1">
+         header-behaviour.js (keyboard scrolling of the assistant). -->
+    <div data-app="main" class="portfolio" tabindex="-1">
 
-      <header class="site-header nav-visible">
-        <nav class="site-nav" aria-label="Site">
+      <header class="app-header nav-visible">
+        <nav class="nav-bar" aria-label="Site">
           {/* The top bar (when the menu has no space of its own): a mark,
               then the menu. Home: the pages inline (the first one carries the diamond) where
               they fit, a drop-down on phones. A case study: Back, and
@@ -276,7 +264,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
               </a>
             : null}
           {!index && (
-            <ul class="menu site-links">
+            <ul class="menu nav-links">
               {menu.map((item) => (
                 <li>
                   <a class="menu-item" href={item.href} aria-current={item.current ? 'page' : undefined}>
@@ -290,7 +278,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
           {/* The pages that do not fit in the row, behind one button
               (nav-overflow.js decides which; hidden until it has). */}
           {!index && (
-            <button type="button" class="button site-more" data-type="ghost" data-has-text="false" data-tooltip="start" popovertarget="more-menu" aria-label="More pages" hidden>
+            <button type="button" class="button nav-more" data-type="ghost" data-has-text="false" data-tooltip="start" popovertarget="more-menu" aria-label="More pages" hidden>
               <Icon name="more" filled />
             </button>
           )}
@@ -301,7 +289,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
             <Icon name="chevron-down" />
           </button>
 
-          <div class="site-actions">
+          <div class="app-actions">
             {/* Review checks still waiting for an answer (dev server only; components/Check.astro) */}
             {import.meta.env.DEV && (
               <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-checks-toggle popovertarget="checks" aria-label="Checks">
@@ -309,20 +297,20 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
                 <span class="checks-count" data-checks-count hidden></span>
               </button>
             )}
-            {/* Versions on trial (data/experiments.ts). Not on the live site: shown only where <html experiments> is set (appearance-init.js). */}
+            {/* Versions on trial (data/experiments.ts). Not on the live site: shown only where <html experiments> is set (site-init.js). */}
             {experiments.length
-              ? <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-experiments-toggle popovertarget="experiments" aria-label="Experiments">
+              ? <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-experiments-toggle popovertarget="experiments" aria-label="Experiments">
                   <Icon name="flask" twin />
                 </button>
-              : <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-experiments-toggle aria-disabled="true" aria-label="No ongoing experiments">
+              : <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-experiments-toggle aria-disabled="true" aria-label="No ongoing experiments">
                   <Icon name="flask" />
                 </button>}
-            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-scheme-cycle aria-label="Mode: system">
+            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-scheme-cycle aria-label="Mode: system">
               <Icon name="system" data-mode="system" />
               <Icon name="dark" data-mode="dark" />
               <Icon name="light" data-mode="light" />
             </button>
-            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-toggle aria-controls="assistant" aria-expanded="false" aria-label="Ask AI">
+            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-nav-top data-assistant-toggle aria-controls="assistant" aria-expanded="false" aria-label="Ask AI">
               <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 2.25Q9.5 6.5 13.75 8 9.5 9.5 8 13.75 6.5 9.5 2.25 8 6.5 6.5 8 2.25Z"/></svg>
             </button>
           </div>
@@ -384,8 +372,8 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
 </header>
 
-      <div class="page-frame">
-        <nav class="side-nav" aria-label={index ? 'On this page' : 'Menu'}>
+      <div class="app-frame">
+        <nav class="nav-rail" aria-label={index ? 'On this page' : 'Menu'}>
           <div>
             {index ? (
               <>
@@ -410,8 +398,8 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
             )}
           </div>
         </nav>
-      <div class="page-body">
-        <main class="prose" id="content" tabindex="-1" data-brief={brief || undefined}>
+      <div class="app-body">
+        <main data-content class="prose" id="content" tabindex="-1" data-brief={brief || undefined}>
           {piece && <PieceHeader slug={piece} readingTime={readingTime} />}
           <slot />
         </main>
@@ -425,145 +413,26 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
 
     </div>
 
-    <aside class="assistant" id="assistant" aria-label="Assistant">
-      <header class="assistant-header">
-        <!-- The title is the chat's: its first question, "New chat" while
-             it is empty, and nothing at all before there is any chat. It
-             opens the list of chats, with New chat last (src/assistant/
-             fills it and shows it). -->
-        <h2 hidden>
-          <button type="button" class="assistant-title" popovertarget="assistant-chats" aria-haspopup="true">
-            <span data-chat-title>New chat</span>
-            <Icon name="chevron-down" />
-          </button>
-        </h2>
-        <div class="dropdown assistant-chats" id="assistant-chats" popover>
-          <p class="menu-label">Chats</p>
-          <ul class="menu" data-chat-list></ul>
-          <button type="button" class="menu-item" data-chat-new><Icon name="add" /><span>New chat</span></button>
-          <!-- for screen readers: how to move a chat, and where it went -->
-          <p id="assistant-chats-how" hidden>Alt and the arrow keys move it.</p>
-          <p class="assistant-chats-status" role="status"></p>
-        </div>
-        <div class="assistant-actions">
-          <button type="button" class="button" data-type="ghost" data-has-text="false" popovertarget="guide-menu" aria-label="More options">
-            <Icon name="more" filled />
-          </button>
-          <!-- More options, for the open chat: rename it, keep it for the next
-               visit, and delete it. A dropdown (ds: dropdown.css), a native
-               popover: no script to open, close or dismiss it. -->
-          <div class="dropdown" id="guide-menu" popover>
-            <header class="dropdown-title"><strong>New chat</strong><small>Not kept</small></header>
-            <div class="menu-separator" role="separator"></div>
-            <ul class="menu">
-              <li><button type="button" class="menu-item" data-assistant-rename disabled><Icon name="pen" twin /><span>Rename chat</span></button></li>
-              <li><button type="button" class="menu-item" data-guide-keep aria-pressed="false"><Icon name="bookmark" twin /><span>Keep this chat<small>for your next visit</small></span><Icon name="check" data-mark /></button></li>
-              <li class="menu-separator" role="separator"></li>
-              <li><button type="button" class="menu-item" data-tone="danger" data-assistant-clear disabled><Icon name="trash" /><span>Delete chat<small>It can’t be brought back.</small></span></button></li>
-            </ul>
-          </div>
-          <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-assistant-close aria-label="Close AI">
-            <Icon name="close" />
-          </button>
-        </div>
-      </header>
-
-      <div class="assistant-thread">
-        <!-- The blank state: until the first question, a title and the
-             questions that fit the page (src/data/assistant-site.ts). Drawn here
-             so it is there before the app has loaded; the app draws the same
-             markup when it takes over, and assistant-shell.js remembers a
-             question picked in the meantime (data-q). -->
-        <section class="assistant-empty" aria-labelledby="guide-empty-title">
-          <span class="assistant-mark" aria-hidden="true"></span>
-          <h3 id="guide-empty-title" data-empty-title>{blank.title}</h3>
-          <ul class="assistant-options" data-empty-options>
-            {blank.options.map((o) => (
-              <li>
-                <button type="button" data-q={o.q}>
-                  <span>{o.icon === 'sparkle'
-                    ? <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 2.25Q9.5 6.5 13.75 8 9.5 9.5 8 13.75 6.5 9.5 2.25 8 6.5 6.5 8 2.25Z" /></svg>
-                    : <Icon name={o.icon} />}</span>
-                  <strong>{o.q}</strong>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <ol class="assistant-log" aria-live="polite"></ol>
-        <button type="button" class="assistant-jump" data-tooltip="top" aria-label="Jump to latest" hidden>
-          <Icon name="arrow-down" />
-        </button>
-      </div>
-
-      <form class="assistant-composer">
-        <!-- The parts of the page the visitor pointed at (the target button
-             below), each a chip with its ×. The page itself always goes
-             with a question and has no chip. Filled by the app. -->
-        <p class="assistant-context" hidden></p>
-        <!-- A screenshot pasted into the box (⌘V / Ctrl + V), until it is sent or removed. -->
-        <figure class="assistant-attachment" hidden>
-          <img alt="Pasted screenshot" />
-          <button type="button" class="button" data-type="ghost" data-size="xs" data-has-text="false" data-tooltip="start" aria-label="Remove screenshot">
-            <Icon name="close" />
-          </button>
-        </figure>
-        <textarea rows="2" aria-label="Message" placeholder="Something else…" data-placeholder-chat="Ask about Cristian’s experience…"></textarea>
-        <div>
-          <!-- Attach a screenshot (the same as pasting or dropping one). -->
-          <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="start" aria-label="Add a screenshot" data-attach>
-            <Icon name="paperclip" />
-          </button>
-          <input type="file" accept="image/png, image/jpeg, image/webp" hidden data-attach-file />
-          <!-- Point at a part of the page, to ask about it (assistant-shell.js, "picking"). -->
-          <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="start" aria-label="Pick from the page" aria-pressed="false" data-pick>
-            <Icon name="target" twin />
-          </button>
-          <!-- How long the question is, from near the limit (src/assistant/ LIMIT). -->
-          <p class="assistant-count" id="assistant-count" hidden></p>
-          <!-- Send; while an answer streams it becomes Stop, in the same place. -->
-          <button type="submit" class="button" data-has-text="false" data-tooltip="end" aria-label="Send" disabled>
-            <Icon name="arrow-up" data-icon="send" />
-            <Icon name="stop" filled data-icon="stop" />
-          </button>
-        </div>
-      </form>
-      <p class="assistant-disclaimer">AI can make mistakes. Check what matters.</p>
-
-      <!-- Feedback on an answer. A modal of THIS panel only: its backdrop
-           covers the guide, never the page. See ds/core/components/modal.css. -->
-      <div class="panel-modal" data-feedback hidden>
-        <dialog open aria-modal="true" aria-labelledby="feedback-title">
-          <form>
-            <header class="modal-header">
-              <h3 id="feedback-title" data-feedback-title>What went wrong?</h3>
-              <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-feedback-cancel aria-label="Skip">
-                <Icon name="close" />
-              </button>
-            </header>
-            <ul class="chips feedback-reasons" data-feedback-reasons aria-label="Reasons"></ul>
-            <textarea class="field" rows="3" aria-label="Anything to add? (optional)" placeholder="Anything to add? (optional)"></textarea>
-            <div>
-              <button type="submit" class="button"><span>Send</span></button>
-            </div>
-          </form>
-        </dialog>
-      </div>
+    <!-- Its first screen, drawn by the assistant's own components (the package assistant
+         first.tsx): there with the page, and the same as what the app draws when
+         it takes over. -->
+    <aside data-app="beside" data-remember="assistant" class="assistant" id="assistant" aria-label="Assistant" data-waiting>
+      <Fragment set:html={first} />
     </aside>
 
-    <!-- The handle between the page and the guide: drag (or arrow keys)
-         to resize the guide. Wide screens with the guide open only. -->
-    <div class="panel-resizer" role="separator" aria-orientation="vertical"
+    <!-- The handle between the two apps: drag (or arrow keys) to resize
+         them. Wide screens with the assistant open only. -->
+    <div class="app-separator" role="separator" aria-orientation="vertical"
          aria-label="Resize the assistant" aria-controls="assistant" tabindex="0"></div>
 
-    <!-- Not deferred: it runs here, before the first paint, so the panel
+    <!-- Not deferred: it runs here, before the first paint, so the assistant
          works when the page appears (open, close, its width, the shortcut
          keys). The marker after it releases the render block set in <head>.
-         The chat inside the panel is the React app loaded in <head>
-         (src/assistant/), which takes over when it arrives. -->
+         The assistant is the React app loaded in <head> (the package assistant),
+         which takes over its first screen when it arrives. -->
     <!-- The selection's menu: on selected text of the page or of an answer,
          Copy it, or take it to the assistant as context ("Ask about this":
-         a chip in its input). Placed at the selection by assistant-shell.js
+         a chip in its input). Placed at the selection by assistant-host.js
          ("the selection's menu"); 664px and up. -->
     <div class="selection-menu" role="toolbar" aria-label="Selected text" data-selection-menu>
       <button type="button" class="button" data-type="ghost" data-size="sm" data-selection-copy>
@@ -573,7 +442,9 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
         <Icon name="text-ask" /><span>Ask about this</span>
       </button>
     </div>
-    <script is:inline src="/js/assistant-shell.js"></script>
-    <span id="guide-ready" hidden></span>
+    <script is:inline src="/js/workspace.js"></script>
+    <script is:inline src="/js/assistant-waiting.js"></script>
+    <script is:inline src="/js/assistant-host.js"></script>
+    <span id="assistant-ready" hidden></span>
   </body>
 </html>

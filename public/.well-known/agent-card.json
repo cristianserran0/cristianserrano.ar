@@ -1,7 +1,7 @@
 {
   "protocolVersion": "0.3.0",
   "name": "Cristian Serrano's assistant",
-  "description": "Answers questions about Cristian Serrano, a product design leader: his work, case studies, CV, and how his website is built. It answers only from what his website says.",
+  "description": "Answers questions about Cristian Serrano, a product design leader: his work, case studies, CV, and how his website is built. It answers only from what his website says. If a call times out, send the same message again with the same messageId: within ten minutes you get the first answer.",
   "url": "https://cristianserrano.ar/api/a2a",
   "preferredTransport": "JSONRPC",
   "version": "1.0.0",
@@ -36,6 +36,18 @@
         "What is Cristian doing now?",
         "Where has he built design systems?",
         "Where has he led teams?"
+      ]
+    },
+    {
+      "id": "check-fit",
+      "name": "Check the fit",
+      "description": "Goes through a job description, one requirement at a time, says whether he fits, and answers each with where the website shows it, or that it is not there. Send the job description as text.",
+      "tags": [
+        "hiring",
+        "job description"
+      ],
+      "examples": [
+        "Check how Cristian fits this role: …"
       ]
     }
   ]

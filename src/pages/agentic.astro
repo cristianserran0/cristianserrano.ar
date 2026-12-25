@@ -1,0 +1,88 @@
+---
+/* The agentic site, first pass (WEB-88): the assistant first, then what a
+   recruiter may want done, the experience, and the work. Built for the
+   previews only (astro.config.mjs).
+
+   An agent here writes; the visitor sends. Nothing they type is stored or
+   leaves their browser, except a question to the assistant. */
+import Agentic from '../layouts/Agentic.astro';
+import profile from '../data/profile.json';
+import CvExperience from '../components/CvExperience.astro';
+import WorkTiles from '../components/WorkTiles.astro';
+import Icon from 'csds/core/components/Icon.astro';
+
+const agents = [
+  { id: 'fit', icon: 'target', name: 'Check the fit', line: 'Paste a job description. It goes through it, requirement by requirement.' },
+  { id: 'invite', icon: 'pen', name: 'Invite me', line: 'A call, an interview, or the offer. It writes, you send.' },
+  { id: 'yours', icon: 'control', name: 'Send your own agent', line: 'Mine answers other agents too.' },
+];
+const kinds = [
+  { value: 'call', label: 'A call' },
+  { value: 'interview', label: 'An interview' },
+  { value: 'offer', label: 'The offer' },
+];
+const addresses = [
+  { label: 'MCP server', path: '/mcp' },
+  { label: 'Agent card (A2A)', path: '/.well-known/agent-card.json' },
+];
+---
+<Agentic title="Cristian Serrano - Agentic" description={profile.summary}>
+  <section id="agents">
+    <h2>Agents</h2>
+    <ul class="agents">
+      {agents.map((a) => (
+        <li>
+          <button type="button" data-agent-open={a.id}>
+            <Icon name={a.icon} />
+            <strong>{a.name}</strong>
+            <span>{a.line}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <CvExperience toggle />
+
+  <section id="work">
+    <h2>Work</h2>
+    <WorkTiles heading="h3" />
+  </section>
+
+  <Fragment slot="agents">
+    <form class="agent" data-agent="fit" data-name="Check the fit" hidden>
+      <div class="form-item">
+        <label for="fit-text">Job description</label>
+        <textarea class="field" id="fit-text" rows="12" required></textarea>
+      </div>
+      <button type="submit" class="button"><span>Check it</span></button>
+    </form>
+
+    <form class="agent" data-agent="invite" data-name="Invite me" hidden>
+      <div class="segmented" role="group" aria-label="What for">
+        {kinds.map((k, i) => <button type="button" data-kind={k.value} aria-pressed={i === 0 ? 'true' : 'false'}>{k.label}</button>)}
+      </div>
+      <div class="form-item"><label for="invite-name">Your name</label><input class="field" id="invite-name" type="text" autocomplete="name"></div>
+      <div class="form-item"><label for="invite-company">Company</label><input class="field" id="invite-company" type="text" autocomplete="organization"></div>
+      <div class="form-item"><label for="invite-when">When</label><input class="field" id="invite-when" type="datetime-local"></div>
+      <div class="form-item"><label for="invite-note">Anything else <small>- Optional</small></label><textarea class="field" id="invite-note" rows="2"></textarea></div>
+      <output class="agent-draft" aria-live="off" data-draft></output>
+      <div class="agent-actions">
+        <a class="button" data-email href="mailto:cristianserrano@outlook.com"><span>Open in your email</span></a>
+        <button type="button" class="button" data-type="outlined" data-calendar disabled><span>Add to your calendar</span></button>
+      </div>
+    </form>
+
+    <section class="agent" data-agent="yours" data-name="Send your own agent" hidden>
+      {addresses.map((a) => (
+        <div class="form-item">
+          <label for={'address' + a.path.replace(/\W+/g, '-')}>{a.label}</label>
+          <div class="agent-address">
+            <input class="field" id={'address' + a.path.replace(/\W+/g, '-')} type="text" readonly value={new URL(a.path, Astro.site).href}>
+            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-copy aria-label="Copy"><Icon name="copy" /></button>
+          </div>
+        </div>
+      ))}
+    </section>
+  </Fragment>
+</Agentic>

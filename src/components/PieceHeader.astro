@@ -20,7 +20,7 @@ const hero = await heroOf(p);
   </hgroup>
   {p.opening.map((t) => <p>{t}</p>)}
   {p.note && <p class="note">{p.note}</p>}
-  {p.live && <p><a class="button" data-type="ghost" href={p.live.href} target="_blank"><span>{p.live.text}</span></a></p>}
+  {p.live && <p><a class="button" data-type="ghost" href={p.live.href} target="_blank" rel="noopener"><span>{p.live.text}</span></a></p>}
   <PieceFacts slug={slug} />
   <figure class="wide">
     <img src={hero.src} width={hero.attributes.width} height={hero.attributes.height} alt="" loading="eager" fetchpriority="high" decoding="async">

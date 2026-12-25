@@ -4,13 +4,13 @@
    streaming, its thinking step, its cards -- with a written answer
    instead of the model's, so nothing is called and nothing is stored.
    Each button opens the assistant and streams one specimen in a chat of its
-   own (src/assistant/, "the assistant patterns page"). The specimens are in
+   own (the package assistant, "the assistant patterns page"). The specimens are in
    src/data/assistant-specimens.ts, and the answers written ahead for the
    questions the assistant offers are in src/data/assistant-answers.js; typing "assistant patterns: short" or "assistant
    patterns: full" into the assistant plays them too, on any page.
 
    Not a real page: hidden from search engines, from the assistant's index
-   (scripts/guide-index.mjs skips noindex pages) and from the sitemap
+   (scripts/site-index.mjs skips noindex pages) and from the sitemap
    (astro.config.mjs). */
 import Layout from '../layouts/Layout.astro';
 // @ts-ignore: plain JavaScript, shared with the Worker
@@ -38,6 +38,7 @@ const moreSpecimens = Object.fromEntries(answers.map((a) => [a.key, { question: 
     <button type="button" class="button" data-type="outlined" data-assistant-specimen="short"><span>A short answer</span></button>
     <button type="button" class="button" data-type="outlined" data-assistant-specimen="full"><span>Every block</span></button>
     <button type="button" class="button" data-type="outlined" data-assistant-specimen="tables"><span>Tables</span></button>
+    <button type="button" class="button" data-type="outlined" data-assistant-specimen="sources"><span>Sources</span></button>
   </p>
   <section>
     <h2>Written answers</h2>

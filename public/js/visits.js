@@ -5,7 +5,7 @@
 
    Not at all for browsers that ask not to be tracked (Global Privacy
    Control, Do Not Track), nor on the dev server or /analytics/ itself.
-   src/assistant/ reads window.Visits.on to tell the assistant the same.
+   assistant-host.js reads window.Visits.on to tell the assistant the same.
 
    The ?r= tag: a link like cristianserrano.ar/?r=doctolib, from a CV or a
    cover letter, says which application the visit came from. It is sent
@@ -35,12 +35,12 @@
   }
 
   // ---- how far it was read: 25, 50, 75, 100% of the page, once each ----
-  // Wide layouts scroll the page panel; phones scroll the window.
+  // Wide layouts scroll the portfolio; phones scroll the window.
   var marks = [25, 50, 75, 100], reached = 0;
   function depth() {
-    var panel = document.querySelector('.page');
-    var el = panel && getComputedStyle(panel).overflowY === 'auto' ? panel : document.documentElement;
-    var seen = el === panel ? panel.scrollTop + panel.clientHeight : window.scrollY + window.innerHeight;
+    var app = document.querySelector('[data-app="main"]');
+    var el = app && getComputedStyle(app).overflowY === 'auto' ? app : document.documentElement;
+    var seen = el === app ? app.scrollTop + app.clientHeight : window.scrollY + window.innerHeight;
     var pct = el.scrollHeight ? (seen / el.scrollHeight) * 100 : 100;
     while (reached < marks.length && pct >= marks[reached] - 2) send({ type: 'scroll', detail: marks[reached++] });
   }
@@ -53,7 +53,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a) {
-      if (e.target.closest && e.target.closest('[data-assistant-toggle]') && !document.documentElement.hasAttribute('assistant')) send({ type: 'agent', detail: 'opened' });
+      if (e.target.closest && e.target.closest('[data-assistant-toggle]') && !document.documentElement.hasAttribute('beside')) send({ type: 'agent', detail: 'opened' });
       return;
     }
     var href = a.getAttribute('href');

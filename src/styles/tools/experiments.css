@@ -12,7 +12,7 @@
    </div>
 
    Not for visitors: the button exists only where <html experiments> is
-   set, which appearance-init.js does everywhere except on the live
+   set, which public/js/site-init.js does everywhere except on the live
    address. */
 
 @layer components {
@@ -45,7 +45,7 @@
       right: anchor(right);
     }
   }
-  /* phones: the height said outright, as the page menu's (side-nav.css) */
+  /* phones: the height said outright, as the page menu's (nav.css) */
   @media (max-width: 663px) {
     .experiments { top: calc(var(--header-height) - var(--space-2)); }
   }
@@ -55,12 +55,12 @@
    The drawing for the mode in force shows. No scheme on <html> means the
    system decides. */
 [experiment-figures="dark"][scheme="dark"] .prose {
-  & picture[data-scheme="dark"] { display: inline; }
-  & picture[data-scheme="light"] { display: none; }
+  & .drawing[data-scheme="dark"] { display: contents; }
+  & .drawing[data-scheme="light"] { display: none; }
 }
 @media (prefers-color-scheme: dark) {
   [experiment-figures="dark"]:not([scheme]) .prose {
-    & picture[data-scheme="dark"] { display: inline; }
-    & picture[data-scheme="light"] { display: none; }
+    & .drawing[data-scheme="dark"] { display: contents; }
+    & .drawing[data-scheme="light"] { display: none; }
   }
 }

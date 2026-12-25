@@ -1,13 +1,13 @@
 /* Alpha only (Layout.astro leaves it out of other builds): the preview follows new builds by itself. Every 30 seconds,
    and when the tab comes back into view, it asks /version.json (written by
-   scripts/guide-index.mjs at each build: the commit, or the build time);
+   scripts/site-index.mjs at each build: the commit, or the build time);
    when the answer changes, the page reloads and comes back to where it was
    scrolled. Does nothing anywhere else -- beta and the live site never
    reload on their own. */
 (function () {
   if (!/^alpha-/.test(location.hostname)) return;
   var KEY = 'alpha-refresh';
-  var page = document.querySelector('.page');
+  var page = document.querySelector('[data-app="main"]');
   function scroller() {
     return page && getComputedStyle(page).overflowY === 'auto' ? page : (document.scrollingElement || document.documentElement);
   }

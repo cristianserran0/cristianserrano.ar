@@ -3,8 +3,8 @@
    assistant plays one, streamed like the AI's, from the buttons on
    /assistant-patterns/ or when "assistant patterns: short" or "assistant patterns:
    full" is typed into it, on any page. The browser does it all
-   (src/assistant/); the Worker is never called. Handed over in the
-   #guide-data block (Layout.astro). */
+   (the package assistant); the Worker is never called. Handed over in the
+   #assistant-data block (Layout.astro). */
 export type Specimen = { question: string; read: { title: string; path: string }[]; answer: string; suggestions?: string[] };
 
 export const specimens: Record<string, Specimen> = {
@@ -56,6 +56,21 @@ export const specimens: Record<string, Specimen> = {
       '---',
       '',
       'Ask about any layer for the details, or open one of the case studies below.',
+    ].join('\n'),
+  },
+  // a role checked (worker/skills.js): a verdict, then a sentence and its source each
+  sources: {
+    question: 'Would Cristian fit this role?',
+    read: [{ title: 'Home', path: '/' }, { title: 'JustRelate', path: '/work/justrelate-head-of-design/' }],
+    answer: [
+      '**He’s a good fit, with some gaps.** His site shows 3 of the 5 things the role asks for, and comes close on 1.',
+      '',
+      '- **B2B SaaS**: JustRelate, where he is Head of Design, is a B2B SaaS platform. [^JustRelate](/work/justrelate-head-of-design/)',
+      '- **AI products**: He led the creation of JR Coworker, an AI agent that does work across the platform. [^CV](/#experience)',
+      '- **Leading a design team**: He built and led the design team, up to 8 designers at its peak. [^CV](/#experience)',
+      '- **Regulated healthcare software**: Not quite, but close: Kaia Health’s apps deliver digital therapy for chronic pain. [^Kinetic Design System](/work/kaia-health-kinetic-design-system/#context)',
+      '',
+      '**Worth double-checking with him:** API design. You can reach him on [LinkedIn](https://www.linkedin.com/in/cristianserrano) or at cristianserrano@outlook.com.',
     ].join('\n'),
   },
   // three tables in one answer: one inside the text's column, one wider than it, and one with

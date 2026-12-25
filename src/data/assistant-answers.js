@@ -1,5 +1,5 @@
 /* The assistant's written answers to the questions it offers: the topics
-   on the blank panel (on every page), the two on each case study, and
+   on the empty assistant (on every page), the two on each case study, and
    "What is Cristian doing now?".
 
    A suggested question is asked far more often than any other, and its
@@ -8,7 +8,7 @@
    stream as the AI's (worker/this-site.js, `quick`), recorded like any
    answer with the outcome "written"; the browser uses the same text when
    the Worker can't be reached (assistant-site.ts). Anything typed in the
-   visitor's own words still goes to the model.
+   visitor's own words still goes to the model, except about his education.
 
    Written to the rules the model is given (worker/this-site.js, SYSTEM):
    third person, only what the pages say, clients are not employers, links
@@ -43,7 +43,7 @@ const general = {
   [Q.ai]: { read: [JUSTRELATE, SITE], md: lines(
     'Cristian has designed AI at work and on his own: **JR Coworker** at JustRelate, and the assistant you are using now.',
     '',
-    '- **JR Coworker**, at JustRelate: he led its creation and development. It is a multi-level AI assistant that helps people through the whole experience: from the website, through the platform, and into specific products.',
+    '- **JR Coworker**, at JustRelate: he led its creation. It is an AI agent that does work across the platform, with the same access as the person asking.',
     '- **This site’s assistant**: it stays quiet until asked, knows the page and section you are reading, and answers from the site’s own text. It runs on a free plan and never bills.',
     '- **Designing with an AI pair**: he rebuilt this site with Claude Code as his pair for the code, the checks, and the tests, while he directed the design and made the calls.',
     '',
@@ -78,7 +78,7 @@ const general = {
     '',
     '- **Built and led the design team**, up to 8 designers at its peak, reporting directly to the CEO.',
     '- **Envisioned JustRelate as one platform** around JR Home, to unify the whole product offering: 8+ products from 5 companies.',
-    '- **Led JR Coworker**, a multi-level AI assistant, from the website through the platform into specific products.',
+    '- **Led JR Coworker**, an AI agent that does work across the platform.',
     '',
     'The whole story is in [JustRelate](/work/justrelate-head-of-design/).',
     '',
@@ -142,7 +142,7 @@ const pieces = {
       '3. **What it really was**: “I don’t have time” meant people didn’t see enough value in the therapy. A value problem, not a time problem.',
       '4. **Zooming out**: he redesigned the whole way in, from landing page to first session, in both markets, so the value shows at every step.',
       '',
-      '**Activation rose by 25%**, with one journey that works in every market. The figures in this case study are illustrative, not Kaia’s actual numbers.'),
+      '**Activation rose by 25%**, with one journey that works in every market. The figures in this case study are approximate.'),
     role: lines(
       'Cristian was the **designer on Kaia’s Growth team**.',
       '',
@@ -257,10 +257,35 @@ const pieces = {
 const same = (a, b) => a.trim().replace(/[’‘]/g, "'").toLowerCase() === b.replace(/[’‘]/g, "'").toLowerCase();
 const slash = (p) => String(p || '').replace(/\/?$/, '/');
 
+/* His education, asked in the visitor's own words: often asked, always the same,
+   and all of it on the CV. Not a job description, nor "take me to his education". */
+const CONTACT = '[LinkedIn](https://www.linkedin.com/in/cristianserrano)';
+const EDUCATION = {
+  en: `He studied **Visual Communication Design** at Universidad Nacional de La Plata, from 2006 to 2013, and was a teaching assistant there. From 2020 to 2021 he studied **UX/UI Design** at Acámica. With that come 17+ years of experience in product design, design systems, and design operations.\n\nFor anything more about it, ask him on ${CONTACT} or at cristianserrano@outlook.com.`,
+  de: `Er hat **Visual Communication Design** an der Universidad Nacional de La Plata studiert, von 2006 bis 2013, und war dort auch Tutor. Von 2020 bis 2021 hat er **UX/UI Design** bei Acámica gelernt. Dazu kommen über 17 Jahre Erfahrung in Produktdesign, Designsystemen und Design Operations.\n\nFür alles Weitere dazu ist er auf ${CONTACT} oder unter cristianserrano@outlook.com erreichbar.`,
+  es: `Estudió **Diseño en Comunicación Visual** en la Universidad Nacional de La Plata, de 2006 a 2013, donde también fue ayudante de cátedra. De 2020 a 2021 estudió **UX/UI Design** en Acámica. A eso se suman más de 17 años de experiencia en diseño de producto, sistemas de diseño y design operations.\n\nPara cualquier otra cosa sobre esto, puedes escribirle en ${CONTACT} o a cristianserrano@outlook.com.`,
+};
+const STUDIES = {
+  de: /(?:hochschul|universität|studium|studiert|abschluss|ausbildung|bachelor|diplom)/i,
+  es: /(?:universitari|título|licenciad|licenciatura|qué estudió|dónde estudió|sus estudios|graduó|graduad[oa]|formación|carrera)/i,
+  en: /\b(?:degree|graduat\w*|bachelor\w*|master[’']?s|diploma|university|college|education\w*|alma mater|(?:he|cristian) stud(?:y|ied)|his studies)\b/i,
+};
+const GERMAN = /\b(?:hat|ist|er|seine?|was|wo|welche\w*|einen?|und)\b/i, SPANISH = /[¿áéíóúñ]|\b(?:tiene|es|qué|dónde|cuál|su|sus|un|una)\b/i;
+const MOVE = /\b(?:take|bring|show|go to (?:his|the)|scroll|zeig\w*|bring\w*|muéstra\w*|llév\w*)\b|\bwhere(?:[’']s| is)\b/i;
+// "Did he finish it?", right after that answer
+const FOLLOWS = /\b(?:finish\w*|complet\w*|end(?:ed)?|title|abgeschlossen|beendet|fertig|terminó|completó|recibió)\b/i;
+function education(question, before) {
+  const q = question.trim();
+  if (q.length > 160 || q.includes('\n') || MOVE.test(q)) return null;
+  const lang = GERMAN.test(q) && STUDIES.de.test(q) ? 'de' : SPANISH.test(q) && STUDIES.es.test(q) ? 'es' : STUDIES.en.test(q) ? 'en'
+    : FOLLOWS.test(q) ? Object.keys(EDUCATION).find((l) => String(before).startsWith(EDUCATION[l].slice(0, 40))) : '';
+  return lang ? { md: EDUCATION[lang], read: [HOME], suggestions: [Q.systems, Q.led, Q.now] } : null;
+}
+
 /** The written answer to a suggested question asked on `path`, or null:
     { md, read: [{ title, path }], suggestions }. A link to the page the
     visitor is on becomes its plain name. */
-export function written(question, path) {
+export function written(question, path, before = '') {
   const here = slash(path);
   let found = null;
   const piece = pieces[here];
@@ -270,7 +295,7 @@ export function written(question, path) {
     const q = Object.keys(general).find((k) => same(question, k));
     if (q) found = { ...general[q], suggestions: [Q.ai, Q.systems, Q.led, Q.now].filter((s) => s !== q) };
   }
-  if (!found) return null;
+  if (!found) return education(question, before);
   const md = found.md.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (all, text, href) => (href.startsWith('/') && slash(href) === here ? text : all));
   return { md, read: found.read, suggestions: found.suggestions };
 }

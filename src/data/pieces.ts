@@ -1,12 +1,12 @@
 /* The pieces: one entry per case study, written once and read everywhere
    -- Home (under their position, src/data/positions.ts), each piece's
-   opening and its card on Home, and the guide (also as plain data
-   for its AI: /guide/pieces.json).
+   opening and its card on Home, and the assistant (also as plain data
+   for its AI: /site/pieces.json).
 
    `label` is one sentence, FIRST person like the rest of the site
    ("I built…"), or with no subject at all. DRAFTS, adapted from each
    page's meta description -- rewrite them in your own words.
-   The guide and the search-engine data talk ABOUT Cristian, so they take
+   The assistant and the search-engine data talk ABOUT Cristian, so they take
    the label through aboutCristian() below: "I built…" -> "Cristian built…".
 
    Order matters: it is the order the featured pieces are listed in,
@@ -57,7 +57,7 @@ export interface Piece {
              yet, never filled with the position's dates
        role  the part played in it. Not shown in the facts: the label says
              it better ("as the only designer assigned to it full time").
-             Kept for the guide and for search engines. */
+             Kept for the assistant and for search engines. */
   facts: { category: string; platforms: string; role: string; time?: string };
   featured: boolean;
 }
@@ -73,7 +73,7 @@ export const pieces: Piece[] = [
     line: 'I led Design as we built a platform from a group of separate products.',
     opening: [
       'I led Design as we built a platform from a group of separate products, and helped the company go from a house of brands to a branded house.',
-      'Six websites are now one, the products share one name, and designers who worked apart work as one team.',
+      'Six websites are now one, the products share one name, and designers who worked apart work as one team. I also led Coworker, the AI agent that works across the platform.',
     ],
     cover: justrelateCover,
     coverFocus: 'end',
@@ -96,7 +96,7 @@ export const pieces: Piece[] = [
     cover: kaiaCover,
     hero: kaiaHero,
     alt: 'Kinetic Design System',
-    facts: { category: 'Start-up, Design Systems, Design Operations, Product Design', platforms: 'Web, iOS, Android', role: 'Product Designer, Design System Manager, Design Operations Lead', time: '2 years' },
+    facts: { category: 'B2B SaaS (US), DiGA (Germany), Start-up, Design Systems, Design Operations, Product Design', platforms: 'Web, iOS, Android', role: 'Product Designer, Design System Manager, Design Operations Lead', time: '2 years' },
     featured: true,
   },
   {
@@ -112,11 +112,11 @@ export const pieces: Piece[] = [
       'I redesigned the journey from sign-up to first session in two markets, after a first attempt had lowered activation by about a fifth.',
       'The second one raised it by 25%, and left us with one way in that worked in every market.',
     ],
-    note: 'The figures in this case study are illustrative, not Kaia’s actual numbers.',
+    note: 'The figures in this case study are approximate.',
     cover: kaiaActivationHero,
     hero: kaiaActivationHero,
     alt: 'Five screens of the Kaia app onboarding: sign-in, an introduction, a question about pain, a summary of the program and basic information.',
-    facts: { category: 'Health tech, Growth, Product Design', platforms: 'iOS, Android, Web', role: 'Product Designer, Growth' },
+    facts: { category: 'B2B SaaS (US), DiGA (Germany), Health tech, Growth, Product Design', platforms: 'iOS, Android, Web', role: 'Product Designer, Growth' },
     featured: true,
   },
   {
@@ -289,7 +289,7 @@ export function piece(slug: string): Piece {
 
 export const href = (p: Piece) => `/work/${p.slug}/`;
 
-/* A label as someone else would say it: for the guide, which speaks about
+/* A label as someone else would say it: for the assistant, which speaks about
    Cristian, and for structured data. Only a leading "I " changes, so keep
    a label's first person to its first word. */
 export const aboutCristian = (label: string) => label.replace(/^I /, 'Cristian ');

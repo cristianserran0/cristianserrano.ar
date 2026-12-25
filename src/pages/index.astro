@@ -9,7 +9,7 @@ import Layout from '../layouts/Layout.astro';
 import profile from '../data/profile.json';   // the role and summary, said once for every page (and llms.txt, checked at build)
 import CvExperience from '../components/CvExperience.astro';
 import CvMore from '../components/CvMore.astro';
-import Icon from '../components/Icon.astro';
+import Icon from 'csds/core/components/Icon.astro';
 /* whole years since June 2009, as of this build */
 const now = new Date();
 const years = now.getFullYear() - 2009 - (now.getMonth() < 5 ? 1 : 0);
@@ -22,7 +22,7 @@ const years = now.getFullYear() - 2009 - (now.getMonth() < 5 ? 1 : 0);
   <header class="intro">
     <h1>Hi! I'm Cristian :) </h1>
     <p>With {years}+ years of experience as a designer, I enjoy simplifying complex challenges and setting design teams up for success. I focus on product design, design systems, and design leadership, with a strong background in visual and UI design.</p>
-    <p>I've led design implementation across multiple platforms and devices, bridging Design and Engineering while leveraging research and user feedback to drive user-centered and business-empowering solutions.</p>
+    <p>I've led design for B2B and consumer products, on web, mobile, and TV, working closely with engineers. I use research and product data to decide what to build, and AI tools like Claude Code to design and build it.</p>
     {/* made by `npm run cv` (scripts/cv.mjs); it opens, so it can be read before it is saved; not fetched ahead, like a page's link would be */}
     <p><a class="button" data-type="ghost" href="/Cristian-Serrano-CV.pdf" target="_blank" data-astro-prefetch="false"><Icon name="cv" /><span>See CV as PDF</span></a></p>
   </header>
