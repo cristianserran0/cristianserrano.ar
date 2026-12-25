@@ -73,7 +73,7 @@ export const pieces: Piece[] = [
     line: 'I led Design as we built a platform from a group of separate products.',
     opening: [
       'I led Design as we built a platform from a group of separate products, and helped the company go from a house of brands to a branded house.',
-      'Six websites are now one, the products share one name, and designers who worked apart work as one team.',
+      'Six websites are now one, the products share one name, and designers who worked apart work as one team. I also led Coworker, the AI agent that works across the platform.',
     ],
     cover: justrelateCover,
     coverFocus: 'end',
@@ -112,7 +112,7 @@ export const pieces: Piece[] = [
       'I redesigned the journey from sign-up to first session in two markets, after a first attempt had lowered activation by about a fifth.',
       'The second one raised it by 25%, and left us with one way in that worked in every market.',
     ],
-    note: 'The figures in this case study are illustrative, not Kaia’s actual numbers.',
+    note: 'The figures in this case study are approximate.',
     cover: kaiaActivationHero,
     hero: kaiaActivationHero,
     alt: 'Five screens of the Kaia app onboarding: sign-in, an introduction, a question about pain, a summary of the program and basic information.',

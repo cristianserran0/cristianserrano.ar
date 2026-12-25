@@ -23,6 +23,10 @@ const POSTING = [
   /about (us|the (role|job|team|company))|our team|über uns|sobre nosotros/i,
   /benefits|salary|equal opportunit|full.time|apply|gehalt|bewerb|salario|beneficios/i,
 ];
+// The verdict once more, about the role already checked ("so is he a good
+// fit?", "should we interview him?"), and nothing else in the question: another
+// role, or one part of this one, is a question of its own.
+const AGAIN = /^\W*(?:(?:so|ok(?:ay)?|then|and|but|overall|in short|also|und|dann|y|entonces)\b[\s,]*)*(?:(?:is|would|does|do you think|could)\b[^.?!\n]{0,25}\b(?:he|cristian)\b[^.?!\n]{0,20}\b(?:fits?|match|candidate|suitable|qualified|right)|should (?:i|we)\b[^.?!\n]{0,20}\b(?:him|cristian)|passt (?:er|cristian)\b(?: gut)?|ist (?:er|cristian)\b[^.?!\n]{0,25}(?:geeignet|kandidat)|(?:él |cristian )?(?:encaja|es (?:un )?buen candidato))(?:\s+(?:or not|then|overall|(?:for|zu|für|en|para|to) (?:this|the|that|our|it|us|die|diese|der|este|el)(?: (?:role|job|position|team|stelle|rolle|puesto|rol))?|(?:this|the|that|our) (?:role|job|position)))*\s*[?!.]*\s*$/iu;
 export const forFit = (q) => ASKED.test(q) || (q.length > 300 && POSTING.filter((p) => p.test(q)).length >= 3);
 
 // The CV (Home), whole, is evidence for any role; the search adds the rest.
@@ -39,6 +43,8 @@ const talk = (before, or) => `${before} [LinkedIn](https://www.linkedin.com/in/c
 // Job ads' words, and the site's that answer them. One way only: "health"
 // answers "healthcare"; English does not answer "German".
 const alike = {
+  customer: ['consumer', 'b2c', 'merchant', 'client'], consumer: ['b2c'], b2c: ['consumer'], cx: ['customer', 'consumer', 'b2c', 'ux'],
+  cross: ['multidisciplinary', 'engineer', 'developer', 'analyst'], partner: ['collaborated', 'client', 'stakeholder'], collaboration: ['worked', 'team'],
   ai: ['assistant', 'coworker', 'conversational'], ml: ['ai'], llm: ['ai', 'claude'], agent: ['ai', 'assistant', 'coworker'], agentic: ['ai', 'assistant', 'coworker'], chatbot: ['assistant'], conversational: ['assistant'],
   healthcare: ['health'], medical: ['health', 'therapy'], medtech: ['health'], clinical: ['therapy', 'health'], wellness: ['health'],
   lead: ['led', 'head', 'manage'], leadership: ['led', 'head', 'lead'], leader: ['led', 'head'], manage: ['led', 'lead', 'head'], head: ['led', 'lead'], director: ['head'], principal: ['head', 'lead'], senior: ['head', 'lead'],
@@ -46,10 +52,12 @@ const alike = {
   ux: ['design', 'designer'], ui: ['design', 'designer'], uiux: ['design'], designer: ['design'], craft: ['visual', 'design'],
   language: ['english', 'german', 'spanish'], degree: ['universidad', 'education'], bachelor: ['universidad'], university: ['universidad'],
   mobile: ['ios', 'android'], native: ['ios', 'android'], app: ['ios', 'android'], crossplatform: ['ios', 'web'],
-  engineer: ['developer', 'engineering'], functional: ['engineer', 'developer', 'team'], stakeholder: ['ceo', 'executive', 'team'], executive: ['ceo'],
+  engineer: ['developer', 'engineering'], functional: ['multidisciplinary', 'engineer', 'developer', 'team'], stakeholder: ['ceo', 'executive', 'team'], executive: ['ceo'],
   frontend: ['react', 'css', 'html', 'front'], coding: ['react', 'css', 'code'], code: ['react', 'css', 'html'], library: ['component', 'system'], component: ['system'],
   enterprise: ['b2b', 'saas'], startup: ['start'], fintech: ['bank', 'santander'], finance: ['bank'], banking: ['bank'], media: ['streaming'], insurance: ['insurtech'],
-  strategy: ['vision', 'envisioned'], vision: ['envisioned'], growth: ['activation', 'onboarding'], research: ['interview', 'usability', 'testing'], metric: ['activation', 'analytics'], data: ['analytics', 'metric'],
+  strategy: ['vision', 'envisioned'], vision: ['envisioned'], growth: ['activation', 'onboarding'], research: ['interview', 'usability', 'testing'], metric: ['activation', 'analytics'], data: ['analytics', 'metric', 'dashboard'],
+  impact: ['activation', 'productive', 'revenue'], measurable: ['activation', 'productive', 'revenue'], outcome: ['activation', 'productive', 'revenue'], result: ['activation', 'productive', 'revenue'], kpi: ['activation', 'revenue'], conversion: ['activation', 'funnel'], retention: ['activation'],
+  experimentation: ['tests'], experiment: ['tests'], complex: ['data', 'dashboard'], regulated: ['diga', 'prescription'], workflow: ['tooling'], ambiguity: ['mvp'], motion: ['animation'],
   accessibility: ['accessible', 'wcag'], a11y: ['accessibility', 'accessible'], wcag: ['accessibility', 'accessible'], visa: ['permit'], authorized: ['permit'], authorization: ['permit'], eligible: ['permit'], availability: ['notice'], start: ['notice'],
 };
 export const checkFit = skill(CHECK_FIT, {
@@ -60,6 +68,12 @@ export const checkFit = skill(CHECK_FIT, {
   answer: 'evidence',
   facts: [...cv, summary],
   alike,
+  // Character is not a requirement anyone can show on a site, and the model
+  // lists it in spite of the skill's first step.
+  leave: /\b(?:empath\w*|passionate|passion|proactive|self.?starter|self.?motivated|team player|curious|curiosity|humble|humility|positive attitude|can.do|hands.on mentality|detail.oriented|attention to detail|enthusias\w*|resilien\w*|ambitious)\b/i,
+  again: (q) => AGAIN.test(q.trim()),
+  // Clients of Globant, his employer: he worked with them, never at or for them.
+  tidy: (text) => text.replace(/\b(?:at|(?<=\bwork(?:ed|ing)? )for) (?=(?:Google|Disney|FOX|Openbank|Santander)\b)/g, 'with '),
   common: ['design', 'designer', 'product', 'role', 'site', 'job'],
   names: ['Cristian', 'Serrano'],
   // Plain about it, good or poor: the level comes from what was found

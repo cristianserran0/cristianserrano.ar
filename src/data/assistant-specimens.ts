@@ -66,7 +66,7 @@ export const specimens: Record<string, Specimen> = {
       '**He’s a good fit, with some gaps.** His site shows 3 of the 5 things the role asks for, and comes close on 1.',
       '',
       '- **B2B SaaS**: JustRelate, where he is Head of Design, is a B2B SaaS platform. [^JustRelate](/work/justrelate-head-of-design/)',
-      '- **AI products**: He led the creation of JR Coworker, a multi-level AI assistant. [^CV](/#experience)',
+      '- **AI products**: He led the creation of JR Coworker, an AI agent that does work across the platform. [^CV](/#experience)',
       '- **Leading a design team**: He built and led the design team, up to 8 designers at its peak. [^CV](/#experience)',
       '- **Regulated healthcare software**: Not quite, but close: Kaia Health’s apps deliver digital therapy for chronic pain. [^Kinetic Design System](/work/kaia-health-kinetic-design-system/#context)',
       '',

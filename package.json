@@ -22,13 +22,14 @@
     "logo": "node scripts/logo.mjs",
     "deploy": "wrangler deploy",
     "dev:worker": "npm run build && wrangler dev --env dev",
+    "dev:claude": "npm run build && node scripts/with-claude.mjs",
     "review:watch": "node scripts/review-watch.mjs",
     "db:local": "wrangler d1 migrations apply cristianserrano-ar-local --local --env dev",
     "db:migrate": "wrangler d1 migrations apply cristianserrano-ar --remote"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "assistant": "git+https://github.com/cristianserran0/assistant.git#v0.3.5",
+    "assistant": "git+https://github.com/cristianserran0/assistant.git#v0.3.11",
     "astro": "latest",
     "csds": "git+https://github.com/cristianserran0/design-system.git#v0.6.0",
     "react": "^19.3.1",
