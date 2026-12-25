@@ -228,6 +228,9 @@ Lead with what happened. Then: what was checked and how, what was not,
 anything he will notice, what is uncommitted. Plain words, short lists,
 numbers over adjectives.
 
+Before the closing report, Linear matches it: work done without an issue
+gets one, and so does anything left open or waiting on Cristian.
+
 ## 3. Conventions
 
 ### CSS contract (`src/styles/index.css` states it)
