@@ -16,7 +16,7 @@
    requirement is for a person: the answers are printed. */
 import { readFileSync } from 'node:fs';
 
-// gaps: never met. has: each has to be met. not: never in the answer at all
+// known: named as a known gap. gaps: never met. has: each has to be met. not: never in the answer at all
 // (what the company says of itself). No real ad, and no company's name.
 const ROLES = {
   // the one that failed on 2026-12-24: "AI products at Google"
@@ -31,7 +31,7 @@ Requirements:
 - Worked with regulated healthcare software (MDR, ISO 13485)
 - Excellent motion design in After Effects
 - Fluent English, German is a plus` },
-  lead: { gaps: /budget|P&L|50|automotive/i, has: [/years/i, /CEO|built|led/i, /hir|mentor/i, /German/i], text: `Director of Design (Automotive)
+  lead: { known: /50/, gaps: /budget|P&L|50|automotive/i, has: [/years/i, /CEO|built|led/i, /hir|mentor/i, /German/i], text: `Director of Design (Automotive)
 About the role: we're looking for a Director of Design to join our Munich office.
 Responsibilities: lead a team of 50 designers in four countries; own the design budget and P&L; report to the CEO.
 Requirements: 10+ years of experience; you built and led a design team; automotive HMI experience; hired and mentored designers.
@@ -39,7 +39,7 @@ Nice to have: German at B1 or above. Benefits: a company car.` },
   brand: { gaps: /illustration|3D|Cinema|print|packaging/i, text: `Does he fit this role? Brand designer: illustration, packaging and print production, 3D in Cinema 4D, and running photo shoots.` },
   short: { gaps: null, has: [/design system/i], text: 'Would Cristian be a good fit for a design systems lead position?' },
   // an ad with headings of its own, and work the case studies barely tell (2026-12-25)
-  own: { gaps: /Japanese/i, has: [/design system/i, /brand/i, /workshop/i, /prototyp/i], text: `Principal Product Designer, Design Systems
+  own: { known: /Japanese/, gaps: /Japanese/i, has: [/design system/i, /brand/i, /workshop/i, /prototyp/i], text: `Principal Product Designer, Design Systems
 THE ROLE & THE TEAM
 As a designer in this team you shape the design system that designers and engineers use every day.
 WHAT WE'D LOVE YOU TO DO (AND LOVE DOING)
@@ -53,7 +53,7 @@ WE'D LOVE TO MEET YOU IF
 OUR OFFER
 Hybrid working and an employee discount.` },
   // the one Cristian found on 2026-12-25: the B2C work and the results missed
-  consumer: { gaps: /marketplace operations|French/i, not: /100|community|million/i, has: [/years/i, /consumer|B2C/i, /impact|outcome/i, /cross.functional/i, /design system/i, /A\/B|experiment/i, /AI/], text: `Head of Product Design, Customer Experience
+  consumer: { known: /French/, gaps: /marketplace operations|French/i, not: /100|community|million/i, has: [/years/i, /consumer|B2C/i, /impact|outcome/i, /cross.functional/i, /design system/i, /A\/B|experiment/i, /AI/], text: `Head of Product Design, Customer Experience
 About us
 We are a fashion platform with 50 million customers in 25 markets. Product design is a community of over 100 designers and researchers.
 Your role
@@ -104,6 +104,7 @@ for (const [name, role] of Object.entries(ROLES)) {
   }
   const met = items.filter((i) => !/\*\*: Not quite/.test(i)).map((i) => /^- \*\*(.+?)\*\*/.exec(i)[1]);
   for (const h of role.has || []) if (!met.some((n) => h.test(n))) fail('a strength, missed: ' + h);
+  if (role.known && !role.known.test(/Known gaps:\*\* (.*)/.exec(text)?.[1] || '')) fail('a known gap, not named as one: ' + role.known);
   if (role.not && role.not.test(/Worth double-checking with him:\*\* (.*)/.exec(text)?.[1] || '')) fail('not something it asks for, listed as a gap');
 }
 console.log(bad ? `\n${bad} failed` : '\n✓ every answer has a source, no known gap was met, and no strength was missed');

@@ -74,6 +74,24 @@ const alike = {
   prototype: ['prototyping'], prototyping: ['prototype'], enablement: ['workflow', 'workshop', 'mentor'], enable: ['workflow', 'workshop'], facilitate: ['workshop'], facilitation: ['workshop'], training: ['workshop', 'mentor'],
   accessibility: ['accessible', 'wcag'], a11y: ['accessibility', 'accessible'], wcag: ['accessibility', 'accessible'], visa: ['permit'], authorized: ['permit'], authorization: ['permit'], eligible: ['permit'], availability: ['notice'], start: ['notice'],
 };
+/* What he is known not to have, from his CV: his languages are Spanish, English,
+   and German at B1; he led up to 8 designers at a time; and he has 17+ years.
+   A known gap counts nothing. What the site only doesn't mention is a question
+   for him, and counts half (Cristian, 2026-12-25). Another known gap goes here. */
+const OTHERS = /\b(?:french|italian|portuguese|dutch|swedish|danish|norwegian|finnish|polish|czech|slovak|hungarian|romanian|bulgarian|greek|turkish|russian|ukrainian|arabic|hebrew|hindi|urdu|chinese|mandarin|cantonese|japanese|korean|thai|vietnamese|indonesian|französisch|italienisch|niederländisch|polnisch|türkisch|francés|italiano|portugués|holandés)\b/i;
+const HIS = /\b(?:english|spanish|englisch|spanisch|inglés|español)\b/i, GERMAN = /\b(?:german|deutsch\w*|alemán)\b/i;
+const SPOKEN = /\b(?:fluen\w*|speak\w*|spoken|native|language|proficien\w*|[abc][12]|fließend\w*|sprach\w*|nativo|fluido|idioma)\b/i;
+const HIGH = /\b(?:fluen\w*|native|proficien\w*|advanced|business|b2|c1|c2|fließend\w*|verhandlungssicher\w*|muttersprach\w*|nativo|fluido|avanzado)\b/i;
+const LEADS = /\b(?:lead\w*|led|manag\w*|head|direct\w*|grow\w*|leit\w*|führ\w*|lider\w*|dirig\w*)\b/i;
+const most = (text, re) => Math.max(0, ...[...text.matchAll(re)].map((m) => Number(m[1])));
+export function lacks(item, line = '') {
+  const only = !HIS.test(item);   // "English or French" is met by one of them
+  if (only && OTHERS.test(item) && !GERMAN.test(item) && (SPOKEN.test(item) || /^(?!polish)\p{L}+$/iu.test(item))) return true;   // ("visual polish" is no language)
+  if (only && GERMAN.test(item) && HIGH.test(item) && !/\bb1\b/i.test(item)) return true;
+  // the model shortens "lead a team of 50 designers" to "leading a team"
+  const team = [item, line].some((t) => LEADS.test(t) && most(t, /(?<![\d.,])(\d{1,4})\+?\s+(?:\p{L}+\s+){0,2}(?:designers?|people|reports|designer:innen|personas|diseñadores)\b/giu) >= 16);
+  return (LEADS.test(item) && team) || most(item, /(?<![\d.,])(\d{1,2})\+?\s+(?:years|jahre|años)/gi) >= 20;
+}
 export const checkFit = skill(CHECK_FIT, {
   title: 'Check the fit',
   // for the MCP server's prompt: what the person has to give
@@ -85,6 +103,7 @@ export const checkFit = skill(CHECK_FIT, {
   // Character is not a requirement anyone can show on a site, and the model
   // lists it in spite of the skill's first step.
   leave: /\b(?:empath\w*|passionate|passion|proactive|self.?starter|self.?motivated|team player|curious|curiosity|humble|humility|positive attitude|can.do|hands.on mentality|detail.oriented|attention to detail|enthusias\w*|resilien\w*|ambitious)\b/i,
+  lacks,
   again: (q) => AGAIN.test(q.trim()),
   // Clients of Globant, his employer: he worked with them, never at or for them.
   tidy: (text) => text.replace(/\b(?:at|(?<=\bwork(?:ed|ing)? )for) (?=(?:Google|Disney|FOX|Openbank|Santander)\b)/g, 'with '),
@@ -100,6 +119,7 @@ export const checkFit = skill(CHECK_FIT, {
       }[level]} ${met === total ? 'It shows everything the role asks for.' : `It shows ${met || 'none'} of the ${total} things the role asks for${near ? `, and comes close on ${near}` : ''}.`}`.replace('** It shows', '** His site shows'),
       near: 'Not quite, but close:',
       gaps: '**Worth double-checking with him:** {items}.',
+      lacks: '**Known gaps:** {items}.',
       close: talk('You can reach him on', 'or at'),
       nothing: 'I couldn’t find any requirements in that. Paste the job description, and I’ll go through it.',
     },
@@ -110,6 +130,7 @@ export const checkFit = skill(CHECK_FIT, {
       }[level]} Belegt: ${met} von ${total} Anforderungen${near ? `, ${near} weitere annähernd` : ''}.`,
       near: 'Nicht genau, aber nah dran:',
       gaps: '**Am besten direkt bei ihm nachfragen:** {items}.',
+      lacks: '**Bekannte Lücken:** {items}.',
       close: talk('Er ist erreichbar auf', 'oder unter'),
       nothing: 'Darin habe ich keine Anforderungen gefunden. Mit der ganzen Stellenbeschreibung gehe ich sie durch.',
     },
@@ -120,6 +141,7 @@ export const checkFit = skill(CHECK_FIT, {
       }[level]} Su sitio muestra ${met} de las ${total} cosas que pide el puesto${near ? `, y se acerca en ${near}` : ''}.`,
       near: 'No exactamente, pero cerca:',
       gaps: '**Vale la pena confirmarlo con él:** {items}.',
+      lacks: '**Lo que le falta:** {items}.',
       close: talk('Puedes escribirle en', 'o a'),
       nothing: 'No encontré requisitos en ese texto. Pega la descripción del puesto y la reviso.',
     },
