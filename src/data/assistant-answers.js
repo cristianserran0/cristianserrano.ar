@@ -8,7 +8,7 @@
    stream as the AI's (worker/this-site.js, `quick`), recorded like any
    answer with the outcome "written"; the browser uses the same text when
    the Worker can't be reached (assistant-site.ts). Anything typed in the
-   visitor's own words still goes to the model.
+   visitor's own words still goes to the model, except about his education.
 
    Written to the rules the model is given (worker/this-site.js, SYSTEM):
    third person, only what the pages say, clients are not employers, links
@@ -257,10 +257,35 @@ const pieces = {
 const same = (a, b) => a.trim().replace(/[’‘]/g, "'").toLowerCase() === b.replace(/[’‘]/g, "'").toLowerCase();
 const slash = (p) => String(p || '').replace(/\/?$/, '/');
 
+/* His education, asked in the visitor's own words: often asked, always the same,
+   and all of it on the CV. Not a job description, nor "take me to his education". */
+const CONTACT = '[LinkedIn](https://www.linkedin.com/in/cristianserrano)';
+const EDUCATION = {
+  en: `He studied **Visual Communication Design** at Universidad Nacional de La Plata, from 2006 to 2013, and was a teaching assistant there. From 2020 to 2021 he studied **UX/UI Design** at Acámica. With that come 17+ years of experience in product design, design systems, and design operations.\n\nFor anything more about it, ask him on ${CONTACT} or at cristianserrano@outlook.com.`,
+  de: `Er hat **Visual Communication Design** an der Universidad Nacional de La Plata studiert, von 2006 bis 2013, und war dort auch Tutor. Von 2020 bis 2021 hat er **UX/UI Design** bei Acámica gelernt. Dazu kommen über 17 Jahre Erfahrung in Produktdesign, Designsystemen und Design Operations.\n\nFür alles Weitere dazu ist er auf ${CONTACT} oder unter cristianserrano@outlook.com erreichbar.`,
+  es: `Estudió **Diseño en Comunicación Visual** en la Universidad Nacional de La Plata, de 2006 a 2013, donde también fue ayudante de cátedra. De 2020 a 2021 estudió **UX/UI Design** en Acámica. A eso se suman más de 17 años de experiencia en diseño de producto, sistemas de diseño y design operations.\n\nPara cualquier otra cosa sobre esto, puedes escribirle en ${CONTACT} o a cristianserrano@outlook.com.`,
+};
+const STUDIES = {
+  de: /(?:hochschul|universität|studium|studiert|abschluss|ausbildung|bachelor|diplom)/i,
+  es: /(?:universitari|título|licenciad|licenciatura|qué estudió|dónde estudió|sus estudios|graduó|graduad[oa]|formación|carrera)/i,
+  en: /\b(?:degree|graduat\w*|bachelor\w*|master[’']?s|diploma|university|college|education\w*|alma mater|(?:he|cristian) stud(?:y|ied)|his studies)\b/i,
+};
+const GERMAN = /\b(?:hat|ist|er|seine?|was|wo|welche\w*|einen?|und)\b/i, SPANISH = /[¿áéíóúñ]|\b(?:tiene|es|qué|dónde|cuál|su|sus|un|una)\b/i;
+const MOVE = /\b(?:take|bring|show|go to (?:his|the)|scroll|zeig\w*|bring\w*|muéstra\w*|llév\w*)\b|\bwhere(?:[’']s| is)\b/i;
+// "Did he finish it?", right after that answer
+const FOLLOWS = /\b(?:finish\w*|complet\w*|end(?:ed)?|title|abgeschlossen|beendet|fertig|terminó|completó|recibió)\b/i;
+function education(question, before) {
+  const q = question.trim();
+  if (q.length > 160 || q.includes('\n') || MOVE.test(q)) return null;
+  const lang = GERMAN.test(q) && STUDIES.de.test(q) ? 'de' : SPANISH.test(q) && STUDIES.es.test(q) ? 'es' : STUDIES.en.test(q) ? 'en'
+    : FOLLOWS.test(q) ? Object.keys(EDUCATION).find((l) => String(before).startsWith(EDUCATION[l].slice(0, 40))) : '';
+  return lang ? { md: EDUCATION[lang], read: [HOME], suggestions: [Q.systems, Q.led, Q.now] } : null;
+}
+
 /** The written answer to a suggested question asked on `path`, or null:
     { md, read: [{ title, path }], suggestions }. A link to the page the
     visitor is on becomes its plain name. */
-export function written(question, path) {
+export function written(question, path, before = '') {
   const here = slash(path);
   let found = null;
   const piece = pieces[here];
@@ -270,7 +295,7 @@ export function written(question, path) {
     const q = Object.keys(general).find((k) => same(question, k));
     if (q) found = { ...general[q], suggestions: [Q.ai, Q.systems, Q.led, Q.now].filter((s) => s !== q) };
   }
-  if (!found) return null;
+  if (!found) return education(question, before);
   const md = found.md.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (all, text, href) => (href.startsWith('/') && slash(href) === here ? text : all));
   return { md, read: found.read, suggestions: found.suggestions };
 }

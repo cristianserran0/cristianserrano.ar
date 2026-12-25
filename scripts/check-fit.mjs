@@ -52,6 +52,17 @@ WE'D LOVE TO MEET YOU IF
 - You speak fluent Japanese
 OUR OFFER
 Hybrid working and an employee discount.` },
+  // what he told the assistant that no page says, and what is close at most (2026-12-25)
+  ish: { known: /XR/, gaps: /React|analytics|motion|commerce|XR/i, has: [/usability/i, /accessib|WCAG/i, /performance reviews/i], text: `Lead Product Designer
+Requirements:
+- Experience running usability tests
+- Accessibility (WCAG)
+- Performance reviews and career levels for designers
+- You write React
+- Product analytics
+- Motion design
+- E-commerce experience
+- XR interaction design` },
   // the one Cristian found on 2026-12-25: the B2C work and the results missed
   consumer: { known: /French/, gaps: /marketplace operations|French/i, not: /100|community|million/i, has: [/years/i, /consumer|B2C/i, /impact|outcome/i, /cross.functional/i, /design system/i, /A\/B|experiment/i, /AI/], text: `Head of Product Design, Customer Experience
 About us

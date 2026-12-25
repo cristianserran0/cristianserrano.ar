@@ -38,7 +38,9 @@ const LOOSE = [
   /\b(?:senior|staff|principal|lead|head of|director)\b[^.\n]{0,40}\b(?:design\w*|ux|product)\b/i,
 ];
 const signs = (list, q) => list.filter((p) => p.test(q)).length;
-export const forFit = (q) => ASKED.test(q) || (q.length > 300 && (signs(POSTING, q) >= 3 || signs(LOOSE, q) >= 4));
+// Only the list, pasted without the rest of the ad: its heading, and three lines or more under it.
+const LISTED = /^\W*(?:requirements?|qualifications?|must.haves?|what you.ll bring|what you bring|who you are|anforderungen|dein profil|ihr profil|requisitos)\W*\n(?:\s*(?:[-•*–]|\d+[.)])\s*\S.*(?:\n|$)){3}/im;
+export const forFit = (q) => ASKED.test(q) || LISTED.test(q) || (q.length > 300 && (signs(POSTING, q) >= 3 || signs(LOOSE, q) >= 4));
 
 // The CV (Home), whole, is evidence for any role; the search adds the rest.
 const home = site.read('/');
@@ -61,7 +63,7 @@ const alike = {
   lead: ['led', 'head', 'manage'], leadership: ['led', 'head', 'lead'], leader: ['led', 'head'], manage: ['led', 'lead', 'head'], head: ['led', 'lead'], director: ['head'], principal: ['head', 'lead'], senior: ['head', 'lead'],
   hire: ['hired', 'hiring'], recruit: ['hiring', 'hired'], coach: ['mentor'], mentor: ['teach'], grow: ['built', 'hiring'], people: ['team', 'designer'], build: ['built', 'creation'], built: ['build', 'creation'],
   ux: ['design', 'designer'], ui: ['design', 'designer'], uiux: ['design'], designer: ['design'], craft: ['visual', 'design'],
-  language: ['english', 'german', 'spanish'], degree: ['universidad', 'education'], bachelor: ['universidad'], university: ['universidad'],
+  language: ['english', 'german', 'spanish'], university: ['universidad'],
   mobile: ['ios', 'android'], native: ['ios', 'android'], app: ['ios', 'android'], crossplatform: ['ios', 'web'],
   engineer: ['developer', 'engineering'], functional: ['multidisciplinary', 'engineer', 'developer', 'team'], stakeholder: ['ceo', 'executive', 'team'], executive: ['ceo'],
   frontend: ['react', 'css', 'html', 'front'], coding: ['react', 'css', 'code'], code: ['react', 'css', 'html'], library: ['component', 'system'], component: ['system'],
@@ -75,7 +77,8 @@ const alike = {
   accessibility: ['accessible', 'wcag'], a11y: ['accessibility', 'accessible'], wcag: ['accessibility', 'accessible'], visa: ['permit'], authorized: ['permit'], authorization: ['permit'], eligible: ['permit'], availability: ['notice'], start: ['notice'],
 };
 /* What he is known not to have, from his CV: his languages are Spanish, English,
-   and German at B1; he led up to 8 designers at a time; and he has 17+ years.
+   and German at B1; he led up to 8 designers at a time; he has 17+ years; and no
+   car or device interfaces, XR, or 3D for the web.
    A known gap counts nothing. What the site only doesn't mention is a question
    for him, and counts half (Cristian, 2026-12-25). Another known gap goes here. */
 const OTHERS = /\b(?:french|italian|portuguese|dutch|swedish|danish|norwegian|finnish|polish|czech|slovak|hungarian|romanian|bulgarian|greek|turkish|russian|ukrainian|arabic|hebrew|hindi|urdu|chinese|mandarin|cantonese|japanese|korean|thai|vietnamese|indonesian|französisch|italienisch|niederländisch|polnisch|türkisch|francés|italiano|portugués|holandés)\b/i;
@@ -88,10 +91,20 @@ export function lacks(item, line = '') {
   const only = !HIS.test(item);   // "English or French" is met by one of them
   if (only && OTHERS.test(item) && !GERMAN.test(item) && (SPOKEN.test(item) || /^(?!polish)\p{L}+$/iu.test(item))) return true;   // ("visual polish" is no language)
   if (only && GERMAN.test(item) && HIGH.test(item) && !/\bb1\b/i.test(item)) return true;
+  // interfaces he has never designed for (his answer, 2026-12-25)
+  if (/\b(?:HMI|infotainment|in-?car|augmented reality|virtual reality|mixed reality|webgl|three\.?js|embedded (?:UI|interfaces?|devices?|systems?)|3D (?:for the )?(?:web|interfaces?))\b/i.test(item) || /\b(?:AR|VR|XR|MR)\b/.test(item)) return true;
   // the model shortens "lead a team of 50 designers" to "leading a team"
   const team = [item, line].some((t) => LEADS.test(t) && most(t, /(?<![\d.,])(\d{1,4})\+?\s+(?:\p{L}+\s+){0,2}(?:designers?|people|reports|designer:innen|personas|diseñadores)\b/giu) >= 16);
   return (LEADS.test(item) && team) || most(item, /(?<![\d.,])(\d{1,2})\+?\s+(?:years|jahre|años)/gi) >= 20;
 }
+/* What he has done in part, in his own words (2026-12-25): close at most. */
+const PARTLY = [
+  [/\b(?:react|typescript|vue|angular|front-?end (?:development|code|coding|implementation|skills))\b/i, /\b(?:design systems?|component|storybook|claude|cursor|AI)\b/i],
+  [/\b(?:product analytics|analytics tools?|data analysis|SQL)\b/i, null],
+  [/\bmotion (?:design|graphics)\b|\banimations?\b/i, null],
+  [/\be-?commerce\b/i, /\b(?:consumer|B2C)\b/i],
+];
+export const partly = (item) => PARTLY.some(([is, unless]) => is.test(item) && !(unless && unless.test(item)));
 export const checkFit = skill(CHECK_FIT, {
   title: 'Check the fit',
   // for the MCP server's prompt: what the person has to give
@@ -104,6 +117,7 @@ export const checkFit = skill(CHECK_FIT, {
   // lists it in spite of the skill's first step.
   leave: /\b(?:empath\w*|passionate|passion|proactive|self.?starter|self.?motivated|team player|curious|curiosity|humble|humility|positive attitude|can.do|hands.on mentality|detail.oriented|attention to detail|enthusias\w*|resilien\w*|ambitious)\b/i,
   lacks,
+  partly,
   again: (q) => AGAIN.test(q.trim()),
   // Clients of Globant, his employer: he worked with them, never at or for them.
   tidy: (text) => text.replace(/\b(?:at|(?<=\bwork(?:ed|ing)? )for) (?=(?:Google|Disney|FOX|Openbank|Santander)\b)/g, 'with '),
