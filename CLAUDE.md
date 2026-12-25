@@ -448,6 +448,12 @@ Passing looks like:
   adds `/api/*` locally with a canned answer and a local database
   (`npm run db:local` first), no Cloudflare login; there `/analytics/` opens
   without Access.
+- `npm run dev:claude` is the same with a real answer: the assistant on
+  `localhost:8787` answered by the `claude` command, on Cristian's own plan
+  (`scripts/with-claude.mjs`, `worker/with-claude.js`; no part of a deploy).
+  For trying a conversation without the free allowance. It is held to a small
+  model, no thinking, and the live model's length, but it is not Llama: how
+  good an answer is has to be asked on a preview.
 
 Known issues:
 
