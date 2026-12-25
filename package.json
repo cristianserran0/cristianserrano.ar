@@ -29,9 +29,9 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "assistant": "git+https://github.com/cristianserran0/assistant#v0.3.20",
+    "assistant": "git+https://github.com/cristianserran0/assistant#v0.5.1",
     "astro": "latest",
-    "csds": "git+https://github.com/cristianserran0/design-system.git#v0.6.0",
+    "csds": "git+https://github.com/cristianserran0/design-system#v0.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

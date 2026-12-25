@@ -9,4 +9,18 @@ declare global {
 }
 
 const page = window.AssistantHost;
-if (page) page.ready(mount(page.element, site, page.host));
+if (page) {
+  const controls = mount(page.element, site, page.host);
+  page.ready(controls);
+  // The experiment "20 chats" (experiments.ts), which the live site never has.
+  const root = document.documentElement;
+  if (root.hasAttribute('experiments')) {
+    const fill = async () => {
+      if (root.getAttribute('experiment-chats') !== 'many') return controls.samples(null);
+      const { manyChats } = await import('./many-chats');
+      controls.samples(manyChats());
+    };
+    if (root.hasAttribute('experiment-chats')) fill();
+    new MutationObserver(fill).observe(root, { attributeFilter: ['experiment-chats'] });
+  }
+}

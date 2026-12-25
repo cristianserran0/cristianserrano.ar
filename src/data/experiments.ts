@@ -23,6 +23,12 @@ export interface Experiment {
 }
 
 export const experiments: Experiment[] = [
+  /* WEB-103. Not two versions of something: a full list of chats to look at
+     (many-chats.ts, put there by assistant-start.ts). */
+  { key: 'chats', label: 'Chats', options: [
+    { value: 'yours', label: 'Yours' },
+    { value: 'many', label: '20 chats' },
+  ] },
   /* WEB-17. The figures that have a dark drawing (PieceFigure.astro):
      JustRelate's. Seen in dark mode only. */
   { key: 'figures', label: 'Figures in dark mode', options: [
