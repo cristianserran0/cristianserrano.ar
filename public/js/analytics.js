@@ -305,7 +305,7 @@
   }
 
   /* ---- Chats: one card per conversation, newest first ----
-     A chat is one conversation in the assistant (its id from src/assistant/);
+     A chat is one conversation in the assistant (its id from the package assistant);
      questions from before chats had ids are grouped by visit.
      - Header: when it started, where that visitor came from, and the page
        it was asked on (a link). A 👎 or an unanswered question shows there

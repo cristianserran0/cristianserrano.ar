@@ -1,0 +1,89 @@
+---
+/* The agentic site's workspace (WEB-88): the assistant's app is the main one
+   here, and the portfolio's pages open in its panel. The same apps as the
+   portfolio (Layout.astro), put together the other way round; what they are
+   called is in the design system's STRUCTURE.md. */
+import '../styles/index.css';
+import Icon from 'csds/core/components/Icon.astro';
+import { assistantData } from '../data/assistant-data';
+import { site, starters } from '../data/assistant-site';
+import { firstScreen } from 'assistant/app/first';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const first = firstScreen({ ...site, blank: starters() });
+const nav = [
+  { href: '#home', label: 'Home', icon: 'home' },
+  { href: '#agents', label: 'Agents', icon: 'control' },
+  { href: '#experience', label: 'Experience', icon: 'cv' },
+  { href: '#work', label: 'Work', icon: 'layers' },
+];
+---
+<!DOCTYPE html>
+<html lang="en" temperature="neutral" accent="blue" alone>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{title}</title>
+    <meta name="description" content={description}>
+    <meta name="robots" content="noindex">
+    <script is:inline src="/js/appearance-init.js"></script>
+    <script is:inline src="/js/site-init.js"></script>
+    <link rel="preload" href="/fonts/inter/InterVariable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" href="/favicon.png" sizes="16x16 32x32">
+    <script type="application/json" id="assistant-data" set:html={JSON.stringify(assistantData({ kind: 'home' }))} />
+    <script defer is:inline src="/js/appearance.js"></script>
+    <script defer is:inline src="/js/tooltip.js"></script>
+    <script defer is:inline src="/js/visits.js"></script>
+    <script>
+      import '../data/assistant-start';
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#home">Skip to content</a>
+    <div data-app="main" class="agentic">
+      <div class="app-parts" data-parts>
+        <header>
+          <h1><span class="menu-diamond" aria-hidden="true"></span>Cristian Serrano</h1>
+          <div>
+            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-scheme-cycle aria-label="Mode: system">
+              <Icon name="system" data-mode="system" />
+              <Icon name="dark" data-mode="dark" />
+              <Icon name="light" data-mode="light" />
+            </button>
+            <a class="button" data-type="ghost" href="/"><span>Portfolio</span></a>
+          </div>
+        </header>
+
+        <nav aria-label="Site">
+          <ul class="menu" data-sections>
+            {nav.map((item, i) => (
+              <li><a class="menu-item" href={item.href} aria-current={i === 0 ? 'location' : undefined}><Icon name={item.icon} twin /><span>{item.label}</span></a></li>
+            ))}
+          </ul>
+          {/* the assistant draws its chats here while there is a rail (ChatList) */}
+          <section data-rail data-chats aria-label="Chats"></section>
+        </nav>
+
+        <main id="home" tabindex="-1">
+          <div data-app="embedded" class="assistant" id="assistant" role="region" aria-label="Assistant" data-waiting set:html={first} />
+          <div class="app-body agentic-sections">
+            <div data-content class="prose"><slot /></div>
+          </div>
+        </main>
+
+        <aside aria-labelledby="panel-title" data-panel-app>
+          <header>
+            <h2 id="panel-title" tabindex="-1"></h2>
+            <a class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-panel-full href="/" aria-label="Open the page"><Icon name="arrow-right" /></a>
+            <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-panel-close aria-label="Close"><Icon name="close" /></button>
+          </header>
+          <iframe data-panel-page title="" hidden></iframe>
+          <slot name="agents" />
+        </aside>
+      </div>
+    </div>
+    <script is:inline src="/js/assistant-waiting.js"></script>
+    <script is:inline src="/js/agentic.js"></script>
+  </body>
+</html>

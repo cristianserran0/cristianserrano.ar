@@ -2,7 +2,8 @@
 /* A case study figure: one image, its caption, and optionally a version
    drawn for phones. A diagram shrunk to a phone's width turns its labels
    into specks, so a figure can carry a second drawing, laid out for a
-   narrow screen, which the browser swaps in on small screens.
+   narrow page, which takes over when the page is narrow: on a phone, or
+   beside a wide assistant.
 
      <PieceFigure src={img} phone={imgPhone} alt="…" caption="…" wide />
 
@@ -12,7 +13,10 @@
    drawing has no panel of its own: it is exported see-through, and the
    page paints the panel (prose.css). `framed` says what it shows sits in
    windows or cards of its own (a product's screens, logos): those are
-   white, and the whole panel behind them is the subtle fill. Both are in the markup and one is displayed; the other is
+   white, and the whole panel behind them is the subtle fill.
+
+   All the drawings are in the markup and one is displayed (csds:
+   core/prose.css, "a figure with more than one drawing"); the others are
    neither read aloud nor, being lazy, downloaded. The dark ones are on
    trial: prose.css shows the light one, and styles/tools/experiments.css
    the one for the mode.
@@ -23,27 +27,22 @@
    horizontal flows and side-by-side comparisons. Compact things read at
    text size stay in the column. Both drawings are made at twice the size
    they are shown. */
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 interface Props { src: ImageMetadata; phone?: ImageMetadata; dark?: ImageMetadata; darkPhone?: ImageMetadata; alt: string; caption?: string; wide?: boolean; framed?: boolean; }
 const { src, phone, dark, darkPhone, alt, caption, wide = false, framed = false } = Astro.props;
-const small = async (image?: ImageMetadata) => image && getImage({ src: image, format: 'webp' });
 const drawings = [
-  { scheme: dark ? 'light' : undefined, image: src, small: await small(phone) },
-  ...(dark ? [{ scheme: 'dark', image: dark, small: await small(darkPhone) }] : []),
+  { scheme: dark ? 'light' : undefined, image: src, small: phone },
+  ...(dark ? [{ scheme: 'dark', image: dark, small: darkPhone }] : []),
 ];
 ---
 <figure class:list={[{ wide, framed }]}>
   {drawings.map(({ scheme, image, small }) => small || scheme
-    ? <picture data-scheme={scheme}>
-        {/* below these widths the full drawing's smallest labels would
-            render under about 12px: a wide one is shown at the page's
-            width, a column one at the column's. (prose.css keeps a wide
-            figure in the column below the same width.) */}
-        {small && <source media={wide ? '(max-width: 1000px)' : '(max-width: 760px)'} srcset={small.src} width={small.attributes.width} height={small.attributes.height} />}
-        <Image src={image} alt={alt} loading="lazy" decoding="async" />
-      </picture>
+    ? <span class="drawing" data-scheme={scheme}>
+        <Image src={image} alt={alt} loading="lazy" decoding="async" data-room={small ? 'wide' : undefined} />
+        {small && <Image src={small} alt={alt} loading="lazy" decoding="async" data-room="narrow" />}
+      </span>
     : <Image src={image} alt={alt} loading="lazy" decoding="async" />)}
   {caption && <figcaption>{caption}</figcaption>}
 </figure>

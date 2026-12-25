@@ -1,19 +1,17 @@
-/* The assistant's app, without the chat (WEB-36).
+/* The portfolio's side of its assistant (WEB-36).
 
-   The chat inside the assistant is a React app (src/assistant/), which takes
-   a moment to arrive. This small script does not wait for it: it runs the
-   app itself -- open and close, the header's button, the shortcut keys,
-   the reader's place in the page, the assistant's width, the phone's
-   keyboard -- and moves the page when the assistant takes the visitor
-   somewhere (go links). It offers all of that to the app as
-   window.AssistantShell; the app fills in shell.focusInput, shell.escape
-   and shell.specimen when it mounts.
+   The assistant is an app of its own (the package assistant), and this is what the
+   page does for it, as assistant/app/host.ts lists: says what the visitor is
+   looking at, takes them somewhere, follows its links, lets them point at a
+   part of the page, and closes it. It also has what the assistant knows
+   nothing of: the header's button, the shortcut keys, and the menu on
+   selected text.
 
-   Until the app has mounted, the assistant shows the markup the page came
-   with (Layout.astro), which looks the same. What is typed there is kept:
-   the app reads the input on arrival, and a question sent in the meantime
-   (shell.pending: true for what is in the input, or a picked topic's
-   question) is asked as soon as it can be.
+   It does not wait for the app: it runs at the end of the page, before the
+   first paint. src/data/assistant-start.ts starts the app with
+   window.AssistantHost when it arrives and hands back its controls (ready).
+   Until then the first screen, drawn into the page, is looked after by
+   assistant/app/waiting.js.
 
    It stays silent until the visitor opens it: nothing is said, stored or
    advanced while the assistant is closed. */
@@ -21,85 +19,55 @@
   var d = document.documentElement;
   var app = document.getElementById('assistant');
   if (!app) return;
-  var shell = window.AssistantShell = { pending: false };
+  var controls = null;   // the app's, once it has loaded
   var toggles = Array.prototype.slice.call(document.querySelectorAll('[data-assistant-toggle]'));
-  var local = window.localStorage, session = window.sessionStorage;
-  function store(area, k, v) { try { v === null ? area.removeItem(k) : area.setItem(k, v); } catch (e) {} }
-  function read(area, k) { try { return area.getItem(k); } catch (e) { return null; } }
   var here = location.pathname.replace(/\/?$/, '/');
-  function staticInput() { return app.querySelector('.assistant-prompt-input textarea'); }
   function focusInput() {
-    if (shell.focusInput) shell.focusInput();
-    else { var i = staticInput(); if (i) i.focus({ preventScroll: true }); }
+    if (controls) return controls.focus();
+    var input = app.querySelector('.assistant-prompt-input textarea');
+    if (input) input.focus({ preventScroll: true });
   }
 
-  // ---- before the app arrives ----
-  // A chat is open from an earlier page: the blank state would show for a
-  // moment in its place, so it is hidden until the app draws the chat.
-  // The input then says what it says in a chat (in the blank state, under
-  // the topics, it says "Something else…").
-  try {
-    var current = read(session, 'agent-current');
-    var open = current && (JSON.parse(read(session, 'agent-chats')) || []).filter(function (c) { return c.id === current; })[0];
-    var blank = app.querySelector('.assistant-empty'), first = staticInput();
-    if (open && open.messages && open.messages.length) {
-      if (blank) blank.hidden = true;
-      if (first) first.placeholder = first.getAttribute('data-placeholder-chat') || first.placeholder;
-    }
-  } catch (e) {}
-  // Enter in the page's own input, or its Send: remembered, and asked by
-  // the app when it mounts (which then handles both itself).
-  app.addEventListener('keydown', function (e) {
-    if (shell.focusInput || e.target !== staticInput()) return;
-    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
-    e.preventDefault();
-    if (e.target.value.trim()) shell.pending = true;
-  });
-  app.addEventListener('submit', function (e) { if (!shell.focusInput) { e.preventDefault(); shell.pending = true; } });
-  // A topic picked from the blank state: its question, for the app to ask.
-  app.addEventListener('click', function (e) {
-    var b = !shell.focusInput && e.target.closest && e.target.closest('.assistant-proposals button[data-q]');
-    if (b) shell.pending = b.getAttribute('data-q');
-  });
+  // a length token of <html>, in px
+  function rootPx(token) {
+    var v = getComputedStyle(d).getPropertyValue(token).trim();
+    return v.endsWith('rem') ? parseFloat(v) * parseFloat(getComputedStyle(d).fontSize) : parseFloat(v);
+  }
 
   // Trusted Types (public/_headers): raw HTML only through this named
   // policy, and only for the site's own icons, never anything a visitor or
-  // the model wrote. The app draws its icons through it.
+  // the model wrote. The assistant draws its icons through it.
   var iconPolicy = window.trustedTypes && window.trustedTypes.createPolicy
     ? window.trustedTypes.createPolicy('icons', { createHTML: function (s) { return s; } })
     : { createHTML: function (s) { return s; } };
 
   // ---- open / close ----
-  // The portfolio narrowing can rewrap the text, so the reader's place is
-  // kept by ELEMENT, not by scroll number: note the element at the top of
-  // the reading area, and keep it exactly where it was.
-  var page = document.querySelector('[data-app="main"]');
-  var header = document.querySelector('.app-header');
+  // The workspace does it (csds/behaviour/workspace.js, loaded just before
+  // this): the assistant asks, and says here what else changes with it.
+  var space = window.Workspace;
+  var phone = window.matchMedia('(max-width: 663px)');
   var touch = window.matchMedia('(pointer: coarse)');
-  function appScrolls() { return page && getComputedStyle(page).overflowY === 'auto'; }
-  function scrollTop() { return appScrolls() ? page.scrollTop : window.pageYOffset; }
-  function scrollTo(y) { if (appScrolls()) page.scrollTop = y; else window.scrollTo(0, y); }
-
-  var READABLE = 'main h1, main h2, main h3, main h4, main p, main li, main dt, main dd, main figure, main blockquote, main .work-tile';
-  function readingAnchor() {
-    var line = (appScrolls() ? page.getBoundingClientRect().top : 0) + (header ? header.offsetHeight : 0);
-    var nodes = document.querySelectorAll(READABLE);
-    for (var i = 0; i < nodes.length; i++) {
-      var r = nodes[i].getBoundingClientRect();
-      if (r.height && r.bottom > line) return { el: nodes[i], top: r.top };
+  function isOpen() { return space.isOpen(); }
+  function setOpen(open, from) { space.setOpen(open, from); }
+  space.onChange(function (change) {
+    toggles.forEach(function (t) { nameToggle(t, change.open); });
+    if (change.open) {
+      if (controls) controls.shown();   // its "jump to the end" button may be due
+      // On touch screens focusing the box would pop up the keyboard
+      // and shove everything again; there it waits for a tap.
+      if (!touch.matches && !change.restored) focusInput();
+    } else if (change.inside) {
+      var back = change.from || toggles.filter(function (t) { return t.offsetParent; })[0];
+      if (back) back.focus({ preventScroll: true });
     }
-    return null;
-  }
-  function keepPlace(anchor) {
-    if (anchor) scrollTo(scrollTop() + anchor.el.getBoundingClientRect().top - anchor.top);
-  }
+  });
 
   // What the visitor is looking at, for the AI: this page, and the section
   // heading (an h2 in <main>) at the top of the reading area right now.
   // The Worker looks the section's text up in its own index of the site
-  // (scripts/guide-index.mjs); only the path and the heading are sent.
+  // (scripts/site-index.mjs); only the path and the heading are sent.
   function lookingAt() {
-    var line = (appScrolls() ? page.getBoundingClientRect().top : 0) + (header ? header.offsetHeight : 0) + 40;
+    var line = space.line() + 40;
     var heading = 'intro';
     document.querySelectorAll('main h2').forEach(function (h) {
       if (h.getBoundingClientRect().top <= line) heading = h.textContent.trim().replace(/\s+/g, ' ');
@@ -107,7 +75,6 @@
     return { path: here, heading: heading };
   }
 
-  function isOpen() { return d.getAttribute('beside') === 'open'; }
   // The header's button says what it will do: "Ask AI" while the assistant is
   // closed, "Close AI" while it is open (its name is its tooltip).
   function nameToggle(t, open) {
@@ -139,88 +106,15 @@
     if (!isOpen()) setOpen(true);
     focusInput();
   });
-  // Opening and closing is just the attribute: CSS moves the real apps
-  // (csds/core/workspace/workspace.css). While the portfolio's edge moves, its text may
-  // rewrap; keepPlace runs on every frame of the movement, so the
-  // paragraph being read stays where it is the whole way, not only at the end.
-  function setOpen(open, from, restored) {
-    if (open === isOpen()) return;
-    var anchor = readingAnchor();
-    open ? d.setAttribute('beside', 'open') : d.removeAttribute('beside');
-    holdPlace(anchor);
-    if (!restored) store(local, 'assistant', open ? 'open' : 'closed');   // 'closed' outlasts the default (site-init.js)
-    toggles.forEach(function (t) { nameToggle(t, open); });
-    fitViewport();
-    if (open) {
-      if (shell.opened) shell.opened();   // the app: its "jump to the end" button may be due
-      // On touch screens focusing the box would pop up the keyboard
-      // and shove everything again; there it waits for a tap.
-      if (!touch.matches && !restored) focusInput();
-    } else if (app.contains(document.activeElement)) {
-      var back = from || toggles.filter(function (t) { return t.offsetParent; })[0];
-      if (back) back.focus({ preventScroll: true });
-    }
-  }
-  /* Phones: the assistant fills the screen, but with the keyboard up iOS
-     shows only part of it (the visual viewport) and slides the page under
-     it. While open there, the assistant is sized and placed to exactly that
-     visible part, so the input sits right above the keyboard and nothing
-     shows below it. Inline sizes are CSSOM, which the CSP allows. */
-  var phone = window.matchMedia('(max-width: 663px)');
-  var vv = window.visualViewport;
-  function fitViewport() {
-    if (!vv || !phone.matches || !isOpen()) {
-      app.style.top = app.style.height = app.style.bottom = '';
-      return;
-    }
-    app.style.top = vv.offsetTop + 'px';
-    app.style.bottom = 'auto';
-    app.style.height = vv.height + 'px';
-  }
-  if (vv) {
-    vv.addEventListener('resize', fitViewport);
-    vv.addEventListener('scroll', fitViewport);
-  }
-  if (phone.addEventListener) phone.addEventListener('change', fitViewport);
-  fitViewport();   // an app kept open from the last visit
-
-  var holding = 0;
-  // The assistant's duration in ms. The built stylesheet may write 300ms as
-  // .3s, so the unit is read, not assumed.
-  function appMs() {
-    var v = getComputedStyle(d).getPropertyValue('--duration-app').trim();
-    return (parseFloat(v) || 0) * (/ms$/.test(v) ? 1 : /s$/.test(v) ? 1000 : 1);
-  }
-  function holdPlace(anchor) {
-    cancelAnimationFrame(holding);
-    if (!anchor) return;
-    var until = performance.now() + appMs() + 50;
-    (function frame(now) {
-      keepPlace(anchor);
-      if (now < until) holding = requestAnimationFrame(frame);
-    })(performance.now());
-  }
   toggles.forEach(function (t) {
     nameToggle(t, isOpen());
     t.addEventListener('click', function () { setOpen(!isOpen(), t); });
   });
-  // Back or Forward can bring a page out of the browser's memory exactly as
-  // it was left, without running site-init.js again, so the assistant
-  // would keep the state it had when the visitor went away, not the one
-  // they chose since on another page. The stored choice is read again, by
-  // the same rule as at first paint (open unless closed, and never on a
-  // phone). Nothing is stored: this only follows what was stored.
-  window.addEventListener('pageshow', function (e) {
-    if (!e.persisted) return;
-    var want = window.matchMedia('(min-width: 664px)').matches && read(local, 'assistant') !== 'closed';
-    setOpen(want, null, true);
-  });
-  // The Close button is the page's own until the app draws its own: one
-  // listener on the assistant serves both.
+  // The first screen's Close button, until the app has taken over.
   app.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('[data-assistant-close]')) setOpen(false);
+    if (!controls && e.target.closest && e.target.closest('[data-assistant-close]')) setOpen(false);
   });
-  shortcut(app.querySelector('[data-assistant-close]'), KEYS.close);
+  shortcut(app.querySelector('[data-assistant-close]'), KEYS.close);   // the first screen's
 
   // ---- taking the visitor somewhere: go links (the assistant's one action) ----
   // A place is a page, or a page's section by its heading: /#skills is
@@ -238,7 +132,7 @@
     return byId;
   }
   function reveal(target) {
-    cancelAnimationFrame(holding);   // the move replaces keeping the place (holdPlace)
+    space.letGo();   // the move replaces keeping the place
     for (var p = target.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
@@ -265,40 +159,33 @@
   // The buttons on /assistant-patterns/ play one in a chat of its own,
   // never stored. The app plays it; nothing goes to the Worker.
   var specimens = {};
-  try { specimens = JSON.parse(document.getElementById('guide-data').textContent).specimens || {}; } catch (e) {}
+  try { specimens = JSON.parse(document.getElementById('assistant-data').textContent).specimens || {}; } catch (e) {}
   document.querySelectorAll('[data-assistant-specimen]').forEach(function (b) {
     b.addEventListener('click', function () {
       var s = specimens[b.getAttribute('data-assistant-specimen')];
-      if (s && shell.specimen) shell.specimen(s, b);
+      if (!s || !controls) return;
+      setOpen(true, b);
+      controls.play(s);
     });
   });
 
-  // The browser restores the window's scroll on reload and Back, but not a
-  // app's. Do it ourselves -- only then; a fresh visit starts at the top.
-  var KEY = 'guide-scroll:' + location.pathname;
-  window.addEventListener('pagehide', function () { store(session, KEY, String(scrollTop())); });
-  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-  if (nav && (nav.type === 'reload' || nav.type === 'back_forward') && appScrolls()) {
-    var saved = +read(session, KEY);
-    if (saved) scrollTo(saved);
-  }
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (shell.escape && shell.escape()) return;   // the app's own innermost layer closes first
+    if (controls && controls.escape()) return;   // the app's own innermost layer closes first
     if (isOpen()) setOpen(false);
   });
 
   // Pages kept out of search engines are not in the assistant's index:
   // nothing of them is sent with a question but what the visitor picks or
   // selects there, as its own text.
-  shell.indexed = !document.querySelector('meta[name="robots"][content*="noindex"]');
+  var indexed = !document.querySelector('meta[name="robots"][content*="noindex"]');
 
   // ---- picking a part of the page (the target button in the input) ----
   // The visitor points at a part of the page to ask about it. What can be
   // picked is what the assistant's index knows: the top of the page, a
   // section (its h2), and inside one an article under its heading or a
   // figure with a caption. Only names are sent ({ heading, part }); the
-  // Worker finds them in its own text of the page (worker/assistant.js).
+  // Worker finds them in its own text of the page (the package assistant, server/).
   // While picking, <html picking> (assistant.css) and the part pointed at
   // carries data-pick-over. A click or Enter picks (with Shift, picks
   // and goes on); Escape, the button again, or a click anywhere else
@@ -349,7 +236,7 @@
       var where = el.closest('#assistant') ? 'in the assistant' : 'in the site\u2019s header';
       return { heading: '', part: '', kind: 'control', label: nameOf(el), quote: '\u201c' + nameOf(el) + '\u201d, ' + where };
     }
-    if (!shell.indexed) {
+    if (!indexed) {
       var title = textOf(el.matches('figure') ? el.querySelector('figcaption') : el.querySelector('h1, h2, h3, h4'));
       return { heading: '', part: '', kind: 'part', label: title || textOf(el).slice(0, 60), quote: cut(readable(el)) };
     }
@@ -383,7 +270,7 @@
   // with Shift held: that part is taken and the picking goes on, so
   // several can be picked in one go. byKeyboard: the button was
   // pressed with a key, so the first part in view takes the focus.
-  shell.pick = function (done, byKeyboard) {
+  function pick(done, byKeyboard) {
     if (picking) { endPick(null); return; }
     var parts = Array.prototype.filter.call(document.querySelectorAll(PICKABLE + ', ' + ANSWER), function (el) { return pickable(el) === el; });
     picking = {
@@ -412,16 +299,17 @@
     document.addEventListener('click', picking.click, true);
     document.addEventListener('keydown', picking.key, true);
     if (byKeyboard) {
-      var top = (appScrolls() ? page.getBoundingClientRect().top : 0) + (header ? header.offsetHeight : 0);
+      var top = space.line();
       var first = parts.filter(function (el) { return el.getBoundingClientRect().bottom > top + 40; })[0] || parts[0];
       if (first) first.focus({ preventScroll: true });
     }
-  };
+  }
+
 
   // ---- the selection's menu ----
   // Selected text of the page, or of an answer, gets a small menu at its
   // start: Copy, and "Ask about this", which hands the text to the app
-  // (shell.onQuote, set when it mounts) to go with the next question as a
+  // (controls.quote) to go with the next question as a
   // chip. It shows when the selecting ends, never while dragging, and not
   // on phones, which have their own menu for selected text.
   var menu = document.querySelector('[data-selection-menu]');
@@ -446,10 +334,10 @@
       if (!first) return hide();
       copyLabel.textContent = said.copy;
       // no room for another piece of context: the button says so
-      var room = !shell.canQuote || shell.canQuote();
-      askIt.hidden = !shell.onQuote;
+      var full = controls && controls.full(), room = !full;
+      askIt.hidden = !controls;
       askIt.setAttribute('aria-disabled', room ? 'false' : 'true');
-      askLabel.textContent = room ? said.ask : shell.quoteFull || said.ask;
+      askLabel.textContent = full || said.ask;
       // above the selection's first line, from its start; under its last
       // line when there is no room above; always inside the window
       var gap = rootPx('--space-2'), w = menu.offsetWidth, h = menu.offsetHeight;
@@ -479,113 +367,40 @@
       }, hide);
     });
     askIt.addEventListener('click', function () {
-      if (askIt.getAttribute('aria-disabled') === 'true' || !shell.onQuote) return;
+      if (askIt.getAttribute('aria-disabled') === 'true' || !controls) return;
       var quote = text.length > QUOTE ? text.slice(0, QUOTE) + '…' : text;
       hide();
       window.getSelection().removeAllRanges();
       if (!isOpen()) setOpen(true);
-      shell.onQuote(quote);
+      controls.quote(quote);
     });
   })();
 
-  shell.setOpen = setOpen; shell.isOpen = isOpen; shell.appMs = appMs; shell.goTo = goTo;
-  shell.lookingAt = lookingAt; shell.iconHTML = function (s) { return iconPolicy.createHTML(s); };
-  shell.closeKeys = function (control) { shortcut(control, KEYS.close); };
-
-  // ---- resizing the assistant (csds/core/workspace/workspace.css, "resizing") ----
-  // Drag the handle between the apps, or focus it and use the arrow keys
-  // (Shift for bigger steps, Home/End for the limits); double-click resets.
-  // The width is a custom property on <html>, set through the CSSOM (which
-  // the CSP allows), remembered like the other display preferences, and
-  // kept between the assistant's minimum and what leaves the page its minimum.
-  var resizer = document.querySelector('.app-separator');
-  if (resizer) {
-    var rootPx = function (name) {
-      var v = getComputedStyle(d).getPropertyValue(name).trim();
-      return v.endsWith('rem') ? parseFloat(v) * parseFloat(getComputedStyle(d).fontSize) : parseFloat(v);
-    };
-    var limits = function () {
-      var min = rootPx('--beside-min');
-      var max = window.innerWidth - rootPx('--main-min') - 3 * rootPx('--frame-gap');
-      return { min: min, max: Math.max(min, max) };
-    };
-    var width = function () { return app.getBoundingClientRect().width; };
-    var describe = function (w) {
-      var l = limits();
-      resizer.setAttribute('aria-valuemin', String(Math.round(l.min)));
-      resizer.setAttribute('aria-valuemax', String(Math.round(l.max)));
-      resizer.setAttribute('aria-valuenow', String(Math.round(w)));
-    };
-    var setWidth = function (w, save) {
-      var l = limits();
-      w = Math.round(Math.min(l.max, Math.max(l.min, w)));
-      d.style.setProperty('--beside-width', w + 'px');
-      describe(w);
-      if (save) store(local, 'assistant-width', String(w));
-    };
-    // Has the visitor chosen a width? Only then is there a value of ours
-    // on <html> to keep within the limits. Otherwise the width is the
-    // stylesheet's default, which may follow the window: it must be left
-    // alone, not measured and pinned (measuring it at load also raced
-    // the stylesheet and pinned whatever width it had at that instant).
-    var chosen = function () { return d.style.getPropertyValue('--beside-width') !== ''; };
-    var fit = function () { if (chosen()) setWidth(width(), false); else describe(width()); };
-    var reset = function () {
-      var a = readingAnchor();
-      d.style.removeProperty('--beside-width');
-      store(local, 'assistant-width', null);
-      keepPlace(a);
-      describe(width());
-    };
-
-    var drag = null;
-    resizer.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0) return;
-      e.preventDefault();
-      resizer.setPointerCapture(e.pointerId);
-      drag = { x: e.clientX, w: width(), anchor: readingAnchor(), frame: 0 };
-      d.setAttribute('resizing', '');
-    });
-    resizer.addEventListener('pointermove', function (e) {
-      if (!drag) return;
-      var x = e.clientX;
-      if (x !== drag.x) drag.moved = true;
-      cancelAnimationFrame(drag.frame);
-      drag.frame = requestAnimationFrame(function () {
-        setWidth(drag.w + (drag.x - x), false);   // the assistant is on the right: left = wider
-        keepPlace(drag.anchor);                    // the paragraph you were on stays put
-      });
-    });
-    var stop = function () {
-      if (!drag) return;
-      cancelAnimationFrame(drag.frame);
-      var moved = drag.moved;
-      drag = null;
-      d.removeAttribute('resizing');
-      // only a real drag is a choice: a click on the border (or the two of
-      // a double-click) must not pin the default width as the visitor's own
-      if (moved) setWidth(width(), true);
-    };
-    resizer.addEventListener('pointerup', stop);
-    resizer.addEventListener('pointercancel', stop);
-    resizer.addEventListener('dblclick', reset);
-
-    resizer.addEventListener('keydown', function (e) {
-      var step = e.shiftKey ? 64 : 16, w = width(), l = limits(), a = readingAnchor();
-      if (e.key === 'ArrowLeft') setWidth(w + step, true);
-      else if (e.key === 'ArrowRight') setWidth(w - step, true);
-      else if (e.key === 'Home') setWidth(l.min, true);
-      else if (e.key === 'End') setWidth(l.max, true);
-      else if (e.key === 'Enter') reset();
-      else return;
-      e.preventDefault();
-      keepPlace(a);
-    });
-
-    // A smaller window may no longer fit a saved width: re-fit it (unsaved).
-    window.addEventListener('resize', function () { if (isOpen()) fit(); });
-    if (isOpen()) fit();
-  }
+  // ---- what the assistant may ask of this page (assistant/app/host.ts) ----
+  window.AssistantHost = {
+    element: app,
+    ready: function (c) { controls = c; },
+    host: {
+      // A page kept out of search engines is not in the assistant's index.
+      lookingAt: function () { return indexed ? lookingAt() : null; },
+      goTo: goTo,
+      // A go link on this page: the move again. Any other, on a phone, where
+      // the assistant covers the page: it slides away first, then the page goes.
+      follow: function (href, link) {
+        var u = new URL(href, location.href);
+        if (link.go && u.pathname.replace(/\/?$/, '/') === here) { goTo(href); return true; }
+        if (!phone.matches || !isOpen()) return false;
+        setOpen(false);
+        setTimeout(function () { location.assign(href); }, space.ms());
+        return true;
+      },
+      pick: pick,
+      close: function () { setOpen(false); },
+      closeKeys: keysShown ? KEYS.close : undefined,
+      recorded: function () { return !!(window.Visits && window.Visits.on); },
+      html: function (svg) { return iconPolicy.createHTML(svg); },
+    },
+  };
 
   // ---- start the app now ----
   // Its tag in the head is deferred, so it would wait its turn behind the

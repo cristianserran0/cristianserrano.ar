@@ -55,12 +55,12 @@
    The drawing for the mode in force shows. No scheme on <html> means the
    system decides. */
 [experiment-figures="dark"][scheme="dark"] .prose {
-  & picture[data-scheme="dark"] { display: inline; }
-  & picture[data-scheme="light"] { display: none; }
+  & .drawing[data-scheme="dark"] { display: contents; }
+  & .drawing[data-scheme="light"] { display: none; }
 }
 @media (prefers-color-scheme: dark) {
   [experiment-figures="dark"]:not([scheme]) .prose {
-    & picture[data-scheme="dark"] { display: inline; }
-    & picture[data-scheme="light"] { display: none; }
+    & .drawing[data-scheme="dark"] { display: contents; }
+    & .drawing[data-scheme="light"] { display: none; }
   }
 }

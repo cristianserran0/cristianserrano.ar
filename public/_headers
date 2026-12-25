@@ -3,17 +3,18 @@
 
 # Security headers on every response. Images only from this site (and
 # data: URIs). Trusted Types: no script may write raw HTML, except through
-# the one named policy, "icons" (assistant-shell.js: the site's own icon
+# the one named policy, "icons" (assistant-host.js: the site's own icon
 # drawings, from the page's own data). Cross-Origin-Opener-Policy: a page
 # opened from here, or one that opens this site, gets no handle on it.
+# Framed only by this site itself: /agentic/ shows pages in a panel.
 /*
-  X-Frame-Options: DENY
+  X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()
   Strict-Transport-Security: max-age=63072000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types icons
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types icons
 
 # The agent card (Agent2Agent protocol): readable by any agent, from anywhere
 /.well-known/*

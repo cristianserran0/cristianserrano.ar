@@ -1,9 +1,9 @@
-/* The guide's page index: what's on every page, so the AI knows what the
+/* The site's page index: what's on every page, so the AI knows what the
  * visitor is looking at.
  *
  * Runs after `astro build`. Reads each built page's <main>, cuts it into
  * sections at its h2 headings (the part before the first h2 is "intro"),
- * and writes dist/guide/pages.json:
+ * and writes dist/site/pages.json:
  *   { "/work/x/": { title, sections: [{ heading, text }, ...] }, ... }
  * worker/index.js bundles that file and, for each question, adds the
  * section the visitor is reading (plus the page's outline) to the model's
@@ -51,7 +51,7 @@ function textOf(html) {
 
 // A figure drawn for both modes is in the markup twice (PieceFigure.astro),
 // with one description: the light one's is kept.
-const DARK = /<picture\b[^>]*\bdata-scheme="dark"[\s\S]*?<\/picture>/gi;
+const DARK = /<span class="drawing"[^>]*\bdata-scheme="dark"[\s\S]*?<\/span>|<img\b[^>]*\bdata-room="narrow"[^>]*>/gi;
 
 function pages(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -98,8 +98,8 @@ for (const file of pages(DIST)) {
   index[route] = { title, sections };
 }
 
-fs.mkdirSync(path.join(DIST, 'guide'), { recursive: true });
-fs.writeFileSync(path.join(DIST, 'guide', 'pages.json'), JSON.stringify(index));
+fs.mkdirSync(path.join(DIST, 'site'), { recursive: true });
+fs.writeFileSync(path.join(DIST, 'site', 'pages.json'), JSON.stringify(index));
 // The same text for AI search engines: /llms-full.txt, every page in full,
 // next to the hand-written summary in /llms.txt. Generated, so it can
 // never go out of date.
@@ -148,4 +148,4 @@ fs.writeFileSync(path.join(DIST, 'version.json'), JSON.stringify({ version: proc
 
 const n = Object.keys(index).length;
 const s = Object.values(index).reduce((a, p) => a + p.sections.length, 0);
-console.log(`✓ guide index: ${n} pages, ${s} sections -> dist/guide/pages.json, dist/llms-full.txt`);
+console.log(`✓ site index: ${n} pages, ${s} sections -> dist/site/pages.json, dist/llms-full.txt`);

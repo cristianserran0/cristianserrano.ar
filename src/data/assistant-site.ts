@@ -1,5 +1,6 @@
-/* This site's side of the assistant: everything the app in src/assistant/
-   is given (src/assistant/config.ts says what each part is for). The app
+/* This site's side of the assistant: everything the assistant (the package
+   "assistant", its own repository)
+   is given (config.ts in the package says what each part is for). The app
    knows nothing of Cristian or of these pages; this file is where it
    learns. The Worker's counterpart is worker/this-site.js.
 
@@ -11,16 +12,16 @@
 import { icons } from 'csds/icons/icons';
 // @ts-ignore: plain JavaScript, shared with the Worker
 import { Q, written } from './assistant-answers.js';
-import { type Config, type Proposal, type Specimen, type Written } from '../assistant/config';
+import { type Config, type Proposal, type Specimen, type Written } from 'assistant/app/config';
 
 interface Piece { slug: string; title: string; client: string; years: string; label: string; role: string; category: string; href: string; thumb?: string }
 interface Room { kind: string; title?: string; label?: string; facts?: { role: string; time?: string; platforms: string } }
 
 // The room the visitor is in and the featured case studies: the
-// #guide-data block Layout.astro writes.
+// #assistant-data block Layout.astro writes.
 let data: { room: Room; pieces: Piece[]; specimens?: Record<string, Specimen> } = { room: { kind: 'other' }, pieces: [] };
 if (typeof document !== 'undefined') {
-  try { data = JSON.parse(document.getElementById('guide-data')!.textContent || ''); } catch { /* no data: the assistant still answers through the AI */ }
+  try { data = JSON.parse(document.getElementById('assistant-data')!.textContent || ''); } catch { /* no data: the assistant still answers through the AI */ }
 }
 const room = data.room;
 const pieces = data.pieces;
