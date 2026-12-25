@@ -35,6 +35,23 @@ const cv = home.sections.map((s) => ({
 const summary = { ...site.facts, path: '/llms.txt' };
 
 const talk = (before, or) => `${before} [LinkedIn](https://www.linkedin.com/in/cristianserrano) ${or} cristianserrano@outlook.com.`;
+
+// Job ads' words, and the site's that answer them. One way only: "health"
+// answers "healthcare"; English does not answer "German".
+const alike = {
+  ai: ['assistant', 'coworker', 'conversational'], ml: ['ai'], llm: ['ai', 'claude'], agent: ['ai', 'assistant', 'coworker'], agentic: ['ai', 'assistant', 'coworker'], chatbot: ['assistant'], conversational: ['assistant'],
+  healthcare: ['health'], medical: ['health', 'therapy'], medtech: ['health'], clinical: ['therapy', 'health'], wellness: ['health'],
+  lead: ['led', 'head', 'manage'], leadership: ['led', 'head', 'lead'], leader: ['led', 'head'], manage: ['led', 'lead', 'head'], head: ['led', 'lead'], director: ['head'], principal: ['head', 'lead'], senior: ['head', 'lead'],
+  hire: ['hired', 'hiring'], recruit: ['hiring', 'hired'], coach: ['mentor'], mentor: ['teach'], grow: ['built', 'hiring'], people: ['team', 'designer'], build: ['built', 'creation'], built: ['build', 'creation'],
+  ux: ['design', 'designer'], ui: ['design', 'designer'], uiux: ['design'], designer: ['design'], craft: ['visual', 'design'],
+  language: ['english', 'german', 'spanish'], degree: ['universidad', 'education'], bachelor: ['universidad'], university: ['universidad'],
+  mobile: ['ios', 'android'], native: ['ios', 'android'], app: ['ios', 'android'], crossplatform: ['ios', 'web'],
+  engineer: ['developer', 'engineering'], functional: ['engineer', 'developer', 'team'], stakeholder: ['ceo', 'executive', 'team'], executive: ['ceo'],
+  frontend: ['react', 'css', 'html', 'front'], coding: ['react', 'css', 'code'], code: ['react', 'css', 'html'], library: ['component', 'system'], component: ['system'],
+  enterprise: ['b2b', 'saas'], startup: ['start'], fintech: ['bank', 'santander'], finance: ['bank'], banking: ['bank'], media: ['streaming'], insurance: ['insurtech'],
+  strategy: ['vision', 'envisioned'], vision: ['envisioned'], growth: ['activation', 'onboarding'], research: ['interview', 'usability', 'testing'], metric: ['activation', 'analytics'], data: ['analytics', 'metric'],
+  accessibility: ['accessible', 'wcag'], a11y: ['accessibility', 'accessible'], wcag: ['accessibility', 'accessible'], visa: ['permit'], authorized: ['permit'], authorization: ['permit'], eligible: ['permit'], availability: ['notice'], start: ['notice'],
+};
 export const checkFit = skill(CHECK_FIT, {
   title: 'Check the fit',
   // for the MCP server's prompt: what the person has to give
@@ -42,26 +59,40 @@ export const checkFit = skill(CHECK_FIT, {
   when: forFit,
   answer: 'evidence',
   facts: [...cv, summary],
+  alike,
+  common: ['design', 'designer', 'product', 'role', 'site', 'job'],
+  names: ['Cristian', 'Serrano'],
+  // Plain about it, good or poor: the level comes from what was found
+  // (assistant/server/skills.js, level), never from the model.
   say: {
     en: {
-      open: 'Here’s what the role asks for, with what the site says about each, word for word.',
-      near: 'Not stated. The closest is:',
-      none: 'I didn’t find this on the site.',
-      close: talk('What isn’t here is best asked directly: Cristian is on', 'and at'),
+      verdict: ({ level, met, near, total }) => `${{
+        strong: '**Yes, he’s a strong fit.**', good: '**He’s a good fit, with some gaps.**',
+        partial: '**He’s a partial fit.**', poor: '**He’s not a good fit for this one**, going by his site.',
+      }[level]} ${met === total ? 'It shows everything the role asks for.' : `It shows ${met || 'none'} of the ${total} things the role asks for${near ? `, and comes close on ${near}` : ''}.`}`.replace('** It shows', '** His site shows'),
+      near: 'Not quite, but close:',
+      gaps: 'Not on his site: {items}.',
+      close: talk('Ask him about anything that’s missing or unclear, on', 'or at'),
       nothing: 'I couldn’t find any requirements in that. Paste the job description, and I’ll go through it.',
     },
     de: {
-      open: 'Das verlangt die Stelle, und das steht dazu wörtlich auf der Website (auf Englisch).',
-      near: 'Nicht ausdrücklich. Am nächsten kommt:',
-      none: 'Dazu habe ich auf der Website nichts gefunden.',
-      close: talk('Was hier fehlt, fragt man ihn am besten direkt: Cristian ist auf', 'und unter'),
+      verdict: ({ level, met, near, total }) => `${{
+        strong: '**Ja, er passt sehr gut.**', good: '**Er passt gut, mit einigen Lücken.**',
+        partial: '**Er passt teilweise.**', poor: '**Für diese Stelle passt er nicht gut**, nach dem, was auf seiner Website steht.',
+      }[level]} Belegt: ${met} von ${total} Anforderungen${near ? `, ${near} weitere annähernd` : ''}.`,
+      near: 'Nicht genau, aber nah dran:',
+      gaps: 'Nicht auf seiner Website: {items}.',
+      close: talk('Was fehlt oder unklar ist, fragt man ihn am besten direkt: auf', 'oder unter'),
       nothing: 'Darin habe ich keine Anforderungen gefunden. Mit der ganzen Stellenbeschreibung gehe ich sie durch.',
     },
     es: {
-      open: 'Esto es lo que pide el puesto, con lo que dice el sitio sobre cada punto, textual (en inglés).',
-      near: 'No lo dice. Lo más cercano es:',
-      none: 'No encontré esto en el sitio.',
-      close: talk('Lo que falta, mejor preguntárselo directamente: Cristian está en', 'y en'),
+      verdict: ({ level, met, near, total }) => `${{
+        strong: '**Sí, encaja muy bien.**', good: '**Encaja bien, con algunas faltas.**',
+        partial: '**Encaja en parte.**', poor: '**No encaja bien en este puesto**, según su sitio.',
+      }[level]} Su sitio muestra ${met} de las ${total} cosas que pide el puesto${near ? `, y se acerca en ${near}` : ''}.`,
+      near: 'No exactamente, pero cerca:',
+      gaps: 'No está en su sitio: {items}.',
+      close: talk('Lo que falte o no quede claro, mejor preguntárselo: en', 'o en'),
       nothing: 'No encontré requisitos en ese texto. Pega la descripción del puesto y la reviso.',
     },
   },

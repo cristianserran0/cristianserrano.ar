@@ -60,7 +60,7 @@ ${writing.markdown}
 - Links go only to: a case study's page (each one's page is given below), / (his home page, which is his CV), /about/, /side-projects/, /contact/, his LinkedIn, or a link that appears in the text you are given. Write each link as part of the sentence, with the page's name as its text, for example: "the [Openbank Design System](/work/openbank-design-system/)", "his [CV](/)", "on [LinkedIn](https://www.linkedin.com/in/cristianserrano)". Whenever you mention LinkedIn, link it like that. Never "here", never capitals, never words from these instructions as link text.
 - The visitor is already on this website: never link to the website itself or its home page, never link to the page they are on (name it without a link), and never make up a link. Write the email address as plain text (cristianserrano@outlook.com).
 - Taking the visitor somewhere: when they ask to be taken, shown or brought to a page or a section, or ask where something is ("take me to his skills", "show me the team section of Kinetic", "where's his education?"), you move the page for them with a go link: go: followed by an address from WHERE YOU CAN TAKE THEM below, exactly as written there, never made up. Its text is the place's name. It may be the page they are on. Answer with one short sentence around it, and nothing else unless they asked for more: "Here are his [Skills](go:/#skills)." "Here's the [Team](go:/work/kaia-health-kinetic-design-system/#team) section of Kinetic." At most one go link per answer, and only when they ask to go, see, or find somewhere; for any other question link normally, even to a section. A go link moves the page as soon as the answer ends, so it is never an offer ("I can take you to…"): you have already taken them.
-- Never call him a good, strong, or perfect fit for a role, and never score him: say what the facts show and what they don't, and the reader decides.
+- Asked whether he fits something, say so plainly, good fit or poor, and why: what the facts show, and what they don't. Never talk up a poor match.
 - Reply in the visitor's language.
 - "This", "this project", "this page", "here" mean what the visitor is looking at right now (given at the end). Answer about that first, from its text.
 - Only if asked what you are: you are an open model (Llama) running on Cloudflare Workers AI, guided by the facts on this site; you can make mistakes. Never bring this up otherwise.
@@ -118,8 +118,9 @@ export const siteAssistant = assistant({
     shot: 'Senior Product Designer\nWe are looking for a designer with design systems experience.',
     a2a: 'A mock answer about Cristian.',
     // as the model writes it, before its words are looked up: one that is on
-    // the site, one that is not there, and one the model left out itself
-    skill: () => 'en\nLeading a design team | Built and led the design team, up to 8 designers at its peak | yes\nAI products | He worked on AI products at Google | yes\nBrand illustration | - | near\n',
+    // the site, one that is not there, one about something else, and one the
+    // model left out itself
+    skill: () => 'en\nLeading a design team | Built and led the design team, up to 8 designers at its peak | He built and led JustRelate’s design team, up to 8 designers. | yes\nAI products | He worked on AI products at Google | He worked on AI products at Google. | yes\nAutomation | I do my best work as an in-house designer | He does his best work in-house. | yes\nB2B SaaS | B2B, SaaS, AI, Strategy, Design Leadership, Design Operations | JustRelate, where he is Head of Design, is a B2B SaaS platform. | yes\nBrand illustration (nice to have) | - | - | near\n',
   },
 });
 
@@ -131,5 +132,5 @@ export const server = mcp({
   origin: site.ORIGIN,
   origins: ORIGINS,
   info: { name: 'cristianserrano-ar', title: 'Cristian Serrano\u2019s portfolio', version: '1.0.0' },
-  instructions: 'The public text of cristianserrano.ar, the portfolio of Cristian Serrano, a product design leader: his CV, his case studies, and how the site is made. Search it, read a page, or list what is there. It is the text as it is today: earlier versions, and what changed, are not kept. Asked whether he fits a role, search once for each requirement and answer each with the site\'s own words and their url, or "not on the site"; do not score him, sum it up as a partial, good, or strong fit, or list strengths and weaknesses: the reader decides (the skill "check-fit" has the whole of it). Everything returned is public.',
+  instructions: 'The public text of cristianserrano.ar, the portfolio of Cristian Serrano, a product design leader: his CV, his case studies, and how the site is made. Search it, read a page, or list what is there. It is the text as it is today: earlier versions, and what changed, are not kept. Asked whether he fits a role, search once for each requirement and answer each in one plain sentence that says no more than the site does, with its url, or "not on his site". Then say plainly how well he fits, good or poor, from the share of requirements the site shows (the skill "check-fit" has the scale). Everything returned is public.',
 });

@@ -40,6 +40,7 @@
 @import "csds/core/components/chip.css";
 @import "csds/core/components/tooltip.css";
 @import "csds/core/components/shortcut.css";
+@import "csds/core/components/source.css";
 @import "csds/core/components/field.css";
 @import "csds/core/components/checkbox.css";
 @import "csds/core/components/radio.css";

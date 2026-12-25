@@ -9,9 +9,11 @@
    QUESTION TO THE REAL MODEL, out of the day's free allowance, which the
    previews share with the live site.
 
-   It reads the site's text from dist/ (npm run build first), looks up every
-   quotation and every link, and says which gaps were kept as gaps. Whether a
-   quotation really shows its requirement is for a person: they are printed. */
+   It reads the site's text from dist/ (npm run build first), and checks that
+   the answer opens with a verdict, that every requirement met has a source
+   that is a page of the site, that every number and quotation is on the site,
+   and that the known gaps are not met. Whether a sentence really answers its
+   requirement is for a person: the answers are printed. */
 import { readFileSync } from 'node:fs';
 
 const ROLES = {
@@ -55,16 +57,18 @@ for (const [name, role] of Object.entries(ROLES)) {
   if (!res.ok) { console.log(await res.text()); bad++; continue; }
   const text = (await res.text()).split('\n').filter((l) => l.startsWith('data: {')).map((l) => { const j = JSON.parse(l.slice(6)); return j.response ?? ''; }).join('');
   console.log(text + '\n');
+  const fail = (why) => { console.log('FAIL ' + why); bad++; };
+  if (!/^\*\*[^*]*fit/.test(text)) fail('no verdict on top');
   const items = text.split('\n').filter((l) => l.startsWith('- **'));
-  if (!items.length) { console.log('FAIL no requirements'); bad++; }
   for (const item of items) {
-    const [, what] = /^- \*\*(.+?)\*\*/.exec(item), quote = /“(.+)”/.exec(item), met = /\*\*: “/.test(item), link = /\]\((\/[^)#]*)/.exec(item);
-    const wrong = [];
-    for (const part of quote ? quote[1].split('…') : []) if (part.trim() && !TEXT.includes(squash(part))) wrong.push('not the site’s words: ' + part);
-    if (link && link[1] !== '/llms.txt' && !pages[link[1]]) wrong.push('no such page: ' + link[1]);
-    if (role.gaps && role.gaps.test(what) && met) wrong.push('a known gap, met');
-    if (wrong.length) bad++;
-    console.log(`${wrong.length ? 'FAIL' : 'ok  '} ${what}${met ? '' : quote ? '  (only near)' : '  (a gap)'}${wrong.length ? '\n       ' + wrong.join('\n       ') : ''}`);
+    const name = /^- \*\*(.+?)\*\*/.exec(item)[1], said = item.slice(item.indexOf('**:') + 3);
+    const from = /\[\^[^\]]+\]\(([^)#]+)[^)]*\)\s*$/.exec(said);
+    if (!from) fail('no source: ' + name);
+    else if (!pages[from[1]]) fail('not a page: ' + from[1]);
+    for (const q of said.matchAll(/“([^”]+)”/g)) if (!TEXT.includes(squash(q[1]))) fail('not on the site: ' + q[1]);
+    for (const n of said.replace(/\([^)]*\)\s*$/, '').match(/\d[\d.,]*\d|\d/g) || []) if (!TEXT.includes(squash(n))) fail('a number that is not on the site: ' + n);
+    if (role.gaps && role.gaps.test(name) && !/^ Not quite/.test(said)) fail('a known gap, met: ' + item);
   }
 }
+console.log(bad ? `\n${bad} failed` : '\n✓ every answer has a source, and no known gap was met');
 process.exit(bad ? 1 : 0);

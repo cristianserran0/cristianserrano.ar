@@ -58,6 +58,21 @@ export const specimens: Record<string, Specimen> = {
       'Ask about any layer for the details, or open one of the case studies below.',
     ].join('\n'),
   },
+  // a role checked (worker/skills.js): a verdict, then a sentence and its source each
+  sources: {
+    question: 'Would Cristian fit this role?',
+    read: [{ title: 'Home', path: '/' }, { title: 'JustRelate', path: '/work/justrelate-head-of-design/' }],
+    answer: [
+      '**He’s a good fit, with some gaps.** His site shows 3 of the 5 things the role asks for, and comes close on 1.',
+      '',
+      '- **B2B SaaS**: JustRelate, where he is Head of Design, is a B2B SaaS platform. [^JustRelate](/work/justrelate-head-of-design/)',
+      '- **AI products**: He led the creation of JR Coworker, a multi-level AI assistant. [^CV](/#experience)',
+      '- **Leading a design team**: He built and led the design team, up to 8 designers at its peak. [^CV](/#experience)',
+      '- **Regulated healthcare software**: Not quite, but close: Kaia Health’s apps deliver digital therapy for chronic pain. [^Kinetic Design System](/work/kaia-health-kinetic-design-system/#context)',
+      '',
+      'Not on his site: API design. Ask him about anything that’s missing or unclear, on [LinkedIn](https://www.linkedin.com/in/cristianserrano) or at cristianserrano@outlook.com.',
+    ].join('\n'),
+  },
   // three tables in one answer: one inside the text's column, one wider than it, and one with
   // many columns, many rows, and every kind of cell (stream.ts, "what a cell is"); the laptops are made up
   tables: {

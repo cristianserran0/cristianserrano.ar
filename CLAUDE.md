@@ -42,10 +42,16 @@ its code and its AI assistant are part of what is being shown.
   assistant uses it, and MCP offers it to others. Each is a `SKILL.md` in
   `worker/skills/` (the Agent Skills format), put to use in `worker/skills.js`.
   There is one, `check-fit`. It is picked in code (the page names it, or its
-  `when`), never by the model. Its answer is made of evidence: the model picks
-  sentences, `assistant/server/skills.js` looks them up in the site's pages and
-  shows the site's own sentence with a link, or "Not stated. The closest is:",
-  or that it wasn't found. `/mcp` offers it as a skill (`skills/list`,
+  `when`), never by the model. Its answer is made of evidence: for each
+  requirement the model copies a sentence of the site and says it in its own
+  words; `assistant/server/skills.js` shows those words, with a source (a chip,
+  `csds/core/components/source.css`), only if the copy is on the site, is about
+  the requirement, and says as much. The rest is listed as not on his site. The
+  answer opens with a verdict, good or poor and plainly (Cristian, 2026-12-25:
+  "don't be timid"), worked out in code from what was found (`level`), never by
+  the model. The words an ad uses for what the site calls something else are
+  `alike` in `worker/skills.js`: a requirement wrongly missed is usually fixed
+  there. No quotations: he finds a source reads better. `/mcp` offers it as a skill (`skills/list`,
   `skills/get`, `resources/read`; few apps read these yet) and as a prompt.
   After a change to it, to the model, or to its prompt: `node
   scripts/check-fit.mjs <address> [ai|lead|brand|short]`, one real question
