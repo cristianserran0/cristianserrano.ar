@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "assistant": "git+https://github.com/cristianserran0/assistant#v0.3.19",
+    "assistant": "git+https://github.com/cristianserran0/assistant#v0.3.20",
     "astro": "latest",
     "csds": "git+https://github.com/cristianserran0/design-system.git#v0.6.0",
     "react": "^19.3.1",
@@ -38,9 +38,11 @@
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.177.0"
   },
   "overrides": {
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "css-select": "^7.0.0",
+    "domutils": "^4.1.2"
   }
 }
