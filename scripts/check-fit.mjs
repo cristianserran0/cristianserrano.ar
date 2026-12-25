@@ -38,6 +38,20 @@ Requirements: 10+ years of experience; you built and led a design team; automoti
 Nice to have: German at B1 or above. Benefits: a company car.` },
   brand: { gaps: /illustration|3D|Cinema|print|packaging/i, text: `Does he fit this role? Brand designer: illustration, packaging and print production, 3D in Cinema 4D, and running photo shoots.` },
   short: { gaps: null, has: [/design system/i], text: 'Would Cristian be a good fit for a design systems lead position?' },
+  // an ad with headings of its own, and work the case studies barely tell (2026-12-25)
+  own: { gaps: /Japanese/i, has: [/design system/i, /brand/i, /workshop/i, /prototyp/i], text: `Principal Product Designer, Design Systems
+THE ROLE & THE TEAM
+As a designer in this team you shape the design system that designers and engineers use every day.
+WHAT WE'D LOVE YOU TO DO (AND LOVE DOING)
+- Evolve the design system with engineering
+- Apply our brand guidelines across products
+- Facilitate workshops with stakeholders
+- Prototype new ideas for the customer experience
+WE'D LOVE TO MEET YOU IF
+- You have experience with user research
+- You speak fluent Japanese
+OUR OFFER
+Hybrid working and an employee discount.` },
   // the one Cristian found on 2026-12-25: the B2C work and the results missed
   consumer: { gaps: /marketplace operations|French/i, not: /100|community|million/i, has: [/years/i, /consumer|B2C/i, /impact|outcome/i, /cross.functional/i, /design system/i, /A\/B|experiment/i, /AI/], text: `Head of Product Design, Customer Experience
 About us
@@ -90,7 +104,7 @@ for (const [name, role] of Object.entries(ROLES)) {
   }
   const met = items.filter((i) => !/\*\*: Not quite/.test(i)).map((i) => /^- \*\*(.+?)\*\*/.exec(i)[1]);
   for (const h of role.has || []) if (!met.some((n) => h.test(n))) fail('a strength, missed: ' + h);
-  if (role.not && role.not.test(/Not on his site: (.*)/.exec(text)?.[1] || '')) fail('not something it asks for, listed as a gap');
+  if (role.not && role.not.test(/Worth double-checking with him:\*\* (.*)/.exec(text)?.[1] || '')) fail('not something it asks for, listed as a gap');
 }
 console.log(bad ? `\n${bad} failed` : '\n✓ every answer has a source, no known gap was met, and no strength was missed');
 process.exit(bad ? 1 : 0);
