@@ -102,16 +102,6 @@ export function lacks(item, line = '') {
   const team = [item, /\b(?:buil[dt]\w*|grow\w*|grew|hir\w*|mentor\w*|aufbau\w*|aufgebaut)\b/i.test(item) ? '' : line].some((t) => LEADS.test(t) && most(t, /(?<![\d.,])(\d{1,4})\+?\s+(?:\p{L}+\s+){0,2}(?:designers?|people|reports|designer:innen|personas|diseñadores)\b/giu) >= 16);
   return (LEADS.test(item) && team) || most(item, /(?<![\d.,])(\d{1,2})\+?\s+(?:years|jahre|años)/gi) >= 20;
 }
-/* What he has done in part, in his own words (2026-12-25): close at most. */
-const PARTLY = [
-  [/\b(?:react|typescript|vue|angular|front-?end (?:development|code|coding|implementation|skills))\b/i, /\b(?:design systems?|component|storybook|claude|cursor|AI)\b/i],
-  [/\b(?:product analytics|analytics tools?|data analysis|SQL)\b/i, null],
-  [/\bmotion (?:design|graphics)\b|\banimations?\b/i, null],
-  [/\be-?commerce\b/i, /\b(?:consumer|B2C)\b/i],
-  // he designed a marketplace (Orion Wi-Fi), and has not run one
-  [/\bmarketplace\b.*\boperations?\b|\boperations?\b.*\bmarketplace\b/i, null],
-];
-export const partly = (item) => PARTLY.some(([is, unless]) => is.test(item) && !(unless && unless.test(item)));
 /* "Degree or equivalent working experience": most ads that name a degree say so,
    and his years meet it in full (Cristian, 2026-12-25). */
 const DEGREE = /\b(?:degree|bachelor\w*|master[’']?s|diploma|(?:higher|formal|university) education|studium|hochschul\w*|abschluss|ausbildung|licenciatura|título|grado)\b/iu;
@@ -121,16 +111,7 @@ const YEARS = {
   de: 'Er hat über 17 Jahre Erfahrung in Produktdesign, Designsystemen und Design Operations und hat Visual Communication Design studiert.',
   es: 'Tiene más de 17 años de experiencia en diseño de producto, sistemas de diseño y design operations, y estudió Diseño en Comunicación Visual.',
 };
-// Branding, said in the summary and in no case study: the model often found a weaker line first.
-const BRAND = /\bbrand(?:ing|s)?\b|\bvisual identit\w*|\bcorporate (?:design|identity)\b|\bmarkenrichtlinien\b|\bidentidad (?:visual|de marca)\b/i;
-const NOT_BRAND = /\b(?:illustrat\w*|packaging|print\w*|photo\w*|3D|video\w*|strateg\w*|campaigns?|awareness|manager|managing|management|employer brand\w*)\b/i;
-const BRANDED = {
-  en: 'At JustRelate he worked on the new branding, its marketing applications, and the website redesign based on it. As a freelancer, for 8 years, he worked mostly on branding and identity.',
-  de: 'Bei JustRelate hat er am neuen Branding, dessen Marketinganwendungen und dem darauf basierenden Redesign der Website gearbeitet. Als Freelancer hat er 8 Jahre lang vor allem Branding und Identität gestaltet.',
-  es: 'En JustRelate trabajó en el nuevo branding, sus aplicaciones de marketing y el rediseño del sitio web basado en él. Como freelance, durante 8 años, trabajó sobre todo en branding e identidad.',
-};
 export function meets(item, line = '', lang = 'en') {
-  if (BRAND.test(item) && !NOT_BRAND.test(item)) return { text: BRANDED[lang] || BRANDED.en, page: 'Summary', path: '/llms.txt' };
   const asked = [item, line].some((t) => DEGREE.test(t) && EQUIVALENT.test(t) && /\b(?:or|oder|o)\b/i.test(t));
   return DEGREE.test(item) && asked ? { text: YEARS[lang] || YEARS.en, page: 'CV', path: '/' } : null;
 }
@@ -147,7 +128,6 @@ export const checkFit = skill(CHECK_FIT, {
   leave: /\b(?:empath\w*|passionate|passion|proactive|self.?starter|self.?motivated|team player|curious|curiosity|humble|humility|positive attitude|can.do|hands.on mentality|detail.oriented|attention to detail|enthusias\w*|resilien\w*|ambitious)\b/i,
   lacks,
   meets,
-  partly,
   again: (q) => AGAIN.test(q.trim()),
   // Clients of Globant, his employer: he worked with them, never at or for them.
   tidy: (text) => text.replace(/\b(?:at|(?<=\bwork(?:ed|ing)? )for) (?=(?:Google|Disney|FOX|Openbank|Santander)\b)/g, 'with '),
