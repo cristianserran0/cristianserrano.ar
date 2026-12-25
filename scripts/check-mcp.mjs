@@ -72,7 +72,7 @@ ok('unknown resource is -32602', r.j.error.code === -32602);
 r = await modern(36, 'prompts/list');
 ok('prompts/list', r.j.result.prompts[0].name === 'check-fit' && r.j.result.prompts[0].arguments[0].name === 'job_description');
 r = await modern(37, 'prompts/get', { name: 'check-fit', arguments: { job_description: 'A designer who juggles.' } }, 'check-fit');
-ok('prompts/get holds the skill and the job', r.j.result.messages[0].content.text.includes('Never score him') && r.j.result.messages[0].content.text.includes('who juggles') && r.j.result.resultType === 'complete');
+ok('prompts/get holds the skill and the job', r.j.result.messages[0].content.text.includes('Never soften a poor fit') && r.j.result.messages[0].content.text.includes('who juggles') && r.j.result.resultType === 'complete');
 r = await modern(38, 'prompts/get', { name: 'check-fit' }, 'check-fit');
 ok('prompts/get without the job tells the model to ask for it', /not given here.*ask for it/.test(r.j.result.messages[0].content.text));
 r = await modern(38, 'prompts/get', { name: 'check-fit', arguments: { job_description: 'We' } }, 'check-fit');
