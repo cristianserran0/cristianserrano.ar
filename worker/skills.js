@@ -77,8 +77,9 @@ const alike = {
   accessibility: ['accessible', 'wcag'], a11y: ['accessibility', 'accessible'], wcag: ['accessibility', 'accessible'], visa: ['permit'], authorized: ['permit'], authorization: ['permit'], eligible: ['permit'], availability: ['notice'], start: ['notice'],
 };
 /* What he is known not to have, from his CV: his languages are Spanish, English,
-   and German at B1; he led up to 8 designers at a time; he has 17+ years; and no
-   car or device interfaces, XR, or 3D for the web.
+   and German at B1; he led up to 8 designers at a time; he has 17+ years; no
+   car or device interfaces, XR, or 3D for the web; and he has not run operations,
+   other than design operations.
    A known gap counts nothing. What the site only doesn't mention is a question
    for him, and counts half (Cristian, 2026-12-25). Another known gap goes here. */
 const OTHERS = /\b(?:french|italian|portuguese|dutch|swedish|danish|norwegian|finnish|polish|czech|slovak|hungarian|romanian|bulgarian|greek|turkish|russian|ukrainian|arabic|hebrew|hindi|urdu|chinese|mandarin|cantonese|japanese|korean|thai|vietnamese|indonesian|französisch|italienisch|niederländisch|polnisch|türkisch|francés|italiano|portugués|holandés)\b/i;
@@ -93,6 +94,9 @@ export function lacks(item, line = '') {
   if (only && GERMAN.test(item) && HIGH.test(item) && !/\bb1\b/i.test(item)) return true;
   // interfaces he has never designed for (his answer, 2026-12-25)
   if (/\b(?:HMI|infotainment|in-?car|augmented reality|virtual reality|mixed reality|webgl|three\.?js|embedded (?:UI|interfaces?|devices?|systems?)|3D (?:for the )?(?:web|interfaces?))\b/i.test(item) || /\b(?:AR|VR|XR|MR)\b/.test(item)) return true;
+  // running operations is not his work; design operations is
+  if (!/\bdesign\s*-?op(?:s|erations)\b|\bmarketplace\b/i.test(item)
+    && /\b(?:business|sales|revenue|supply.chain|logistics|warehouse|retail|finance|financial) operations\b|\boperations (?:manag\w*|director|lead)\b/i.test(item)) return true;
   // the model shortens "lead a team of 50 designers" to "leading a team"
   const team = [item, line].some((t) => LEADS.test(t) && most(t, /(?<![\d.,])(\d{1,4})\+?\s+(?:\p{L}+\s+){0,2}(?:designers?|people|reports|designer:innen|personas|diseñadores)\b/giu) >= 16);
   return (LEADS.test(item) && team) || most(item, /(?<![\d.,])(\d{1,2})\+?\s+(?:years|jahre|años)/gi) >= 20;
@@ -103,6 +107,8 @@ const PARTLY = [
   [/\b(?:product analytics|analytics tools?|data analysis|SQL)\b/i, null],
   [/\bmotion (?:design|graphics)\b|\banimations?\b/i, null],
   [/\be-?commerce\b/i, /\b(?:consumer|B2C)\b/i],
+  // he designed a marketplace (Orion Wi-Fi), and has not run one
+  [/\bmarketplace\b.*\boperations?\b|\boperations?\b.*\bmarketplace\b/i, null],
 ];
 export const partly = (item) => PARTLY.some(([is, unless]) => is.test(item) && !(unless && unless.test(item)));
 /* "Degree or equivalent working experience": most ads that name a degree say so,
