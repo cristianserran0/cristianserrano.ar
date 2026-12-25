@@ -55,7 +55,9 @@ const alike = {
   engineer: ['developer', 'engineering'], functional: ['multidisciplinary', 'engineer', 'developer', 'team'], stakeholder: ['ceo', 'executive', 'team'], executive: ['ceo'],
   frontend: ['react', 'css', 'html', 'front'], coding: ['react', 'css', 'code'], code: ['react', 'css', 'html'], library: ['component', 'system'], component: ['system'],
   enterprise: ['b2b', 'saas'], startup: ['start'], fintech: ['bank', 'santander'], finance: ['bank'], banking: ['bank'], media: ['streaming'], insurance: ['insurtech'],
-  strategy: ['vision', 'envisioned'], vision: ['envisioned'], growth: ['activation', 'onboarding'], research: ['interview', 'usability', 'testing'], metric: ['activation', 'analytics'], data: ['analytics', 'metric'],
+  strategy: ['vision', 'envisioned'], vision: ['envisioned'], growth: ['activation', 'onboarding'], research: ['interview', 'usability', 'testing'], metric: ['activation', 'analytics'], data: ['analytics', 'metric', 'dashboard'],
+  impact: ['activation', 'productive', 'revenue'], measurable: ['activation', 'productive', 'revenue'], outcome: ['activation', 'productive', 'revenue'], result: ['activation', 'productive', 'revenue'], kpi: ['activation', 'revenue'], conversion: ['activation', 'funnel'], retention: ['activation'],
+  experimentation: ['tests'], experiment: ['tests'], complex: ['data', 'dashboard'], regulated: ['diga', 'prescription'], workflow: ['tooling'], ambiguity: ['mvp'], motion: ['animation'],
   accessibility: ['accessible', 'wcag'], a11y: ['accessibility', 'accessible'], wcag: ['accessibility', 'accessible'], visa: ['permit'], authorized: ['permit'], authorization: ['permit'], eligible: ['permit'], availability: ['notice'], start: ['notice'],
 };
 export const checkFit = skill(CHECK_FIT, {
@@ -70,6 +72,8 @@ export const checkFit = skill(CHECK_FIT, {
   // lists it in spite of the skill's first step.
   leave: /\b(?:empath\w*|passionate|passion|proactive|self.?starter|self.?motivated|team player|curious|curiosity|humble|humility|positive attitude|can.do|hands.on mentality|detail.oriented|attention to detail|enthusias\w*|resilien\w*|ambitious)\b/i,
   again: (q) => AGAIN.test(q.trim()),
+  // Clients of Globant, his employer: he worked with them, never at or for them.
+  tidy: (text) => text.replace(/\b(?:at|(?<=\bwork(?:ed|ing)? )for) (?=(?:Google|Disney|FOX|Openbank|Santander)\b)/g, 'with '),
   common: ['design', 'designer', 'product', 'role', 'site', 'job'],
   names: ['Cristian', 'Serrano'],
   // Plain about it, good or poor: the level comes from what was found
