@@ -29,7 +29,7 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
 
     <article>
       <h3>One source for every value</h3>
-      <p>Every colour, text style, space, radius, shadow and duration lives in one folder of tokens. Outside it, styles may only refer to them: a check runs on every build and fails it if a value is typed anywhere else.</p>
+      <p>Every colour, text style, space, radius, shadow and duration lives in one folder of tokens. Outside it, styles may only refer to them: a check runs on every build and fails it if a value is typed anywhere else. The system has <a href="https://github.com/cristianserran0/design-system" target="_blank">a repository of its own</a>, and this site installs a set version of it.</p>
       <PieceFigure src={sImg("token-chain.png")} phone={sImg("token-chain-phone.png")}
         alt="The brand blue, #1035FD, is the token --accent-600, one step of the blue ramp. The role --mark, the accent as a shape, uses it in light mode and step 500 in dark mode. A link's underline and its focus ring are drawn with --mark."
         caption="From a value to a link, in named steps." />
@@ -140,9 +140,9 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
 
     <article>
       <h3>One stage at a time</h3>
-      <p>Nothing goes live in one step. “Ship” moves the work one stage: to a preview, to a second preview, and only then, once I confirm, to the live site. Smaller issues go through Linear: assigned to Claude, they're picked up by a job on my Mac, worked on their own branch, and come back to me for review.</p>
+      <p>Nothing goes live in one step. “Ship” moves the work one stage: to a preview, to a second preview, and only then, once I confirm, to the live site.</p>
       <PieceFigure src={sImg("ship.png")} phone={sImg("ship-phone.png")} wide
-        alt="My machine, then alpha, a preview; beta, a second preview; and master, the live site, only once I confirm. Each step is a ship. Below, Linear: an issue assigned to Claude is picked up by a job on my Mac, worked on its own branch with a commit after the checks pass, and comes back to me. It never pushes."
+        alt="My machine, then alpha, a preview; beta, a second preview; and master, the live site, only once I confirm. Each step is a ship."
         caption="Shipping, one stage at a time." />
     </article>
   </section>
@@ -154,7 +154,6 @@ const sImg = (n) => (sImgs[`/src/assets/work/this-site/${n}`] as any)?.default;
     <ul>
       <li>Answers that hold more than text: stat cards and charts, drawn from the design system.</li>
       <li>The assistant asking back when a question is unclear.</li>
-      <li>The design system in a repository of its own.</li>
     </ul>
   </section>
 
