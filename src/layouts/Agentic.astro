@@ -13,10 +13,10 @@ interface Props { title: string; description: string }
 const { title, description } = Astro.props;
 const first = firstScreen({ ...site, blank: starters() });
 const nav = [
-  { href: '#home', label: 'Home', icon: 'home' },
-  { href: '#agents', label: 'Agents', icon: 'control' },
-  { href: '#experience', label: 'Experience', icon: 'cv' },
-  { href: '#work', label: 'Work', icon: 'layers' },
+  { href: '#home', label: 'Home', icon: 'home-2' },
+  { href: '#agents', label: 'Agents', icon: 'pointer' },
+  { href: '#experience', label: 'Experience', icon: 'document-text' },
+  { href: '#work', label: 'Work', icon: 'layers-minimalistic' },
 ];
 ---
 <!DOCTYPE html>
@@ -48,9 +48,9 @@ const nav = [
           <h1><span class="menu-diamond" aria-hidden="true"></span>Cristian Serrano</h1>
           <div>
             <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-scheme-cycle aria-label="Mode: system">
-              <Icon name="system" data-mode="system" />
-              <Icon name="dark" data-mode="dark" />
-              <Icon name="light" data-mode="light" />
+              <Icon name="monitor" data-mode="system" />
+              <Icon name="moon" data-mode="dark" />
+              <Icon name="sun-2" data-mode="light" />
             </button>
             <a class="button" data-type="ghost" href="/"><span>Portfolio</span></a>
           </div>

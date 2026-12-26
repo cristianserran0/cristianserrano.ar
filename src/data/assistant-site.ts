@@ -40,13 +40,13 @@ export function starters(piece?: string): { title: string; proposals: Proposal[]
   if (piece) {
     return { title: 'Curious about ' + piece + '?', proposals: [
       { q: Q_SPECIAL, icon: 'sparkle' },
-      { q: Q_ROLE, icon: 'about' },
+      { q: Q_ROLE, icon: 'user' },
     ] };
   }
   return { title: 'What would you like to know?', proposals: [
     { q: Q_AI, icon: 'sparkle' },
-    { q: Q_SYSTEMS, icon: 'layers' },
-    { q: Q_LED, icon: 'people' },
+    { q: Q_SYSTEMS, icon: 'layers-minimalistic' },
+    { q: Q_LED, icon: 'users-group-rounded' },
   ] };
 }
 

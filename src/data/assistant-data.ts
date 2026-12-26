@@ -9,7 +9,7 @@ import { specimens } from './assistant-specimens';
 
 /* The icons the assistant's script draws itself (its options, the rating
    thumbs), handed over as data with the rest. */
-const assistantIcons = Object.fromEntries(['about', 'arrow-right', 'layers', 'people', 'like', 'dislike', 'copy', 'success', 'danger'].map((n) => [n, icons[n]]));
+const assistantIcons = Object.fromEntries(['user', 'arrow-right', 'layers-minimalistic', 'users-group-rounded', 'like', 'dislike', 'copy', 'check-circle', 'danger-circle'].map((n) => [n, icons[n]]));
 /* Each case study's opening image, small, for the cards under an answer
    that links to it (the package assistant). 96px: a 48px thumbnail at 2x. */
 const thumbs = Object.fromEntries(await Promise.all(featured.map(async (p) => [p.slug,

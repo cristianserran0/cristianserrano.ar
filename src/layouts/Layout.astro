@@ -54,10 +54,10 @@ const nav = [
 
 /* The menu: the pages of the site, each with its icon (csds/icons/icons.ts). */
 const menu = [
-  { href: '/', label: 'Cristian Serrano', current: pathname === '/', icon: 'home' },
-  { href: '/about/', label: 'About', current: pathname.startsWith('/about'), icon: 'about' },
+  { href: '/', label: 'Cristian Serrano', current: pathname === '/', icon: 'home-2' },
+  { href: '/about/', label: 'About', current: pathname.startsWith('/about'), icon: 'user' },
   { href: '/side-projects/', label: 'Side projects', current: pathname.startsWith('/side-projects'), icon: 'compass' },
-  { href: '/contact/', label: 'Contact', current: pathname.startsWith('/contact'), icon: 'contact' },
+  { href: '/contact/', label: 'Contact', current: pathname.startsWith('/contact'), icon: 'letter' },
 ];
 /* The page you are on, as a menu item (Home when on none of them, e.g. the styleguide). */
 const here = menu.find((item) => item.current) || menu[0];
@@ -279,7 +279,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
               (nav-overflow.js decides which; hidden until it has). */}
           {!index && (
             <button type="button" class="button nav-more" data-type="ghost" data-has-text="false" data-tooltip="start" popovertarget="more-menu" aria-label="More pages" hidden>
-              <Icon name="more" filled />
+              <Icon name="menu-dots" filled />
             </button>
           )}
           <button type="button" class="menu-trigger" popovertarget="page-menu" data-kind={index ? 'index' : 'pages'}>
@@ -293,7 +293,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
             {/* Review checks still waiting for an answer (dev server only; components/Check.astro) */}
             {import.meta.env.DEV && (
               <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-checks-toggle popovertarget="checks" aria-label="Checks">
-                <Icon name="success" />
+                <Icon name="check-circle" />
                 <span class="checks-count" data-checks-count hidden></span>
               </button>
             )}
@@ -306,9 +306,9 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
                   <Icon name="flask" />
                 </button>}
             <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-scheme-cycle aria-label="Mode: system">
-              <Icon name="system" data-mode="system" />
-              <Icon name="dark" data-mode="dark" />
-              <Icon name="light" data-mode="light" />
+              <Icon name="monitor" data-mode="system" />
+              <Icon name="moon" data-mode="dark" />
+              <Icon name="sun-2" data-mode="light" />
             </button>
             <button type="button" class="button" data-type="ghost" data-has-text="false" data-tooltip="end" data-nav-action data-nav-top data-assistant-toggle aria-controls="assistant" aria-expanded="false" aria-label="Ask AI">
               <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 2.25Q9.5 6.5 13.75 8 9.5 9.5 8 13.75 6.5 9.5 2.25 8 6.5 6.5 8 2.25Z"/></svg>
@@ -439,7 +439,7 @@ const pageChecks = import.meta.env.DEV ? Object.entries(pageSources)
         <Icon name="copy" /><span>Copy</span>
       </button>
       <button type="button" class="button" data-type="ghost" data-size="sm" data-selection-ask>
-        <Icon name="text-ask" /><span>Ask about this</span>
+        <Icon name="text-sparkle" /><span>Ask about this</span>
       </button>
     </div>
     <script is:inline src="/js/workspace.js"></script>

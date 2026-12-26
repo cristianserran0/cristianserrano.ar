@@ -154,7 +154,7 @@
   .sg-narrow { max-width: var(--display-width); }
   .sg-icons {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(var(--space-24), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(calc(2 * var(--space-24)), 1fr));
     gap: var(--space-3) var(--space-4);
     margin: 0;
     padding: 0;
