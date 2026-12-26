@@ -29,6 +29,13 @@ export const experiments: Experiment[] = [
     { value: 'yours', label: 'Yours' },
     { value: 'many', label: '20 chats' },
   ] },
+  /* WEB-104. The assistant has it; this site shows the way to it only while
+     it is on (styles/tools/experiments.css). When it is decided for: put its
+     line back into worker/knowledge.txt, under "More options". */
+  { key: 'find', label: 'Find in chat', options: [
+    { value: 'off', label: 'Off' },
+    { value: 'on', label: 'On' },
+  ] },
   /* WEB-17. The figures that have a dark drawing (PieceFigure.astro):
      JustRelate's. Seen in dark mode only. */
   { key: 'figures', label: 'Figures in dark mode', options: [

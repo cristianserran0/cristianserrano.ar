@@ -64,3 +64,8 @@
     & .drawing[data-scheme="light"] { display: none; }
   }
 }
+
+/* ---- on trial: finding words in a chat (data/experiments.ts, "find") ----
+   The only way in is the first item of the assistant's More options. A bar
+   already open when it is switched off stays until it is closed. */
+:root:not([experiment-find="on"]) .menu li:has(> [data-assistant-find]) { display: none; }
