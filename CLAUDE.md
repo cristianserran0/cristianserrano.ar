@@ -62,7 +62,7 @@ its code and its AI assistant are part of what is being shown.
   each. How to write an answer on any site is `assistant/server/writing.js`;
   only what is about this site stays in `this-site.js`.
 - **Visits** (WEB-22, `worker/visits.js`, `public/js/visits.js`): page
-  views, scroll depth, clicks, "See more", the assistant's questions with their
+  views, scroll depth, clicks, "Read more", the assistant's questions with their
   answers and ratings, and the country of the visit (the code only, never the
   city), kept in D1 (EU). No cookies: a visit is a daily hash
   of a secret salt, IP and browser. Bots and Do Not Track / GPC are skipped.
@@ -121,7 +121,7 @@ its code and its AI assistant are part of what is being shown.
 
 | Path | What |
 |---|---|
-| `src/pages/` | `index` (Home, which is the CV with "See more"), `about`, `side-projects`, `contact`, `work/*` (case studies), `template` (case study template, noindex), `styleguide` (noindex), `assistant-patterns` (every block of an assistant answer, streamed through the real assistant; noindex), `agentic` (first pass of a second site, WEB-88: the assistant as the main app and the portfolio's pages in its panel; noindex, and left out of the live build by `astro.config.mjs`), `404`; `_cv` is the earlier CV page, kept out of the build (`/cv/` goes to Home through `public/_redirects`) |
+| `src/pages/` | `index` (Home, which is the CV with "Read more"), `about`, `side-projects`, `contact`, `work/*` (case studies), `template` (case study template, noindex), `styleguide` (noindex), `assistant-patterns` (every block of an assistant answer, streamed through the real assistant; noindex), `agentic` (first pass of a second site, WEB-88: the assistant as the main app and the portfolio's pages in its panel; noindex, and left out of the live build by `astro.config.mjs`), `404`; `_cv` is the earlier CV page, kept out of the build (`/cv/` goes to Home through `public/_redirects`) |
 | `src/data/profile.json` | his role and one-line summary, said once: page titles, descriptions, structured data; the build checks `public/llms.txt` agrees |
 | `src/data/pieces.ts` | every case study: title, client, label, images, facts. One source for tiles, cards, the assistant, structured data |
 | `src/data/positions.ts` | the side projects |
@@ -312,7 +312,7 @@ gets one, and so does anything left open or waiting on Cristian.
   case study. A `live` in `pieces.ts` adds a ghost button ("Open the app",
   with the new-tab arrow) to that page's header.
 - **Back from a case study** returns to the page it was opened from, scrolled
-  where you left it, with the same "See more" open (`public/js/back-position.js`).
+  where you left it, with the same "Read more" open (`public/js/back-position.js`).
   Typed address: Back goes Home.
 - **The Assistant button** is always the outermost header button: rightmost in a
   bar, on top in the column (`app.css`).

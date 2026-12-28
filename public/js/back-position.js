@@ -1,6 +1,6 @@
 /* Back from a case study takes you where you were: the page you opened
    it from (Home, Side projects…), scrolled where you left it, with the
-   same "See more" sections open.
+   same "Read more" sections open.
 
    A case study's Back arrow points at the page it was opened from (the
    referrer, if it is a page of this site; Home otherwise). When that page

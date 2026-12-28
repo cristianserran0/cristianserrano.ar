@@ -62,7 +62,7 @@ A visitor can point at a control and ask what it does. These are the controls of
 - "More pages" (three dots in the top bar): the pages that do not fit in the bar at this width.
 - "Back" (on a case study): returns to the page the case study was opened from, at the same place.
 - The menu with a case study's name (on a case study, in the bar): its sections; choosing one scrolls to it.
-- "See more" (on Home): opens the rest of that job's description in place.
+- "Read more" (on Home): opens the rest of that job's description in place.
 - "More options" (three dots in the assistant's header): "Rename chat" lets the visitor give the open chat a name of their own; "Keep this chat" saves the conversation in this browser so it can be reopened on the next visit; "Delete chat" deletes it for good.
 - "Close AI" (the × in the assistant's header): closes the assistant.
 - "Add a screenshot" (the paperclip in the assistant's input): attaches an image to ask about; pasting or dropping one does the same. Its text is read once and the picture is not kept.
@@ -87,7 +87,7 @@ A visitor can point at a control and ask what it does. These are the controls of
 
 ## This site: privacy, what it records and what it doesn't
 The site records how it's used, for Cristian only, and says so on /privacy/ (linked in every page's footer).
-- Recorded: which pages are read and how far down; clicks on email, LinkedIn, case studies, contact links, and the CV's PDF; which "See more" sections are opened; the site a visit came from, and whether it came from the link in his CV, a cover letter or his portfolio PDF; questions asked to this assistant, its answers, and any rating or note left on them.
+- Recorded: which pages are read and how far down; clicks on email, LinkedIn, case studies, contact links, and the CV's PDF; which "Read more" sections are opened; the site a visit came from, and whether it came from the link in his CV, a cover letter or his portfolio PDF; questions asked to this assistant, its answers, and any rating or note left on them.
 - Not recorded: no cookies and nothing stored in the browser to follow a visitor; no IP addresses (to count visits, the IP and browser become a code that changes every day and can't be turned back); no third-party analytics or advertising; nothing at all when the browser sends Do Not Track or Global Privacy Control.
 - Where: on Cloudflare, which hosts the site, in a database kept in the EU; the assistant's answers come from an AI model that also runs on Cloudflare. Only Cristian can see the records, and they are deleted after three months.
 - Asking for deletion: visitors shouldn't put personal details in a question; to have anything removed, they can email him (the address is on /contact/ and /privacy/).

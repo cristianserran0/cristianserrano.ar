@@ -120,7 +120,7 @@
   // A place is a page, or a page's section by its heading: /#skills is
   // the heading "Skills" on Home (slug(), the same in worker/site.js).
   // Headings have no ids of their own, so the section is found by its
-  // heading's words; a closed "See more" around it is opened. On another
+  // heading's words; a closed "Read more" around it is opened. On another
   // page the browser goes there and this finds the section on arrival.
   function slug(h) { return h.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function section(hash) {
