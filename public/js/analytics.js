@@ -298,10 +298,10 @@
       { label: 'Read to the end', number: true, sort: function (r) { return r.visits ? r.ended / r.visits : 0; }, value: function (r) { return pct(r.ended, r.visits); } },
     ], { col: 1, dir: 'descending' }, 'No pages read in ' + lastDays(days) + '.');
     table('more', d.more, [
-      { label: 'See more', sort: 'detail', value: 'detail' },
+      { label: 'Read more', sort: 'detail', value: 'detail' },
       { label: 'Page', sort: 'path', value: 'path' },
       { label: 'Opened', sort: 'opened', number: true, value: 'opened' },
-    ], { col: 2, dir: 'descending' }, 'No “See more” opened in ' + lastDays(days) + '.');
+    ], { col: 2, dir: 'descending' }, 'No “Read more” opened in ' + lastDays(days) + '.');
   }
 
   /* ---- Chats: one card per conversation, newest first ----

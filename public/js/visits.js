@@ -1,5 +1,5 @@
 /* How visitors use the site (WEB-22): this page seen, how far it was
-   scrolled, what was clicked, which "See more" was opened, the assistant
+   scrolled, what was clicked, which "Read more" was opened, the assistant
    opened. Sent to /api/event (worker/visits.js) with sendBeacon, so it
    never holds a page up. No cookies, nothing stored on the device.
 
@@ -67,7 +67,7 @@
     if (where) send({ type: 'click', detail: where });
   }, true);
 
-  // ---- "See more" opened on an entry: which one ----
+  // ---- "Read more" opened on an entry: which one ----
   document.addEventListener('toggle', function (e) {
     var d = e.target;
     if (!d.matches || !d.matches('details.entry-more') || !d.open) return;
