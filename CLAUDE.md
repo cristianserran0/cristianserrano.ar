@@ -212,7 +212,7 @@ session is told to use.
   own. New assistant features go behind an explicit action.
 - **Before building or changing an assistant answer pattern** (a block
   an answer can hold: a table, cards, a chart, a question back), read
-  the rule at the top of Linear WEB-55. In short: a block is a design
+  the rule on the page "The assistant" in Notion (section 6). In short: a block is a design
   system component, drawn from data alone, in its own block of the
   stream, with its behaviour where two apps can use it; the assistant
   imports nothing from an app.
@@ -230,8 +230,10 @@ Lead with what happened. Then: what was checked and how, what was not,
 anything he will notice, what is uncommitted. Plain words, short lists,
 numbers over adjectives.
 
-Before the closing report, Linear matches it: work done without an issue
-gets one, and so does anything left open or waiting on Cristian.
+Before the closing report, Notion matches it (section 6): a card for what is
+left open or waiting on Cristian, a decision on its page, and a line in "Work
+done" for finished work worth finding again. A small fix gets none of these:
+its commit and changelog say it.
 
 ## 3. Conventions
 
@@ -477,14 +479,22 @@ Known issues:
 
 ## 6. Open items
 
-Open work is tracked in Linear, team **Website** (issues `WEB-n`), not
-here. Every issue about this site belongs to the project **cristianserrano.ar**
-(Dibs, in the same team, is a separate app). Read and write it through the MCP server `linear` (Cristian's own
-account). A second server, `linear-claude`, is the member "Claude". The job
-that picked up its issues and `@claude` mentions was removed on 2026-12-25,
-so nothing answers them. Case study work
-carries the label **Kaia** where it is about Kaia Health. Before starting something, look for its issue; when something is
-left unfinished, file or update one (check for an existing issue first).
+Work on this site, the assistant, the design system, and Dibs (a separate
+app) is kept in Notion since 2026-12-29, not here: the page "Portfolio work"
+in Cristian's workspace, through the Notion MCP server. It has three parts.
+
+- **Board:** cards by status (Idea, To do, Doing, Waiting on you, Done) and
+  area. Look for a card before starting something; update it before making a
+  new one. One card per piece of work, not per step.
+- **Decisions:** one page per topic ("Colour and tokens", "The assistant"):
+  what was decided and why, and what was considered and not chosen. Corrected
+  in place, never a log. Read the page before working on its topic.
+- **Work done:** what was finished, newest first.
+
+`WEB-n` in the code, the commits, and this file is an issue in Linear, team
+**Website**, where the work was tracked until then. They are kept there to be
+read (MCP server `linear`); no new ones are made. His job search stays in
+Linear and is not site work.
 
 Deliberately left out:
 
