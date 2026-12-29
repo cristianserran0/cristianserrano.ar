@@ -231,8 +231,8 @@ anything he will notice, what is uncommitted. Plain words, short lists,
 numbers over adjectives.
 
 Before the closing report, Notion matches it (section 6): a card for what is
-left open or waiting on Cristian, a decision on its page, and a line in "Work
-done" for finished work worth finding again. A small fix gets none of these:
+left open or waiting on Cristian, a decision on its page, and finished work
+marked Done, with its date and what came of it. A small fix gets none of these:
 its commit and changelog say it.
 
 ## 3. Conventions
@@ -483,13 +483,16 @@ Work on this site, the assistant, the design system, and Dibs (a separate
 app) is kept in Notion since 2026-12-29, not here: the page "Portfolio work"
 in Cristian's workspace, through the Notion MCP server. It has three parts.
 
-- **Board:** cards by status (Idea, To do, Doing, Waiting on you, Done) and
-  area. Look for a card before starting something; update it before making a
-  new one. One card per piece of work, not per step.
+- **Board:** cards by status (Idea, To do, Doing, Waiting on you, Done,
+  Dropped) and area. Look for a card before starting something; update it
+  before making a new one. One card per piece of work, not per step. It is
+  also the registry: a finished card stays, with the date in "Closed" and what
+  was done, decided, and left.
 - **Decisions:** one page per topic ("Colour and tokens", "The assistant"):
   what was decided and why, and what was considered and not chosen. Corrected
   in place, never a log. Read the page before working on its topic.
-- **Work done:** what was finished, newest first.
+- **Work done:** a summary of the time in Linear, up to 2026-12-29, with a
+  file of all 104 issues in full. Nothing new goes there.
 
 `WEB-n` in the code, the commits, and this file is an issue in Linear, team
 **Website**, where the work was tracked until then. They are kept there to be
